@@ -1,0 +1,27 @@
+# Build & simulation artifacts
+build/
+obj_dir/
+sim_build/
+*.vcd
+*.fst
+*.ghw
+*.log
+*.jou
+*.str
+*.pb
+.Xil/
+
+# FPGA tool outputs
+*.bit
+*.bin
+*.xsa
+*.dcp
+*.rpt
+vivado*.log
+vivado*.jou
+
+# Python & OS
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
