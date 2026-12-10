@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="76" width="520" height="104" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="38" y="98" font-size="13" font-weight="700" fill="#24292F">主机（x86）</text>
+  <rect x="566" y="76" width="610" height="600" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="580" y="98" font-size="13" font-weight="700" fill="#24292F">NPU</text>
+  <rect x="596" y="276" width="570" height="386" rx="10" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="1156" y="296" font-size="11" fill="#57606A" text-anchor="end">阵列中的一列（只画关键部件）</text>
+  <rect x="630" y="304" width="522" height="112" rx="8" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1"/>
+  <rect x="630" y="434" width="522" height="78" rx="8" fill="#FFF6EC" stroke="#D79B00" stroke-width="1"/>
+  <rect x="630" y="530" width="522" height="116" rx="8" fill="#EEF8F7" stroke="#0E8088" stroke-width="1"/>
+  <text x="644" y="322" font-size="12" font-weight="700" fill="#24292F">CT（目标 tile）</text>
+  <text x="1144" y="452" font-size="12" font-weight="700" fill="#24292F" text-anchor="end">MT</text>
+  <text x="1144" y="548" font-size="12" font-weight="700" fill="#24292F" text-anchor="end">Shim（row 0）</text>
+  <rect x="24" y="196" width="520" height="480" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="38" y="218" font-size="13" font-weight="700" fill="#24292F">步骤</text>
+  <rect x="24" y="696" width="1152" height="190" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M160,132 L190,132" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M320,132 L350,132" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M520,118 L600,118" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#ac)" marker-end="url(#ac)"/>
+  <path d="M1110,200 L1110,132 L800,132" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M616,160 L616,588 L656,588" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M716,566 L716,486" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M716,458 L716,386" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M716,346 L716,330 L980,330" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M856,566 L856,490" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M856,456 L856,386" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M940,352 L980,352" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M980,392 L940,392" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M904,386 L904,456" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M904,490 L904,566" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M904,610 L904,668 L582,668 L582,148 L600,148" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1055,362 L1055,374" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M796,227 L804,227" fill="none" stroke="#24292F" stroke-width="1.25"/>
+  <path d="M900,227 L908,227" fill="none" stroke="#24292F" stroke-width="1.25"/>
+  <path d="M1004,227 L1012,227" fill="none" stroke="#24292F" stroke-width="1.25"/>
+  <path d="M560,762 L600,762" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M560,786 L600,786" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M560,810 L600,810" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <rect x="40" y="104" width="120" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="190" y="104" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="350" y="104" width="170" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="600" y="104" width="200" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="700" y="206" width="96" height="42" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="804" y="206" width="96" height="42" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="908" y="206" width="96" height="42" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="1012" y="206" width="96" height="42" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="656" y="346" width="112" height="40" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="656" y="458" width="112" height="32" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="656" y="566" width="112" height="44" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="820" y="346" width="120" height="40" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="820" y="456" width="120" height="34" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="820" y="566" width="120" height="44" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="980" y="316" width="150" height="46" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="980" y="374" width="150" height="34" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="754" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="40" y="778" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="802" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="210" y="754" width="26" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="210" y="778" width="26" height="16" rx="3" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="210" y="802" width="26" height="16" rx="3" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="380" y="754" width="26" height="16" rx="3" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">XDNA 控制通路：一次执行从提交到完成</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：主机提交一次执行后，命令怎样经驱动、管理 μC 和 insts.bin 变成 tile 寄存器写入，又怎样靠完成令牌回到主机；两条配置路径各走哪里。</text>
+  <circle cx="175" cy="112" r="9" fill="#24292F"/>
+  <text x="175" y="116" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <circle cx="555" cy="150" r="9" fill="#24292F"/>
+  <text x="555" y="154" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="524" y="110" font-size="10" fill="#57606A">mailbox</text>
+  <text x="1104" y="124" font-size="10" fill="#57606A" text-anchor="end">逐条取出</text>
+  <circle cx="732" cy="548" r="9" fill="#24292F"/>
+  <text x="732" y="552" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4a</text>
+  <circle cx="838" cy="548" r="9" fill="#24292F"/>
+  <text x="838" y="552" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4b</text>
+  <circle cx="922" cy="548" r="9" fill="#24292F"/>
+  <text x="922" y="552" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+  <circle cx="582" cy="400" r="9" fill="#24292F"/>
+  <text x="582" y="404" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+  <text x="100" y="129" font-size="12" fill="#1F2328" text-anchor="middle">主机程序</text>
+  <text x="100" y="145" font-size="10" fill="#57606A" text-anchor="middle">xrt::run 提交</text>
+  <text x="255" y="129" font-size="12" fill="#1F2328" text-anchor="middle">XRT</text>
+  <text x="255" y="145" font-size="10" fill="#57606A" text-anchor="middle">加载 xclbin · 分配 bo</text>
+  <text x="435" y="129" font-size="12" fill="#1F2328" text-anchor="middle">amdxdna 驱动</text>
+  <text x="435" y="145" font-size="10" fill="#57606A" text-anchor="middle">上下文 · 命令队列</text>
+  <text x="700" y="129" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">管理 μC 固件</text>
+  <text x="700" y="145" font-size="11" fill="#24292F" text-anchor="middle">解释执行 insts.bin</text>
+  <text x="700" y="196" font-size="12" font-weight="700" fill="#24292F">insts.bin：随命令提交的事务流（典型序列）</text>
+  <circle cx="684" cy="192" r="9" fill="#24292F"/>
+  <text x="684" y="196" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="748" y="223" font-size="10" font-weight="700" fill="#1F2328" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">BLOCKWRITE</text>
+  <text x="748" y="240" font-size="10" fill="#24292F" text-anchor="middle">块写 Shim BD</text>
+  <text x="852" y="223" font-size="10" font-weight="700" fill="#1F2328" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">DDR_PATCH</text>
+  <text x="852" y="240" font-size="10" fill="#24292F" text-anchor="middle">补 DDR 地址</text>
+  <text x="956" y="223" font-size="10" font-weight="700" fill="#1F2328" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">WRITE</text>
+  <text x="956" y="240" font-size="10" fill="#24292F" text-anchor="middle">写启动队列</text>
+  <text x="1060" y="223" font-size="10" font-weight="700" fill="#1F2328" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">TCT</text>
+  <text x="1060" y="240" font-size="10" fill="#24292F" text-anchor="middle">等完成令牌</text>
+  <text x="700" y="266" font-size="10" fill="#57606A">另有 MASKWRITE、MASKPOLL、LOADPDI 等操作码</text>
+  <text x="712" y="370.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MM-AXI 转发</text>
+  <text x="712" y="478.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MM-AXI 转发</text>
+  <text x="712" y="592.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MM-AXI 入口</text>
+  <text x="880" y="370.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="880" y="477.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="880" y="592.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="1055" y="336" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">tile 寄存器</text>
+  <text x="1055" y="352" font-size="10" fill="#24292F" text-anchor="middle">BD · 锁 · 启动队列</text>
+  <text x="1055" y="395.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">DMA / core 运行</text>
+  <circle cx="1136" cy="391" r="9" fill="#24292F"/>
+  <text x="1136" y="395" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+  <text x="650" y="626" font-size="10" fill="#7F7F7F">先在 Shim 行内走到目标列，</text>
+  <text x="650" y="640" font-size="10" fill="#7F7F7F">再逐 tile 向北转发</text>
+  <text x="972" y="470" font-size="10" fill="#0E8088">TileControl 口收控制包，</text>
+  <text x="972" y="484" font-size="10" fill="#0E8088">发出读响应与完成令牌</text>
+  <text x="972" y="576" font-size="10" fill="#57606A">控制包由谁注入（固件或 Shim DMA）</text>
+  <text x="972" y="590" font-size="10" fill="#57606A">随工具链流程而定，这里只画</text>
+  <text x="972" y="604" font-size="10" fill="#57606A">它在阵列内的走向</text>
+  <circle cx="48" cy="232" r="9" fill="#24292F"/>
+  <text x="48" y="236" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="66" y="236" font-size="12" fill="#24292F">主机程序经 XRT 提交一次执行（xclbin 已加载）。</text>
+  <circle cx="48" cy="256" r="9" fill="#24292F"/>
+  <text x="48" y="260" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="66" y="260" font-size="12" fill="#24292F">amdxdna 驱动经 mailbox 把命令交给管理 μC。</text>
+  <circle cx="48" cy="280" r="9" fill="#24292F"/>
+  <text x="48" y="284" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="66" y="284" font-size="12" fill="#24292F">固件逐条执行 insts.bin 里的事务。</text>
+  <circle cx="48" cy="304" r="9" fill="#24292F"/>
+  <text x="48" y="308" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4a</text>
+  <text x="66" y="308" font-size="12" fill="#24292F">MM-AXI 写：从 Shim 进入，行内到目标列，再逐 tile</text>
+  <text x="66" y="332" font-size="12" fill="#24292F">北传，命中地址的 tile 写自己的寄存器。</text>
+  <circle cx="48" cy="352" r="9" fill="#24292F"/>
+  <text x="48" y="356" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4b</text>
+  <text x="66" y="356" font-size="12" fill="#24292F">控制包：寄存器读写打成 stream 分组，经 stream</text>
+  <text x="66" y="380" font-size="12" fill="#24292F">switch 送到目标 tile 的 TileControl 口。</text>
+  <circle cx="48" cy="400" r="9" fill="#24292F"/>
+  <text x="48" y="404" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+  <text x="66" y="404" font-size="12" fill="#24292F">写入 BD 和启动队列后，DMA（或 core）开始运行。</text>
+  <circle cx="48" cy="424" r="9" fill="#24292F"/>
+  <text x="48" y="428" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+  <text x="66" y="428" font-size="12" fill="#24292F">任务完成，DMA 发出 task-complete-token，按</text>
+  <text x="66" y="452" font-size="12" fill="#24292F">controller ID 沿 stream 回传。</text>
+  <circle cx="48" cy="472" r="9" fill="#24292F"/>
+  <text x="48" y="476" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+  <text x="66" y="476" font-size="12" fill="#24292F">固件的 TCT 事务等到令牌，sync 完成，经 mailbox</text>
+  <text x="66" y="500" font-size="12" fill="#24292F">回报驱动和主机。</text>
+  <text x="40" y="540" font-size="11" fill="#57606A">两条配置路径写的是同一套寄存器（地址相同），</text>
+  <text x="40" y="558" font-size="11" fill="#57606A">区别只在走 MM-AXI 链还是走 stream。</text>
+  <text x="40" y="718" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="742" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="767" font-size="12" fill="#24292F">主机软件（外部）</text>
+  <text x="74" y="791" font-size="12" fill="#24292F">管理 μC</text>
+  <text x="74" y="815" font-size="12" fill="#24292F">Stream / DMA</text>
+  <text x="244" y="767" font-size="12" fill="#24292F">转发逻辑 / 寄存器</text>
+  <text x="244" y="791" font-size="12" fill="#24292F">Compute tile</text>
+  <text x="244" y="815" font-size="12" fill="#24292F">Memory tile</text>
+  <text x="414" y="767" font-size="12" fill="#24292F">Shim tile</text>
+  <text x="560" y="742" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="610" y="766" font-size="12" fill="#24292F">命令 / 控制</text>
+  <text x="610" y="790" font-size="12" fill="#24292F">MM-AXI 配置写</text>
+  <text x="610" y="814" font-size="12" fill="#24292F">stream：控制包、完成令牌</text>
+  <text x="900" y="742" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <circle cx="915" cy="762" r="8" fill="#24292F"/>
+  <text x="915" y="766" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="940" y="767" font-size="12" fill="#24292F">步骤编号（与左侧列表对应）</text>
+  <text x="40" y="872" font-size="11" fill="#57606A">MM-AXI 地址：[31:25] 列、[24:20] 行、[19:0] tile 内偏移，每 tile 1 MB。控制包头含地址、字数（最多 4 字）、操作（写 / 读 / 带响应写）和回传 stream ID。</text>
+</g>
+</svg>

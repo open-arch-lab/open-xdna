@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="100" width="360" height="448" rx="10" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <text x="38" y="122" font-size="14" font-weight="700" fill="#24292F">Shim tile（row 0）</text>
+  <rect x="420" y="100" width="360" height="448" rx="10" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <text x="434" y="122" font-size="14" font-weight="700" fill="#24292F">Memory tile（row 1）</text>
+  <rect x="816" y="100" width="360" height="448" rx="10" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <text x="830" y="122" font-size="14" font-weight="700" fill="#24292F">Compute tile（row 2–5）</text>
+  <rect x="24" y="656" width="1152" height="208" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M200,158 L200,100" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M214,100 L214,158" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M44,177 L10,177" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M10,191 L44,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M364,177 L398,177" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M398,191 L364,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M110,208 L110,240" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M124,240 L124,208" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M194,270 L224,270" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M117,300 L117,350" fill="none" stroke="#24292F" stroke-width="2" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M117,410 L117,590" fill="none" stroke="#24292F" stroke-width="2" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M294,590 L294,410" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M580,158 L580,100" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M594,100 L594,158" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M756,548 L756,208" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M768,208 L768,548" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M500,208 L500,240" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M514,240 L514,208" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M610,270 L640,270" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M540,300 L540,340" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M406,385 L470,385" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M740,385 L794,385" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M1000,158 L1000,100" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1014,100 L1014,158" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1150,548 L1150,208" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1162,208 L1162,548" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M856,177 L802,177" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M802,191 L856,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1146,177 L1190,177" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1190,191 L1146,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M900,208 L900,240" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M914,240 L914,208" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M984,208 L984,315 L1010,315" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1010,335 L996,335 L996,208" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1070,270 L1070,300" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M1070,350 L1070,380" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M970,425 L1010,425" fill="none" stroke="#24292F" stroke-width="3" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M802,290 L876,290" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M802,380 L876,380" fill="none" stroke="#24292F" stroke-width="3" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M920,470 L920,562" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M500,722 L540,722" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M500,746 L540,746" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M500,770 L540,770" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+  <path d="M500,794 L540,794" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+  <path d="M715,722 L755,722" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M715,746 L755,746" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M715,770 L755,770" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <rect x="196" y="96" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="210" y="96" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="20" y="173" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="20" y="187" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="380" y="173" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="380" y="187" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="113" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="290" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="44" y="160" width="320" height="48" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="44" y="240" width="150" height="60" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="224" y="240" width="140" height="60" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="44" y="350" width="150" height="60" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="224" y="350" width="140" height="60" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="44" y="590" width="150" height="44" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="224" y="590" width="140" height="44" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="576" y="96" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="590" y="96" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="752" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="764" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="416" y="381" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="776" y="381" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="440" y="160" width="330" height="48" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="440" y="240" width="170" height="60" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="640" y="240" width="100" height="60" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="470" y="340" width="270" height="90" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="473" y="343" width="264" height="84" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="996" y="96" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="1010" y="96" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="1146" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="1158" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="812" y="173" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="812" y="187" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="1172" y="173" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="1172" y="187" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="812" y="286" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="812" y="376" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="916" y="544" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="856" y="160" width="310" height="48" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="876" y="240" width="94" height="230" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="1010" y="240" width="120" height="30" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="1010" y="300" width="120" height="50" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="1010" y="380" width="120" height="90" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="1013" y="383" width="114" height="84" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="40" y="714" width="26" height="16" rx="3" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="738" width="26" height="16" rx="3" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="40" y="762" width="26" height="16" rx="3" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="786" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="196" y="714" width="26" height="16" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="196" y="738" width="26" height="16" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="198.5" y="740.5" width="21" height="11" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="196" y="762" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="196" y="786" width="26" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="352" y="714" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <line x1="930" y1="722" x2="960" y2="722" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="941" y="718" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <line x1="930" y1="746" x2="960" y2="746" stroke="#24292F" stroke-width="1.25"/>
+  <line x1="941" y1="752" x2="949" y2="740" stroke="#24292F" stroke-width="1"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">三类 tile 的内部组成（Shim / Memory / Compute）</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：Shim、MT、CT 各由哪些部件组成，数量和容量是多少，stream 能往哪几个方向走。三者并排只为对比，不表示它们东西相邻。</text>
+  <text x="222" y="116" font-size="10" fill="#0E8088">北</text>
+  <text x="132" y="228" font-size="10" fill="#0E8088">2+2 × 32b</text>
+  <line x1="111" y1="329" x2="123" y2="321" stroke="#24292F" stroke-width="1"/>
+  <text x="126" y="329" font-size="10" fill="#24292F">128</text>
+  <line x1="111" y1="514" x2="123" y2="506" stroke="#24292F" stroke-width="1"/>
+  <text x="126" y="514" font-size="10" fill="#24292F">128 读 + 128 写</text>
+  <text x="300" y="470" font-size="10" fill="#7F7F7F">配置</text>
+  <text x="204" y="181" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="204" y="197" font-size="11" fill="#24292F" text-anchor="middle">32b · 南北 + 东西（无南邻）</text>
+  <text x="119" y="267" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Shim DMA</text>
+  <text x="119" y="283" font-size="11" fill="#24292F" text-anchor="middle">2+2 通道 · 16 BD</text>
+  <text x="294" y="267" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Locks</text>
+  <text x="294" y="283" font-size="11" fill="#24292F" text-anchor="middle">16 把</text>
+  <text x="119" y="377" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">AXI-MM 主口</text>
+  <text x="119" y="393" font-size="11" fill="#24292F" text-anchor="middle">读口、写口各 128b</text>
+  <text x="294" y="377" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">配置入口</text>
+  <text x="294" y="393" font-size="11" fill="#24292F" text-anchor="middle">MM-AXI · 控制包</text>
+  <text x="132" y="440" font-size="11" fill="#57606A">每通道队列深 4，</text>
+  <text x="132" y="456" font-size="11" fill="#57606A">支持 task-complete-token</text>
+  <text x="119" y="616.94" font-size="13" fill="#1F2328" text-anchor="middle">DDR（外部）</text>
+  <text x="294" y="616.56" font-size="12" fill="#1F2328" text-anchor="middle">管理 μC（外部）</text>
+  <text x="602" y="116" font-size="10" fill="#0E8088">北</text>
+  <text x="438" y="146" font-size="10" fill="#57606A">无东西 stream</text>
+  <text x="522" y="228" font-size="10" fill="#0E8088">6+6 × 32b</text>
+  <text x="428" y="450" font-size="10" fill="#24292F">← 邻 MT 的 DMA ch0–3 可直接读写本 MT 存储与锁；</text>
+  <text x="428" y="466" font-size="10" fill="#24292F">   本 MT 的 DMA ch0–3 也能访问东/西邻 MT →</text>
+  <text x="428" y="486" font-size="10" fill="#24292F">锁号 0–63 西 / 64–127 本地 / 128–191 东</text>
+  <text x="605" y="181" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="605" y="197" font-size="11" fill="#24292F" text-anchor="middle">仅南北 · 17 master / 18 slave</text>
+  <text x="525" y="267" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT DMA</text>
+  <text x="525" y="283" font-size="11" fill="#24292F" text-anchor="middle">6+6 通道 · 48 BD</text>
+  <text x="690" y="267" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Locks</text>
+  <text x="690" y="283" font-size="11" fill="#24292F" text-anchor="middle">64 把</text>
+  <text x="605" y="382" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Memory 512 KB</text>
+  <text x="605" y="398" font-size="11" fill="#24292F" text-anchor="middle">16 bank × 32 KB · 128b 宽</text>
+  <text x="1022" y="116" font-size="10" fill="#0E8088">北</text>
+  <text x="866" y="228" font-size="10" fill="#0E8088">1+1</text>
+  <text x="1016" y="228" font-size="10" fill="#0E8088">2+2 × 32b</text>
+  <line x1="986" y1="431" x2="994" y2="419" stroke="#24292F" stroke-width="1"/>
+  <text x="974" y="452" font-size="10" fill="#24292F">3×256</text>
+  <text x="826" y="280" font-size="10" fill="#2E7D32">casc 入</text>
+  <text x="826" y="312" font-size="10" fill="#2E7D32">512</text>
+  <text x="826" y="370" font-size="10" fill="#24292F">邻存储</text>
+  <text x="826" y="402" font-size="10" fill="#24292F">3×256</text>
+  <text x="912" y="500" font-size="10" fill="#2E7D32" text-anchor="end">casc 出 512</text>
+  <text x="1011" y="181" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="1011" y="197" font-size="11" fill="#24292F" text-anchor="middle">四向 · 23 master / 25 slave</text>
+  <text x="923" y="352" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Core</text>
+  <text x="923" y="368" font-size="11" fill="#24292F" text-anchor="middle">VLIW</text>
+  <text x="923" y="385" font-size="11" fill="#24292F" text-anchor="middle">PM 16 KB</text>
+  <text x="1070" y="259.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Locks · 16 把</text>
+  <text x="1070" y="322" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">DMA</text>
+  <text x="1070" y="338" font-size="11" fill="#24292F" text-anchor="middle">2+2 · 16 BD</text>
+  <text x="1070" y="422" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Data Mem</text>
+  <text x="1070" y="438" font-size="11" fill="#24292F" text-anchor="middle">64 KB · 8 bank</text>
+  <text x="936" y="500" font-size="10" fill="#57606A">cascade 入口北/西二选一、</text>
+  <text x="936" y="516" font-size="10" fill="#57606A">出口南/东二选一；</text>
+  <text x="936" y="532" font-size="10" fill="#57606A">图中只画西入、南出</text>
+  <text x="40" y="678" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="702" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="727" font-size="12" fill="#24292F">Shim tile</text>
+  <text x="74" y="751" font-size="12" fill="#24292F">Memory tile</text>
+  <text x="74" y="775" font-size="12" fill="#24292F">Compute tile</text>
+  <text x="74" y="799" font-size="12" fill="#24292F">DMA / Stream</text>
+  <text x="230" y="727" font-size="12" fill="#24292F">锁</text>
+  <text x="230" y="751" font-size="12" fill="#24292F">存储 SRAM</text>
+  <text x="230" y="775" font-size="12" fill="#24292F">Core</text>
+  <text x="230" y="799" font-size="12" fill="#24292F">接口 / 胶合逻辑</text>
+  <text x="386" y="727" font-size="12" fill="#24292F">外部模块</text>
+  <text x="500" y="702" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="550" y="726" font-size="12" fill="#24292F">stream 32b</text>
+  <text x="550" y="750" font-size="12" fill="#24292F">数据 ≤32b / 未注位宽</text>
+  <text x="550" y="774" font-size="12" fill="#24292F">数据 128b</text>
+  <text x="550" y="798" font-size="12" fill="#24292F">数据 256b</text>
+  <text x="765" y="726" font-size="12" fill="#24292F">cascade 512b</text>
+  <text x="765" y="750" font-size="12" fill="#24292F">锁 acq/rel</text>
+  <text x="765" y="774" font-size="12" fill="#24292F">配置</text>
+  <text x="930" y="702" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <text x="970" y="727" font-size="12" fill="#24292F">边界端口</text>
+  <text x="970" y="751" font-size="12" fill="#24292F">斜杠 + 数字 = 位宽</text>
+  <text x="40" y="832" font-size="11" fill="#57606A">tile 边上的成对青线 = 该方向的 stream 端口（进、出各一束）；MT 只有南北两向。“3×256” = 两个 256b load 口 + 一个 256b store 口。</text>
+  <text x="40" y="850" font-size="11" fill="#57606A">相邻存储：CT core 还能访问北、南邻 CT 的存储（这里只画西侧一束），本 CT 存储也被北、南、东邻 core 访问，细节见 ct-intf.md。</text>
+</g>
+</svg>

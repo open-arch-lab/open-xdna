@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="830" viewBox="0 0 1200 830">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="380" y="84" width="460" height="440" rx="10" fill="#FBF7F1" stroke="#8C6D46" stroke-width="1"/>
+  <text x="394" y="106" font-size="14" font-weight="700" fill="#24292F">本地锁模块（在 ct_mem 内）</text>
+  <rect x="24" y="650" width="1152" height="166" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M250,165 L420,165" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M250,235 L420,235" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M250,305 L420,305" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M250,375 L420,375" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M460,560 L460,538" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M560,560 L560,538" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M660,560 L660,538" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M760,560 L760,538" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M460,538 L760,538" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <path d="M470,538 L470,470" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)" marker-end="url(#as)"/>
+  <path d="M500,300 L540,300" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M680,300 L710,300" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M880,150 L500,150" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M880,300 L820,300" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-start="url(#af)" marker-end="url(#af)"/>
+  <path d="M880,352 L820,352" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-start="url(#af)" marker-end="url(#af)"/>
+  <path d="M560,716 L600,716" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M560,740 L600,740" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M730,716 L770,716" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <rect x="40" y="140" width="210" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="210" width="210" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="40" y="280" width="210" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="40" y="350" width="210" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="420" y="560" width="80" height="40" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="520" y="560" width="80" height="40" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="620" y="560" width="80" height="40" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="720" y="560" width="80" height="40" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="420" y="130" width="80" height="340" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="540" y="250" width="140" height="100" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="710" y="240" width="110" height="120" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <line x1="710" y1="256" x2="820" y2="256" stroke="#8C6D46" stroke-width="0.75"/>
+  <line x1="710" y1="344" x2="820" y2="344" stroke="#8C6D46" stroke-width="0.75"/>
+  <rect x="880" y="120" width="290" height="60" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="880" y="274" width="290" height="50" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="880" y="334" width="290" height="50" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="880" y="430" width="290" height="24" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="0.75"/>
+  <rect x="880" y="454" width="290" height="24" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="0.75"/>
+  <rect x="880" y="478" width="290" height="24" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="0.75"/>
+  <rect x="880" y="502" width="290" height="24" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="0.75"/>
+  <rect x="40" y="708" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="732" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="210" y="708" width="26" height="16" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="210" y="732" width="26" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="380" y="708" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 本地锁模块：谁来访问、怎样判定</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：一个 CT 的 16 把锁被哪些请求方访问（4 个 core、4 个 DMA 通道、MM-AXI），请求怎样仲裁、acquire / release 怎样判定，core 的锁号怎样对应到方向。</text>
+  <text x="145" y="162" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">本核 core</text>
+  <text x="145" y="178" font-size="11" fill="#24292F" text-anchor="middle">lk 本地 · 锁号 48–63</text>
+  <text x="145" y="232" font-size="13" fill="#1F2328" text-anchor="middle">东邻 core（外部）</text>
+  <text x="145" y="249" font-size="11" fill="#24292F" text-anchor="middle">lk_mem_e · 其锁号 16–31</text>
+  <text x="145" y="302" font-size="13" fill="#1F2328" text-anchor="middle">北邻 core（外部）</text>
+  <text x="145" y="319" font-size="11" fill="#24292F" text-anchor="middle">lk_mem_n · 其锁号 0–15</text>
+  <text x="145" y="372" font-size="13" fill="#1F2328" text-anchor="middle">南邻 core（外部）</text>
+  <text x="145" y="389" font-size="11" fill="#24292F" text-anchor="middle">lk_mem_s · 其锁号 32–47</text>
+  <text x="40" y="438" font-size="10" fill="#8C6D46">每个锁请求口：req · id 4b · op 2b · val 7b（→）；gnt（←）</text>
+  <text x="460" y="584.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">S2MM 0</text>
+  <text x="560" y="584.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">S2MM 1</text>
+  <text x="660" y="584.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MM2S 0</text>
+  <text x="760" y="584.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MM2S 1</text>
+  <text x="420" y="622" font-size="10" fill="#8C6D46">DMA 通道：BD 的 lock_acq_id / value、lock_rel_id / value（4-bit 锁号，只能用本地 16 把）</text>
+  <text x="460" y="297" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">RR</text>
+  <text x="460" y="313" font-size="11" fill="#24292F" text-anchor="middle">仲裁</text>
+  <text x="460" y="330" font-size="10" fill="#57606A" text-anchor="middle">每把锁</text>
+  <text x="460" y="344" font-size="10" fill="#57606A" text-anchor="middle">每拍 1 个</text>
+  <text x="460" y="358" font-size="10" fill="#57606A" text-anchor="middle">操作</text>
+  <text x="610" y="297" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">判定 / 更新</text>
+  <text x="610" y="313" font-size="10" fill="#24292F" text-anchor="middle">acq_eq · acq_ge · rel</text>
+  <text x="765" y="232" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">L[0..15]</text>
+  <text x="765" y="304" font-size="11" fill="#24292F" text-anchor="middle">16 × 6b</text>
+  <text x="765" y="320" font-size="10" fill="#57606A" text-anchor="middle">无符号计数</text>
+  <text x="540" y="392" font-size="10" fill="#24292F">acq id, v（v ≥ 0）：等到 L == v，不改值</text>
+  <text x="540" y="410" font-size="10" fill="#24292F">acq id, v（v &lt; 0）：等到 L ≥ −v，原子 L −= −v</text>
+  <text x="540" y="428" font-size="10" fill="#24292F">rel id, d：L = (L + d) mod 64，越界置 overflow / underflow</text>
+  <text x="540" y="446" font-size="10" fill="#24292F">条件不满足 → gnt = 0，请求方保持 req 每拍重试</text>
+  <text x="1025" y="147" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">锁请求窗口（读：bit0 = 是否成功）</text>
+  <text x="1025" y="163" font-size="10" fill="#24292F" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">0x40000 + id·0x400 + rel·0x200 + (val&amp;0x7F)&lt;&lt;2</text>
+  <text x="1025" y="296" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">锁值寄存器（可直接写初值）</text>
+  <text x="1025" y="312" font-size="10" fill="#24292F" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">LOCKn_VALUE = 0x1F000 + 0x10·n</text>
+  <text x="1025" y="356" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">溢出 / 下溢状态（写 1 清）</text>
+  <text x="1025" y="372" font-size="10" fill="#24292F" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">OVERFLOW 0x1F120 · UNDERFLOW 0x1F128</text>
+  <text x="886" y="206" font-size="10" fill="#7F7F7F">MM-AXI / 控制包经 cfg_* 访问</text>
+  <text x="886" y="222" font-size="10" fill="#7F7F7F">（窗口：非阻塞，失败不重试）</text>
+  <text x="880" y="420" font-size="12" font-weight="700" fill="#24292F">core 指令锁号 → 锁模块</text>
+  <text x="892" y="446" font-size="11" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0–15</text>
+  <text x="970" y="446" font-size="11" fill="#24292F">南邻 (c, r−1)</text>
+  <text x="892" y="470" font-size="11" fill="#24292F" font-family="DejaVu Sans Mono, monospace">16–31</text>
+  <text x="970" y="470" font-size="11" fill="#24292F">西邻 (c−1, r)</text>
+  <text x="892" y="494" font-size="11" fill="#24292F" font-family="DejaVu Sans Mono, monospace">32–47</text>
+  <text x="970" y="494" font-size="11" fill="#24292F">北邻 (c, r+1)</text>
+  <text x="892" y="518" font-size="11" fill="#24292F" font-family="DejaVu Sans Mono, monospace">48–63</text>
+  <text x="970" y="518" font-size="11" fill="#24292F">本地 (c, r)</text>
+  <text x="40" y="672" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="696" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="721" font-size="12" fill="#24292F">本核 core</text>
+  <text x="74" y="745" font-size="12" fill="#24292F">DMA 通道</text>
+  <text x="244" y="721" font-size="12" fill="#24292F">锁状态</text>
+  <text x="244" y="745" font-size="12" fill="#24292F">仲裁 / 判定 / 寄存器</text>
+  <text x="414" y="721" font-size="12" fill="#24292F">外部请求方</text>
+  <text x="560" y="696" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="610" y="720" font-size="12" fill="#24292F">锁请求 req / gnt</text>
+  <text x="610" y="744" font-size="12" fill="#24292F">MM-AXI 配置访问</text>
+  <text x="780" y="720" font-size="12" fill="#24292F">模块内数据</text>
+  <text x="40" y="784" font-size="11" fill="#57606A">4 个 core 口里只有“本核”在本 tile 内；东、北、南邻 core 经 lk_mem_e / n / s 跨 tile 进来，它们各自按自己的方向给这组锁编号。</text>
+  <text x="40" y="802" font-size="11" fill="#57606A">同一把锁同拍多个请求时轮转仲裁；不同锁同拍能否并行在 AIE2 上待确认（对功能无影响）。v = −64 等越界值为未定义行为。</text>
+</g>
+</svg>

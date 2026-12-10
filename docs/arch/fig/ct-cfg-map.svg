@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="910" viewBox="0 0 1200 910">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="700" width="1152" height="196" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M440,158 L700,158 L700,396 L760,396" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M444,188 L454,188 L454,592 L444,592" fill="none" stroke="#7F7F7F" stroke-width="1.25"/>
+  <path d="M760,456 L620,456 L620,390 L454,390" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M470,611.0 L440,611.0" fill="none" stroke="#B85450" stroke-width="1"/>
+  <path d="M740,636 L1170,636 L1170,212 L1010,212" fill="none" stroke="#B85450" stroke-width="1"/>
+  <path d="M500,766 L540,766" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M500,790 L540,790" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <rect x="190" y="130" width="250" height="56" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="193" y="133" width="244" height="50" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="190" y="186" width="250" height="28" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="190" y="214" width="250" height="28" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+  <rect x="190" y="242" width="250" height="28" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="190" y="270" width="250" height="28" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+  <rect x="190" y="298" width="250" height="28" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+  <rect x="190" y="326" width="250" height="28" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+  <rect x="190" y="354" width="250" height="28" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="190" y="382" width="250" height="44" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="193" y="385" width="244" height="38" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="190" y="426" width="250" height="28" fill="#E1D5E7" stroke="#9673A6" stroke-width="1"/>
+  <rect x="190" y="454" width="250" height="28" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="190" y="482" width="250" height="28" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+  <rect x="190" y="510" width="250" height="28" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="190" y="538" width="250" height="28" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+  <rect x="190" y="566" width="250" height="28" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+  <rect x="190" y="594" width="250" height="34" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="190" y="628" width="250" height="34" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <rect x="760" y="130" width="250" height="70" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="760" y="200" width="250" height="56" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="763" y="203" width="244" height="50" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="760" y="256" width="250" height="56" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="763" y="259" width="244" height="50" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="760" y="312" width="250" height="56" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="763" y="315" width="244" height="50" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="760" y="368" width="250" height="56" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="763" y="371" width="244" height="50" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="760" y="424" width="250" height="64" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="470" y="588" width="270" height="64" rx="6" fill="#FFFFFF" stroke="#B85450" stroke-width="1.25"/>
+  <rect x="40" y="758" width="26" height="16" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="42.5" y="760.5" width="21" height="11" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="40" y="782" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="806" width="26" height="16" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="240" y="758" width="26" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="240" y="782" width="26" height="16" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+  <rect x="240" y="806" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 的两套地址：tile 地址图 vs core 地址视图</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：MM-AXI / 控制包看到的 1 MB tile 空间里各块在哪；core 自己的 load/store 地址又是怎样排的；同一个数字在两边为什么不是同一个东西。</text>
+  <text x="190" y="96" font-size="13" font-weight="700" fill="#24292F">tile 地址（20-bit 偏移，不按比例）</text>
+  <text x="190" y="114" font-size="10" fill="#57606A">MM-AXI 地址 = 列[31:25] · 行[24:20] · 偏移[19:0]；控制包同样只给偏移</text>
+  <text x="760" y="96" font-size="13" font-weight="700" fill="#24292F">core 地址（load / store 看到的）</text>
+  <text x="760" y="114" font-size="10" fill="#57606A">addr[19:16] 选方向：4 = S、5 = W、6 = N、7 = 本地</text>
+  <text x="315" y="155" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">数据存储 64 KB</text>
+  <text x="315" y="171" font-size="11" fill="#24292F" text-anchor="middle">8 bank</text>
+  <text x="182" y="162" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x00000–0x0FFFF</text>
+  <text x="315" y="204" font-size="11" fill="#1F2328" text-anchor="middle">memory module 性能计数</text>
+  <text x="182" y="204" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x11000</text>
+  <text x="315" y="232" font-size="11" fill="#1F2328" text-anchor="middle">ECC / 注错 / 失败地址</text>
+  <text x="182" y="232" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x12000</text>
+  <text x="315" y="260" font-size="11" fill="#1F2328" text-anchor="middle">memory module 定时器 / 事件 / trace</text>
+  <text x="182" y="260" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x14000</text>
+  <text x="315" y="288" font-size="11" fill="#1F2328" text-anchor="middle">spare · MEMORY_CONTROL</text>
+  <text x="182" y="288" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x16000</text>
+  <text x="315" y="316" font-size="11" fill="#1F2328" text-anchor="middle">DMA BD × 16</text>
+  <text x="182" y="316" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x1D000–0x1D1FF</text>
+  <text x="315" y="344" font-size="11" fill="#1F2328" text-anchor="middle">DMA 通道控制 / 状态</text>
+  <text x="182" y="344" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x1DE00 / 0x1DF00</text>
+  <text x="315" y="372" font-size="11" fill="#1F2328" text-anchor="middle">锁值 · 锁事件选择 · 溢出 / 下溢</text>
+  <text x="182" y="372" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x1F000–0x1F12F</text>
+  <text x="315" y="409" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">程序存储 16 KB</text>
+  <text x="182" y="408" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x20000–0x23FFF</text>
+  <text x="315" y="444" font-size="11" fill="#1F2328" text-anchor="middle">core 寄存器（调试读写）</text>
+  <text x="182" y="444" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x30000–0x31FFF</text>
+  <text x="315" y="472" font-size="11" fill="#1F2328" text-anchor="middle">core 性能计数</text>
+  <text x="182" y="472" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x31500</text>
+  <text x="315" y="500" font-size="11" fill="#1F2328" text-anchor="middle">CORE_CONTROL / STATUS 等</text>
+  <text x="182" y="500" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x32000–0x32038</text>
+  <text x="315" y="528" font-size="11" fill="#1F2328" text-anchor="middle">core 定时器 / 事件 / trace</text>
+  <text x="182" y="528" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x34000</text>
+  <text x="315" y="556" font-size="11" fill="#1F2328" text-anchor="middle">TILE_CONTROL · ACCUMULATOR_CTRL</text>
+  <text x="182" y="556" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x36030–0x36070</text>
+  <text x="315" y="584" font-size="11" fill="#1F2328" text-anchor="middle">stream switch 配置</text>
+  <text x="182" y="584" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x3F000–0x3FF00</text>
+  <text x="315" y="615" font-size="11" fill="#1F2328" text-anchor="middle">锁请求窗口（§4）</text>
+  <text x="182" y="615" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x40000–0x43FFF</text>
+  <text x="315" y="649" font-size="11" fill="#8C959F" text-anchor="middle">其余：表中未列</text>
+  <text x="182" y="649" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x44000–0xFFFFF</text>
+  <text x="885" y="161" font-size="12" fill="#1F2328" text-anchor="middle">AM020 p61 写的 AGU 范围</text>
+  <text x="885" y="178" font-size="10" fill="#57606A" text-anchor="middle">是否为右下 4 段的别名：待实测（P-01）</text>
+  <text x="1018" y="169" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x00000–0x3FFFF</text>
+  <text x="885" y="225" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">南邻 (c, r−1) 数据存储</text>
+  <text x="885" y="241" font-size="11" fill="#24292F" text-anchor="middle">锁号 0–15</text>
+  <text x="1018" y="232" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x40000–0x4FFFF</text>
+  <text x="885" y="281" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">西邻 (c−1, r) 数据存储</text>
+  <text x="885" y="297" font-size="11" fill="#24292F" text-anchor="middle">锁号 16–31</text>
+  <text x="1018" y="288" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x50000–0x5FFFF</text>
+  <text x="885" y="337" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">北邻 (c, r+1) 数据存储</text>
+  <text x="885" y="353" font-size="11" fill="#24292F" text-anchor="middle">锁号 32–47</text>
+  <text x="1018" y="344" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x60000–0x6FFFF</text>
+  <text x="885" y="393" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">本地 (c, r) 数据存储</text>
+  <text x="885" y="409" font-size="11" fill="#24292F" text-anchor="middle">锁号 48–63</text>
+  <text x="1018" y="400" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x70000–0x7FFFF</text>
+  <text x="885" y="453" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">tm 窗口：lda.tm / st.tm</text>
+  <text x="885" y="469" font-size="10" fill="#24292F" text-anchor="middle">对应本 tile 寄存器空间</text>
+  <text x="1018" y="460" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x80000 起</text>
+  <text x="760" y="506" font-size="10" fill="#57606A">tm 窗口要先置 CORE_PROCESSOR_BUS.enable（0x32038）</text>
+  <text x="760" y="522" font-size="10" fill="#57606A">越界方向 / 阵列边缘没有的邻居：Open-XDNA 在 core 侧报错（待定）</text>
+  <text x="470" y="150" font-size="11" font-weight="700" fill="#24292F">同一块 64 KB：tile 0x00000 = core 0x70000</text>
+  <text x="470" y="174" font-size="10" fill="#57606A">MM-AXI 访问它时是 bank 仲裁的一个请求方</text>
+  <text x="464" y="382" font-size="11" font-weight="700" fill="#24292F">寄存器区</text>
+  <text x="464" y="408" font-size="10" fill="#57606A" font-family="DejaVu Sans Mono, monospace">0x11000–0x3FFFF</text>
+  <text x="464" y="424" font-size="10" fill="#57606A">夹在中间的程序存储能否</text>
+  <text x="464" y="438" font-size="10" fill="#57606A">经 tm 访问：未核实</text>
+  <text x="630" y="448" font-size="10" fill="#7F7F7F">core 读写本 tile 寄存器</text>
+  <text x="482" y="608" font-size="11" font-weight="700" fill="#B85450">同一个 0x40000，两边不同：</text>
+  <text x="482" y="626" font-size="10" fill="#24292F">tile 视角 = 本 tile 的锁请求窗口</text>
+  <text x="482" y="642" font-size="10" fill="#24292F">core 视角 = 南邻 tile 的数据存储</text>
+  <text x="40" y="722" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="746" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="771" font-size="12" fill="#24292F">存储（数据 / 程序）</text>
+  <text x="74" y="795" font-size="12" fill="#24292F">DMA / stream switch</text>
+  <text x="74" y="819" font-size="12" fill="#24292F">锁 / 事件 / 计数</text>
+  <text x="274" y="771" font-size="12" fill="#24292F">控制寄存器</text>
+  <text x="274" y="795" font-size="12" fill="#24292F">core 寄存器</text>
+  <text x="274" y="819" font-size="12" fill="#24292F">待实测的范围</text>
+  <text x="500" y="746" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="550" y="770" font-size="12" fill="#24292F">同一块物理存储</text>
+  <text x="550" y="794" font-size="12" fill="#24292F">core 经 tm 窗口访问寄存器</text>
+  <text x="40" y="864" font-size="11" fill="#57606A">左边是外部（CP / 主机 / 控制包）看到的地址，右边是 core 指令里的地址；两边只有“本地数据存储”和“寄存器区”是同一批硬件。</text>
+  <text x="40" y="882" font-size="11" fill="#57606A">红框（红色细线为引线）标出最容易混的一点：同一个数字 0x40000 在两种地址里指向完全不同的东西。</text>
+</g>
+</svg>

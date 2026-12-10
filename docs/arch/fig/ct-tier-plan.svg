@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="224" y="80" width="656" height="218" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="316" width="856" height="318" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="716" width="1152" height="110" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- lines -->
+<path d="M880,429 L908,429" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M880,191 L908,191" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1042,354 L1042,266" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M640,778 L684,778" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
+<!-- mods -->
+<rect x="24" y="650" width="856" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="240" y="116" width="196" height="70" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="241" y="164" width="194" height="21" fill="#FFFFFF"/>
+<line x1="240" y1="164" x2="436" y2="164" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="452" y="116" width="196" height="70" rx="4" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="453" y="164" width="194" height="21" fill="#FFFFFF"/>
+<line x1="452" y1="164" x2="648" y2="164" stroke="#B85450" stroke-width="0.75"/>
+<rect x="664" y="116" width="196" height="70" rx="4" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="665" y="164" width="194" height="21" fill="#FFFFFF"/>
+<line x1="664" y1="164" x2="860" y2="164" stroke="#B85450" stroke-width="0.75"/>
+<rect x="240" y="208" width="196" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="241" y="256" width="194" height="21" fill="#FFFFFF"/>
+<line x1="240" y1="256" x2="436" y2="256" stroke="#D6B656" stroke-width="0.75"/>
+<rect x="452" y="208" width="196" height="70" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="453" y="256" width="194" height="21" fill="#FFFFFF"/>
+<line x1="452" y1="256" x2="648" y2="256" stroke="#8C959F" stroke-width="0.75"/>
+<rect x="40" y="354" width="196" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="41" y="402" width="194" height="21" fill="#FFFFFF"/>
+<line x1="40" y1="402" x2="236" y2="402" stroke="#6C8EBF" stroke-width="0.75"/>
+<rect x="250" y="354" width="196" height="70" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="251" y="402" width="194" height="21" fill="#FFFFFF"/>
+<line x1="250" y1="402" x2="446" y2="402" stroke="#82B366" stroke-width="0.75"/>
+<rect x="460" y="354" width="196" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="461" y="402" width="194" height="21" fill="#FFFFFF"/>
+<line x1="460" y1="402" x2="656" y2="402" stroke="#6C8EBF" stroke-width="0.75"/>
+<rect x="670" y="354" width="196" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="671" y="402" width="194" height="21" fill="#FFFFFF"/>
+<line x1="670" y1="402" x2="866" y2="402" stroke="#D6B656" stroke-width="0.75"/>
+<rect x="40" y="446" width="196" height="70" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="41" y="494" width="194" height="21" fill="#FFFFFF"/>
+<line x1="40" y1="494" x2="236" y2="494" stroke="#8C6D46" stroke-width="0.75"/>
+<rect x="250" y="446" width="196" height="70" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="251" y="494" width="194" height="21" fill="#FFFFFF"/>
+<line x1="250" y1="494" x2="446" y2="494" stroke="#0E8088" stroke-width="0.75"/>
+<rect x="460" y="446" width="196" height="70" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="461" y="494" width="194" height="21" fill="#FFFFFF"/>
+<line x1="460" y1="494" x2="656" y2="494" stroke="#8C959F" stroke-width="0.75"/>
+<rect x="670" y="446" width="196" height="70" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="671" y="494" width="194" height="21" fill="#FFFFFF"/>
+<line x1="670" y1="494" x2="866" y2="494" stroke="#82B366" stroke-width="0.75"/>
+<rect x="40" y="538" width="196" height="70" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="41" y="586" width="194" height="21" fill="#FFFFFF"/>
+<line x1="40" y1="586" x2="236" y2="586" stroke="#0E8088" stroke-width="0.75"/>
+<rect x="250" y="538" width="196" height="70" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="251" y="586" width="194" height="21" fill="#FFFFFF"/>
+<line x1="250" y1="586" x2="446" y2="586" stroke="#8C959F" stroke-width="0.75"/>
+<rect x="460" y="538" width="196" height="70" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="461" y="586" width="194" height="21" fill="#FFFFFF"/>
+<line x1="460" y1="586" x2="656" y2="586" stroke="#8C6D46" stroke-width="0.75"/>
+<rect x="908" y="116" width="268" height="150" rx="6" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="908" y="354" width="268" height="150" rx="6" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="40" y="770" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="792" width="26" height="15" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="187.5" y="770" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="187.5" y="792" width="26" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="335" y="770" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="335" y="792" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="482.5" y="770" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="482.5" y="792" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="900" y="770" width="30" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="900" y="792" width="30" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
+<!-- texts -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 分层实现计划：tier1 → tier2</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：先做哪些功能、后做哪些，每块用什么 Oracle 验证，做完对应切片 B2 的哪个里程碑。</text>
+<text x="240" y="102" font-size="14" font-weight="700" fill="#24292F">tier2</text>
+<text x="285.1" y="102" font-size="11" fill="#57606A">参数化向量（VEC_W*、MAC_LANES*）</text>
+<text x="40" y="338" font-size="14" font-weight="700" fill="#24292F">tier1</text>
+<text x="85.1" y="338" font-size="11" fill="#57606A">标量 · 访存 · 同步 · 搬运（先做）</text>
+<text x="452" y="672" font-size="12" fill="#24292F" text-anchor="middle">前置：切片 B1 数据搬运底座（IT + MT + NoC + 极简 CP，CT 位置先用 stub 占位）</text>
+<text x="250" y="136" font-size="13" font-weight="700" fill="#1F2328">向量寄存器堆</text>
+<text x="250" y="153" font-size="11" fill="#24292F">w/x/y · cm/bm/am · q</text>
+<text x="250" y="179" font-size="10" fill="#57606A">✓ 金模型</text>
+<text x="462" y="136" font-size="13" font-weight="700" fill="#1F2328">mv 槽 1D 向量</text>
+<text x="462" y="153" font-size="11" fill="#24292F">ALU · shuffle · vups/vsrsm</text>
+<text x="462" y="179" font-size="10" fill="#57606A">✓ 金模型 vec_mv_ops / shuffle</text>
+<text x="674" y="136" font-size="13" font-weight="700" fill="#1F2328">vec 槽矩阵 MAC</text>
+<text x="674" y="153" font-size="11" fill="#24292F">int8/int16/cint16/bf16 子集</text>
+<text x="674" y="179" font-size="10" fill="#57606A">✓ 金模型 matrix_vec_ops + FFT</text>
+<text x="250" y="228" font-size="13" font-weight="700" fill="#1F2328">访存内嵌变换</text>
+<text x="250" y="245" font-size="11" fill="#24292F">UPS / SRS / PACK / CONV</text>
+<text x="250" y="271" font-size="10" fill="#57606A">✓ 金模型</text>
+<text x="462" y="228" font-size="13" font-weight="700" fill="#1F2328">稀疏 / 压缩加载</text>
+<text x="462" y="245" font-size="11" fill="#24292F">可选</text>
+<text x="462" y="271" font-size="10" fill="#57606A">✓ 按需再定</text>
+<text x="664" y="230" font-size="10" fill="#57606A">tier1 期间遇到 tier2 指令：</text>
+<text x="664" y="246" font-size="10" fill="#57606A">译码为“未实现”→ error_halt，</text>
+<text x="664" y="262" font-size="10" fill="#57606A">并在 commit trace 中报告</text>
+<text x="50" y="374" font-size="13" font-weight="700" fill="#1F2328">取指 · 对齐 · 拆槽</text>
+<text x="50" y="391" font-size="11" fill="#24292F">变长包，78 模板</text>
+<text x="50" y="417" font-size="10" fill="#57606A">✓ 全模板编码样本 + Peano 反汇编</text>
+<text x="260" y="374" font-size="13" font-weight="700" fill="#1F2328">标量 alu / lng</text>
+<text x="260" y="391" font-size="11" fill="#24292F">mul · 比较 · 移位 · 除法步进</text>
+<text x="260" y="417" font-size="10" fill="#57606A">✓ 金模型 alu_ops + 实测用例</text>
+<text x="470" y="374" font-size="13" font-weight="700" fill="#1F2328">分支 · ZOL</text>
+<text x="470" y="391" font-size="11" fill="#24292F">5 延迟槽 · ls/le/lc</text>
+<text x="470" y="417" font-size="10" fill="#57606A">✓ 控制流内核 + 金模型</text>
+<text x="680" y="374" font-size="13" font-weight="700" fill="#1F2328">3 × AGU · LD/ST</text>
+<text x="680" y="391" font-size="11" fill="#24292F">1D/2D/3D · 256b · 子字</text>
+<text x="680" y="417" font-size="10" fill="#57606A">✓ 金模型 agu_mem_ops</text>
+<text x="50" y="466" font-size="13" font-weight="700" fill="#1F2328">锁 acq/rel</text>
+<text x="50" y="483" font-size="11" fill="#24292F">本地 + 3 个邻居</text>
+<text x="50" y="509" font-size="10" fill="#57606A">✓ 金模型 sync_stream_ops</text>
+<text x="260" y="466" font-size="13" font-weight="700" fill="#1F2328">stream SS/MS</text>
+<text x="260" y="483" font-size="11" fill="#24292F">包头 · 控制包头</text>
+<text x="260" y="509" font-size="10" fill="#57606A">✓ 金模型 sync_stream_ops + 双 tile</text>
+<text x="470" y="466" font-size="13" font-weight="700" fill="#1F2328">cascade 搬运</text>
+<text x="470" y="483" font-size="11" fill="#24292F">512b 进出 x/bm</text>
+<text x="470" y="509" font-size="10" fill="#57606A">✓ 双 tile 测试</text>
+<text x="680" y="466" font-size="13" font-weight="700" fill="#1F2328">core 控制指令</text>
+<text x="680" y="483" font-size="11" fill="#24292F">lda.tm/st.tm · event · done</text>
+<text x="680" y="509" font-size="10" fill="#57606A">✓ 8845HS 实测用例</text>
+<text x="50" y="558" font-size="13" font-weight="700" fill="#1F2328">DMA</text>
+<text x="50" y="575" font-size="11" fill="#24292F">2 S2MM + 2 MM2S · BD×16</text>
+<text x="50" y="601" font-size="10" fill="#57606A">✓ mlir-aie 生成的 BD + 双 tile 测试</text>
+<text x="260" y="558" font-size="13" font-weight="700" fill="#1F2328">cfg · 控制包</text>
+<text x="260" y="575" font-size="11" fill="#24292F">1 MB 窗口子集</text>
+<text x="260" y="601" font-size="10" fill="#57606A">✓ mlir-aie 生成的配置 / 控制包</text>
+<text x="470" y="558" font-size="13" font-weight="700" fill="#1F2328">commit trace</text>
+<text x="470" y="575" font-size="11" fill="#24292F">ct_trace（仅仿真）</text>
+<text x="470" y="601" font-size="10" fill="#57606A">✓ 与金模型逐事件对拍（§4.5）</text>
+<text x="924" y="140" font-size="14" font-weight="700" fill="#1F2328">B2 完成判据</text>
+<text x="924" y="164" font-size="12" fill="#24292F">目标内核（定点 1D FFT）在 RTL 上的</text>
+<text x="924" y="182" font-size="12" fill="#24292F">输出与金模型、8845HS 实机</text>
+<text x="924" y="200" font-size="12" fill="#24292F">100% 比特一致</text>
+<text x="924" y="232" font-size="11" fill="#57606A">按 FFT 与目标 SDF 算子</text>
+<text x="924" y="250" font-size="11" fill="#57606A">裁剪 tier2 子集，避免一次做全</text>
+<text x="924" y="378" font-size="14" font-weight="700" fill="#1F2328">B2 第一步</text>
+<text x="924" y="402" font-size="12" fill="#24292F">Peano 编译的真实 ELF 在 RTL 上</text>
+<text x="924" y="420" font-size="12" fill="#24292F">逐指令协同仿真差分</text>
+<text x="924" y="438" font-size="12" fill="#24292F">（commit trace ↔ 金模型）</text>
+<text x="924" y="470" font-size="11" fill="#57606A">能跑控制流与数据搬运内核，</text>
+<text x="924" y="488" font-size="11" fill="#57606A">可接入 B1 底座做端到端测试</text>
+<text x="1050" y="314" font-size="10" fill="#57606A">随后</text>
+<text x="40" y="738" font-size="13" font-weight="700" fill="#1F2328">图例</text>
+<text x="40" y="760" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="640" y="760" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="900" y="760" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
+<text x="74" y="782" font-size="12" fill="#24292F">取指 / 控制</text>
+<text x="74" y="804" font-size="12" fill="#24292F">标量</text>
+<text x="221.5" y="782" font-size="12" fill="#24292F">AGU / 访存</text>
+<text x="221.5" y="804" font-size="12" fill="#24292F">向量 / MAC</text>
+<text x="369" y="782" font-size="12" fill="#24292F">寄存器堆</text>
+<text x="369" y="804" font-size="12" fill="#24292F">DMA / Stream</text>
+<text x="516.5" y="782" font-size="12" fill="#24292F">锁 / Trace</text>
+<text x="516.5" y="804" font-size="12" fill="#24292F">胶合 / 配置</text>
+<text x="694" y="782" font-size="12" fill="#24292F">完成后进入下一里程碑</text>
+<text x="942" y="782" font-size="12" fill="#24292F">虚线框 = 可选</text>
+<text x="942" y="804" font-size="12" fill="#24292F">前置条件（已有）</text>
+</g></svg>

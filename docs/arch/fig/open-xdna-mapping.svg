@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="950" viewBox="0 0 1200 950">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="520" width="1152" height="236" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="38" y="542" font-size="14" font-weight="700" fill="#24292F">Open-XDNA 顶层（rtl/top，规模参数化）</text>
+  <rect x="24" y="772" width="1152" height="164" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M360,137 L760,137" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M360,203 L760,203" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M360,269 L760,269" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M360,335 L760,335" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M360,401 L760,401" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M360,467 L760,467" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M178,638 L260,638" fill="none" stroke="#24292F" stroke-width="1.25" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M400,650 L440,650 L440,716 L500,716" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M540,650 L540,628" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M560,628 L560,650" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M540,700 L540,680" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M560,680 L560,700" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M650,650 L650,628" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M670,628 L670,650" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M650,700 L650,680" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M670,680 L670,700" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M800,650 L800,628" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M820,628 L820,650" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M800,700 L800,680" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M820,680 L820,700" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M884,560 H890 V628 H884" fill="none" stroke="#8C959F" stroke-width="1"/>
+  <path d="M860,726 L1010,726" fill="none" stroke="#24292F" stroke-width="2" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M560,838 L600,838" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M560,862 L600,862" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+  <path d="M560,886 L600,886" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M560,910 L600,910" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <rect x="40" y="112" width="320" height="50" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="760" y="112" width="400" height="50" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="518" y="126" width="84" height="22" rx="11" fill="#D5E8D4" stroke="#82B366" stroke-width="1"/>
+  <rect x="40" y="178" width="320" height="50" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="760" y="178" width="400" height="50" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="518" y="192" width="84" height="22" rx="11" fill="#D5E8D4" stroke="#82B366" stroke-width="1"/>
+  <rect x="40" y="244" width="320" height="50" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="760" y="244" width="400" height="50" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="529" y="258" width="62" height="22" rx="11" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+  <rect x="40" y="310" width="320" height="50" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="760" y="310" width="400" height="50" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="491.435" y="324" width="137.13" height="22" rx="11" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+  <rect x="40" y="376" width="320" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="760" y="376" width="400" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="518" y="390" width="84" height="22" rx="11" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+  <rect x="40" y="442" width="320" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="760" y="442" width="400" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="518" y="456" width="84" height="22" rx="11" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+  <rect x="48" y="610" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="260" y="606" width="140" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="500" y="560" width="100" height="30" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="500" y="598" width="100" height="30" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="500" y="650" width="100" height="30" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="500" y="700" width="100" height="30" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="610" y="560" width="100" height="30" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="610" y="598" width="100" height="30" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="610" y="650" width="100" height="30" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="610" y="700" width="100" height="30" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="760" y="560" width="100" height="30" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="760" y="598" width="100" height="30" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="760" y="650" width="100" height="30" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="760" y="700" width="100" height="30" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="1010" y="700" width="140" height="52" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="40" y="830" width="26" height="16" rx="3" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="854" width="26" height="16" rx="3" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="40" y="878" width="26" height="16" rx="3" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="902" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="210" y="830" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="210" y="854" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="880" y="830" width="30" height="16" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+  <rect x="880" y="854" width="30" height="16" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+  <rect x="880" y="878" width="30" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="880" y="902" width="30" height="16" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">AIE2 部件到 Open-XDNA 模块的映射</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：XDNA 的每个部件由 Open-XDNA 的哪个模块实现、复刻到什么程度，以及 Open-XDNA 顶层对外只剩哪两个接口。</text>
+  <text x="40" y="98" font-size="14" font-weight="700" fill="#24292F">AIE2 / XDNA1 部件</text>
+  <text x="760" y="98" font-size="14" font-weight="700" fill="#24292F">Open-XDNA 模块（rtl/、fw/）</text>
+  <text x="200" y="134" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Shim tile</text>
+  <text x="200" y="150" font-size="11" fill="#24292F" text-anchor="middle">DMA · MM-AXI 入口 · 锁 16</text>
+  <text x="960" y="134" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/it/</text>
+  <text x="960" y="150" font-size="11" fill="#24292F" text-anchor="middle">Shim DMA 对外改成标准 AXI4-MM 主口</text>
+  <text x="560" y="141" font-size="11" fill="#24292F" text-anchor="middle">契约完整复刻</text>
+  <text x="200" y="200" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Memory tile</text>
+  <text x="200" y="216" font-size="11" fill="#24292F" text-anchor="middle">512 KB · DMA 6+6 · 锁 64</text>
+  <text x="960" y="200" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/mt/</text>
+  <text x="960" y="216" font-size="11" fill="#24292F" text-anchor="middle">BRAM/URAM 多 bank · 4D BD + 补零</text>
+  <text x="560" y="207" font-size="11" fill="#24292F" text-anchor="middle">契约完整复刻</text>
+  <text x="200" y="266" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Compute tile</text>
+  <text x="200" y="282" font-size="11" fill="#24292F" text-anchor="middle">VLIW core · 64 KB · DMA 2+2</text>
+  <text x="960" y="266" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/ct/</text>
+  <text x="960" y="282" font-size="11" fill="#24292F" text-anchor="middle">tier1：标量/AGU/访存/锁/流/ZOL；tier2：向量/MAC</text>
+  <text x="560" y="273" font-size="11" fill="#24292F" text-anchor="middle">两档渐进</text>
+  <text x="200" y="332" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">stream switch · cascade</text>
+  <text x="200" y="348" font-size="11" fill="#24292F" text-anchor="middle">相邻存储连线</text>
+  <text x="960" y="332" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/noc/</text>
+  <text x="960" y="348" font-size="11" fill="#24292F" text-anchor="middle">每 tile 同一个参数化 stream switch</text>
+  <text x="560" y="339" font-size="11" fill="#24292F" text-anchor="middle">基准按 AIE2，留扩展槽</text>
+  <text x="200" y="398" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">管理 μC + 固件 + mailbox</text>
+  <text x="200" y="414" font-size="11" fill="#24292F" text-anchor="middle">Xtensa · npu_7.sbin</text>
+  <text x="960" y="398" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/cp/ + fw/</text>
+  <text x="960" y="414" font-size="11" fill="#24292F" text-anchor="middle">极简 RISC-V 或硬件 FSM</text>
+  <text x="560" y="405" font-size="11" fill="#24292F" text-anchor="middle">替换（开源）</text>
+  <text x="200" y="464" font-size="13" fill="#1F2328" text-anchor="middle">驱动 + XRT</text>
+  <text x="200" y="480" font-size="10" fill="#57606A" text-anchor="middle">amdxdna · xrt::bo</text>
+  <text x="960" y="464" font-size="13" fill="#1F2328" text-anchor="middle">fw/ 薄 runtime</text>
+  <text x="960" y="480" font-size="10" fill="#57606A" text-anchor="middle">只对齐 xrt::bo 与 insts.bin 语义</text>
+  <text x="560" y="471" font-size="11" fill="#24292F" text-anchor="middle">替换（精简）</text>
+  <text x="113" y="635" font-size="12" fill="#1F2328" text-anchor="middle">主机（外部）</text>
+  <text x="113" y="651" font-size="10" fill="#57606A" text-anchor="middle">CPU 或 FPGA PS</text>
+  <line x1="215" y1="644" x2="223" y2="632" stroke="#24292F" stroke-width="1"/>
+  <text x="186" y="628" font-size="10" fill="#24292F">AXI4-Lite 控制</text>
+  <text x="330" y="635" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CP</text>
+  <text x="330" y="651" font-size="10" fill="#24292F" text-anchor="middle">rtl/cp · 执行 insts.bin</text>
+  <text x="446" y="676" font-size="10" fill="#7F7F7F">配置写入</text>
+  <text x="550" y="579.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+  <text x="550" y="617.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+  <text x="550" y="669.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MT</text>
+  <text x="550" y="719.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">IT</text>
+  <text x="550" y="748" font-size="10" fill="#57606A" text-anchor="middle">col 0</text>
+  <text x="660" y="579.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+  <text x="660" y="617.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+  <text x="660" y="669.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MT</text>
+  <text x="660" y="719.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">IT</text>
+  <text x="660" y="748" font-size="10" fill="#57606A" text-anchor="middle">col 1</text>
+  <text x="810" y="579.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+  <text x="810" y="617.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+  <text x="810" y="669.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">MT</text>
+  <text x="810" y="719.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">IT</text>
+  <text x="810" y="748" font-size="10" fill="#57606A" text-anchor="middle">col NUM_COLS−1</text>
+  <text x="735" y="640" font-size="16" font-weight="700" fill="#57606A" text-anchor="middle">…</text>
+  <text x="898" y="590" font-size="11" fill="#24292F">NUM_CT_ROWS 行 CT</text>
+  <text x="898" y="606" font-size="11" fill="#57606A">（1–4，目标 4）</text>
+  <text x="898" y="669" font-size="11" fill="#24292F">1 行 MT</text>
+  <line x1="931" y1="732" x2="939" y2="720" stroke="#24292F" stroke-width="1"/>
+  <text x="898" y="744" font-size="10" fill="#24292F">AXI4-MM 主口</text>
+  <text x="1080" y="730.56" font-size="12" fill="#1F2328" text-anchor="middle">DDR（外部）</text>
+  <text x="48" y="700" font-size="11" fill="#24292F">FPGA 起步：1 列（1 IT + 1 MT + 1–4 CT）</text>
+  <text x="48" y="718" font-size="11" fill="#24292F">目标配置：4 列 × 4 CT，对齐 npu1</text>
+  <text x="48" y="736" font-size="11" fill="#57606A">单时钟、单复位；无 ECC、无 PL 接口</text>
+  <text x="40" y="794" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="818" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="843" font-size="12" fill="#24292F">Shim / IT</text>
+  <text x="74" y="867" font-size="12" fill="#24292F">Memory tile</text>
+  <text x="74" y="891" font-size="12" fill="#24292F">Compute tile</text>
+  <text x="74" y="915" font-size="12" fill="#24292F">Stream / NoC</text>
+  <text x="244" y="843" font-size="12" fill="#24292F">控制处理器</text>
+  <text x="244" y="867" font-size="12" fill="#24292F">外部 / 主机软件</text>
+  <text x="560" y="818" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="610" y="842" font-size="12" fill="#24292F">对应关系 / AXI4-Lite</text>
+  <text x="610" y="866" font-size="12" fill="#24292F">AXI4-MM</text>
+  <text x="610" y="890" font-size="12" fill="#24292F">配置写入</text>
+  <text x="610" y="914" font-size="12" fill="#24292F">stream（示意）</text>
+  <text x="880" y="818" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <text x="920" y="843" font-size="12" fill="#24292F">完整复刻：软件可见行为同 AIE2</text>
+  <text x="920" y="867" font-size="12" fill="#24292F">分 tier1 / tier2 实现</text>
+  <text x="920" y="891" font-size="12" fill="#24292F">默认同 AIE2，可做扩展</text>
+  <text x="920" y="915" font-size="12" fill="#24292F">换成开源实现</text>
+</g>
+</svg>

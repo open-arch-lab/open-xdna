@@ -20,7 +20,9 @@
 
 ## 1. 阵列规模与 tile 排布
 
-<!-- FIG: xdna1-array-layout.png | 8845HS NPU 阵列平面图：横轴列 0–4（第 5 列灰显并标“物理存在、npu1 不用”），纵轴行 0–5；行 0 Shim(IT)、行 1 Memory tile(MT)、行 2–5 Compute tile(CT)；每格写 tile 类型与关键容量（CT 64 KB/16 KB、MT 512 KB）；右侧标 L3/L2/L1 三级存储；顶部画管理 μC（Xtensa）与主机接口。 -->
+![XDNA1（8845HS）NPU 阵列排布：4 列 × 6 行，行 0 Shim、行 1 MT、行 2–5 CT](fig/xdna1-array-layout.png)
+
+从下往上读：最下一行 Shim 经 AXI-MM 接 DDR，上一行是 MT（L2），再往上 4 行是 CT（L1）；每格标出 tile 坐标和存储容量。灰显的是物理存在但 npu1 不用的第 5 列，只示意数量，不代表它在芯片上的真实位置。
 
 **AIE2 事实**：
 
@@ -45,7 +47,9 @@
 
 ## 2. 各类 tile 的组成
 
-<!-- FIG: xdna1-tile-types.png | 三类 tile 并排的内部框图：Shim tile（stream switch + Shim DMA 2+2 + AXI-MM 主口 + 锁 16 + MM-AXI/控制包入口）；Memory tile（stream switch 仅南北 + 16 bank 512 KB + DMA 6+6 + 锁 64 + 东西邻 MT 存储/锁访问箭头）；Compute tile（stream switch 四向 + core + 64 KB memory module + DMA 2+2 + 锁 16 + cascade 入/出 + 相邻存储端口）。每个子块标数量与位宽。 -->
+![Shim、MT、CT 三类 tile 的内部组成](fig/xdna1-tile-types.png)
+
+三类 tile 并排只为对比，不表示它们东西相邻；同一种颜色在三者中代表同一类部件。对比时重点看 DMA 通道数（2+2 / 6+6 / 2+2）、BD 数、锁数、存储容量和 stream 能走的方向。
 
 ### 2.1 三类 tile 对比（AIE2 事实）
 
@@ -85,7 +89,9 @@
 
 ## 3. 数据通路
 
-<!-- FIG: xdna-datapath.png | 一列的数据通路剖面：DDR →(AXI-MM 128b) Shim DMA MM2S →(32b stream, 向北) MT stream switch → MT S2MM → MT 512 KB → MT MM2S →(32b stream, 向北) CT stream switch → CT DMA S2MM → CT 64 KB → core load；反向箭头表示输出路径。旁边小图：CT↔CT 相邻共享存储（core 直接 load/store，锁同步）、CT→CT cascade 512b（西→东、北→南）、core 直连 stream（1 入 1 出 32b）。各箭头标位宽与“每拍字节数”。 -->
+![XDNA 一列内的数据通路：DDR → Shim → MT → CT core，以及三种核间通道](fig/xdna-datapath.png)
+
+上半按编号 ①→④ 读输入方向的主干，⑤ 是反向输出；线越粗位宽越大，tile 之间都是 32b stream。下半三个小图是不经 DMA 的核间通道：(a) 相邻共享存储、(b) cascade、(c) core 直连 stream。
 
 ### 3.1 主干：DDR → Shim → MT → CT
 
@@ -124,7 +130,9 @@
 
 ## 4. 控制通路
 
-<!-- FIG: xdna-control-path.png | 控制面时序/框图：Host 程序 → XRT → amdxdna 驱动 →(mailbox) NPU 管理 μC 固件 → 解释 insts.bin（WRITE / BLOCKWRITE / MASKWRITE / MASKPOLL / TCT 等）→ 经 Shim 的 MM-AXI 入口或 control packet（stream TileControl 口）写各 tile 寄存器 → DMA/核启动 → task-complete-token 沿 stream 回传 → 固件 sync 完成 → 回报主机。标出两条配置路径（MM-AXI 逐 tile 北传；control packet 走 stream）。 -->
+![XDNA 控制通路：一次执行从主机提交到完成](fig/xdna-control-path.png)
+
+按圆圈编号顺序读：命令经 XRT、驱动和 mailbox 到管理 μC，μC 逐条执行 insts.bin 写 tile 寄存器，最后等完成令牌再通知主机。4a / 4b 是两条配置路径（MM-AXI 与控制包）。
 
 ### 4.1 主机、驱动与固件（AIE2 事实）
 
@@ -148,7 +156,9 @@
 
 ## 5. 软件栈与编译流程
 
-<!-- FIG: xdna-sw-flow.png | 左编译期、右运行期两栏：IRON(Python) → mlir-aie（放置 / 路由 / ObjectFifo 展开为 BD+锁 / 地址分配）→ Peano(llvm-aie) 编单核 ELF → aiecc 打包 → final.xclbin（CDO：路由、BD、锁初值、ELF）+ insts.bin（运行期事务流）；右栏 Host → XRT → amdxdna → μC 固件 → 阵列。底部标出 Open-XDNA 复用的部分（IRON/mlir-aie/Peano 不变）与替换部分（薄 runtime + 开源 CP）。 -->
+![软件栈：编译期产物与运行期调用链](fig/xdna-sw-flow.png)
+
+左栏是编译期，IRON 程序最终产出 final.xclbin（静态配置）和 insts.bin（运行期事务）两个产物；右栏是运行期各软件层。每层右侧的 “→” 标注 Open-XDNA 替换成什么，没有标注的层保持不变。
 
 **AIE2 事实**（父仓 `02_software_stack.md`、`03_compile_flow.md`）：
 
@@ -161,7 +171,9 @@
 
 ## 6. Open-XDNA 如何映射这些部件
 
-<!-- FIG: open-xdna-mapping.png | 左列 AIE2 部件（Shim tile / Memory tile / Compute tile / stream switch+cascade+相邻存储 / μC 固件+mailbox），右列 Open-XDNA 模块（rtl/it、rtl/mt、rtl/ct、rtl/noc、rtl/cp），中间连线；每条连线标“完整复刻 / 渐进 / 替换”；底部画顶层：AXI4-Lite 控制口 → CP，AXI4-MM 主口 ← IT，阵列参数 NUM_COLS / NUM_CT_ROWS。 -->
+![AIE2 / XDNA1 部件到 Open-XDNA 模块的映射](fig/open-xdna-mapping.png)
+
+每行左边是 AIE2 部件，中间是实现它的 Open-XDNA 目录与做法，右边是复刻程度（完整复刻 / 两档渐进 / 替换）。外框标出 Open-XDNA 顶层对外仅剩的两个接口。
 
 ### 6.1 五模块映射（Open-XDNA 草案）
 

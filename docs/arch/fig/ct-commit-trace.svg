@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="830" viewBox="0 0 1200 830">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="24" y="76" width="324" height="570" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="372" y="76" width="400" height="570" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="796" y="76" width="380" height="570" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="664" width="1152" height="150" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- lines -->
+<path d="M328,152 L404,152" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M328,234 L404,234" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M328,316 L404,316" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M328,398 L404,398" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M328,480 L404,480" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M744,152 L824,152" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M974,180 L974,288" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M744,234 L784,234" fill="none" stroke="#24292F" stroke-width="2"/>
+<path d="M744,316 L784,316" fill="none" stroke="#24292F" stroke-width="2"/>
+<path d="M744,398 L784,398" fill="none" stroke="#24292F" stroke-width="2"/>
+<path d="M784,234 L784,398" fill="none" stroke="#24292F" stroke-width="2"/>
+<path d="M784,316 L824,316" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M600,508 L600,528 L1150,528 L1150,160 L1124,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M974,344 L974,370" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M974,426 L974,452" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M520,726 L564,726" fill="none" stroke="#8C6D46" stroke-width="1.25" marker-end="url(#as)" stroke-dasharray="5 3"/>
+<path d="M520,748 L564,748" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M520,770 L564,770" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
+<!-- mods -->
+<rect x="40" y="124" width="288" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="404" y="124" width="26" height="56" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<line x1="412.667" y1="124" x2="412.667" y2="180" stroke="#8C6D46" stroke-width="1"/>
+<line x1="421.333" y1="124" x2="421.333" y2="180" stroke="#8C6D46" stroke-width="1"/>
+<rect x="438" y="124" width="306" height="56" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="40" y="206" width="288" height="56" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="404" y="206" width="26" height="56" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<line x1="412.667" y1="206" x2="412.667" y2="262" stroke="#8C6D46" stroke-width="1"/>
+<line x1="421.333" y1="206" x2="421.333" y2="262" stroke="#8C6D46" stroke-width="1"/>
+<rect x="438" y="206" width="306" height="56" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="40" y="288" width="288" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="404" y="288" width="26" height="56" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<line x1="412.667" y1="288" x2="412.667" y2="344" stroke="#8C6D46" stroke-width="1"/>
+<line x1="421.333" y1="288" x2="421.333" y2="344" stroke="#8C6D46" stroke-width="1"/>
+<rect x="438" y="288" width="306" height="56" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="40" y="370" width="288" height="56" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="404" y="370" width="26" height="56" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<line x1="412.667" y1="370" x2="412.667" y2="426" stroke="#8C6D46" stroke-width="1"/>
+<line x1="421.333" y1="370" x2="421.333" y2="426" stroke="#8C6D46" stroke-width="1"/>
+<rect x="438" y="370" width="306" height="56" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="40" y="452" width="288" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="404" y="452" width="26" height="56" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<line x1="412.667" y1="452" x2="412.667" y2="508" stroke="#8C6D46" stroke-width="1"/>
+<line x1="421.333" y1="452" x2="421.333" y2="508" stroke="#8C6D46" stroke-width="1"/>
+<rect x="438" y="452" width="306" height="56" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="824" y="124" width="300" height="56" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="824" y="288" width="300" height="56" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="824" y="370" width="300" height="56" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="824" y="452" width="300" height="44" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="784" cy="316" r="2.5" fill="#24292F"/>
+<rect x="40" y="718" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="740" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="762" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="275" y="718" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="275" y="740" width="26" height="15" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="275" y="762" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="860" y="718" width="30" height="15" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<line x1="870" y1="718" x2="870" y2="733" stroke="#8C6D46" stroke-width="1"/>
+<line x1="880" y1="718" x2="880" y2="733" stroke="#8C6D46" stroke-width="1"/>
+<rect x="860" y="740" width="30" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
+<!-- texts -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">commit trace 对拍：发射 trace + 写回事件 trace</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：RTL 在哪些点采样，trace 记录带什么字段，金模型怎样按同一发射序列重放并逐事件比较。</text>
+<text x="40" y="98" font-size="14" font-weight="700" fill="#24292F">RTL ct_core</text>
+<text x="136.892" y="98" font-size="11" fill="#57606A">采样点</text>
+<text x="388" y="98" font-size="14" font-weight="700" fill="#24292F">ct_trace</text>
+<text x="459.812" y="98" font-size="11" fill="#57606A">ifdef OXD_TRACE</text>
+<text x="812" y="98" font-size="14" font-weight="700" fill="#24292F">金模型</text>
+<text x="864.52" y="98" font-size="11" fill="#57606A">aie2-isa-spec/model</text>
+<text x="184" y="149" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">发射点 D → E1</text>
+<text x="184" y="166" font-size="11" fill="#24292F" text-anchor="middle">本拍发射的包</text>
+<text x="591" y="148.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">issue</text>
+<text x="591" y="162.96" font-size="11" fill="#24292F" text-anchor="middle">seq · pc · len · bits · flags</text>
+<text x="184" y="231" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">寄存器堆各写口</text>
+<text x="184" y="248" font-size="11" fill="#24292F" text-anchor="middle">NWP 个写口，写回拍采样</text>
+<text x="591" y="230.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">wb</text>
+<text x="591" y="244.96" font-size="11" fill="#24292F" text-anchor="middle">seq(生产者) · rf · idx · data · conflict</text>
+<text x="184" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu 访存点</text>
+<text x="184" y="330" font-size="11" fill="#24292F" text-anchor="middle">SRAM 实际受理的那一拍</text>
+<text x="591" y="312.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">mem</text>
+<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">we · addr · wdata · wmask · rdata</text>
+<text x="184" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">锁 / stream / cascade 端口</text>
+<text x="184" y="412" font-size="11" fill="#24292F" text-anchor="middle">锁结果、收发的字</text>
+<text x="591" y="394.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">side-effect</text>
+<text x="591" y="408.96" font-size="11" fill="#24292F" text-anchor="middle">lock · ss · ms · scd · mcd · evt</text>
+<text x="184" y="477" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_ctrl</text>
+<text x="184" y="494" font-size="11" fill="#24292F" text-anchor="middle">adv、停顿原因、done / 错误</text>
+<text x="591" y="476.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">state</text>
+<text x="591" y="490.96" font-size="11" fill="#24292F" text-anchor="middle">stall_cause · done · err</text>
+<text x="388" y="572" font-size="11" fill="#57606A">ctr_seq：发射序号，只在 adv = 1 的拍递增</text>
+<text x="388" y="590" font-size="11" fill="#57606A">ctr_cycle：真实时钟拍数（只用于性能对比）</text>
+<text x="388" y="608" font-size="11" fill="#57606A">W 256b / CM 1024b 宽数据只在仿真中存在</text>
+<text x="40" y="572" font-size="11" fill="#57606A">仅仿真，不综合进 FPGA 正式版本；</text>
+<text x="40" y="590" font-size="11" fill="#57606A">以后需要上板 trace 时再压缩成</text>
+<text x="40" y="608" font-size="11" fill="#57606A">AIE2 风格 trace 包</text>
+<text x="974" y="149" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">按发射序列重放</text>
+<text x="974" y="166" font-size="11" fill="#24292F" text-anchor="middle">按 issue 记录逐包执行，写回按拍挂起</text>
+<text x="974" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">逐事件比较</text>
+<text x="974" y="330" font-size="11" fill="#24292F" text-anchor="middle">值相同，且 seq 相同（验证暴露延迟）</text>
+<text x="974" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">done 时全状态快照比较</text>
+<text x="974" y="412" font-size="11" fill="#24292F" text-anchor="middle">全部寄存器 + 数据存储</text>
+<text x="974" y="472" font-size="12" fill="#24292F" text-anchor="middle">报告第一个分歧</text>
+<text x="974" y="486" font-size="10" fill="#57606A" text-anchor="middle">seq · 写口 / 通道 · 期望 / 实际</text>
+<text x="784" y="144" font-size="10" fill="#24292F" text-anchor="middle">issue 序列</text>
+<text x="982" y="238" font-size="10" fill="#24292F">预期事件</text>
+<text x="790" y="272" font-size="10" fill="#24292F">实际</text>
+<text x="612" y="546" font-size="10" fill="#24292F">外部时序作为输入（不比较）：停顿拍数、stream 到达数据、锁等待拍数</text>
+<text x="982" y="362" font-size="10" fill="#57606A">done</text>
+<text x="388" y="626" font-size="11" fill="#57606A">SV DPI-C 实时送模型；也可写文件离线比较</text>
+<text x="40" y="686" font-size="13" font-weight="700" fill="#1F2328">图例</text>
+<text x="40" y="708" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="520" y="708" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="860" y="708" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
+<text x="74" y="730" font-size="12" fill="#24292F">发射 / 控制</text>
+<text x="74" y="752" font-size="12" fill="#24292F">寄存器堆</text>
+<text x="74" y="774" font-size="12" fill="#24292F">访存</text>
+<text x="309" y="730" font-size="12" fill="#24292F">trace 记录</text>
+<text x="309" y="752" font-size="12" fill="#24292F">金模型执行</text>
+<text x="309" y="774" font-size="12" fill="#24292F">比较</text>
+<text x="574" y="730" font-size="12" fill="#24292F">trace 采样</text>
+<text x="574" y="752" font-size="12" fill="#24292F">记录 / 事件流</text>
+<text x="574" y="774" font-size="12" fill="#24292F">done 触发 / 报告</text>
+<text x="902" y="730" font-size="12" fill="#24292F">记录队列</text>
+<text x="902" y="752" font-size="12" fill="#24292F">输出（给人看）</text>
+<text x="40" y="802" font-size="11" fill="#57606A">外部不确定性（stream 何时到、锁何时放）由 RTL 侧记录并喂给模型，模型只验证功能效果，不预测停顿。</text>
+</g></svg>

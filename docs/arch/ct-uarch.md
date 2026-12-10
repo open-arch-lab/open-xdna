@@ -25,7 +25,9 @@
 
 ## 1. 顶层框图与模块划分
 
-<!-- FIG: ct-top-block.png | CT tile 顶层框图（本文核心图）。左上 ct_core：PM(16 KB, 128b) → ifetch(F1/F2) → align(F3, 32B 窗口) → decode(D, 6 槽) → 后端六条执行通道 ldb/lda/st/alu/mv/vec，各配 AGU-B/AGU-A/AGU-S；寄存器堆块（R/P/M/DN/DJ/DC/S/特殊，tier2 的 W/X、CM 用虚线）；ctrl 块（分支/延迟槽计数/ZOL/done/stall 汇总）；stream_if（SS/MS）与 casc_if（SCD/MCD）。右上 ct_mem：8 个 bank（4 逻辑 bank × 偶/奇）+ 每 bank RR 仲裁 + lock(16) + DMA(S2MM×2, MM2S×2, BD×16)。下方 noc_ss（stream switch）。右下 ct_cfg（cfg 总线 + 控制包桥）与 ct_evt。所有连线标位宽：PM 128b；load 2×256b；store 256b；DMA 128b；stream 32b+TLAST；cascade 512b；锁请求 {id4, op2, val7}；cfg 20b 地址/32b 数据。tier2 模块用虚线框。 -->
+![CT 顶层框图](fig/ct-top-block.png)
+
+读图提示：左边 `ct_core` 按“前端 → 6 槽执行单元 → 寄存器堆 → `ct_lsu`”自上而下排列，中间 `ct_mem` 是锁、bank 仲裁、8 个 bank 和 DMA，右边是 stream switch 与配置；线宽和斜杠数字给出位宽，虚线框（`*`）是 tier2 模块，四周虚线框是 tile 外的对端。
 
 ### 1.1 模块清单（草案）
 
@@ -81,7 +83,9 @@
 
 ## 2. 流水线 E1–E11 在各模块上的映射
 
-<!-- FIG: ct-pipeline-map.png | 横轴流水级 F1 F2 F3 D E1 … E11，纵轴模块（ifetch/align/decode/ctrl/rf/alu/agu/lsu/dm_arb+bank/stream_if/casc_if/lock/vmv/vmac）；每格标该级在该模块做什么（见 §2.1 表），并用色块标写回点：E1 标量、E2 mul、E4 lr/vsrs、E5 vmac/SRAM、E6 vmac.f、E7 load/SS/SCD、E8 srSS0、E9 vlda.ups、E11 子字写；在 E2–E4 的 lsu 行标“跨 tile 传输寄存器”，在 E4→E5 标“提前一拍仲裁”；底部一条贯穿的 adv（推进使能）线。 -->
+![CT 流水线映射](fig/ct-pipeline-map.png)
+
+读图提示：竖粗线是发射点（D→E1），粗黑框是写回点，最下面一行汇总每一级写回什么；底部的 `adv` 同时驱动所有级的流水寄存器，这就是 §4.2 的“全流水冻结”。
 
 ### 2.1 各级职责（草案；写回拍为 AIE2 事实，出自 SPEC 流水线章“读写流水级、写回拍与最小 RAW 发射间隔总表”）
 
@@ -113,7 +117,9 @@
 
 ## 3. 分层实现计划
 
-<!-- FIG: ct-tier-plan.png | 两层台阶图：tier1 方块（取指/对齐/译码、标量 ALU、3×AGU、LD/ST、锁、stream、ZOL/分支、cascade 搬运、DMA、cfg、commit trace）与 tier2 方块（向量寄存器堆、mv 1D 向量、vec 矩阵 MAC、UPS/SRS/PACK、稀疏/压缩可选）；每块旁标对应验证 Oracle（Peano 测试内核 / 金模型 / 8845HS），右侧标切片 B2 的里程碑。 -->
+![CT 分层实现计划](fig/ct-tier-plan.png)
+
+读图提示：每个方块下方白条是它的验证 Oracle；tier1 做完对应切片 B2 的第一步（Peano ELF 逐指令差分），tier2 做完对应 B2 的完成判据（定点 1D FFT 比特一致）。
 
 | 功能 | tier1 | tier2 | 验证 Oracle |
 |---|---|---|---|
@@ -124,6 +130,8 @@
 | 锁 `acq/rel`、`SS/MS`、包头/控制包头 | ✓ | | 金模型 `sync_stream_ops` + 双 tile 测试 |
 | cascade 搬运（512-bit 进出 `x`/`bm`） | ✓ | | 双 tile 测试 |
 | `lda.tm`/`st.tm`、`event`、`done` | ✓ | | 实测用例 |
+| DMA（2 S2MM + 2 MM2S、16 BD）、cfg 与控制包 | ✓ | | mlir-aie 生成的 BD / 配置 / 控制包 + 双 tile 测试 |
+| commit trace（`ct_trace`） | ✓ | | 与金模型逐事件对拍本身（§4.5） |
 | 向量寄存器堆 `w/x/y`、`cm/bm/am`、`q` | | ✓（`VEC_W` 参数化） | 金模型 |
 | `mv` 槽：1D 向量 ALU、shuffle、移位、`vups`、`vsrsm` | | ✓ | 金模型 `vec_mv_ops`、`shuffle_modes` |
 | `vec` 槽：`vmac` 等（int8/int16/cint16/bf16 子集） | | ✓（`MAC_LANES` 参数化） | 金模型 `matrix_vec_ops` + FFT 内核 |
@@ -140,7 +148,9 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.1 取指：变长包缓冲、5 个分支延迟槽、ZOL 时序
 
-<!-- FIG: ct-fetch-zol.png | 上：取指前端结构——PM(128b) → 2 项 16B 取指队列 → 32B 对齐窗口 → 包长前缀判别 → D；旁边画发射侧延迟槽计数器与重定向目标寄存器。下：两条时序图——(a) 分支在 E1 决议、随后 5 个延迟槽包发射、第 5 个后切到目标，标出前端可能的气泡及“后端冻结”；(b) ZOL：写 ls/le/lc 的包在 E1，取指指针此刻最多领先 96 B，le 距写入点 ≥112 B，F1 在块地址 == le 时下一块取 ls，lc_shadow 递减。 -->
+![取指前端、延迟槽与 ZOL 时序](fig/ct-fetch-zol.png)
+
+读图提示：(a) 中 `#n` 是发射序号，气泡拍 `adv=0` 不计数，所以延迟槽永远是“分支后 5 个发射的包”；(b) 把 112 B 规则换算成地址轴，前端超前量 96 B 落在 `le` 之前，F1 比较 `le` 时一定已看到新值。
 
 **约束（事实）**：
 
@@ -172,7 +182,9 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.2 停顿模型：全流水冻结还是只冻前端
 
-<!-- FIG: ct-stall-model.png | 两种模式对比的时序图：同一段代码 vlda(t) 后第 3 拍发生 bank 冲突停顿 1 拍；(a) 全流水冻结——vlda 的 E7 写回随之推后 1 拍，消费者在“第 7 个发射包”看到新值；(b) 只冻前端——vlda 继续推进，在第 6 个发射包已写回。下方列出停顿来源汇总到 ct_ctrl.adv 的 OR 树：锁、SS 空/MS 满、SCD 空/MCD 满、bank 未受理、processor bus、cfg 访问、事件 halt、前端无包。 -->
+![停顿模型对比](fig/ct-stall-model.png)
+
+读图提示：两张时序表只差 t+3 那一拍在途指令停不停；(a) 中第 7 个发射包看到新值，与不停顿时一致，(b) 中提前到第 6 个。下方 OR 树是 `ct_ctrl` 产生 `adv` 的全部来源。
 
 **约束（事实）**：
 
@@ -202,7 +214,9 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.3 寄存器堆端口与同拍写回冲突
 
-<!-- FIG: ct-rf-ports.png | 每个寄存器堆一个方框（R 32×32、P 8×20、M/DN/DJ/DC 各 8×20、S 4×6、tier2 的 W 24×256、CM 9×1024），左侧画读口（按槽标注：alu×3、mv×2、st×1、lda/ldb/st AGU 各若干），右侧画写口并按写回拍上色（WX@E1/E2、WM@E1、WA@E7、AGU 后改写@E1 ×3、vec@E5/E6、ups@E9 等），标出同拍冲突的优先级“后发射者胜”和 trace 标记点。 -->
+![寄存器堆端口](fig/ct-rf-ports.png)
+
+读图提示：左侧是读口（按接收槽），右侧是写口（按生产者类别，`@Ex` 为写回拍）；以 R 为例画出写口合并处“同拍同号后发射者胜”和 `wb_conflict` trace 标记，其他寄存器堆同理。
 
 **约束（事实）**：
 
@@ -239,7 +253,9 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.4 存储子系统：仲裁、相邻 tile 接口、BRAM 映射
 
-<!-- FIG: ct-dm-arb.png | 一个 memory module 的请求汇聚图：左侧 17 个请求方（本核 lda/ldb/st、东邻核 ×3、北邻核 ×3、南邻核 ×3、DMA S2MM0/1 与 MM2S0/1、cfg），经地址译码分发到 8 个物理 bank（bank0–7，偶/奇成对）；每 bank 一个 RR 仲裁器，偶/奇成对共享轮转指针；下方时序条：E1 AGU → E2/E3 跨 tile 寄存 → E4 请求提前仲裁 → E5 gnt(寄存) + SRAM 访问 → E6 数据返回 → E7 写回；右侧小表：每 bank = 2 × RAMB36（512×72），PM = 4 × RAMB36。 -->
+![数据存储子系统](fig/ct-dm-arb.png)
+
+读图提示：上半部分是 17 个请求方经地址译码分到 8 个物理 bank，每 bank 一个 Arb，偶/奇成对共享轮转指针；下半部分是一次 core 访存在 E1–E7 各拍的位置，E4 组合仲裁、E5 用寄存的 `gnt` 访问 SRAM。
 
 **约束（事实）**：
 
@@ -269,7 +285,7 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 **推荐**：
 
 1. **仲裁粒度选 A**。与 AM020“每 bank 一个仲裁器”一致，两个 128-bit 访问分别落在同一逻辑 bank 的偶/奇时不会误判冲突。成对共享轮转指针保证 256-bit 请求不会因两边轮转位置不同而长期拿不全。
-2. **仲裁时机选 B（提前一拍）**。E1 算出地址后，E2–E4 的流水寄存器把请求送到目标 tile 边界；E4 请求参与下一拍（E5）的仲裁，结果打进寄存器；E5 拍 `gnt` 作为寄存器输出返回 core，同时 SRAM 用寄存过的地址访问。跨 tile 的请求和应答都从寄存器出发，`adv` 的停顿来源也是寄存器，适合 FPGA 时序。load 延迟仍是 E5 读、E7 写回。冻结期间，被拒的请求从保持寄存器重发，下一拍再仲裁。接口定义见 [ct-intf.md](ct-intf.md) §2.1（`DM_GNT_LAT=1`）。
+2. **仲裁时机选 B（提前一拍）**。E1 算出地址后，E2–E4 的流水寄存器把请求送到目标 tile 边界；E4 拍请求进入仲裁器（组合逻辑），仲裁结果在 E4 末打进寄存器；E5 拍 `gnt` 作为寄存器输出返回 core，同时 SRAM 用寄存过的地址访问。跨 tile 的请求和应答都从寄存器出发，`adv` 的停顿来源也是寄存器，适合 FPGA 时序。load 延迟仍是 E5 读、E7 写回。冻结期间，被拒的请求从保持寄存器重发，下一拍再仲裁。接口定义见 [ct-intf.md](ct-intf.md) §2.1（`DM_GNT_LAT=1`）。
 3. **DMA 口选 128 bit**。DMA stream 口每拍 32 bit（AM020 p27），通道内攒 4 字再访问一次 bank，bank 占用降到 1/4，减少与 core 的冲突。
 4. **优先级选纯 RR**，与 AM020 一致；参数保留“core 优先”用于实验。
 5. **子字存储**：E5 读整字、E11 写回期间，同一地址的其他访问可见性由编译器保证（LLVM `PART_WORD_STORE` 资源；审计 N-09）；RTL 不加额外互锁，只在 trace 中记录。
@@ -291,7 +307,9 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.5 与 ISS 对拍用的 commit trace 接口
 
-<!-- FIG: ct-commit-trace.png | 左：RTL ct_core 内的 ct_trace 采样点（D→E1 发射点、各寄存器写口、lsu 访存点、锁/stream/cascade 端口、ct_ctrl 停顿原因）；中：trace 记录流（issue 记录、wb 事件、mem 事件、side-effect 事件，均带发射序号 seq）；右：金模型（aie2-isa-spec/model）按相同发射序列重放，逐事件比较，done 时全状态快照比较；标出外部不确定性（stream 到达时刻、锁等待拍数）由 RTL 侧作为输入喂给模型。 -->
+![commit trace 对拍](fig/ct-commit-trace.png)
+
+读图提示：左列是 RTL 采样点，中列是对应的 trace 记录（都带发射序号 `seq`），右列金模型按 issue 序列重放并逐事件比较；底部回路表示停顿拍数、stream 数据、锁等待等外部时序由 RTL 喂给模型，只作输入、不比较。
 
 **约束（事实）**：
 

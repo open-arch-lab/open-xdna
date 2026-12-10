@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="24" y="106" width="240" height="26" fill="#E9EDF2"/>
+<rect x="264" y="106" width="100" height="122" fill="#FFFFFF"/>
+<rect x="364" y="106" width="100" height="122" fill="#F6F8FA"/>
+<rect x="464" y="106" width="100" height="122" fill="#FFFFFF"/>
+<rect x="564" y="106" width="100" height="122" fill="#F6F8FA"/>
+<rect x="664" y="106" width="100" height="122" fill="#FFFFFF"/>
+<rect x="764" y="106" width="100" height="122" fill="#F6F8FA"/>
+<rect x="864" y="106" width="100" height="122" fill="#FFFFFF"/>
+<rect x="964" y="106" width="100" height="122" fill="#F6F8FA"/>
+<rect x="1064" y="106" width="100" height="122" fill="#FFFFFF"/>
+<rect x="264" y="106" width="900" height="26" fill="#E9EDF2"/>
+<line x1="364" y1="106" x2="364" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="464" y1="106" x2="464" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="564" y1="106" x2="564" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="664" y1="106" x2="664" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="764" y1="106" x2="764" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="864" y1="106" x2="864" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="964" y1="106" x2="964" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="1064" y1="106" x2="1064" y2="228" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<rect x="264" y="106" width="900" height="122" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="106" width="240" height="122" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="300" width="240" height="26" fill="#E9EDF2"/>
+<rect x="264" y="300" width="100" height="122" fill="#FFFFFF"/>
+<rect x="364" y="300" width="100" height="122" fill="#F6F8FA"/>
+<rect x="464" y="300" width="100" height="122" fill="#FFFFFF"/>
+<rect x="564" y="300" width="100" height="122" fill="#F6F8FA"/>
+<rect x="664" y="300" width="100" height="122" fill="#FFFFFF"/>
+<rect x="764" y="300" width="100" height="122" fill="#F6F8FA"/>
+<rect x="864" y="300" width="100" height="122" fill="#FFFFFF"/>
+<rect x="964" y="300" width="100" height="122" fill="#F6F8FA"/>
+<rect x="1064" y="300" width="100" height="122" fill="#FFFFFF"/>
+<rect x="264" y="300" width="900" height="26" fill="#E9EDF2"/>
+<line x1="364" y1="300" x2="364" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="464" y1="300" x2="464" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="564" y1="300" x2="564" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="664" y1="300" x2="664" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="764" y1="300" x2="764" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="864" y1="300" x2="864" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="964" y1="300" x2="964" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="1064" y1="300" x2="1064" y2="422" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<rect x="264" y="300" width="900" height="122" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="300" width="240" height="122" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="800" y="594" width="360" height="120" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="800" width="1152" height="92" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- lines -->
+<path d="M290,535 L401.798,535" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,569 L405.619,569" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,603 L408.167,603" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,637 L409.441,637" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,671 L409.441,671" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,705 L408.167,705" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,739 L405.619,739" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,773 L401.798,773" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M464,654 L560,654" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M710,654 L800,654" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M40,862 L84,862" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
+<!-- mods -->
+<rect x="269" y="168" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="369" y="168" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="469" y="168" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="569" y="168" width="90" height="24" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="669" y="168" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="769" y="168" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="869" y="168" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="969" y="168" width="90" height="24" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="1069" y="168" width="90" height="24" rx="3" fill="#D5E8D4" stroke="#24292F" stroke-width="2.2"/>
+<rect x="269" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="369" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="469" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="569" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="669" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="769" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="869" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="969" y="200" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#24292F" stroke-width="2.2"/>
+<rect x="269" y="362" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="369" y="362" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="469" y="362" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="569" y="362" width="90" height="24" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="669" y="362" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="769" y="362" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="869" y="362" width="90" height="24" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="969" y="362" width="90" height="24" rx="3" fill="#D5E8D4" stroke="#24292F" stroke-width="2.2"/>
+<rect x="1069" y="362" width="90" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="269" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="369" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="469" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="569" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="669" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="769" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="869" y="394" width="90" height="24" rx="3" fill="#FFF2CC" stroke="#24292F" stroke-width="2.2"/>
+<rect x="40" y="522" width="250" height="26" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="40" y="556" width="250" height="26" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="590" width="250" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="624" width="250" height="26" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="40" y="658" width="250" height="26" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="40" y="692" width="250" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="726" width="250" height="26" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="40" y="760" width="250" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<path d="M400,522 Q428.8,522 464,654 Q428.8,786 400,786 Q419.2,654 400,522 Z" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="560" y="629" width="150" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="835" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="836,674 844,674 840,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="875" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="876,674 884,674 880,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="915" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="916,674 924,674 920,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="955" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="956,674 964,674 960,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="995" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="996,674 1004,674 1000,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="1035" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="1036,674 1044,674 1040,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="1075" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="1076,674 1084,674 1080,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="1115" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<polygon points="1116,674 1124,674 1120,667" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="560" y="854" width="30" height="15" rx="3" fill="#D5E8D4" stroke="#24292F" stroke-width="2.2"/>
+<rect x="560" y="876" width="30" height="15" rx="3" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="3 2"/>
+<!-- texts -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">停顿模型：全流水冻结 vs 只冻前端</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：同一段代码遇到 1 拍停顿时，两种模式下 vlda 的结果在第几个发射包可见；所有停顿来源怎样汇成一根 adv。</text>
+<text x="24" y="96" font-size="13" font-weight="700" fill="#24292F">(a) 全流水冻结（推荐默认，STALL_MODE*=0）：在途指令一起停，vlda 的写回推后 1 拍</text>
+<text x="314" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
+<text x="414" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
+<text x="514" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+2</text>
+<text x="614" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+3</text>
+<text x="714" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+4</text>
+<text x="814" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+5</text>
+<text x="914" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+6</text>
+<text x="1014" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+7</text>
+<text x="1114" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+8</text>
+<text x="34" y="124" font-size="13" font-weight="700" fill="#24292F">周期</text>
+<text x="34" y="153" font-size="12" font-weight="700" fill="#1F2328">adv</text>
+<text x="34" y="185" font-size="12" font-weight="700" fill="#1F2328">E1 发射的包（序号）</text>
+<text x="34" y="217" font-size="12" font-weight="700" fill="#1F2328">vlda 所在级</text>
+<text x="314" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="414" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="514" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="614" y="153" font-size="12" font-weight="700" fill="#B85450" text-anchor="middle">0</text>
+<text x="714" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="814" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="914" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="1014" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="1114" y="153" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="314" y="183.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">vlda #0</text>
+<text x="414" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">#1</text>
+<text x="514" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">#2</text>
+<text x="614" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">停顿</text>
+<text x="714" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">#3</text>
+<text x="814" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">#4</text>
+<text x="914" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">#5</text>
+<text x="1014" y="183.6" font-size="10" fill="#24292F" text-anchor="middle">#6 读到旧值</text>
+<text x="1114" y="183.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">#7 读到新值</text>
+<text x="314" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E1</text>
+<text x="414" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E2</text>
+<text x="514" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E3</text>
+<text x="614" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E4（冻结）</text>
+<text x="714" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E4</text>
+<text x="814" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E5</text>
+<text x="914" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E6</text>
+<text x="1014" y="215.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">E7 写回</text>
+<text x="264" y="246" font-size="11" fill="#57606A">消费者仍是第 7 个发射包才看到新值——与不停顿时相同，编译器按“发射包数”算的延迟恒成立。</text>
+<text x="24" y="290" font-size="13" font-weight="700" fill="#24292F">(b) 只冻前端（STALL_MODE*=1，保留待 P-06）：停止发射，已发射的 vlda 继续走</text>
+<text x="314" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
+<text x="414" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
+<text x="514" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+2</text>
+<text x="614" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+3</text>
+<text x="714" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+4</text>
+<text x="814" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+5</text>
+<text x="914" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+6</text>
+<text x="1014" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+7</text>
+<text x="1114" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+8</text>
+<text x="34" y="318" font-size="13" font-weight="700" fill="#24292F">周期</text>
+<text x="34" y="347" font-size="12" font-weight="700" fill="#1F2328">adv</text>
+<text x="34" y="379" font-size="12" font-weight="700" fill="#1F2328">E1 发射的包（序号）</text>
+<text x="34" y="411" font-size="12" font-weight="700" fill="#1F2328">vlda 所在级</text>
+<text x="314" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="414" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="514" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="614" y="347" font-size="12" font-weight="700" fill="#B85450" text-anchor="middle">0</text>
+<text x="714" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="814" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="914" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="1014" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="1114" y="347" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="314" y="377.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">vlda #0</text>
+<text x="414" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">#1</text>
+<text x="514" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">#2</text>
+<text x="614" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">停顿</text>
+<text x="714" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">#3</text>
+<text x="814" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">#4</text>
+<text x="914" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">#5 读到旧值</text>
+<text x="1014" y="377.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">#6 读到新值</text>
+<text x="1114" y="377.6" font-size="10" fill="#24292F" text-anchor="middle">#7</text>
+<text x="314" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E1</text>
+<text x="414" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E2</text>
+<text x="514" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E3</text>
+<text x="614" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E4</text>
+<text x="714" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E5</text>
+<text x="814" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E6</text>
+<text x="914" y="409.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">E7 写回</text>
+<text x="264" y="440" font-size="11" fill="#57606A">第 6 个发射包就看到新值——可见点随停顿发生的时机变化。t+3 的停顿来源与 vlda 无关（如另一通道 bank 冲突）。</text>
+<text x="24" y="500" font-size="13" font-weight="700" fill="#24292F">停顿来源汇总（ct_ctrl）：任一来源成立，本拍不推进</text>
+<text x="165" y="538.96" font-size="11" fill="#24292F" text-anchor="middle">锁：acq 条件未满足</text>
+<text x="165" y="572.96" font-size="11" fill="#24292F" text-anchor="middle">SS 空 / MS 满</text>
+<text x="165" y="606.96" font-size="11" fill="#24292F" text-anchor="middle">SCD 空 / MCD 满</text>
+<text x="165" y="640.96" font-size="11" fill="#24292F" text-anchor="middle">bank 未受理（gnt = 0）</text>
+<text x="165" y="674.96" font-size="11" fill="#24292F" text-anchor="middle">processor bus（lda.tm / st.tm）</text>
+<text x="165" y="708.96" font-size="11" fill="#24292F" text-anchor="middle">cfg：外部 MM 访问</text>
+<text x="165" y="742.96" font-size="11" fill="#24292F" text-anchor="middle">事件 halt / debug / error</text>
+<text x="165" y="776.96" font-size="11" fill="#24292F" text-anchor="middle">前端本拍无包（气泡）</text>
+<text x="422" y="658" font-size="12" font-weight="700" fill="#24292F">OR</text>
+<text x="512" y="646" font-size="10" fill="#57606A" text-anchor="middle">不推进</text>
+<text x="635" y="651" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_ctrl</text>
+<text x="635" y="668" font-size="11" fill="#24292F" text-anchor="middle">adv = ¬(任一来源)</text>
+<text x="755" y="646" font-size="10" fill="#57606A" text-anchor="middle">adv</text>
+<text x="816" y="616" font-size="12" font-weight="700" fill="#24292F">全部流水寄存器的使能（F1–E11）</text>
+<text x="816" y="700" font-size="10" fill="#57606A">SRAM / 锁已完成的动作结果进保持寄存器</text>
+<text x="560" y="724" font-size="10" fill="#57606A">时序要点：来源尽量取自寄存器（bank gnt、锁 gnt 均寄存 1 拍，stream 用 FIFO 寄存状态位）；</text>
+<text x="560" y="740" font-size="10" fill="#57606A">被拒的通道单独重发，已受理的通道不重复访问。</text>
+<text x="40" y="822" font-size="13" font-weight="700" fill="#1F2328">图例</text>
+<text x="40" y="844" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="560" y="844" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
+<text x="94" y="866" font-size="12" fill="#24292F">控制 / 停顿</text>
+<text x="602" y="866" font-size="12" fill="#24292F">粗黑框 = 写回 / 首个看到新值的包</text>
+<text x="602" y="888" font-size="12" fill="#24292F">虚线白格 = 停顿拍</text>
+</g></svg>

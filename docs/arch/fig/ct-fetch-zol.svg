@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="24" y="76" width="230" height="228" fill="#FFFFFF"/>
+<rect x="254" y="76" width="230" height="228" fill="#F6F8FA"/>
+<rect x="484" y="76" width="230" height="228" fill="#FFFFFF"/>
+<rect x="714" y="76" width="230" height="228" fill="#F6F8FA"/>
+<rect x="944" y="76" width="230" height="228" fill="#FFFFFF"/>
+<rect x="24" y="76" width="1150" height="26" fill="#E9EDF2"/>
+<line x1="254" y1="76" x2="254" y2="304" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="484" y1="76" x2="484" y2="304" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="714" y1="76" x2="714" y2="304" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="944" y1="76" x2="944" y2="304" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<rect x="24" y="76" width="1150" height="228" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="342" width="160" height="26" fill="#E9EDF2"/>
+<rect x="184" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="260" y="342" width="76" height="162" fill="#F6F8FA"/>
+<rect x="336" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="412" y="342" width="76" height="162" fill="#F6F8FA"/>
+<rect x="488" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="564" y="342" width="76" height="162" fill="#F6F8FA"/>
+<rect x="640" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="716" y="342" width="76" height="162" fill="#F6F8FA"/>
+<rect x="792" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="868" y="342" width="76" height="162" fill="#F6F8FA"/>
+<rect x="944" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="1020" y="342" width="76" height="162" fill="#F6F8FA"/>
+<rect x="1096" y="342" width="76" height="162" fill="#FFFFFF"/>
+<rect x="184" y="342" width="988" height="26" fill="#E9EDF2"/>
+<line x1="260" y1="342" x2="260" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="336" y1="342" x2="336" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="412" y1="342" x2="412" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="488" y1="342" x2="488" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="564" y1="342" x2="564" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="640" y1="342" x2="640" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="716" y1="342" x2="716" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="792" y1="342" x2="792" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="868" y1="342" x2="868" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="944" y1="342" x2="944" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="1020" y1="342" x2="1020" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="1096" y1="342" x2="1096" y2="504" stroke="#8C959F" stroke-width="1" stroke-dasharray="2 3"/>
+<rect x="184" y="342" width="988" height="162" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="342" width="160" height="162" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="800" width="1152" height="92" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- lines -->
+<path d="M1000,122 L1000,112 L46,112 L46,190 L150,190" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M110,136 L150,136" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M110,163 L150,163" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M170,163 L290,163" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="226" y1="169" x2="234" y2="157" stroke="#24292F" stroke-width="1"/>
+<path d="M160,232 L160,197" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M450,160 L500,160" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="471" y1="166" x2="479" y2="154" stroke="#24292F" stroke-width="1"/>
+<path d="M560,160 L590,160" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M640,232 L640,194" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M690,160 L744,160" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="713" y1="166" x2="721" y2="154" stroke="#24292F" stroke-width="1"/>
+<path d="M884,162 L960,162" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1066,175 L1066,190" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1066,245 L1066,290 L110,290 L110,272" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="816" y1="296" x2="824" y2="284" stroke="#24292F" stroke-width="1"/>
+<path d="M824,748 L840,748 L840,770 L404,770 L404,760" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M560,862 L604,862" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M560,884 L604,884" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
+<!-- mods -->
+<polygon points="150,122 170,138.4 170,187.6 150,204" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="40" y="232" width="190" height="40" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="290" y="124" width="160" height="70" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="293" y="127" width="154" height="64" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="500" y="136" width="60" height="48" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="530" y1="136" x2="530" y2="184" stroke="#0E8088" stroke-width="1"/>
+<rect x="590" y="124" width="100" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="580" y="232" width="120" height="34" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="744" y="124" width="140" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="960" y="122" width="200" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="960" y="150" width="200" height="25" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="960" y="190" width="200" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="960" y="222" width="200" height="23" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="188" y="373" width="296" height="24" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="492" y="373" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="568" y="373" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="644" y="373" width="524" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="188" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="264" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="340" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="416" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="492" y="407" width="68" height="24" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="568" y="407" width="68" height="24" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="644" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="720" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="796" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="872" y="407" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="188" y="441" width="68" height="24" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="264" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="340" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="416" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="492" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="568" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="644" y="441" width="68" height="24" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="720" y="441" width="68" height="24" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="796" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="872" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="948" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="1024" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="1100" y="441" width="68" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<path d="M264,512 V518 H636 V512" fill="none" stroke="#57606A" stroke-width="1"/>
+<path d="M644,512 V518 H788 V512" fill="none" stroke="#B85450" stroke-width="1"/>
+<line x1="184" y1="704" x2="984" y2="704" stroke="#24292F" stroke-width="1"/>
+<line x1="184" y1="704" x2="184" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="264" y1="704" x2="264" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="344" y1="704" x2="344" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="424" y1="704" x2="424" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="504" y1="704" x2="504" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="584" y1="704" x2="584" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="664" y1="704" x2="664" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="744" y1="704" x2="744" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="824" y1="704" x2="824" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="904" y1="704" x2="904" y2="709" stroke="#24292F" stroke-width="1"/>
+<line x1="984" y1="704" x2="984" y2="709" stroke="#24292F" stroke-width="1"/>
+<rect x="106" y="622" width="76" height="30" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="185" y="626" width="78" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="265" y="626" width="158" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="425" y="626" width="78" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="505" y="626" width="78" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="585" y="626" width="78" height="26" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<line x1="744" y1="616" x2="744" y2="704" stroke="#B85450" stroke-width="2"/>
+<path d="M184,660 V666 H664 V660" fill="none" stroke="#57606A" stroke-width="1"/>
+<rect x="384" y="736" width="360" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="744" y="736" width="80" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="854" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="876" width="26" height="15" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="295" y="854" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="295" y="876" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="900" y="854" width="30" height="15" rx="3" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="3 2"/>
+<rect x="900" y="876" width="30" height="15" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="908" y1="876" x2="908" y2="891" stroke="#0E8088" stroke-width="1"/>
+<line x1="915" y1="876" x2="915" y2="891" stroke="#0E8088" stroke-width="1"/>
+<line x1="922" y1="876" x2="922" y2="891" stroke="#0E8088" stroke-width="1"/>
+<!-- texts -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">取指前端、5 个延迟槽与 ZOL 时序</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：取指前端由哪些部件组成，分支延迟槽怎样在发射侧计数，ZOL 为什么在 F1 比较 le 仍满足 112 B 规则。</text>
+<text x="139" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F1</text>
+<text x="369" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F2</text>
+<text x="599" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F3</text>
+<text x="829" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">D</text>
+<text x="1059" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">E1（ct_ctrl）</text>
+<text x="230" y="155" font-size="10" fill="#24292F" text-anchor="middle">块号 10</text>
+<text x="475" y="152" font-size="10" fill="#24292F" text-anchor="middle">128</text>
+<text x="575" y="152" font-size="9" fill="#24292F" text-anchor="middle">2×128</text>
+<text x="717" y="152" font-size="10" fill="#24292F" text-anchor="middle">≤128</text>
+<text x="560" y="284" font-size="10" fill="#24292F" text-anchor="middle">ls / le / lc 新值（E1 写入，下一拍 F1 可见）</text>
+<text x="104" y="140" font-size="10" fill="#24292F" text-anchor="end">顺序 +16</text>
+<text x="104" y="167" font-size="10" fill="#24292F" text-anchor="end">ls 所在块</text>
+<text x="56" y="205" font-size="10" fill="#24292F">重定向目标</text>
+<text x="135" y="249.1" font-size="10" fill="#24292F" text-anchor="middle">ZOL 检测（块地址 == le</text>
+<text x="135" y="262.1" font-size="10" fill="#24292F" text-anchor="middle">且 lc_f &gt; 1 → 取 ls，lc_f−1）</text>
+<text x="370" y="156" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_pm</text>
+<text x="370" y="173" font-size="11" fill="#24292F" text-anchor="middle">1024 × 128b</text>
+<text x="530" y="128" font-size="10" fill="#24292F" text-anchor="middle">取指队列 2×16B</text>
+<text x="640" y="156" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">对齐窗口</text>
+<text x="640" y="173" font-size="11" fill="#24292F" text-anchor="middle">32 B · 可跨块</text>
+<text x="640" y="246.1" font-size="10" fill="#24292F" text-anchor="middle">包长前缀</text>
+<text x="640" y="259.1" font-size="10" fill="#24292F" text-anchor="middle">Inst[3:0]</text>
+<text x="814" y="156" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_decode</text>
+<text x="814" y="173" font-size="11" fill="#24292F" text-anchor="middle">包 → 6 槽</text>
+<text x="1060" y="137.96" font-size="11" fill="#24292F" text-anchor="middle">目标寄存器</text>
+<text x="1060" y="166.46" font-size="11" fill="#24292F" text-anchor="middle">分支决议（E1）</text>
+<text x="1060" y="206.96" font-size="11" fill="#24292F" text-anchor="middle">延迟槽计数器：放行 5 包</text>
+<text x="1060" y="237.1" font-size="10" fill="#24292F" text-anchor="middle">ls / le / lc 寄存器</text>
+<text x="24" y="330" font-size="13" font-weight="700" fill="#24292F">(a) 分支在 E1 决议，随后 5 个包照常发射，之后切到目标（前端气泡只冻结后端，不改变语义）</text>
+<text x="222" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
+<text x="298" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
+<text x="374" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+2</text>
+<text x="450" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+3</text>
+<text x="526" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+4</text>
+<text x="602" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+5</text>
+<text x="678" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+6</text>
+<text x="754" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+7</text>
+<text x="830" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+8</text>
+<text x="906" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+9</text>
+<text x="982" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+10</text>
+<text x="1058" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+11</text>
+<text x="1134" y="360" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+12</text>
+<text x="34" y="360" font-size="13" font-weight="700" fill="#24292F">周期</text>
+<text x="34" y="390" font-size="12" font-weight="700" fill="#1F2328">F1 取的块</text>
+<text x="34" y="424" font-size="12" font-weight="700" fill="#1F2328">F3 切出的包</text>
+<text x="34" y="458" font-size="12" font-weight="700" fill="#1F2328">E1 发射的包</text>
+<text x="34" y="492" font-size="12" font-weight="700" fill="#1F2328">adv</text>
+<text x="336" y="388.6" font-size="10" fill="#24292F" text-anchor="middle">顺序（超前）</text>
+<text x="526" y="388.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">目标块</text>
+<text x="602" y="388.6" font-size="10" fill="#24292F" text-anchor="middle">目标 +16</text>
+<text x="906" y="388.6" font-size="10" fill="#24292F" text-anchor="middle">…</text>
+<text x="222" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">槽2</text>
+<text x="298" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">槽3</text>
+<text x="374" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">槽4</text>
+<text x="450" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">槽5</text>
+<text x="526" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">气泡</text>
+<text x="602" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">气泡</text>
+<text x="678" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">T0</text>
+<text x="754" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">T1</text>
+<text x="830" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">T2</text>
+<text x="906" y="422.6" font-size="10" fill="#24292F" text-anchor="middle">T3</text>
+<text x="222" y="456.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">br #0</text>
+<text x="298" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">槽1 #1</text>
+<text x="374" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">槽2 #2</text>
+<text x="450" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">槽3 #3</text>
+<text x="526" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">槽4 #4</text>
+<text x="602" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">槽5 #5</text>
+<text x="678" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">气泡</text>
+<text x="754" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">气泡</text>
+<text x="830" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">T0 #6</text>
+<text x="906" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">T1 #7</text>
+<text x="982" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">T2 #8</text>
+<text x="1058" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">T3 #9</text>
+<text x="1134" y="456.6" font-size="10" fill="#24292F" text-anchor="middle">T4 #10</text>
+<text x="222" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="298" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="374" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="450" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="526" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="602" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="678" y="492" font-size="12" font-weight="700" fill="#B85450" text-anchor="middle">0</text>
+<text x="754" y="492" font-size="12" font-weight="700" fill="#B85450" text-anchor="middle">0</text>
+<text x="830" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="906" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="982" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="1058" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="1134" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
+<text x="450" y="532" font-size="11" fill="#57606A" text-anchor="middle">5 个延迟槽，按“发射的包”计数</text>
+<text x="716" y="532" font-size="11" fill="#B85450" text-anchor="middle">前端气泡：后端冻结</text>
+<text x="798" y="532" font-size="11" fill="#57606A">槽5 在 t+3 切出 → t+4 起 F1 改取目标（此例 2 拍气泡，取决于前端深度）</text>
+<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) ZOL：写 ls/le/lc 的包位于 E1 时，前端最多超前 80 B，加 1 拍生效余量共 96 B，小于 112 B</text>
+<text x="184" y="722" font-size="10" fill="#24292F" text-anchor="middle">X</text>
+<text x="264" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+16</text>
+<text x="344" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+32</text>
+<text x="424" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+48</text>
+<text x="504" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+64</text>
+<text x="584" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+80</text>
+<text x="664" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+96</text>
+<text x="744" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+112</text>
+<text x="824" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+128</text>
+<text x="904" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+144</text>
+<text x="984" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+160</text>
+<text x="24" y="708" font-size="12" font-weight="700" fill="#24292F">地址（字节）</text>
+<text x="24" y="642" font-size="12" font-weight="700" fill="#24292F">前端占用</text>
+<text x="144" y="634.24" font-size="9" fill="#24292F" text-anchor="middle">写 ls/le/lc</text>
+<text x="144" y="646.24" font-size="9" fill="#24292F" text-anchor="middle">的包 @E1</text>
+<text x="224" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">D</text>
+<text x="344" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">对齐窗口 32</text>
+<text x="464" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F2</text>
+<text x="544" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F1</text>
+<text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">生效余量 16</text>
+<text x="750" y="630" font-size="11" font-weight="700" fill="#B85450">le ≥ X+112</text>
+<text x="750" y="646" font-size="10" fill="#57606A">（工具链放在 16 B 对齐处）</text>
+<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">前端超前量 ≤ 96 B（设计约束，加深前端时须重算）</text>
+<text x="24" y="752" font-size="12" font-weight="700" fill="#24292F">循环回跳</text>
+<text x="564" y="751.6" font-size="10" fill="#24292F" text-anchor="middle">循环体（ls 不必 16 B 对齐）</text>
+<text x="784" y="751.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">末包 @le</text>
+<text x="852" y="740" font-size="10" fill="#57606A">F1：块地址 == le 且 lc_f &gt; 1 →</text>
+<text x="852" y="754" font-size="10" fill="#57606A">下一块取 ls 所在块，lc_f − 1；</text>
+<text x="852" y="768" font-size="10" fill="#57606A">块内偏移随块送对齐器，无气泡</text>
+<text x="40" y="822" font-size="13" font-weight="700" fill="#1F2328">图例</text>
+<text x="40" y="844" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="560" y="844" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="900" y="844" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
+<text x="74" y="866" font-size="12" fill="#24292F">取指 / 控制</text>
+<text x="74" y="888" font-size="12" fill="#24292F">发射的分支 / 写入包</text>
+<text x="329" y="866" font-size="12" fill="#24292F">将被冲掉的取指</text>
+<text x="329" y="888" font-size="12" fill="#24292F">程序存储</text>
+<text x="614" y="866" font-size="12" fill="#24292F">数据（斜杠 + 位宽）</text>
+<text x="614" y="888" font-size="12" fill="#24292F">控制 / 选择</text>
+<text x="942" y="866" font-size="12" fill="#24292F">虚线白格 = 气泡</text>
+<text x="942" y="888" font-size="12" fill="#24292F">取指队列</text>
+</g></svg>

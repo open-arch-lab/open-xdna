@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 1200 960">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="150" y="104" width="200" height="258" rx="10" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="376" y="104" width="360" height="258" rx="10" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="762" y="104" width="414" height="258" rx="10" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <text x="164" y="124" font-size="13" font-weight="700" fill="#24292F">Shim（row 0）</text>
+  <text x="390" y="124" font-size="13" font-weight="700" fill="#24292F">MT（row 1）</text>
+  <text x="776" y="124" font-size="13" font-weight="700" fill="#24292F">目标 CT（row 2–5）</text>
+  <rect x="24" y="446" width="368" height="290" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="38" y="468" font-size="13" font-weight="700" fill="#24292F">(a) 相邻共享存储</text>
+  <rect x="416" y="446" width="368" height="290" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="430" y="468" font-size="13" font-weight="700" fill="#24292F">(b) cascade 累加器直传</text>
+  <rect x="808" y="446" width="368" height="290" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="822" y="468" font-size="13" font-weight="700" fill="#24292F">(c) core 直连 stream</text>
+  <rect x="40" y="482" width="336" height="78" rx="6" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1"/>
+  <rect x="40" y="600" width="336" height="78" rx="6" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1"/>
+  <text x="368" y="498" font-size="11" fill="#57606A" text-anchor="end">CT (c, r+1)</text>
+  <text x="368" y="616" font-size="11" fill="#57606A" text-anchor="end">CT (c, r)</text>
+  <rect x="24" y="754" width="1152" height="192" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M100,242 L166,242" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+  <path d="M211,214 L211,168" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M334,151 L392,151" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M431,168 L431,214" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M470,242 L500,242" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M620,242 L650,242" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M685,214 L685,168" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M720,151 L778,151" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M817,168 L817,214" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M856,242 L886,242" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M990,242 L1040,242" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+  <path d="M431,270 L431,330 L500,330" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M685,270 L685,330 L620,330" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M817,270 L817,330 L886,330" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M1100,270 L1100,330 L990,330" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M1130,362 L1130,382 L62,382 L62,284" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M144,642 L206,642" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+  <path d="M100,550 L100,580 L256,580 L256,618" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+  <path d="M556,515 L626,515" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M556,619 L626,619" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M501,540 L501,594" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M681,540 L681,594" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M940,540 L1030,540" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1030,580 L940,580" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M500,820 L540,820" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M500,844 L540,844" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M500,868 L540,868" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+  <path d="M715,820 L755,820" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+  <path d="M715,844 L755,844" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M715,868 L755,868" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <rect x="146" y="238" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="346" y="147" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="372" y="147" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="732" y="147" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="758" y="147" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="1126" y="358" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="24" y="208" width="76" height="76" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="166" y="134" width="168" height="34" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="166" y="214" width="90" height="56" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="392" y="134" width="328" height="34" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="392" y="214" width="78" height="56" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="500" y="208" width="120" height="68" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="503" y="211" width="114" height="62" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="650" y="214" width="70" height="56" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="500" y="314" width="120" height="32" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="778" y="134" width="382" height="34" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="778" y="214" width="78" height="56" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="886" y="208" width="104" height="68" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="889" y="211" width="98" height="62" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="1040" y="214" width="120" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="886" y="314" width="104" height="32" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="56" y="506" width="88" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="56" y="624" width="88" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="206" y="506" width="100" height="44" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="209" y="509" width="94" height="38" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="206" y="618" width="100" height="48" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="209" y="621" width="94" height="42" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="446" y="490" width="110" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="626" y="490" width="110" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="446" y="594" width="110" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="626" y="594" width="110" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="830" y="520" width="110" height="80" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="1030" y="520" width="130" height="80" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="812" width="26" height="16" rx="3" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="836" width="26" height="16" rx="3" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="40" y="860" width="26" height="16" rx="3" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="196" y="812" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="196" y="836" width="26" height="16" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="198.5" y="838.5" width="21" height="11" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+  <rect x="196" y="860" width="26" height="16" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="352" y="812" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="352" y="836" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <line x1="930" y1="820" x2="960" y2="820" stroke="#24292F" stroke-width="1.25"/>
+  <rect x="941" y="816" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">XDNA 数据通路：一列内从 DDR 到 core</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：数据从 DDR 怎样经 Shim、MT 两级 DMA 和 stream 送到 CT 的 core，每一段多宽；另外三种核间通道（相邻存储、cascade、core 直连 stream）各长什么样。</text>
+  <text x="24" y="92" font-size="14" font-weight="700" fill="#24292F">主干（输入方向，物理上自南向北：row 0 → row 1 → row 2–5）</text>
+  <line x1="120" y1="248" x2="128" y2="236" stroke="#24292F" stroke-width="1"/>
+  <text x="104" y="232" font-size="10" fill="#24292F">AXI-MM</text>
+  <text x="104" y="262" font-size="10" fill="#24292F">128b</text>
+  <text x="104" y="276" font-size="10" fill="#24292F">16 B/拍</text>
+  <text x="363" y="128" font-size="10" fill="#0E8088" text-anchor="middle">32b</text>
+  <text x="749" y="128" font-size="10" fill="#0E8088" text-anchor="middle">32b</text>
+  <line x1="1011" y1="248" x2="1019" y2="236" stroke="#24292F" stroke-width="1"/>
+  <text x="1015" y="230" font-size="10" fill="#24292F" text-anchor="middle">2×256</text>
+  <text x="1015" y="266" font-size="10" fill="#24292F" text-anchor="middle">32 B/拍</text>
+  <text x="1015" y="280" font-size="10" fill="#24292F" text-anchor="middle">×2 口</text>
+  <text x="440" y="322" font-size="10" fill="#8C6D46">acq / rel</text>
+  <text x="826" y="322" font-size="10" fill="#8C6D46">acq / rel</text>
+  <text x="1092" y="322" font-size="10" fill="#8C6D46" text-anchor="end">acq / rel</text>
+  <circle cx="300" cy="400" r="9" fill="#24292F"/>
+  <text x="300" y="404" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+  <text x="316" y="404" font-size="11" fill="#57606A">输出方向相反：core 写本地存储 → CT MM2S → 南向 stream → MT S2MM / MM2S → Shim S2MM → AXI-MM → DDR</text>
+  <text x="62" y="243" font-size="13" fill="#1F2328" text-anchor="middle">DDR</text>
+  <text x="62" y="259" font-size="10" fill="#57606A" text-anchor="middle">L3（外部）</text>
+  <text x="250" y="155.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="211" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MM2S</text>
+  <text x="211" y="255" font-size="10" fill="#24292F" text-anchor="middle">Shim DMA</text>
+  <text x="260" y="244" font-size="10" fill="#57606A">按 BD 读 DDR</text>
+  <text x="556" y="155.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="431" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">S2MM</text>
+  <text x="431" y="255" font-size="10" fill="#24292F" text-anchor="middle">MT DMA</text>
+  <text x="560" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT 存储</text>
+  <text x="560" y="255" font-size="11" fill="#24292F" text-anchor="middle">512 KB · L2</text>
+  <text x="685" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MM2S</text>
+  <text x="685" y="255" font-size="10" fill="#24292F" text-anchor="middle">4D+补零</text>
+  <text x="560" y="334.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">锁 ×64</text>
+  <text x="969" y="155.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="817" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">S2MM</text>
+  <text x="817" y="255" font-size="10" fill="#24292F" text-anchor="middle">CT DMA</text>
+  <text x="938" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT 存储</text>
+  <text x="938" y="255" font-size="11" fill="#24292F" text-anchor="middle">64 KB · L1</text>
+  <text x="1100" y="239" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Core</text>
+  <text x="1100" y="255" font-size="11" fill="#24292F" text-anchor="middle">load 指令读取</text>
+  <text x="938" y="334.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">锁 ×16</text>
+  <circle cx="186" cy="200" r="9" fill="#24292F"/>
+  <text x="186" y="204" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <circle cx="412" cy="200" r="9" fill="#24292F"/>
+  <text x="412" y="204" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <circle cx="700" cy="200" r="9" fill="#24292F"/>
+  <text x="700" y="204" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <circle cx="798" cy="200" r="9" fill="#24292F"/>
+  <text x="798" y="204" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <line x1="171" y1="648" x2="179" y2="636" stroke="#24292F" stroke-width="1"/>
+  <text x="160" y="634" font-size="10" fill="#24292F">256 写</text>
+  <line x1="176" y1="586" x2="184" y2="574" stroke="#24292F" stroke-width="1"/>
+  <text x="186" y="574" font-size="10" fill="#24292F">256 读（经“南”口）</text>
+  <text x="100" y="532.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">core B</text>
+  <text x="100" y="650.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">core A</text>
+  <text x="256" y="533" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">mem B</text>
+  <text x="256" y="639" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">mem A</text>
+  <text x="256" y="655" font-size="11" fill="#24292F" text-anchor="middle">64 KB</text>
+  <text x="40" y="700" font-size="11" fill="#24292F">core 直接 load/store 本地及北、南、西邻 CT 的存储，</text>
+  <text x="40" y="717" font-size="11" fill="#24292F">不经 stream；生产者写、消费者读，用锁做乒乓同步。</text>
+  <line x1="587" y1="521" x2="595" y2="509" stroke="#2E7D32" stroke-width="1"/>
+  <text x="597" y="506" font-size="10" fill="#2E7D32">512</text>
+  <line x1="587" y1="625" x2="595" y2="613" stroke="#2E7D32" stroke-width="1"/>
+  <text x="597" y="610" font-size="10" fill="#2E7D32">512</text>
+  <line x1="495" y1="571" x2="507" y2="563" stroke="#2E7D32" stroke-width="1"/>
+  <text x="510" y="571" font-size="10" fill="#2E7D32">512</text>
+  <line x1="675" y1="571" x2="687" y2="563" stroke="#2E7D32" stroke-width="1"/>
+  <text x="690" y="571" font-size="10" fill="#2E7D32">512</text>
+  <text x="501" y="512" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
+  <text x="501" y="528" font-size="10" fill="#24292F" text-anchor="middle">累加器 512b</text>
+  <text x="681" y="512" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
+  <text x="681" y="528" font-size="10" fill="#24292F" text-anchor="middle">累加器 512b</text>
+  <text x="501" y="616" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
+  <text x="501" y="632" font-size="10" fill="#24292F" text-anchor="middle">累加器 512b</text>
+  <text x="681" y="616" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
+  <text x="681" y="632" font-size="10" fill="#24292F" text-anchor="middle">累加器 512b</text>
+  <text x="432" y="676" font-size="11" fill="#24292F">方向固定为西→东、北→南；每个 CT 用</text>
+  <text x="432" y="693" font-size="11" fill="#24292F">ACCUMULATOR_CONTROL 选一个入口（北/西）</text>
+  <text x="432" y="710" font-size="11" fill="#24292F">和一个出口（南/东）。阵列边缘接死。</text>
+  <line x1="981" y1="546" x2="989" y2="534" stroke="#0E8088" stroke-width="1"/>
+  <text x="991" y="557" font-size="10" fill="#0E8088">32</text>
+  <line x1="981" y1="586" x2="989" y2="574" stroke="#0E8088" stroke-width="1"/>
+  <text x="991" y="575" font-size="10" fill="#0E8088">32</text>
+  <text x="948" y="512" font-size="10" fill="#0E8088">mov ms, r（MS 出）</text>
+  <text x="948" y="618" font-size="10" fill="#0E8088">mov r, SS（SS 入）</text>
+  <text x="885" y="557" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
+  <text x="885" y="573" font-size="11" fill="#24292F" text-anchor="middle">无 stream FIFO</text>
+  <text x="1095" y="557" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
+  <text x="1095" y="573" font-size="11" fill="#24292F" text-anchor="middle">Core 口 1 入 1 出</text>
+  <text x="824" y="650" font-size="11" fill="#24292F">core 有 1 个 32b 输入口、1 个 32b 输出口，直接</text>
+  <text x="824" y="667" font-size="11" fill="#24292F">挂在本 tile 的 stream switch 上；空/满时阻塞</text>
+  <text x="824" y="684" font-size="11" fill="#24292F">指令会让 core 停顿。</text>
+  <text x="40" y="776" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="800" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="825" font-size="12" fill="#24292F">Shim tile</text>
+  <text x="74" y="849" font-size="12" fill="#24292F">Memory tile</text>
+  <text x="74" y="873" font-size="12" fill="#24292F">Compute tile</text>
+  <text x="230" y="825" font-size="12" fill="#24292F">DMA / Stream</text>
+  <text x="230" y="849" font-size="12" fill="#24292F">存储 SRAM</text>
+  <text x="230" y="873" font-size="12" fill="#24292F">锁</text>
+  <text x="386" y="825" font-size="12" fill="#24292F">Core</text>
+  <text x="386" y="849" font-size="12" fill="#24292F">外部模块</text>
+  <text x="500" y="800" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="550" y="824" font-size="12" fill="#24292F">stream 32b（4 B/拍）</text>
+  <text x="550" y="848" font-size="12" fill="#24292F">DMA↔存储（stream 速率）</text>
+  <text x="550" y="872" font-size="12" fill="#24292F">AXI-MM 128b</text>
+  <text x="765" y="824" font-size="12" fill="#24292F">core load 256b</text>
+  <text x="765" y="848" font-size="12" fill="#24292F">cascade 512b</text>
+  <text x="765" y="872" font-size="12" fill="#24292F">锁 acq / rel</text>
+  <text x="930" y="800" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <text x="970" y="825" font-size="12" fill="#24292F">tile 边界端口</text>
+  <circle cx="945" cy="844" r="8" fill="#24292F"/>
+  <text x="945" y="848" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="970" y="849" font-size="12" fill="#24292F">步骤编号（对应正文 §3.1）</text>
+  <text x="40" y="914" font-size="11" fill="#57606A">每条 stream 32b，每拍 4 B；Shim 的两个读通道共享一个 128b AXI 读口（写口同理），每通道每拍 4 B。</text>
+  <text x="40" y="932" font-size="11" fill="#57606A">每一级 DMA 的 BD 先 acquire 本 tile 的锁再搬运，搬完 release；core 用 acq / rel 指令配合，组成乒乓缓冲。</text>
+</g>
+</svg>

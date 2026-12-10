@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="76" width="560" height="470" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="38" y="98" font-size="14" font-weight="700" fill="#24292F">编译期（开发机）</text>
+  <rect x="616" y="76" width="560" height="470" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="630" y="98" font-size="14" font-weight="700" fill="#24292F">运行期（8845HS 或 Open-XDNA）</text>
+  <rect x="24" y="566" width="1152" height="180" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M206,162 L206,196" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M206,248 L206,282" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M206,334 L206,368" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M356,222 L386,222 L386,394 L356,394" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M470,308 L356,308" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M136,420 L136,452" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M286,420 L286,436 L380,436 L380,452" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M765,162 L765,196" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M765,248 L765,282" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M765,334 L765,368" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M765,420 L765,454" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M150,508 L150,530 L606,530 L606,232 L650,232" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M520,480 L596,480 L596,214 L650,214" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M560,632 L600,632" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <rect x="56" y="110" width="300" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="56" y="196" width="300" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="56" y="282" width="300" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="56" y="368" width="300" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="180" y="84" width="137" height="22" rx="11" fill="#D5E8D4" stroke="#82B366" stroke-width="1"/>
+  <rect x="470" y="282" width="96" height="52" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="40" y="452" width="220" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+  <rect x="290" y="452" width="230" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+  <rect x="650" y="110" width="230" height="52" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="900" y="125" width="38" height="22" rx="11" fill="#D5E8D4" stroke="#82B366" stroke-width="1"/>
+  <rect x="650" y="196" width="230" height="52" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="900" y="211" width="121.82" height="22" rx="11" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+  <rect x="650" y="282" width="230" height="52" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="900" y="297" width="121.82" height="22" rx="11" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+  <rect x="650" y="368" width="230" height="52" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="900" y="383" width="120.72" height="22" rx="11" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+  <rect x="650" y="454" width="230" height="52" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="900" y="469" width="110.93" height="22" rx="11" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+  <rect x="40" y="624" width="26" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="40" y="648" width="26" height="16" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+  <rect x="40" y="672" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="210" y="624" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="860" y="624" width="30" height="16" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+  <rect x="860" y="648" width="30" height="16" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">软件栈与编译流程</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：一个 IRON 程序在编译期变成哪两个产物，运行期又经过哪些软件层到达阵列；Open-XDNA 复用哪些、替换哪些。</text>
+  <text x="392" y="262" font-size="10" fill="#24292F">路由、BD、</text>
+  <text x="392" y="276" font-size="10" fill="#24292F">锁配置</text>
+  <text x="206" y="133" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">IRON（Python）</text>
+  <text x="206" y="149" font-size="11" fill="#24292F" text-anchor="middle">声明 tile、缓冲、ObjectFifo 数据流边</text>
+  <text x="206" y="219" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mlir-aie</text>
+  <text x="206" y="235" font-size="11" fill="#24292F" text-anchor="middle">放置 · 路由 · ObjectFifo → BD + 锁 · 地址分配</text>
+  <text x="206" y="305" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Peano（llvm-aie）</text>
+  <text x="206" y="321" font-size="11" fill="#24292F" text-anchor="middle">把每个 CT 的内核编成 AIE2 ELF</text>
+  <text x="206" y="391" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">aiecc 打包</text>
+  <text x="206" y="407" font-size="11" fill="#24292F" text-anchor="middle">序列化成 CDO，组装产物</text>
+  <text x="248.5" y="99" font-size="11" fill="#24292F" text-anchor="middle">整列复用，产物格式不变</text>
+  <text x="518" y="305" font-size="12" fill="#1F2328" text-anchor="middle">内核 C++</text>
+  <text x="518" y="321" font-size="10" fill="#57606A" text-anchor="middle">外部输入</text>
+  <text x="150" y="477" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">final.xclbin</text>
+  <text x="150" y="493" font-size="10" fill="#24292F" text-anchor="middle">静态配置：路由、BD、锁初值、ELF</text>
+  <text x="405" y="477" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">insts.bin</text>
+  <text x="405" y="493" font-size="10" fill="#24292F" text-anchor="middle">运行期事务：启动 DMA、等待完成</text>
+  <text x="765" y="133" font-size="13" fill="#1F2328" text-anchor="middle">主机程序</text>
+  <text x="765" y="149" font-size="10" fill="#57606A" text-anchor="middle">XRT API 调用</text>
+  <text x="919" y="140" font-size="11" fill="#24292F" text-anchor="middle">不变</text>
+  <text x="765" y="219" font-size="13" fill="#1F2328" text-anchor="middle">XRT</text>
+  <text x="765" y="235" font-size="10" fill="#57606A" text-anchor="middle">加载 xclbin · 分配 bo · 提交</text>
+  <text x="960.91" y="226" font-size="11" fill="#24292F" text-anchor="middle">→ 薄 runtime（fw/）</text>
+  <text x="765" y="305" font-size="13" fill="#1F2328" text-anchor="middle">amdxdna 驱动</text>
+  <text x="765" y="321" font-size="10" fill="#57606A" text-anchor="middle">上下文 · 命令队列 · mailbox</text>
+  <text x="960.91" y="312" font-size="11" fill="#24292F" text-anchor="middle">→ 薄 runtime（fw/）</text>
+  <text x="765" y="391" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">管理 μC 固件</text>
+  <text x="765" y="407" font-size="11" fill="#24292F" text-anchor="middle">执行 insts.bin</text>
+  <text x="960.36" y="398" font-size="11" fill="#24292F" text-anchor="middle">→ 开源 CP（rtl/cp）</text>
+  <text x="765" y="477" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">XDNA 阵列</text>
+  <text x="765" y="493" font-size="11" fill="#24292F" text-anchor="middle">Shim · MT · CT</text>
+  <text x="955.465" y="484" font-size="11" fill="#24292F" text-anchor="middle">→ Open-XDNA RTL</text>
+  <text x="360" y="524" font-size="10" fill="#24292F">XRT 加载 xclbin</text>
+  <text x="526" y="474" font-size="10" fill="#24292F">随命令提交</text>
+  <text x="40" y="588" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="612" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="637" font-size="12" fill="#24292F">编译工具</text>
+  <text x="74" y="661" font-size="12" fill="#24292F">产物文件</text>
+  <text x="74" y="685" font-size="12" fill="#24292F">主机软件 / 外部输入</text>
+  <text x="244" y="637" font-size="12" fill="#24292F">NPU 硬件（μC、阵列）</text>
+  <text x="560" y="612" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="610" y="636" font-size="12" fill="#24292F">处理流向 / 产物传递</text>
+  <text x="860" y="612" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <text x="900" y="637" font-size="12" fill="#24292F">Open-XDNA 原样复用</text>
+  <text x="900" y="661" font-size="12" fill="#24292F">Open-XDNA 替换为自研</text>
+  <text x="40" y="714" font-size="11" fill="#57606A">Open-XDNA 的目标是让同一份 IRON / mlir-aie / Peano 产物（xclbin + insts.bin）不改一字地跑在自研阵列上，因此只替换运行期从 XRT 往下的各层。</text>
+  <text x="40" y="732" font-size="11" fill="#57606A">XRT + 驱动 → 薄 runtime：只对齐 xrt::bo 与 insts.bin 语义；μC 固件 → 开源 CP：极简 RISC-V 或硬件 FSM，只执行 insts.bin 的常用事务。</text>
+</g>
+</svg>

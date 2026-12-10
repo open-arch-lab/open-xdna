@@ -19,7 +19,9 @@
 
 ## 0. 接口总览与通用约定
 
-<!-- FIG: ct-intf-overview.png | CT tile 外框（虚线）内画 core、memory module（bank+锁+DMA）、stream switch（noc_ss 实例）、cfg/ctrl、事件块；外框四边引出：北边 stream 6出/4入、相邻存储端口、锁端口、cascade 入（北）；西边 stream 4/4、相邻存储/锁、cascade 入（西）；南边 stream 4出/6入、cascade 出（南）；东边 stream 4/4、cascade 出（东）；底部 cfg 总线、事件、clk/rst。每条线标位宽与 Open-XDNA 信号前缀（ss_/dm_/lk_/casc_/cfg_/evt_）。 -->
+![CT 对外接口总览：ct_tile 四条边上的端口](fig/ct-intf-overview.png)
+
+端口按物理方位画在对应的边上（上北、下南、左西、右东），每条线标信号前缀和位宽，线型区分 stream、相邻存储、锁、cascade 和配置。框内只画到 ct_core / ct_mem / noc_ss 三个子模块这一层。
 
 ### 0.1 接口清单
 
@@ -148,7 +150,9 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ## 2. 相邻 CT
 
-<!-- FIG: ct-neighbor-ports.png | 3×3 CT 网格，中心为 CT(c,r)：画出中心 core 访问的 4 个 memory module（S=(c,r-1)、W=(c-1,r)、N=(c,r+1)、本地 E=(c,r)），每条箭头标 core 地址基址（0x40000/0x50000/0x60000/0x70000）与锁号段（0–15/16–31/32–47/48–63）；另用不同颜色画中心 memory module 被哪 4 个 core 访问（本核、东邻、北邻、南邻）；cascade 用粗箭头标北→南、西→东及 ACCUMULATOR_CONTROL 选择器。 -->
+![相邻 CT 之间的存储、锁与 cascade](fig/ct-neighbor-ports.png)
+
+(a) 从中心 core 出发，看它访问的 4 块存储各在哪、core 地址基址和锁号段是多少；(b) 反过来看中心存储被哪 4 个 core 访问；(c) 是 cascade 的固定走向和 ACCUMULATOR_CONTROL 的两个选择位。
 
 ### 2.1 相邻共享数据存储
 
@@ -228,7 +232,9 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ## 3. 与 MT 的交互
 
-<!-- FIG: ct-mt-handshake.png | 时序/泳道图：泳道 MT-DMA(MM2S) / MT 锁 / stream / CT-DMA(S2MM) / CT 锁 / CT core。画一次乒乓：MT BD acquire(MT 锁) → 发 stream（带背压）→ CT S2MM BD acquire(CT 空锁) → 写 ping → TLAST/长度到 → release(CT 满锁) → core acq(满) → 计算 → rel(空)；MT 侧 release(MT 锁)；标出两侧锁互不可见、只靠 stream 背压衔接。 -->
+![MT → CT 一次乒乓传输的时序](fig/ct-mt-handshake.png)
+
+横轴是时间，每条泳道一个参与者；两侧各自的锁只管本侧缓冲，彼此看不见，中间靠 stream 的背压（tready=0）衔接。CT core 消费慢时，背压会一路传回 MT DMA。
 
 ### 3.1 AIE2 事实
 
@@ -251,7 +257,9 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ## 4. 锁
 
-<!-- FIG: ct-lock-access.png | 本地锁模块（16×6-bit）居中，左侧 4 个 core 请求口（本核、东邻、北邻、南邻），下方 DMA 4 通道请求口，右侧 MM-AXI 请求窗口（0x40000 + id*0x400 + rel*0x200 + val<<2）与值寄存器 0x1F000；中间画 RR 仲裁与 acquire 判定（acq_eq / acq_ge / rel）；右上角小表：core 锁号 0–63 → 方向。 -->
+![CT 本地锁模块：请求方、仲裁与判定](fig/ct-lock-access.png)
+
+左边 4 个 core 口、下边 4 个 DMA 通道、右边 MM-AXI 都汇到 RR 仲裁，再由判定逻辑读改 16 把锁。右下小表把 core 指令里的锁号 0–63 换算成方向；注意邻核用自己的方向给这组锁编号。
 
 ### 4.1 AIE2 事实
 
@@ -301,7 +309,9 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ## 5. DMA
 
-<!-- FIG: ct-dma-bd.png | 上半：6 个 32-bit BD 字的位域条形图（字 0–5，字段名与位段，见 §5.1 表）；下半：BD 链示意（BD0 → next_bd → BD1 → … ，valid_bd / use_next_bd），以及单个 BD 的执行流程：acquire 锁 → 3D+iteration 地址生成 → stream↔bank 搬运 → release 锁 → （可选）发 task-complete-token。 -->
+![CT DMA 的 BD：位域、成链与执行顺序](fig/ct-dma-bd.png)
+
+上半是 6 个 BD 字的位域，颜色区分地址、包头、锁和链接字段，白格是 §5.1 表中未列出的位。下半左边看通道怎样从 START_QUEUE 取任务并沿 next_bd 走完一条链，右边看链上每个 BD 内部先拿锁、再算地址搬数据、最后放锁的顺序。
 
 ### 5.1 AIE2 事实
 
@@ -370,7 +380,9 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ## 6. 配置与控制
 
-<!-- FIG: ct-cfg-map.png | CT tile 1 MB 地址空间条形图（0x00000–0xFFFFF）：0x00000 数据存储 64 KB；0x11000 mem 性能计数；0x14000 mem 事件/trace；0x16000 mem 控制；0x1D000 DMA BD；0x1DE00/0x1DF00 DMA 通道；0x1F000 锁；0x20000 程序存储 16 KB；0x30000–0x31FFF core 寄存器（调试）；0x32000 core 控制/状态；0x34000 core 事件/trace/定时器；0x36000 tile 控制；0x3F000 stream switch；0x40000 锁请求窗口。旁边并排画 core 自己的地址视图（0x40000–0x7FFFF 四向数据、0x80000 起 tm 窗口），用连线说明两者不同。 -->
+![CT 的两套地址：tile 地址图 vs core 地址视图](fig/ct-cfg-map.png)
+
+左边是 MM-AXI / 控制包使用的 tile 内偏移（不按比例），右边是 core load/store 看到的地址。两边只有本地数据存储（tile 0x00000 = core 0x70000）和寄存器区（core 经 0x80000 起的 tm 窗口）是同一批硬件；红框提醒同一个 0x40000 在两边含义完全不同。
 
 ### 6.1 AIE2 事实
 

@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="76" width="238" height="556" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="38" y="98" font-size="14" font-weight="700" fill="#24292F">主机侧</text>
+  <rect x="290" y="76" width="746" height="556" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+  <text x="1022" y="98" font-size="14" font-weight="700" fill="#24292F" text-anchor="end">XDNA1 NPU（AIE-ML 阵列）</text>
+  <rect x="24" y="646" width="1152" height="184" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M242,118 L560,118" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#ac)" marker-end="url(#ac)"/>
+  <path d="M580,138 L580,146 L364,146 L364,536 L380,536" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <path d="M242,560 L380,560" fill="none" stroke="#24292F" stroke-width="2" marker-start="url(#ak)" marker-end="url(#ak)"/>
+  <path d="M419,518 L419,494" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M447,494 L447,518" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M419,440 L419,416" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M447,416 L447,440" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M419,370 L419,346" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M447,346 L447,370" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M419,300 L419,276" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M447,276 L447,300" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M419,230 L419,206" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M447,206 L447,230" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M553,518 L553,494" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M581,494 L581,518" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M553,440 L553,416" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M581,416 L581,440" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M553,370 L553,346" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M581,346 L581,370" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M553,300 L553,276" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M581,276 L581,300" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M553,230 L553,206" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M581,206 L581,230" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M687,518 L687,494" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M715,494 L715,518" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M687,440 L687,416" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M715,416 L715,440" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M687,370 L687,346" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M715,346 L715,370" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M687,300 L687,276" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M715,276 L715,300" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M687,230 L687,206" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M715,206 L715,230" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M821,518 L821,494" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M849,494 L849,518" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M821,440 L821,416" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M849,416 L849,440" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M821,370 L821,346" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M849,346 L849,370" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M821,300 L821,276" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M849,276 L849,300" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M821,230 L821,206" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M849,206 L849,230" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M486,175 L514,175" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M514,191 L486,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M620,175 L648,175" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M648,191 L620,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M754,175 L782,175" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M782,191 L754,191" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M486,245 L514,245" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M514,261 L486,261" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M620,245 L648,245" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M648,261 L620,261" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M754,245 L782,245" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M782,261 L754,261" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M486,315 L514,315" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M514,331 L486,331" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M620,315 L648,315" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M648,331 L620,331" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M754,315 L782,315" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M782,331 L754,331" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M486,385 L514,385" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M514,401 L486,401" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M620,385 L648,385" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M648,401 L620,401" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M754,385 L782,385" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M782,401 L754,401" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M486,459 L514,459" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M514,475 L486,475" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M620,459 L648,459" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M648,475 L620,475" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M754,459 L782,459" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M782,475 L754,475" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M486,537 L514,537" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M514,553 L486,553" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M620,537 L648,537" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M648,553 L620,553" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M754,537 L782,537" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M782,553 L754,553" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1046,160 H1052 V416 H1046" fill="none" stroke="#8C959F" stroke-width="1"/>
+  <path d="M1046,440 H1052 V494 H1046" fill="none" stroke="#8C959F" stroke-width="1"/>
+  <path d="M1046,518 H1052 V572 H1046" fill="none" stroke="#8C959F" stroke-width="1"/>
+  <path d="M420,712 L460,712" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M420,736 L460,736" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+  <path d="M420,760 L460,760" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+  <path d="M660,712 L700,712" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M660,736 L700,736" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+  <rect x="380" y="160" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="514" y="160" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="648" y="160" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="782" y="160" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="916" y="160" width="106" height="46" rx="4" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="380" y="230" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="514" y="230" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="648" y="230" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="782" y="230" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="916" y="230" width="106" height="46" rx="4" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="380" y="300" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="514" y="300" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="648" y="300" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="782" y="300" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="916" y="300" width="106" height="46" rx="4" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="380" y="370" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="514" y="370" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="648" y="370" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="782" y="370" width="106" height="46" rx="4" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="916" y="370" width="106" height="46" rx="4" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="380" y="440" width="106" height="54" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="514" y="440" width="106" height="54" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="648" y="440" width="106" height="54" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="782" y="440" width="106" height="54" rx="4" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="916" y="440" width="106" height="54" rx="4" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="380" y="518" width="106" height="54" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="514" y="518" width="106" height="54" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="648" y="518" width="106" height="54" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="782" y="518" width="106" height="54" rx="4" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="916" y="518" width="106" height="54" rx="4" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="560" y="84" width="250" height="54" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="44" y="104" width="198" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="44" y="520" width="198" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="40" y="704" width="26" height="16" rx="3" fill="#F4F8FF" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="728" width="26" height="16" rx="3" fill="#FFF6EC" stroke="#D79B00" stroke-width="1.25"/>
+  <rect x="40" y="752" width="26" height="16" rx="3" fill="#EEF8F7" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="230" y="704" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="230" y="728" width="26" height="16" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <rect x="900" y="704" width="30" height="16" rx="3" fill="#F5F5F5" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">XDNA1（Ryzen 7 8845HS）NPU 阵列排布</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：阵列由哪几类 tile 组成、各有多少、怎样排列，三级存储各在哪里，以及阵列怎样连到主机、DDR 和管理 μC。</text>
+  <text x="300" y="111" font-size="10" fill="#57606A">mailbox（命令 / 完成通知）</text>
+  <text x="376" y="140" font-size="10" fill="#7F7F7F">配置写入（MM-AXI / 控制包）</text>
+  <line x1="272" y1="566" x2="280" y2="554" stroke="#24292F" stroke-width="1"/>
+  <text x="298" y="580" font-size="10" fill="#24292F">AXI-MM 128b</text>
+  <text x="304" y="187" font-size="11" fill="#57606A">row 5</text>
+  <text x="433" y="180" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (0,5)</text>
+  <text x="433" y="196" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="567" y="180" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (1,5)</text>
+  <text x="567" y="196" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="701" y="180" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (2,5)</text>
+  <text x="701" y="196" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="835" y="180" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (3,5)</text>
+  <text x="835" y="196" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="969" y="188" font-size="13" fill="#57606A" text-anchor="middle">CT</text>
+  <text x="304" y="257" font-size="11" fill="#57606A">row 4</text>
+  <text x="433" y="250" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (0,4)</text>
+  <text x="433" y="266" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="567" y="250" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (1,4)</text>
+  <text x="567" y="266" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="701" y="250" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (2,4)</text>
+  <text x="701" y="266" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="835" y="250" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (3,4)</text>
+  <text x="835" y="266" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="969" y="258" font-size="13" fill="#57606A" text-anchor="middle">CT</text>
+  <text x="304" y="327" font-size="11" fill="#57606A">row 3</text>
+  <text x="433" y="320" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (0,3)</text>
+  <text x="433" y="336" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="567" y="320" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (1,3)</text>
+  <text x="567" y="336" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="701" y="320" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (2,3)</text>
+  <text x="701" y="336" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="835" y="320" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (3,3)</text>
+  <text x="835" y="336" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="969" y="328" font-size="13" fill="#57606A" text-anchor="middle">CT</text>
+  <text x="304" y="397" font-size="11" fill="#57606A">row 2</text>
+  <text x="433" y="390" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (0,2)</text>
+  <text x="433" y="406" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="567" y="390" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (1,2)</text>
+  <text x="567" y="406" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="701" y="390" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (2,2)</text>
+  <text x="701" y="406" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="835" y="390" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT (3,2)</text>
+  <text x="835" y="406" font-size="11" fill="#24292F" text-anchor="middle">64 KB / 16 KB</text>
+  <text x="969" y="398" font-size="13" fill="#57606A" text-anchor="middle">CT</text>
+  <text x="304" y="471" font-size="11" fill="#57606A">row 1</text>
+  <text x="433" y="464" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT (0,1)</text>
+  <text x="433" y="480" font-size="11" fill="#24292F" text-anchor="middle">512 KB</text>
+  <text x="567" y="464" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT (1,1)</text>
+  <text x="567" y="480" font-size="11" fill="#24292F" text-anchor="middle">512 KB</text>
+  <text x="701" y="464" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT (2,1)</text>
+  <text x="701" y="480" font-size="11" fill="#24292F" text-anchor="middle">512 KB</text>
+  <text x="835" y="464" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT (3,1)</text>
+  <text x="835" y="480" font-size="11" fill="#24292F" text-anchor="middle">512 KB</text>
+  <text x="969" y="472" font-size="13" fill="#57606A" text-anchor="middle">MT</text>
+  <text x="304" y="549" font-size="11" fill="#57606A">row 0</text>
+  <text x="433" y="542" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Shim (0,0)</text>
+  <text x="433" y="558" font-size="11" fill="#24292F" text-anchor="middle">DMA · AXI-MM</text>
+  <text x="567" y="542" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Shim (1,0)</text>
+  <text x="567" y="558" font-size="11" fill="#24292F" text-anchor="middle">DMA · AXI-MM</text>
+  <text x="701" y="542" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Shim (2,0)</text>
+  <text x="701" y="558" font-size="11" fill="#24292F" text-anchor="middle">DMA · AXI-MM</text>
+  <text x="835" y="542" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Shim (3,0)</text>
+  <text x="835" y="558" font-size="11" fill="#24292F" text-anchor="middle">DMA · AXI-MM</text>
+  <text x="969" y="550" font-size="13" fill="#57606A" text-anchor="middle">Shim</text>
+  <text x="433" y="596" font-size="11" fill="#57606A" text-anchor="middle">col 0</text>
+  <text x="567" y="596" font-size="11" fill="#57606A" text-anchor="middle">col 1</text>
+  <text x="701" y="596" font-size="11" fill="#57606A" text-anchor="middle">col 2</text>
+  <text x="835" y="596" font-size="11" fill="#57606A" text-anchor="middle">col 3</text>
+  <text x="969" y="596" font-size="11" fill="#57606A" text-anchor="middle">物理第 5 列</text>
+  <text x="969" y="612" font-size="11" fill="#57606A" text-anchor="middle">npu1 不用</text>
+  <text x="685" y="108" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">管理 μC（Xtensa）</text>
+  <text x="685" y="124" font-size="11" fill="#24292F" text-anchor="middle">固件 npu_7.sbin · 执行 insts.bin</text>
+  <text x="143" y="131" font-size="13" fill="#1F2328" text-anchor="middle">主机 CPU（外部）</text>
+  <text x="143" y="147" font-size="10" fill="#57606A" text-anchor="middle">应用 · XRT · amdxdna 驱动</text>
+  <text x="143" y="547" font-size="13" fill="#1F2328" text-anchor="middle">DDR（外部）</text>
+  <text x="143" y="563" font-size="10" fill="#57606A" text-anchor="middle">L3：主机内存，经 IOMMU 访问</text>
+  <text x="1062" y="274" font-size="13" font-weight="700" fill="#24292F">L1 数据存储</text>
+  <text x="1062" y="292" font-size="11" fill="#24292F">每 CT 64 KB</text>
+  <text x="1062" y="310" font-size="11" fill="#24292F">16 CT 共 1 MB</text>
+  <text x="1062" y="453" font-size="13" font-weight="700" fill="#24292F">L2 存储</text>
+  <text x="1062" y="471" font-size="11" fill="#24292F">每 MT 512 KB</text>
+  <text x="1062" y="489" font-size="11" fill="#24292F">4 MT 共 2 MB</text>
+  <text x="1062" y="531" font-size="13" font-weight="700" fill="#24292F">无存储</text>
+  <text x="1062" y="549" font-size="11" fill="#24292F">DMA 直接读写</text>
+  <text x="1062" y="567" font-size="11" fill="#24292F">L3（DDR）</text>
+  <text x="40" y="668" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="692" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="717" font-size="12" fill="#24292F">Compute tile（CT）</text>
+  <text x="74" y="741" font-size="12" fill="#24292F">Memory tile（MT）</text>
+  <text x="74" y="765" font-size="12" fill="#24292F">Shim tile（接口）</text>
+  <text x="264" y="717" font-size="12" fill="#24292F">管理 μC</text>
+  <text x="264" y="741" font-size="12" fill="#24292F">外部模块（虚线框）</text>
+  <text x="420" y="692" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="470" y="716" font-size="12" fill="#24292F">stream 32b（相邻 tile）</text>
+  <text x="470" y="740" font-size="12" fill="#24292F">MT↔MT：DMA 直访邻 MT</text>
+  <text x="470" y="764" font-size="12" fill="#24292F">AXI-MM 128b（读写 DDR）</text>
+  <text x="710" y="716" font-size="12" fill="#24292F">mailbox（控制）</text>
+  <text x="710" y="740" font-size="12" fill="#24292F">配置写入</text>
+  <text x="900" y="692" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <text x="940" y="717" font-size="12" fill="#24292F">物理存在、npu1 不用</text>
+  <text x="40" y="798" font-size="11" fill="#57606A">CT 格内 “64 KB / 16 KB” = 数据存储 / 程序存储。容量合计按 npu1 的 4 列计；物理 5 列为 20 个 CT、MT 共 2.5 MB。</text>
+  <text x="40" y="816" font-size="11" fill="#57606A">MT 之间没有东西向 stream，跨列只能由 MT DMA 直接读写邻 MT 的存储和锁。灰色第 5 列只表示“物理上多一列”，不代表它在裸片上的实际位置。</text>
+</g>
+</svg>

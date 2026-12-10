@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="744" viewBox="0 0 1200 744">
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+  <rect x="24" y="104" width="1152" height="62" fill="#FFFFFF" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="166" width="1152" height="62" fill="#F6F8FA" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="228" width="1152" height="62" fill="#FFFFFF" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="290" width="1152" height="62" fill="#F6F8FA" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="352" width="1152" height="62" fill="#FFFFFF" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="414" width="1152" height="62" fill="#F6F8FA" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="80" width="1152" height="24" fill="#E9EDF2" stroke="#E1E4E8" stroke-width="0.75"/>
+  <rect x="24" y="492" width="1152" height="58" rx="8" fill="#FFF8E6" stroke="#D6B656" stroke-width="1"/>
+  <rect x="24" y="566" width="1152" height="162" rx="8" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <path d="M186,92 L1166,92" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <path d="M211,148 L211,186" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M461,148 L461,186" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M531,148 L531,186" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M781,148 L781,186" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M851,148 L851,186" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M336,150 L336,247" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M336,271 L336,306" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M656,150 L656,247" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M656,271 L656,306" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1096,150 L1096,247" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M1096,271 L1096,306" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M211,334 L211,372" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M461,334 L461,372" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M531,334 L531,372" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M781,334 L781,372" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M611,432 L611,394" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M971,432 L971,394" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M990,372 L990,334" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M430,632 L470,632" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+  <path d="M430,656 L470,656" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+  <path d="M615,632 L655,632" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+  <rect x="186" y="122" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="181" y="186" width="60" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="246" y="120" width="180" height="30" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="436" y="122" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="431" y="186" width="60" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="506" y="122" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="501" y="186" width="60" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="566" y="120" width="180" height="30" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="756" y="122" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="751" y="186" width="60" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="826" y="122" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="821" y="186" width="60" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="886" y="120" width="280" height="30" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="246" y="247" width="180" height="24" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="566" y="247" width="180" height="24" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="886" y="247" width="130" height="24" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="3 2"/>
+  <rect x="1026" y="247" width="140" height="24" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="186" y="308" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="176" y="372" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="246" y="306" width="180" height="30" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="436" y="308" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="426" y="372" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="506" y="308" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="501" y="372" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="566" y="306" width="180" height="30" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="756" y="308" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="746" y="372" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="826" y="308" width="190" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="1026" y="306" width="140" height="30" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="586" y="432" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="576" y="372" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="646" y="430" width="290" height="30" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="946" y="432" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="936" y="372" width="70" height="22" rx="11" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1"/>
+  <rect x="1016" y="432" width="50" height="26" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="1076" y="430" width="90" height="30" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="40" y="624" width="26" height="16" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+  <rect x="40" y="648" width="26" height="16" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+  <rect x="230" y="624" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+  <rect x="230" y="648" width="26" height="16" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+  <rect x="800" y="624" width="30" height="16" rx="3" fill="#FFFFFF" stroke="#8C6D46" stroke-width="1.25"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">MT → CT 一次乒乓传输的时序</text>
+  <text x="24" y="60" font-size="12" fill="#57606A">本图回答：MT 把数据送进 CT 的乒乓缓冲时，两侧 DMA、锁、stream 和 core 各在什么时候动作；两侧的锁怎样只靠 stream 背压衔接。</text>
+  <text x="36" y="140" font-size="12" font-weight="700" fill="#24292F">MT DMA（MM2S）</text>
+  <text x="36" y="202" font-size="12" font-weight="700" fill="#24292F">MT 锁</text>
+  <text x="36" y="264" font-size="12" font-weight="700" fill="#24292F">stream（32b）</text>
+  <text x="36" y="326" font-size="12" font-weight="700" fill="#24292F">CT DMA（S2MM）</text>
+  <text x="36" y="388" font-size="12" font-weight="700" fill="#24292F">CT 锁</text>
+  <text x="36" y="450" font-size="12" font-weight="700" fill="#24292F">CT core</text>
+  <text x="36" y="97" font-size="12" font-weight="700" fill="#24292F">泳道</text>
+  <text x="196" y="88" font-size="10" fill="#24292F"></text>
+  <text x="1156" y="88" font-size="11" fill="#57606A" text-anchor="end">时间</text>
+  <text x="211" y="139" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="211" y="201" font-size="10" fill="#8C6D46" text-anchor="middle">满 −1</text>
+  <text x="336" y="139" font-size="11" fill="#1F2328" text-anchor="middle">读 MT 存储，发 ping 块</text>
+  <text x="461" y="139" font-size="11" fill="#1F2328" text-anchor="middle">rel</text>
+  <text x="461" y="201" font-size="10" fill="#8C6D46" text-anchor="middle">空 +1</text>
+  <text x="531" y="139" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="531" y="201" font-size="10" fill="#8C6D46" text-anchor="middle">满 −1</text>
+  <text x="656" y="139" font-size="11" fill="#1F2328" text-anchor="middle">发 pong 块</text>
+  <text x="781" y="139" font-size="11" fill="#1F2328" text-anchor="middle">rel</text>
+  <text x="781" y="201" font-size="10" fill="#8C6D46" text-anchor="middle">空 +1</text>
+  <text x="851" y="139" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="851" y="201" font-size="10" fill="#8C6D46" text-anchor="middle">满 −1</text>
+  <text x="1026" y="139" font-size="11" fill="#1F2328" text-anchor="middle">发下一块（先被背压卡住）</text>
+  <text x="336" y="263" font-size="11" fill="#1F2328" text-anchor="middle">ping 数据 · TLAST</text>
+  <text x="656" y="263" font-size="11" fill="#1F2328" text-anchor="middle">pong 数据 · TLAST</text>
+  <text x="951" y="263" font-size="10" fill="#24292F" text-anchor="middle">背压 tready=0</text>
+  <text x="1096" y="263" font-size="11" fill="#1F2328" text-anchor="middle">数据流动</text>
+  <text x="211" y="325" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="211" y="387" font-size="10" fill="#8C6D46" text-anchor="middle">空ping −1</text>
+  <text x="336" y="325" font-size="11" fill="#1F2328" text-anchor="middle">BD0 写 ping</text>
+  <text x="461" y="325" font-size="11" fill="#1F2328" text-anchor="middle">rel</text>
+  <text x="461" y="387" font-size="10" fill="#8C6D46" text-anchor="middle">满ping +1</text>
+  <text x="531" y="325" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="536" y="387" font-size="10" fill="#8C6D46" text-anchor="middle">空pong −1</text>
+  <text x="656" y="325" font-size="11" fill="#1F2328" text-anchor="middle">BD1 写 pong</text>
+  <text x="781" y="325" font-size="11" fill="#1F2328" text-anchor="middle">rel</text>
+  <text x="781" y="387" font-size="10" fill="#8C6D46" text-anchor="middle">满pong +1</text>
+  <text x="921" y="325" font-size="11" fill="#1F2328" text-anchor="middle">acq 空ping：等待（停顿）</text>
+  <text x="1096" y="325" font-size="11" fill="#1F2328" text-anchor="middle">BD0 写 ping</text>
+  <text x="611" y="449" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="611" y="387" font-size="10" fill="#8C6D46" text-anchor="middle">满ping −1</text>
+  <text x="791" y="449" font-size="11" fill="#1F2328" text-anchor="middle">计算 ping（读本地存储）</text>
+  <text x="971" y="449" font-size="11" fill="#1F2328" text-anchor="middle">rel</text>
+  <text x="971" y="387" font-size="10" fill="#8C6D46" text-anchor="middle">空ping +1</text>
+  <text x="1041" y="449" font-size="11" fill="#1F2328" text-anchor="middle">acq</text>
+  <text x="1121" y="449" font-size="11" fill="#1F2328" text-anchor="middle">计算 pong</text>
+  <text x="996" y="350" font-size="10" fill="#8C6D46">唤醒</text>
+  <text x="40" y="516" font-size="12" fill="#24292F">要点：MT 的 BD 只操作 MT 的锁，CT 的 BD 和 core 只操作 CT 的锁，两侧锁互不可见。唯一的耦合是 stream：</text>
+  <text x="40" y="538" font-size="12" fill="#24292F">CT S2MM 拿不到“空”锁时不取数（tready=0），背压沿 stream 传回 MT，MT MM2S 随之停住；不需要任何 CT↔MT 专用信号。</text>
+  <text x="40" y="588" font-size="13" font-weight="700" fill="#24292F">图例</text>
+  <text x="40" y="612" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+  <text x="74" y="637" font-size="12" fill="#24292F">DMA / stream 活动</text>
+  <text x="74" y="661" font-size="12" fill="#24292F">锁操作（acq / rel）</text>
+  <text x="264" y="637" font-size="12" fill="#24292F">core 计算</text>
+  <text x="264" y="661" font-size="12" fill="#24292F">背压等待</text>
+  <text x="430" y="612" font-size="12" font-weight="700" fill="#57606A">线型</text>
+  <text x="480" y="636" font-size="12" fill="#24292F">stream 数据</text>
+  <text x="480" y="660" font-size="12" fill="#24292F">锁值变化 / 唤醒</text>
+  <text x="665" y="636" font-size="12" fill="#24292F">时间轴</text>
+  <text x="800" y="612" font-size="12" font-weight="700" fill="#57606A">图元</text>
+  <text x="840" y="637" font-size="12" fill="#24292F">锁值变化（空 / 满两把锁）</text>
+  <text x="40" y="696" font-size="11" fill="#57606A">“空 / 满”是编译器 ObjectFifo 展开出的两把计数锁：空锁计可写的缓冲数，满锁计可读的缓冲数。</text>
+  <text x="40" y="714" font-size="11" fill="#57606A">时间轴只表示先后，不按比例；BD 结束条件是长度计满（FoT 模式下也可以是 TLAST）。</text>
+</g>
+</svg>

@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="24" y="730" width="1152" height="150" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- lines -->
+<path d="M470,162 L216.045,162 L216.045,150" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="452" y1="168" x2="460" y2="156" stroke="#24292F" stroke-width="1"/>
+<path d="M403.005,162 L403.005,150" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M332.985,162 L332.985,150" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M275.285,162 L275.285,150" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M760,137 L732,137" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M760,162 L732,162" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M760,187 L732,187" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M712,162 L690,162" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M722,196 L722,222 L760,222" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M470,266 L346.185,266 L346.185,254" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="452" y1="272" x2="460" y2="260" stroke="#24292F" stroke-width="1"/>
+<path d="M412.025,266 L412.025,254" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M1042.31,254 L1042.31,266 L690,266" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="716" y1="272" x2="724" y2="260" stroke="#24292F" stroke-width="1"/>
+<path d="M835.605,254 L835.605,266" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M952.705,254 L952.705,266" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M470,350 L346.52,350 L346.52,338" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="452" y1="356" x2="460" y2="344" stroke="#24292F" stroke-width="1"/>
+<path d="M819.49,338 L819.49,350 L690,350" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="716" y1="356" x2="724" y2="344" stroke="#24292F" stroke-width="1"/>
+<path d="M470,434 L371.82,434 L371.82,422" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="452" y1="440" x2="460" y2="428" stroke="#24292F" stroke-width="1"/>
+<path d="M938.075,422 L938.075,434 L690,434" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="716" y1="440" x2="724" y2="428" stroke="#24292F" stroke-width="1"/>
+<path d="M828.29,422 L828.29,434" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M470,518 L403.885,518 L403.885,506" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="452" y1="524" x2="460" y2="512" stroke="#24292F" stroke-width="1"/>
+<path d="M810.25,506 L810.25,518 L690,518" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="716" y1="524" x2="724" y2="512" stroke="#24292F" stroke-width="1"/>
+<path d="M470,596 L295.525,596 L295.525,584" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="452" y1="602" x2="460" y2="590" stroke="#24292F" stroke-width="1"/>
+<path d="M416.975,596 L416.975,584" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M359.275,596 L359.275,584" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M941.38,584 L941.38,596 L690,596" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="716" y1="602" x2="724" y2="590" stroke="#24292F" stroke-width="1"/>
+<path d="M796.17,584 L796.17,596" fill="none" stroke="#24292F" stroke-width="3"/>
+<path d="M878.51,584 L878.51,596" fill="none" stroke="#24292F" stroke-width="3"/>
+<path d="M470,684 L300.48,684 L300.48,672" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)"/>
+<line x1="452" y1="690" x2="460" y2="678" stroke="#24292F" stroke-width="1"/>
+<path d="M390.025,684 L390.025,672" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)"/>
+<path d="M967.835,672 L967.835,684 L690,684" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)"/>
+<line x1="716" y1="690" x2="724" y2="678" stroke="#24292F" stroke-width="1"/>
+<path d="M801.67,672 L801.67,684" fill="none" stroke="#24292F" stroke-width="4"/>
+<path d="M884.725,672 L884.725,684" fill="none" stroke="#24292F" stroke-width="4"/>
+<path d="M430,792 L474,792" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M430,814 L474,814" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)"/>
+<path d="M430,836 L474,836" fill="none" stroke="#8C6D46" stroke-width="1.25" marker-end="url(#as)" stroke-dasharray="5 3"/>
+<!-- mods -->
+<rect x="470" y="124" width="220" height="76" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="470" y1="141" x2="690" y2="141" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="183" x2="690" y2="183" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="366.01" y="128" width="73.99" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="309.96" y="128" width="46.05" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="250.61" y="128" width="49.35" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="191.48" y="128" width="49.13" height="22" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<circle cx="403.005" cy="162" r="2.5" fill="#24292F"/>
+<circle cx="332.985" cy="162" r="2.5" fill="#24292F"/>
+<circle cx="275.285" cy="162" r="2.5" fill="#24292F"/>
+<polygon points="712,140.4 732,126 732,198 712,183.6" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="760" y="126" width="138.78" height="22" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="760" y="151" width="117.88" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="760" y="176" width="106.77" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="470" y="228" width="220" height="56" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="470" y1="240" x2="690" y2="240" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="272" x2="690" y2="272" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="384.05" y="232" width="55.95" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="318.32" y="232" width="55.73" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<circle cx="412.025" cy="266" r="2.5" fill="#24292F"/>
+<rect x="760" y="232" width="151.21" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="921.21" y="232" width="62.99" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="994.2" y="232" width="96.21" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="835.605" cy="266" r="2.5" fill="#24292F"/>
+<circle cx="952.705" cy="266" r="2.5" fill="#24292F"/>
+<rect x="470" y="312" width="220" height="56" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="470" y1="324" x2="690" y2="324" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="356" x2="690" y2="356" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="253.04" y="316" width="186.96" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="760" y="316" width="118.98" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="470" y="396" width="220" height="56" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="470" y1="408" x2="690" y2="408" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="440" x2="690" y2="440" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="303.64" y="400" width="136.36" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="760" y="400" width="136.58" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="906.58" y="400" width="62.99" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<circle cx="828.29" cy="434" r="2.5" fill="#24292F"/>
+<rect x="470" y="480" width="220" height="50" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="470" y1="491" x2="690" y2="491" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="519" x2="690" y2="519" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="367.77" y="484" width="72.23" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="760" y="484" width="100.5" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="470" y="558" width="220" height="60" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25" stroke-dasharray="5 3"/>
+<line x1="470" y1="571" x2="690" y2="571" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="605" x2="690" y2="605" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="393.95" y="562" width="46.05" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="334.6" y="562" width="49.35" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="266.45" y="562" width="58.15" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<circle cx="416.975" cy="596" r="3.5" fill="#24292F"/>
+<circle cx="359.275" cy="596" r="3.5" fill="#24292F"/>
+<rect x="760" y="562" width="72.34" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="842.34" y="562" width="72.34" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="924.68" y="562" width="33.4" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<circle cx="796.17" cy="596" r="3.5" fill="#24292F"/>
+<circle cx="878.51" cy="596" r="3.5" fill="#24292F"/>
+<rect x="470" y="646" width="220" height="60" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25" stroke-dasharray="5 3"/>
+<line x1="470" y1="659" x2="690" y2="659" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="693" x2="690" y2="693" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="340.05" y="650" width="99.95" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="270.91" y="650" width="59.14" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<circle cx="390.025" cy="684" r="3.5" fill="#24292F"/>
+<rect x="760" y="650" width="83.34" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="853.34" y="650" width="62.77" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="926.11" y="650" width="83.45" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<circle cx="801.67" cy="684" r="3.5" fill="#24292F"/>
+<circle cx="884.725" cy="684" r="3.5" fill="#24292F"/>
+<rect x="40" y="784" width="26" height="15" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
+<rect x="40" y="806" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="828" width="26" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="230" y="784" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="230" y="806" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="820" y="784" width="30" height="15" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="820" y1="788" x2="850" y2="788" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="820" y1="795" x2="850" y2="795" stroke="#9673A6" stroke-width="0.75"/>
+<polygon points="828,804 842,809 842,819 828,824" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="820" y="828" width="30" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
+<!-- texts -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">寄存器堆端口：读口按槽、写口按生产者类别</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：每个寄存器堆有哪些读口和写口，写口在哪一拍写回，不同写口同拍写同一寄存器时谁胜出。</text>
+<text x="250" y="92" font-size="12" font-weight="700" fill="#57606A" text-anchor="middle">读口（E1 读出，接收方）</text>
+<text x="940" y="92" font-size="12" font-weight="700" fill="#57606A" text-anchor="middle">写口（生产者 @写回拍）</text>
+<text x="580" y="118" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">R</text>
+<text x="580" y="166" font-size="11" fill="#24292F" text-anchor="middle">32 × 32</text>
+<text x="403.005" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">lda 子字 ×1</text>
+<text x="332.985" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">st ×1</text>
+<text x="275.285" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">mv ×2</text>
+<text x="216.045" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">alu ×3</text>
+<text x="464" y="176" font-size="10" fill="#24292F" text-anchor="end">32</text>
+<text x="829.39" y="140.96" font-size="11" fill="#24292F" text-anchor="middle">WX：alu @E1 · mul @E2</text>
+<text x="818.94" y="165.96" font-size="11" fill="#24292F" text-anchor="middle">WA：load · SS @E7</text>
+<text x="813.385" y="190.96" font-size="11" fill="#24292F" text-anchor="middle">WM：mv 搬运 @E1</text>
+<text x="694" y="178" font-size="10" fill="#24292F">32</text>
+<text x="990" y="150" font-size="11" font-weight="700" fill="#B85450">同拍同号：后发射者胜</text>
+<text x="990" y="166" font-size="10" fill="#57606A">（AIE2 未定义，P-07）</text>
+<text x="766" y="226" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">ct_trace：wb_conflict</text>
+<text x="580" y="222" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">P</text>
+<text x="580" y="260" font-size="11" fill="#24292F" text-anchor="middle">8 × 20</text>
+<text x="412.025" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 ×1</text>
+<text x="346.185" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU ×3</text>
+<text x="464" y="280" font-size="10" fill="#24292F" text-anchor="end">20</text>
+<text x="835.605" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU-A/B/S 后改写 @E1 ×3</text>
+<text x="952.705" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1</text>
+<text x="1042.31" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">load 写 P？待核</text>
+<text x="728" y="280" font-size="10" fill="#24292F">20</text>
+<text x="580" y="306" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">M / DJ / DN</text>
+<text x="580" y="344" font-size="11" fill="#24292F" text-anchor="middle">各 8 × 20</text>
+<text x="346.52" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">AGU 3D 寻址：M 3 · DJ 6 · DN 6</text>
+<text x="464" y="364" font-size="10" fill="#24292F" text-anchor="end">20</text>
+<text x="819.49" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1（各 1 口）</text>
+<text x="728" y="364" font-size="10" fill="#24292F">20</text>
+<text x="580" y="390" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">DC</text>
+<text x="580" y="428" font-size="11" fill="#24292F" text-anchor="middle">8 × 20</text>
+<text x="371.82" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">AGU ×6（每 AGU 2 维）</text>
+<text x="464" y="448" font-size="10" fill="#24292F" text-anchor="end">20</text>
+<text x="828.29" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">AGU 维计数更新 ×6 @E1</text>
+<text x="938.075" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1</text>
+<text x="728" y="448" font-size="10" fill="#24292F">20</text>
+<text x="580" y="474" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">S</text>
+<text x="580" y="509" font-size="11" fill="#24292F" text-anchor="middle">4 × 6</text>
+<text x="403.885" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">UPS / SRS</text>
+<text x="464" y="532" font-size="10" fill="#24292F" text-anchor="end">6</text>
+<text x="810.25" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">WM（与 R 共用）</text>
+<text x="728" y="532" font-size="10" fill="#24292F">6</text>
+<text x="580" y="552" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">W / X*</text>
+<text x="580" y="592" font-size="11" fill="#24292F" text-anchor="middle">24 × 256</text>
+<text x="416.975" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">st ×1</text>
+<text x="359.275" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">mv ×2</text>
+<text x="295.525" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">vec 2–4</text>
+<text x="464" y="610" font-size="10" fill="#24292F" text-anchor="end">256</text>
+<text x="796.17" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">load A @E7</text>
+<text x="878.51" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">load B @E7</text>
+<text x="941.38" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">mv</text>
+<text x="728" y="610" font-size="10" fill="#24292F">256</text>
+<text x="580" y="640" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CM*</text>
+<text x="580" y="680" font-size="11" fill="#24292F" text-anchor="middle">9 × 1024</text>
+<text x="390.025" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">mv / st（SRS）</text>
+<text x="300.48" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">vec @E3</text>
+<text x="464" y="698" font-size="10" fill="#24292F" text-anchor="end">1024</text>
+<text x="801.67" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">vec @E5 / E6</text>
+<text x="884.725" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">SCD @E7</text>
+<text x="967.835" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">vlda.ups @E9</text>
+<text x="728" y="698" font-size="10" fill="#24292F">1024</text>
+<text x="40" y="752" font-size="13" font-weight="700" fill="#1F2328">图例</text>
+<text x="40" y="774" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="430" y="774" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="820" y="774" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
+<text x="74" y="796" font-size="12" fill="#24292F">标量</text>
+<text x="74" y="818" font-size="12" fill="#24292F">AGU / 访存</text>
+<text x="74" y="840" font-size="12" fill="#24292F">向量（tier2）</text>
+<text x="264" y="796" font-size="12" fill="#24292F">搬运 / 级联</text>
+<text x="264" y="818" font-size="12" fill="#24292F">寄存器堆</text>
+<text x="484" y="796" font-size="12" fill="#24292F">数据 ≤32b（斜杠下数字 = 位宽）</text>
+<text x="484" y="818" font-size="12" fill="#24292F">数据 ≥512b</text>
+<text x="484" y="840" font-size="12" fill="#24292F">trace 标记</text>
+<text x="862" y="796" font-size="12" fill="#24292F">寄存器堆（触发器实现）</text>
+<text x="862" y="818" font-size="12" fill="#24292F">写口合并</text>
+<text x="862" y="840" font-size="12" fill="#24292F">虚线 = tier2 / 待核</text>
+<text x="40" y="868" font-size="11" fill="#57606A">同一写口同拍两写：编译器保证不发生，RTL 仿真断言；写口划分与 LLVM 资源 R_WX / R_WA / RS_WM / P_WM … 一一对应。</text>
+</g></svg>
