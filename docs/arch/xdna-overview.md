@@ -2,7 +2,7 @@
 
 本文介绍 AMD XDNA1 NPU（AIE-ML / AIE2 阵列，以 Ryzen 7 8845HS 为例）的整体结构，包括阵列规模、三类 tile 的组成、数据通路、控制通路和软件栈，最后说明 Open-XDNA 的 IT / MT / CT / NoC / CP 五个模块如何对应这些部件，以及有意做的简化。CT 的全部外部接口见 [ct-intf.md](ct-intf.md)，CT 内部微架构见 [ct-uarch.md](ct-uarch.md)，目录索引见 [../README.md](../README.md)。
 
-**出处缩写**：`AM020` = AMD *Versal Adaptive SoC AIE-ML Architecture Manual* v1.5（页码为印刷页码）；`aie-rt` = Xilinx aie-rt 驱动库（AIE-ML 寄存器定义）；`TM` = mlir-aie `AIETargetModel`；`TXN` = mlir-aie NPU 事务编码；`SPEC` = 开源规范 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec)（按章节名引用）。本文只转述公开资料，不复制原文。
+**出处缩写**：`aie-rt` = Xilinx aie-rt 驱动库（AIE-ML 寄存器定义）；`TM` = mlir-aie `AIETargetModel`；`TXN` = mlir-aie NPU 事务编码；`SPEC` = 开源规范 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec)（按章节名引用）。本文只转述公开资料，不复制原文。
 
 ---
 
@@ -16,9 +16,9 @@
 
 要点：
 
-1. **按列组织**。同一列的 tile 由 stream switch 上下贯通；MM-AXI 配置访问也是从该列底部的 Shim tile 逐个向北转发（AM020 p21）。
+1. **按列组织**。同一列的 tile 由 stream switch 上下贯通；MM-AXI 配置访问也是从该列底部的 Shim tile 逐个向北转发。
 2. **`npu1` 没有 PL 接口 tile**。Versal 器件的接口行分 PL tile 和 NoC tile；NPU1 的行 0 全是带 DMA 的 NoC 型 Shim tile（TM `VirtualizedNPU1TargetModel`）。
-3. **单一时钟域**。整个阵列一个时钟，对外接口处做跨时钟域（AM020 p11）。
+3. **单一时钟域**。整个阵列一个时钟，对外接口处做跨时钟域。
 4. **管理微控制器**。NPU 内有一个 Xtensa 管理核，运行签名固件（8845HS 对应 `npu_7.sbin`，由 amdxdna 驱动加载）。
 
 ---
@@ -33,34 +33,34 @@
 
 | 属性 | Shim tile（IT） | Memory tile（MT） | Compute tile（CT） | 出处 |
 |---|---|---|---|---|
-| 计算单元 | 无 | 无 | VLIW 标量 + 向量核 | AM020 p18–19 |
-| 数据存储 | 无 | 512 KB，16 bank × 32 KB，128-bit 宽 | 64 KB，8 bank × 8 KB（512×128-bit 单端口） | AM020 p26、p71 |
-| 程序存储 | 无 | 无 | 16 KB（1024 × 128-bit） | AM020 p60 |
-| DMA 通道 | 2 S2MM + 2 MM2S，对接 AXI-MM 主口 | 6 S2MM + 6 MM2S | 2 S2MM + 2 MM2S | AM020 p49、p71、p27 |
-| BD 数 | 16（共享） | 48（每通道可用 24） | 16 | AM020 p49、p71；TM `getNumBDs` |
-| BD 寻址维度 | 3D + iteration | 4D + iteration，支持零填充 | 3D + iteration | AM020 p27、p71–74；TM `getBDMaxDims` |
-| 锁 | 16 | 64 | 16 | AM020 p48、p75、p27 |
-| stream switch | 有，含东西向 | 有，**仅南北向**（17 master / 18 slave） | 有，四向（23 master / 25 slave） | AM020 p21、p71；TM |
-| 邻居直访 | — | DMA 通道 0–3 可访问东/西相邻 MT 的存储与锁 | core 可 load/store 北、南、西相邻 CT 的数据存储并访问其锁 | AM020 p74、p19 |
-| cascade | — | — | 512-bit 入/出 | AM020 p24 |
+| 计算单元 | 无 | 无 | VLIW 标量 + 向量核 | — |
+| 数据存储 | 无 | 512 KB，16 bank × 32 KB，128-bit 宽 | 64 KB，8 bank × 8 KB（512×128-bit 单端口） | — |
+| 程序存储 | 无 | 无 | 16 KB（1024 × 128-bit） | — |
+| DMA 通道 | 2 S2MM + 2 MM2S，对接 AXI-MM 主口 | 6 S2MM + 6 MM2S | 2 S2MM + 2 MM2S | — |
+| BD 数 | 16（共享） | 48（每通道可用 24） | 16 | TM `getNumBDs` |
+| BD 寻址维度 | 3D + iteration | 4D + iteration，支持零填充 | 3D + iteration | TM `getBDMaxDims` |
+| 锁 | 16 | 64 | 16 | — |
+| stream switch | 有，含东西向 | 有，**仅南北向**（17 master / 18 slave） | 有，四向（23 master / 25 slave） | TM |
+| 邻居直访 | — | DMA 通道 0–3 可访问东/西相邻 MT 的存储与锁 | core 可 load/store 北、南、西相邻 CT 的数据存储并访问其锁 | — |
+| cascade | — | — | 512-bit 入/出 | — |
 
 ### 2.2 Shim tile（接口 tile）
 
-- **职责**：阵列与外部存储/片上互连之间的桥。它的 DMA 是 AXI4 主设备，把主机 DDR 读成 stream（MM2S）或把 stream 写回 DDR（S2MM）（AM020 p49）。
-- **DMA**：两个读通道共享一个 128-bit AXI 读口，两个写通道共享一个 128-bit AXI 写口；每通道每拍 4 B；每通道任务队列深 4，支持 task-complete-token（AM020 p49）。
-- **控制入口**：外部 MM-AXI 访问从这里进入阵列，先在接口行内水平走到目标列，再向北送进该列（AM020 p48）。
-- **中断**：各 tile 的事件在每列汇总，经接口 tile 生成最多 4 根中断线（AM020 p53–54）。
+- **职责**：阵列与外部存储/片上互连之间的桥。它的 DMA 是 AXI4 主设备，把主机 DDR 读成 stream（MM2S）或把 stream 写回 DDR（S2MM）。
+- **DMA**：两个读通道共享一个 128-bit AXI 读口，两个写通道共享一个 128-bit AXI 写口；每通道每拍 4 B；每通道任务队列深 4，支持 task-complete-token。
+- **控制入口**：外部 MM-AXI 访问从这里进入阵列，先在接口行内水平走到目标列，再向北送进该列。
+- **中断**：各 tile 的事件在每列汇总，经接口 tile 生成最多 4 根中断线。
 
 ### 2.3 Memory tile
 
-- **职责**：片上 L2 共享缓冲，做数据分发、汇聚、重排（转置、切片、零填充）（AM020 p69–74）。
-- **存储**：16 个 bank，每个 128-bit × 2K 深；每个 bank 每拍一读或一写，128-bit 粒度交错（AM020 p71–72）。
-- **跨列**：没有东西向 stream；跨列交换 L2 数据靠 DMA 通道 0–3 直接读写东/西相邻 MT 的存储和锁。地址按西/本地/东分三段，锁号 0–63 / 64–127 / 128–191（AM020 p74）。
+- **职责**：片上 L2 共享缓冲，做数据分发、汇聚、重排（转置、切片、零填充）。
+- **存储**：16 个 bank，每个 128-bit × 2K 深；每个 bank 每拍一读或一写，128-bit 粒度交错。
+- **跨列**：没有东西向 stream；跨列交换 L2 数据靠 DMA 通道 0–3 直接读写东/西相邻 MT 的存储和锁。地址按西/本地/东分三段，锁号 0–63 / 64–127 / 128–191。
 
 ### 2.4 Compute tile
 
-- **core**：6 发射槽变长 VLIW，标量 32-bit RISC 部分 + 512-bit SIMD 向量部分；2 个 256-bit load 单元、1 个 256-bit store 单元，各带一个 AGU（AM020 p55–61；SPEC 指令包编码与流水线章）。
-- **memory module**：64 KB 数据存储、每 bank 独立轮转仲裁、DMA 2+2、16 把锁（AM020 p26–27）。
+- **core**：6 发射槽变长 VLIW，标量 32-bit RISC 部分 + 512-bit SIMD 向量部分；2 个 256-bit load 单元、1 个 256-bit store 单元，各带一个 AGU（SPEC 指令包编码与流水线章）。
+- **memory module**：64 KB 数据存储、每 bank 独立轮转仲裁、DMA 2+2、16 把锁。
 - **接口**：stream switch、相邻存储、cascade、锁、MM 配置、事件/trace。详见 [ct-intf.md](ct-intf.md)。
 
 ---
@@ -75,7 +75,7 @@
 
 ### 3.1 主干：DDR → Shim → MT → CT
 
-主干数据流如下（AM020 p33–34 Figure 22/23）：
+主干数据流如下：
 
 1. Shim DMA 的 MM2S 通道按 BD 描述的地址模式读 DDR，转成 32-bit stream 送进 Shim 的 stream switch。
 2. stream 向北经 stream switch 到达 MT，MT 的 S2MM 通道写进 512 KB 存储。
@@ -83,28 +83,28 @@
 4. CT 的 S2MM 通道把 stream 写进 64 KB 本地存储；core 用 load 指令读取。
 5. 输出方向相反：core 写本地存储 → CT MM2S → MT → Shim S2MM → DDR。
 
-每一级之间的“谁写完、谁可读”都靠锁：BD 可以配置“开始前 acquire 某锁、结束后 release 某锁”，core 侧用 `acq`/`rel` 指令配合，组成乒乓缓冲（AM020 p27；SPEC 同步与流指令章）。
+每一级之间的“谁写完、谁可读”都靠锁：BD 可以配置“开始前 acquire 某锁、结束后 release 某锁”，core 侧用 `acq`/`rel` 指令配合，组成乒乓缓冲（SPEC 同步与流指令章）。
 
 ### 3.2 stream switch 网络
 
-- 每个 tile 一个 32-bit AXI4-Stream 交叉开关，配置为静态路由，带背压（AM020 p21）。
-- **电路交换**：一个源口对一个或多个目的口的固定连接，无包头，延迟确定（AM020 p23）。
-- **分组交换**：每个包带一个 32-bit 包头（含 5-bit stream ID），多条逻辑流共享物理口；每跳按 ID 匹配路由，包尾以 TLAST 标记（AM020 p23）。
-- 相邻 tile 之间：向北 6 路、向南 4 路、东西各 4 路（AM020 p23 Table 3）。穿越一个开关 3–4 拍（AM020 p22）。
+- 每个 tile 一个 32-bit AXI4-Stream 交叉开关，配置为静态路由，带背压。
+- **电路交换**：一个源口对一个或多个目的口的固定连接，无包头，延迟确定。
+- **分组交换**：每个包带一个 32-bit 包头（含 5-bit stream ID），多条逻辑流共享物理口；每跳按 ID 匹配路由，包尾以 TLAST 标记。
+- 相邻 tile 之间：向北 6 路、向南 4 路、东西各 4 路。穿越一个开关 3–4 拍。
 
 ### 3.3 相邻共享存储
 
-- CT 的 core 能直接 load/store 本 tile 以及北、南、西三个相邻 CT 的数据存储（最多 4 × 64 KB），不经过 stream switch（AM020 p19）。
-- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）（TM `getMem*BaseAddress`）。AM020 p61 写的是 `0x00000–0x3FFFF`，二者关系待实测（aie2-isa-spec 手册 §1.6 P-01）。
-- 生产者核写、消费者核读，用锁做乒乓同步（AM020 p28）。
+- CT 的 core 能直接 load/store 本 tile 以及北、南、西三个相邻 CT 的数据存储（最多 4 × 64 KB），不经过 stream switch。
+- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）（TM `getMem*BaseAddress`）。手册另有 `0x00000–0x3FFFF` 的写法，二者关系待实测（aie2-isa-spec 手册 §1.6 P-01）。
+- 生产者核写、消费者核读，用锁做乒乓同步。
 
 ### 3.4 cascade
 
-- 相邻 CT 之间有一条 512-bit 单向通道，直接把上游核的累加器数据送到下游核，方向为西→东或北→南，可由寄存器选择（AM020 p20、p24；aie-rt `ACCUMULATOR_CONTROL`）。
+- 相邻 CT 之间有一条 512-bit 单向通道，直接把上游核的累加器数据送到下游核，方向为西→东或北→南，可由寄存器选择（aie-rt `ACCUMULATOR_CONTROL`）。
 
 ### 3.5 core 直连 stream
 
-- 每个 core 有 1 个 32-bit stream 输入口和 1 个输出口，直接挂在本 tile 的 stream switch 上；core 侧没有 FIFO（AM020 p24）。指令 `mov r, SS` / `mov ms, r` 读写它（SPEC 同步与流指令章）。
+- 每个 core 有 1 个 32-bit stream 输入口和 1 个输出口，直接挂在本 tile 的 stream switch 上；core 侧没有 FIFO。指令 `mov r, SS` / `mov ms, r` 读写它（SPEC 同步与流指令章）。
 
 ---
 
@@ -124,14 +124,14 @@
 
 ### 4.2 配置写入方式
 
-- **Memory-mapped AXI**：阵列内所有存储与寄存器都映射在 MM-AXI 上，32-bit 地址、32-bit 数据。地址 `[31:25]` 列号、`[24:20]` 行号、`[19:0]` tile 内偏移；每 tile 1 MB（AM020 p21、p48）。
+- **Memory-mapped AXI**：阵列内所有存储与寄存器都映射在 MM-AXI 上，32-bit 地址、32-bit 数据。地址 `[31:25]` 列号、`[24:20]` 行号、`[19:0]` tile 内偏移；每 tile 1 MB。
 - **Control packet**：把寄存器读写打成 stream 分组，经 stream switch 送到目标 tile 的 TileControl 口。控制包头含地址、字数、操作（写 / 读 / 带响应写）和回传 stream ID；读最多 4 字（TXN `aiex.npu.control_packet`；SPEC `mov.cph`）。
-- **core 自身**：core 可通过 processor bus 读写本 tile 的寄存器（`lda.tm`/`st.tm`）（AM020 p57；SPEC 访存章）。
+- **core 自身**：core 可通过 processor bus 读写本 tile 的寄存器（`lda.tm`/`st.tm`）（SPEC 访存章）。
 
 ### 4.3 同步与完成
 
-- **锁**：6-bit 计数信号量，core、DMA、MM-AXI 都能操作（AM020 p27）。
-- **task-complete-token**：DMA 通道（及其他“actor”）完成一个任务后，向 stream switch 发出一个单字令牌，按 8-bit controller ID（低 5 位作 packet ID）路由回发起者（AM020 p13–15）。
+- **锁**：6-bit 计数信号量，core、DMA、MM-AXI 都能操作。
+- **task-complete-token**：DMA 通道（及其他“actor”）完成一个任务后，向 stream switch 发出一个单字令牌，按 8-bit controller ID（低 5 位作 packet ID）路由回发起者。
 - **`done`**：core 执行 `done` 后停止并置 `Core_Done` 状态（SPEC 事件与停机；aie-rt `CORE_STATUS`）。
 
 ---
@@ -194,9 +194,9 @@
 
 ---
 
-## 参考
+## 参考资料
 
-- AMD, *Versal Adaptive SoC AIE-ML Architecture Manual* (AM020), v1.5, 2026。
+- AMD, *AIE-ML Architecture Manual (AM020)*, v1.5。
 - Xilinx aie-rt（AIE-ML 寄存器定义与驱动），MIT 许可。
 - Xilinx mlir-aie（`AIETargetModel`、NPU 事务编码）。
 - 开源规范 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec)。
