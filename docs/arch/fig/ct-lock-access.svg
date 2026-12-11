@@ -107,6 +107,6 @@
   <text x="610" y="744" font-size="12" fill="#24292F">MM-AXI 配置访问</text>
   <text x="780" y="720" font-size="12" fill="#24292F">模块内数据</text>
   <text x="40" y="784" font-size="11" fill="#57606A">4 个 core 口里只有“本核”在本 tile 内；东、北、南邻 core 经 lk_mem_e / n / s 跨 tile 进来，它们各自按自己的方向给这组锁编号。</text>
-  <text x="40" y="802" font-size="11" fill="#57606A">同一把锁同拍多个请求时轮转仲裁；不同锁同拍能否并行在 AIE2 上待确认（对功能无影响）。v = −64 等越界值为未定义行为。</text>
+  <text x="40" y="802" font-size="11" fill="#57606A">同一把锁同拍多个请求时轮转仲裁；不同锁同拍是否并行尚未确认（对功能无影响）。v = −64 等越界值为未定义行为。</text>
 </g>
 </svg>

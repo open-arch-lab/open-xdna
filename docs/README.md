@@ -1,0 +1,9 @@
+# open-xdna 文档索引
+
+## `arch/`：架构文档
+
+- [xdna-overview.md](arch/xdna-overview.md)：XDNA1（8845HS）整体架构——阵列与三类 tile、数据通路、控制通路、软件栈，以及 Open-XDNA 五模块映射与简化。
+- [ct-intf.md](arch/ct-intf.md)：Compute Tile 的外部接口规范（stream、相邻存储、cascade、MT 交互、锁、DMA、配置、事件、时钟复位），含信号级定义、行为规定和实现取舍。
+- [ct-uarch.md](arch/ct-uarch.md)：Compute Tile 微架构——顶层框图、E1–E11 映射、tier1/tier2 计划和五个骨架决策。
+
+插图在 `arch/fig/`：SVG 是源文件，同名 PNG 由 SVG 渲染，文档只引用 PNG。绘图规范与配色见各图图例。
