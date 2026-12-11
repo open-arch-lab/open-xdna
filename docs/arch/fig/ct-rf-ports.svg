@@ -211,5 +211,5 @@
 <text x="862" y="796" font-size="12" fill="#24292F">寄存器堆（触发器实现）</text>
 <text x="862" y="818" font-size="12" fill="#24292F">写口合并</text>
 <text x="862" y="840" font-size="12" fill="#24292F">虚线 = tier2 / 待核</text>
-<text x="40" y="868" font-size="11" fill="#57606A">同一写口同拍两写：编译器保证不发生；若发生，后发射者胜、先发射者整体丢弃（与 P-07 实测一致），RTL 仿真断言；写口划分与 LLVM 资源 R_WX / R_WA / RS_WM / P_WM … 一一对应。</text>
+<text x="40" y="868" font-size="11" fill="#57606A">同一写口同拍两写：编译器保证不发生；若发生，后发射者胜、先发射者整体丢弃（与实测一致），RTL 仿真断言；写口划分与编译器调度资源 R_WX / R_WA / RS_WM / P_WM … 一一对应。</text>
 </g></svg>

@@ -89,7 +89,7 @@
   <text x="315" y="649" font-size="11" fill="#8C959F" text-anchor="middle">其余：表中未列</text>
   <text x="182" y="649" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x44000–0xFFFFF</text>
   <text x="885" y="161" font-size="12" fill="#1F2328" text-anchor="middle">参考手册给出的 AGU 范围</text>
-  <text x="885" y="178" font-size="10" fill="#57606A" text-anchor="middle">是否为右下 4 段的别名：待实测（P-01）</text>
+  <text x="885" y="178" font-size="10" fill="#57606A" text-anchor="middle">是否为右下 4 段的别名：待实测</text>
   <text x="1018" y="169" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">0x00000–0x3FFFF</text>
   <text x="885" y="225" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">南邻 (c, r−1) 数据存储</text>
   <text x="885" y="241" font-size="11" fill="#24292F" text-anchor="middle">锁号 0–15</text>
