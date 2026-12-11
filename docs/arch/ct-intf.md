@@ -66,7 +66,7 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 
 **数据与时延**：
 
-- 每个端口 32 bit，带 TLAST；内部 FIFO 字宽 33 bit（32 数据 + 1 TLAST）（AM020 p21）。
+- 每个端口 32 bit，带 TLAST；端口与 FIFO 的数据字宽为 33 bit（32 数据 + 1 TLAST），不含奇偶位（端口位宽见 AM020 p21）。
 - 默认时延与深度：外部口、本地 slave 口 2 拍、4 深；本地 master 口 1 拍、2 深；穿越开关 3–4 拍、6–8 深（不含包仲裁）（AM020 p22）。深度和时延由参数 `SS_PORT_DEPTH`、`SS_PORT_LAT` 给出。
 
 **交换方式**（AM020 p23；aie-rt）：
