@@ -124,7 +124,7 @@
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">停顿模型：全流水冻结 vs 只冻前端</text>
 <text x="24" y="58" font-size="12" fill="#57606A">本图回答：同一段代码遇到 1 拍停顿时，两种模式下 vlda 的结果在第几个发射包可见；所有停顿来源怎样汇成一根 adv。</text>
-<text x="24" y="96" font-size="13" font-weight="700" fill="#24292F">(a) 全流水冻结（默认，STALL_MODE*=0）：在途指令一起停，vlda 的写回推后 1 拍</text>
+<text x="24" y="96" font-size="13" font-weight="700" fill="#24292F">(a) 全流水冻结（采用，与 P-06 实测一致）：在途指令一起停，vlda 的写回推后 1 拍</text>
 <text x="314" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
 <text x="414" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
 <text x="514" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+2</text>
@@ -165,7 +165,7 @@
 <text x="914" y="215.6" font-size="10" fill="#24292F" text-anchor="middle">E6</text>
 <text x="1014" y="215.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">E7 写回</text>
 <text x="264" y="246" font-size="11" fill="#57606A">消费者仍是第 7 个发射包才看到新值——与不停顿时相同，编译器按“发射包数”算的延迟恒成立。</text>
-<text x="24" y="290" font-size="13" font-weight="700" fill="#24292F">(b) 只冻前端（STALL_MODE*=1，保留待 P-06）：停止发射，已发射的 vlda 继续走</text>
+<text x="24" y="290" font-size="13" font-weight="700" fill="#24292F">(b) 只冻前端（未采用）：停止发射，已发射的 vlda 继续走</text>
 <text x="314" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
 <text x="414" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
 <text x="514" y="318" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+2</text>
