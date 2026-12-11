@@ -31,18 +31,18 @@
 
 ### 2.1 三类 tile 对比
 
-| 属性 | Shim tile（IT） | Memory tile（MT） | Compute tile（CT） | 出处 |
-|---|---|---|---|---|
-| 计算单元 | 无 | 无 | VLIW 标量 + 向量核 | — |
-| 数据存储 | 无 | 512 KB，16 bank × 32 KB，128-bit 宽 | 64 KB，8 bank × 8 KB（512×128-bit 单端口） | — |
-| 程序存储 | 无 | 无 | 16 KB（1024 × 128-bit） | — |
-| DMA 通道 | 2 S2MM + 2 MM2S，对接 AXI-MM 主口 | 6 S2MM + 6 MM2S | 2 S2MM + 2 MM2S | — |
-| BD 数 | 16（共享） | 48（每通道可用 24） | 16 | TM `getNumBDs` |
-| BD 寻址维度 | 3D + iteration | 4D + iteration，支持零填充 | 3D + iteration | TM `getBDMaxDims` |
-| 锁 | 16 | 64 | 16 | — |
-| stream switch | 有，含东西向 | 有，**仅南北向**（17 master / 18 slave） | 有，四向（23 master / 25 slave） | TM |
-| 邻居直访 | — | DMA 通道 0–3 可访问东/西相邻 MT 的存储与锁 | core 可 load/store 北、南、西相邻 CT 的数据存储并访问其锁 | — |
-| cascade | — | — | 512-bit 入/出 | — |
+| 属性 | Shim tile（IT） | Memory tile（MT） | Compute tile（CT） |
+|---|---|---|---|
+| 计算单元 | 无 | 无 | VLIW 标量 + 向量核 |
+| 数据存储 | 无 | 512 KB，16 bank × 32 KB，128-bit 宽 | 64 KB，8 bank × 8 KB（512×128-bit 单端口） |
+| 程序存储 | 无 | 无 | 16 KB（1024 × 128-bit） |
+| DMA 通道 | 2 S2MM + 2 MM2S，对接 AXI-MM 主口 | 6 S2MM + 6 MM2S | 2 S2MM + 2 MM2S |
+| BD 数 | 16（共享） | 48（每通道可用 24） | 16 |
+| BD 寻址维度 | 3D + iteration | 4D + iteration，支持零填充 | 3D + iteration |
+| 锁 | 16 | 64 | 16 |
+| stream switch | 有，含东西向 | 有，**仅南北向**（17 master / 18 slave） | 有，四向（23 master / 25 slave） |
+| 邻居直访 | — | DMA 通道 0–3 可访问东/西相邻 MT 的存储与锁 | core 可 load/store 北、南、西相邻 CT 的数据存储并访问其锁 |
+| cascade | — | — | 512-bit 入/出 |
 
 ### 2.2 Shim tile（接口 tile）
 
