@@ -215,19 +215,19 @@
 <text x="936" y="282" font-size="10" fill="#24292F" text-anchor="middle">L3 奇</text>
 <text x="936" y="340" font-size="9" fill="#24292F" text-anchor="middle">512×128b</text>
 <text x="360" y="428" font-size="10" fill="#24292F">读数据返回：每 bank 128b；core 的 256b 访问 = 同一逻辑 bank Lk（16 KB）的偶 + 奇</text>
-<text x="1022" y="120" font-size="12" font-weight="700" fill="#24292F">FPGA 映射（估算）</text>
+<text x="1022" y="120" font-size="12" font-weight="700" fill="#24292F">SRAM 宏组织</text>
 <text x="1022" y="146" font-size="10" fill="#57606A">数据 bank</text>
-<text x="1168" y="146" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">2 × RAMB36</text>
+<text x="1168" y="146" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">8 × 单口 SRAM</text>
 <text x="1022" y="170" font-size="10" fill="#57606A"></text>
-<text x="1168" y="170" font-size="10" fill="#24292F" text-anchor="end">512×72，字节写使能</text>
-<text x="1022" y="194" font-size="10" fill="#57606A">8 个 bank</text>
-<text x="1168" y="194" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">16 RAMB36</text>
+<text x="1168" y="170" font-size="10" fill="#24292F" text-anchor="end">512×128，32b 写掩码</text>
+<text x="1022" y="194" font-size="10" fill="#57606A">数据存储</text>
+<text x="1168" y="194" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">64 KB</text>
 <text x="1022" y="218" font-size="10" fill="#57606A">程序存储</text>
-<text x="1168" y="218" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">4 × RAMB36</text>
+<text x="1168" y="218" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">1 × 单口 SRAM</text>
 <text x="1022" y="242" font-size="10" fill="#57606A"></text>
-<text x="1168" y="242" font-size="10" fill="#24292F" text-anchor="end">1024×36，真双口</text>
+<text x="1168" y="242" font-size="10" fill="#24292F" text-anchor="end">1024×128，16 KB</text>
 <text x="1022" y="266" font-size="10" fill="#57606A">每 CT 合计</text>
-<text x="1168" y="266" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">≈ 20 RAMB36</text>
+<text x="1168" y="266" font-size="10" font-weight="700" fill="#24292F" text-anchor="end">9 个宏 / 80 KB</text>
 <text x="1012" y="318" font-size="11" font-weight="700" fill="#B85450">core 任一口未受理 →</text>
 <text x="1012" y="336" font-size="11" font-weight="700" fill="#B85450">整条 datapath 停顿</text>
 <text x="1012" y="354" font-size="10" fill="#57606A">（adv = 0）</text>

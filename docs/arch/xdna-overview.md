@@ -164,7 +164,7 @@
 | AIE2 部件 | Open-XDNA 模块 | 复刻程度 | 说明 |
 |---|---|---|---|
 | Shim tile（DMA、MM-AXI 入口、锁） | `rtl/it/` | 契约完整复刻 | Shim DMA 对外换成标准 `AXI4-MM` 主口；MM 配置入口接 CP |
-| Memory tile | `rtl/mt/` | 契约完整复刻 | BRAM/URAM 多 bank；BD 链式 DMA（4D + 零填充）；64 锁；东西邻 MT 访问 |
+| Memory tile | `rtl/mt/` | 契约完整复刻 | 多 bank SRAM；BD 链式 DMA（4D + 零填充）；64 锁；东西邻 MT 访问 |
 | Compute tile | `rtl/ct/` | 两档渐进 | tier1：标量/AGU/访存/锁/流/ZOL；tier2：参数化向量/MAC |
 | stream switch、cascade、相邻存储连线 | `rtl/noc/` | 基准按 AIE2，预留扩展插槽 | 每 tile 实例化同一个参数化 stream switch；cascade 与相邻存储是 tile 间连线 |
 | 管理 μC + 固件 + mailbox | `rtl/cp/` + `fw/` | 替换 | 极简 RISC-V 或硬件 FSM，执行 `insts.bin` 的事务子集 |
@@ -172,14 +172,14 @@
 
 ### 6.2 有意的简化
 
-1. **规模参数化**：阵列列数、CT 行数是参数；FPGA 起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
+1. **规模参数化**：阵列列数、CT 行数是参数；起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
 2. **单时钟、单复位**：不做列时钟门控、常开域和电源管理；软复位与使能保留为寄存器位。
 3. **不做 ECC/奇偶**：存储纠错与注错、ECC scrubbing 不实现（保留状态位读 0）。
 4. **不做压缩/解压与稀疏**：DMA 的压缩位、core 的稀疏加载在首版视为不支持（配置即报错或忽略，**待定**）。
 5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。
 6. **CP 去闭源化**：不做 mailbox、上下文切换、安全启动；CP 只解析 `insts.bin` 的常用事务（写、块写、掩码写、轮询、TCT 同步、地址补丁）。
 7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 优先做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)），硬件 trace 包格式后补。
-8. **CT 向量位宽参数化**：tier2 的向量/MAC 宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以适配 FPGA DSP 资源；这会改变吞吐，但不改变指令语义（宽度不足时用多拍实现，**待定**）。
+8. **CT 向量位宽参数化**：tier2 的向量/MAC 宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；这会改变吞吐，但不改变指令语义（宽度不足时用多拍实现，**待定**）。
 
 ### 6.3 保持不变的契约
 

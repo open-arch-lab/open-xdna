@@ -86,7 +86,7 @@
   <text x="200" y="200" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Memory tile</text>
   <text x="200" y="216" font-size="11" fill="#24292F" text-anchor="middle">512 KB · DMA 6+6 · 锁 64</text>
   <text x="960" y="200" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/mt/</text>
-  <text x="960" y="216" font-size="11" fill="#24292F" text-anchor="middle">BRAM/URAM 多 bank · 4D BD + 补零</text>
+  <text x="960" y="216" font-size="11" fill="#24292F" text-anchor="middle">多 bank SRAM · 4D BD + 补零</text>
   <text x="560" y="207" font-size="11" fill="#24292F" text-anchor="middle">契约完整复刻</text>
   <text x="200" y="266" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Compute tile</text>
   <text x="200" y="282" font-size="11" fill="#24292F" text-anchor="middle">VLIW core · 64 KB · DMA 2+2</text>
@@ -109,7 +109,7 @@
   <text x="960" y="480" font-size="10" fill="#57606A" text-anchor="middle">只对齐 xrt::bo 与 insts.bin 语义</text>
   <text x="560" y="471" font-size="11" fill="#24292F" text-anchor="middle">替换（精简）</text>
   <text x="113" y="635" font-size="12" fill="#1F2328" text-anchor="middle">主机（外部）</text>
-  <text x="113" y="651" font-size="10" fill="#57606A" text-anchor="middle">CPU 或 FPGA PS</text>
+  <text x="113" y="651" font-size="10" fill="#57606A" text-anchor="middle">控制处理器（CPU）</text>
   <line x1="215" y1="644" x2="223" y2="632" stroke="#24292F" stroke-width="1"/>
   <text x="186" y="628" font-size="10" fill="#24292F">AXI4-Lite 控制</text>
   <text x="330" y="635" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CP</text>
@@ -137,7 +137,7 @@
   <line x1="931" y1="732" x2="939" y2="720" stroke="#24292F" stroke-width="1"/>
   <text x="898" y="744" font-size="10" fill="#24292F">AXI4-MM 主口</text>
   <text x="1080" y="730.56" font-size="12" fill="#1F2328" text-anchor="middle">DDR（外部）</text>
-  <text x="48" y="700" font-size="11" fill="#24292F">FPGA 起步：1 列（1 IT + 1 MT + 1–4 CT）</text>
+  <text x="48" y="700" font-size="11" fill="#24292F">起步规模：1 列（1 IT + 1 MT + 1–4 CT）</text>
   <text x="48" y="718" font-size="11" fill="#24292F">目标配置：4 列 × 4 CT，对齐 npu1</text>
   <text x="48" y="736" font-size="11" fill="#57606A">单时钟、单复位；无 ECC、无 PL 接口</text>
   <text x="40" y="794" font-size="13" font-weight="700" fill="#24292F">图例</text>

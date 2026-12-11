@@ -99,7 +99,7 @@
 <text x="388" y="572" font-size="11" fill="#57606A">ctr_seq：发射序号，只在 adv = 1 的拍递增</text>
 <text x="388" y="590" font-size="11" fill="#57606A">ctr_cycle：真实时钟拍数（只用于性能对比）</text>
 <text x="388" y="608" font-size="11" fill="#57606A">W 256b / CM 1024b 宽数据只在仿真中存在</text>
-<text x="40" y="572" font-size="11" fill="#57606A">仅仿真，不综合进 FPGA 正式版本；</text>
+<text x="40" y="572" font-size="11" fill="#57606A">仅仿真，不进入正式综合版本；</text>
 <text x="40" y="590" font-size="11" fill="#57606A">以后需要上板 trace 时再压缩成</text>
 <text x="40" y="608" font-size="11" fill="#57606A">兼容格式的 trace 包</text>
 <text x="974" y="149" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">按发射序列重放</text>
