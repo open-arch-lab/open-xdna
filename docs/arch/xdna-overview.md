@@ -1,47 +1,25 @@
 # XDNA 架构概览（以 Ryzen 7 8845HS / XDNA1 为例）
 
-> **概要**：本文介绍 AMD XDNA1 NPU（AIE-ML / AIE2 阵列）的整体结构：阵列规模、三类 tile 的组成、数据通路、控制通路和软件栈，最后说明 Open-XDNA 用 IT / MT / CT / NoC / CP 五个模块如何对应这些部件，以及有意做了哪些简化。
-> 文中凡标“AIE2 事实”的内容都附出处；凡标“Open-XDNA 草案”的内容是本项目的设计选择，可修改。
-> 相关文档：CT 的全部外部接口见 [ct-intf.md](ct-intf.md)；CT 内部微架构见 [ct-uarch.md](ct-uarch.md)；目录索引见 [README.md](README.md)。
+本文介绍 AMD XDNA1 NPU（AIE-ML / AIE2 阵列，以 Ryzen 7 8845HS 为例）的整体结构，包括阵列规模、三类 tile 的组成、数据通路、控制通路和软件栈，最后说明 Open-XDNA 的 IT / MT / CT / NoC / CP 五个模块如何对应这些部件，以及有意做的简化。CT 的全部外部接口见 [ct-intf.md](ct-intf.md)，CT 内部微架构见 [ct-uarch.md](ct-uarch.md)，目录索引见 [README.md](README.md)。
 
 **出处缩写**：`AM020` = AMD *Versal Adaptive SoC AIE-ML Architecture Manual* v1.5（页码为印刷页码）；`aie-rt` = Xilinx aie-rt 驱动库（AIE-ML 寄存器定义）；`TM` = mlir-aie `AIETargetModel`；`TXN` = mlir-aie NPU 事务编码；`SPEC` = 开源规范 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec)（按章节名引用）。本文只转述公开资料，不复制原文。
 
 ---
 
-## 结论
-
-- **阵列**：8845HS 的 NPU 物理上是 5 列 × 6 行的 AIE-ML 阵列；开源工具链 `mlir-aie` 的 `npu1` 目标只用其中 4 列：每列自下而上 1 个 Shim tile、1 个 Memory tile、4 个 Compute tile，合计 4 + 4 + 16 = 24 个 tile。
-- **三级显式存储**：主机 DDR（L3）→ Memory tile 512 KB（L2）→ Compute tile 64 KB（L1）。没有 cache，所有搬运都由软件配置的 DMA 完成，同步靠硬件信号量锁。
-- **三种核间通信**：32-bit stream switch（可电路交换、可分组交换）、相邻 tile 共享数据存储（core 直接 load/store）、512-bit cascade（累加器直传）。
-- **控制**：主机驱动 `amdxdna` 把命令交给 NPU 内的管理微控制器（Xtensa）固件；固件逐条执行编译器生成的 `insts.bin` 事务（寄存器写、块写、轮询、等待完成令牌），通过 memory-mapped AXI 或 control packet 写阵列寄存器。
-- **Open-XDNA**：数据搬运部件（IT、MT、NoC）按 AIE2 契约尽量完整复刻；CT 分两档渐进实现（先标量/AGU/访存/锁/流/ZOL，再补参数化向量/MAC）；闭源 CP 固件换成开源的极简命令处理器。对外接口只保留标准 `AXI4-MM`（DDR）和 `AXI4-Lite`（控制）。
-
----
-
 ## 1. 阵列规模与 tile 排布
+
+8845HS 的 NPU 物理上是 5 列 × 6 行的 AIE-ML 阵列；开源工具链 `mlir-aie` 的 `npu1` 目标只用其中 4 列：每列自下而上 1 个 Shim tile、1 个 Memory tile、4 个 Compute tile，合计 4 + 4 + 16 = 24 个 tile。
 
 ![XDNA1（8845HS）NPU 阵列排布：4 列 × 6 行，行 0 Shim、行 1 MT、行 2–5 CT](fig/xdna1-array-layout.png)
 
 从下往上读：最下一行 Shim 经 AXI-MM 接 DDR，上一行是 MT（L2），再往上 4 行是 CT（L1）；每格标出 tile 坐标和存储容量。灰显的是物理存在但 npu1 不用的第 5 列，只示意数量，不代表它在芯片上的真实位置。
 
-**AIE2 事实**：
-
-| 项目 | 物理硅片 | `npu1` 目标（mlir-aie） | 出处 |
-|---|---:|---:|---|
-| 列数 | 5 | 4 | 父仓 `docs/xdna/01_infra.md`、`06_dieshot.md`；TM `BaseNPU1TargetModel` |
-| 行数 | 6 | 6 | 同上 |
-| Shim tile（行 0） | 5 | 4 | 同上 |
-| Memory tile（行 1） | 5 | 4 | 同上 |
-| Compute tile（行 2–5） | 20 | 16 | 同上 |
-| Memory tile 总容量 | 2.5 MB | 2 MB | AM020 p10（每个 512 KB） |
-| Compute tile 数据存储总量 | 1.25 MB | 1 MB | AM020 p7（每个 64 KB） |
-
 要点：
 
 1. **按列组织**。同一列的 tile 由 stream switch 上下贯通；MM-AXI 配置访问也是从该列底部的 Shim tile 逐个向北转发（AM020 p21）。
 2. **`npu1` 没有 PL 接口 tile**。Versal 器件的接口行分 PL tile 和 NoC tile；NPU1 的行 0 全是带 DMA 的 NoC 型 Shim tile（TM `VirtualizedNPU1TargetModel`）。
-3. **单一时钟域**。整个阵列一个时钟，对外接口处做跨时钟域（AM020 p11）。8845HS 的 NPU 频率父仓资料记为“最高约 1.3 GHz”，口径**待确认**。
-4. **管理微控制器**。NPU 顶部有一个 Xtensa 控制核，运行签名固件 `npu_7.sbin`（父仓 `06_dieshot.md`、`08_command_processor.md`）。
+3. **单一时钟域**。整个阵列一个时钟，对外接口处做跨时钟域（AM020 p11）。
+4. **管理微控制器**。NPU 内有一个 Xtensa 管理核，运行签名固件（8845HS 对应 `npu_7.sbin`，由 amdxdna 驱动加载）。
 
 ---
 
@@ -51,7 +29,7 @@
 
 三类 tile 并排只为对比，不表示它们东西相邻；同一种颜色在三者中代表同一类部件。对比时重点看 DMA 通道数（2+2 / 6+6 / 2+2）、BD 数、锁数、存储容量和 stream 能走的方向。
 
-### 2.1 三类 tile 对比（AIE2 事实）
+### 2.1 三类 tile 对比
 
 | 属性 | Shim tile（IT） | Memory tile（MT） | Compute tile（CT） | 出处 |
 |---|---|---|---|---|
@@ -89,13 +67,15 @@
 
 ## 3. 数据通路
 
+存储分三级显式管理：主机 DDR（L3）→ Memory tile 512 KB（L2）→ Compute tile 64 KB（L1）。没有 cache，所有搬运都由软件配置的 DMA 完成，同步靠硬件信号量锁。核间通信有三种方式：32-bit stream switch（可电路交换，也可分组交换）、相邻 tile 共享数据存储（core 直接 load/store）、512-bit cascade（累加器直传）。
+
 ![XDNA 一列内的数据通路：DDR → Shim → MT → CT core，以及三种核间通道](fig/xdna-datapath.png)
 
 上半按编号 ①→④ 读输入方向的主干，⑤ 是反向输出；线越粗位宽越大，tile 之间都是 32b stream。下半三个小图是不经 DMA 的核间通道：(a) 相邻共享存储、(b) cascade、(c) core 直连 stream。
 
 ### 3.1 主干：DDR → Shim → MT → CT
 
-**AIE2 事实**（AM020 p33–34 Figure 22/23；父仓 `docs/xdna/03_compile_flow.md`）：
+主干数据流如下（AM020 p33–34 Figure 22/23）：
 
 1. Shim DMA 的 MM2S 通道按 BD 描述的地址模式读 DDR，转成 32-bit stream 送进 Shim 的 stream switch。
 2. stream 向北经 stream switch 到达 MT，MT 的 S2MM 通道写进 512 KB 存储。
@@ -115,7 +95,7 @@
 ### 3.3 相邻共享存储
 
 - CT 的 core 能直接 load/store 本 tile 以及北、南、西三个相邻 CT 的数据存储（最多 4 × 64 KB），不经过 stream switch（AM020 p19）。
-- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）（TM `getMem*BaseAddress`）。AM020 p61 写的是 `0x00000–0x3FFFF`，二者关系**待实测**（父仓审计探针 P-01）。
+- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）（TM `getMem*BaseAddress`）。AM020 p61 写的是 `0x00000–0x3FFFF`，二者关系待实测（aie2-isa-spec 手册 §1.6 P-01）。
 - 生产者核写、消费者核读，用锁做乒乓同步（AM020 p28）。
 
 ### 3.4 cascade
@@ -130,23 +110,25 @@
 
 ## 4. 控制通路
 
+主机驱动 `amdxdna` 把命令交给 NPU 内的管理微控制器（Xtensa）固件；固件逐条执行编译器生成的 `insts.bin` 事务（寄存器写、块写、轮询、等待完成令牌），通过 memory-mapped AXI 或 control packet 写阵列寄存器。
+
 ![XDNA 控制通路：一次执行从主机提交到完成](fig/xdna-control-path.png)
 
 按圆圈编号顺序读：命令经 XRT、驱动和 mailbox 到管理 μC，μC 逐条执行 insts.bin 写 tile 寄存器，最后等完成令牌再通知主机。4a / 4b 是两条配置路径（MM-AXI 与控制包）。
 
-### 4.1 主机、驱动与固件（AIE2 事实）
+### 4.1 主机、驱动与固件
 
-1. 主机程序通过 XRT 打开 `/dev/accel/accel0`，加载 `final.xclbin`，分配缓冲区，提交一次执行（父仓 `02_software_stack.md`）。
-2. 内核驱动 `amdxdna` 加载 NPU 固件，经 mailbox 与片上管理 μC 通信，管理硬件上下文和命令队列，并通过 IOMMU SVA 让 Shim DMA 访问主机内存（父仓 `02_software_stack.md`、`08_command_processor.md`）。
-3. 固件执行 `insts.bin`：这是一串事务，操作码包括写寄存器、块写、带掩码写、轮询、加载 PDI、发 task-complete-token、DDR 地址补丁等（TXN `TxnEncoding.h`）。典型序列是“块写 Shim BD → 补丁 DDR 地址 → 写启动队列 → 等待完成令牌”（父仓 `03_compile_flow.md`）。
+1. 主机程序通过 XRT 打开 `/dev/accel/accel0`，加载 `final.xclbin`，分配缓冲区，提交一次执行。
+2. 内核驱动 `amdxdna` 加载 NPU 固件，经 mailbox 与片上管理 μC 通信，管理硬件上下文和命令队列，并通过 IOMMU SVA 让 Shim DMA 访问主机内存。
+3. 固件执行 `insts.bin`：这是一串事务，操作码包括写寄存器、块写、带掩码写、轮询、加载 PDI、发 task-complete-token、DDR 地址补丁等（TXN `TxnEncoding.h`）。典型序列是“块写 Shim BD → 补丁 DDR 地址 → 写启动队列 → 等待完成令牌”。
 
-### 4.2 配置写入方式（AIE2 事实）
+### 4.2 配置写入方式
 
 - **Memory-mapped AXI**：阵列内所有存储与寄存器都映射在 MM-AXI 上，32-bit 地址、32-bit 数据。地址 `[31:25]` 列号、`[24:20]` 行号、`[19:0]` tile 内偏移；每 tile 1 MB（AM020 p21、p48）。
 - **Control packet**：把寄存器读写打成 stream 分组，经 stream switch 送到目标 tile 的 TileControl 口。控制包头含地址、字数、操作（写 / 读 / 带响应写）和回传 stream ID；读最多 4 字（TXN `aiex.npu.control_packet`；SPEC `mov.cph`）。
 - **core 自身**：core 可通过 processor bus 读写本 tile 的寄存器（`lda.tm`/`st.tm`）（AM020 p57；SPEC 访存章）。
 
-### 4.3 同步与完成（AIE2 事实）
+### 4.3 同步与完成
 
 - **锁**：6-bit 计数信号量，core、DMA、MM-AXI 都能操作（AM020 p27）。
 - **task-complete-token**：DMA 通道（及其他“actor”）完成一个任务后，向 stream switch 发出一个单字令牌，按 8-bit controller ID（低 5 位作 packet ID）路由回发起者（AM020 p13–15）。
@@ -160,7 +142,7 @@
 
 左栏是编译期，IRON 程序最终产出 final.xclbin（静态配置）和 insts.bin（运行期事务）两个产物；右栏是运行期各软件层。每层右侧的 “→” 标注 Open-XDNA 替换成什么，没有标注的层保持不变。
 
-**AIE2 事实**（父仓 `02_software_stack.md`、`03_compile_flow.md`）：
+软件栈各层的职责如下。
 
 1. **IRON**（Python 前端）：声明 tile、缓冲、`ObjectFifo` 数据流边，或下探到 `aie.flow`/`aie.packet_flow` 手工指定路由。
 2. **mlir-aie**：把逻辑图放置到物理坐标，生成 stream switch 路由、DMA BD 链和锁配置，分配每块缓冲的地址和 bank。
@@ -171,11 +153,13 @@
 
 ## 6. Open-XDNA 如何映射这些部件
 
+数据搬运部件（IT、MT、NoC）按 AIE2 契约尽量完整复刻；CT 分两档渐进实现（先标量/AGU/访存/锁/流/ZOL，再补参数化向量/MAC）；闭源 CP 固件换成开源的极简命令处理器。对外接口只保留标准 `AXI4-MM`（DDR）和 `AXI4-Lite`（控制）。
+
 ![AIE2 / XDNA1 部件到 Open-XDNA 模块的映射](fig/open-xdna-mapping.png)
 
 每行左边是 AIE2 部件，中间是实现它的 Open-XDNA 目录与做法，右边是复刻程度（完整复刻 / 两档渐进 / 替换）。外框标出 Open-XDNA 顶层对外仅剩的两个接口。
 
-### 6.1 五模块映射（Open-XDNA 草案）
+### 6.1 五模块映射
 
 | AIE2 部件 | Open-XDNA 模块 | 复刻程度 | 说明 |
 |---|---|---|---|
@@ -186,7 +170,7 @@
 | 管理 μC + 固件 + mailbox | `rtl/cp/` + `fw/` | 替换 | 极简 RISC-V 或硬件 FSM，执行 `insts.bin` 的事务子集 |
 | 驱动 + XRT | `fw/` 薄 runtime | 替换 | 只对齐 `xrt::bo` 与 `insts.bin` 语义 |
 
-### 6.2 有意的简化（Open-XDNA 草案）
+### 6.2 有意的简化
 
 1. **规模参数化**：阵列列数、CT 行数是参数；FPGA 起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
 2. **单时钟、单复位**：不做列时钟门控、常开域和电源管理；软复位与使能保留为寄存器位。
@@ -197,7 +181,7 @@
 7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 优先做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)），硬件 trace 包格式后补。
 8. **CT 向量位宽参数化**：tier2 的向量/MAC 宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以适配 FPGA DSP 资源；这会改变吞吐，但不改变指令语义（宽度不足时用多拍实现，**待定**）。
 
-### 6.3 保持不变的契约（Open-XDNA 草案）
+### 6.3 保持不变的契约
 
 为了让同一份 IRON / mlir-aie / Peano 产物同时跑在 8845HS 和 Open-XDNA 上，以下内容按 AIE2 原样保留：
 

@@ -75,12 +75,12 @@
 <rect x="900" y="792" width="30" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 分层实现计划：tier1 → tier2</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：先做哪些功能、后做哪些，每块用什么 Oracle 验证，做完对应切片 B2 的哪个里程碑。</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：先做哪些功能、后做哪些，每块用什么 Oracle 验证，做完能达到哪个里程碑。</text>
 <text x="240" y="102" font-size="14" font-weight="700" fill="#24292F">tier2</text>
 <text x="285.1" y="102" font-size="11" fill="#57606A">参数化向量（VEC_W*、MAC_LANES*）</text>
 <text x="40" y="338" font-size="14" font-weight="700" fill="#24292F">tier1</text>
 <text x="85.1" y="338" font-size="11" fill="#57606A">标量 · 访存 · 同步 · 搬运（先做）</text>
-<text x="452" y="672" font-size="12" fill="#24292F" text-anchor="middle">前置：切片 B1 数据搬运底座（IT + MT + NoC + 极简 CP，CT 位置先用 stub 占位）</text>
+<text x="452" y="672" font-size="12" fill="#24292F" text-anchor="middle">前置：数据搬运底座（IT + MT + NoC + 极简 CP，CT 位置先用 stub 占位）</text>
 <text x="250" y="136" font-size="13" font-weight="700" fill="#1F2328">向量寄存器堆</text>
 <text x="250" y="153" font-size="11" fill="#24292F">w/x/y · cm/bm/am · q</text>
 <text x="250" y="179" font-size="10" fill="#57606A">✓ 金模型</text>
@@ -132,18 +132,18 @@
 <text x="470" y="558" font-size="13" font-weight="700" fill="#1F2328">commit trace</text>
 <text x="470" y="575" font-size="11" fill="#24292F">ct_trace（仅仿真）</text>
 <text x="470" y="601" font-size="10" fill="#57606A">✓ 与金模型逐事件对拍（§4.5）</text>
-<text x="924" y="140" font-size="14" font-weight="700" fill="#1F2328">B2 完成判据</text>
+<text x="924" y="140" font-size="14" font-weight="700" fill="#1F2328">tier2 完成判据</text>
 <text x="924" y="164" font-size="12" fill="#24292F">目标内核（定点 1D FFT）在 RTL 上的</text>
 <text x="924" y="182" font-size="12" fill="#24292F">输出与金模型、8845HS 实机</text>
 <text x="924" y="200" font-size="12" fill="#24292F">100% 比特一致</text>
-<text x="924" y="232" font-size="11" fill="#57606A">按 FFT 与目标 SDF 算子</text>
+<text x="924" y="232" font-size="11" fill="#57606A">按目标内核（如 FFT）</text>
 <text x="924" y="250" font-size="11" fill="#57606A">裁剪 tier2 子集，避免一次做全</text>
-<text x="924" y="378" font-size="14" font-weight="700" fill="#1F2328">B2 第一步</text>
+<text x="924" y="378" font-size="14" font-weight="700" fill="#1F2328">tier1 第一步</text>
 <text x="924" y="402" font-size="12" fill="#24292F">Peano 编译的真实 ELF 在 RTL 上</text>
 <text x="924" y="420" font-size="12" fill="#24292F">逐指令协同仿真差分</text>
 <text x="924" y="438" font-size="12" fill="#24292F">（commit trace ↔ 金模型）</text>
 <text x="924" y="470" font-size="11" fill="#57606A">能跑控制流与数据搬运内核，</text>
-<text x="924" y="488" font-size="11" fill="#57606A">可接入 B1 底座做端到端测试</text>
+<text x="924" y="488" font-size="11" fill="#57606A">可接入数据搬运底座做端到端测试</text>
 <text x="1050" y="314" font-size="10" fill="#57606A">随后</text>
 <text x="40" y="738" font-size="13" font-weight="700" fill="#1F2328">图例</text>
 <text x="40" y="760" font-size="12" font-weight="700" fill="#57606A">功能配色</text>

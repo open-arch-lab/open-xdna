@@ -1,23 +1,16 @@
 # CT 外部接口（边界条件）
 
-> **概要**：本文列出 Compute Tile（CT）与外部的全部交互接口：stream switch、相邻 CT（共享存储、cascade）、与 MT 的交互、锁、DMA、配置/控制、事件/trace/中断、时钟复位。
-> 每个接口先写 **AIE2 事实**（附出处），再写 **Open-XDNA 接口草案**（信号级：信号名、方向、位宽、握手），二者不同时写明理由。不确定处标“待确认 / 待实测”。
-> 相关文档：整体架构见 [xdna-overview.md](xdna-overview.md)；CT 内部怎样实现这些接口见 [ct-uarch.md](ct-uarch.md)；目录索引见 [README.md](README.md)。
+本文列出 Compute Tile（CT）与外部的全部交互接口，包括 stream switch、相邻 CT（共享存储、cascade）、与 MT 的交互、锁、DMA、配置/控制、事件/trace/中断以及时钟复位。每个接口先说明 AIE2 的行为，再给出 Open-XDNA 的信号级定义（信号名、方向、位宽、握手），两者不同之处写明理由。尚未确定的内容标“待确认 / 待实测”。整体架构见 [xdna-overview.md](xdna-overview.md)，CT 内部怎样实现这些接口见 [ct-uarch.md](ct-uarch.md)，目录索引见 [README.md](README.md)。
 
-**出处缩写**：`AM020` = AMD AIE-ML Architecture Manual v1.5（印刷页码）；`aie-rt` = Xilinx aie-rt 的 AIE-ML 寄存器定义（`xaiemlgbl_params.h` 等）；`TM` = mlir-aie `AIETargetModel`；`TXN` = mlir-aie NPU 事务/控制包定义；`SPEC` = [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec)（按章节名引用）；`审计` = 父仓对 SPEC 的审计报告及探针编号 P-xx；`实测` = 父仓 8845HS 实机验证记录。
-
----
-
-## 结论
-
-- CT 的外部接口共 **8 类**：stream（4 个方向 + tile 内本地端点）、相邻存储（core 访问 3 个邻居 + 被 3 个邻居访问）、cascade（北/西入，南/东出）、锁（core 访问 4 个方向的锁模块）、DMA（4 个 stream 端点）、配置（MM 寄存器窗口 + control packet）、事件/trace、时钟复位。
-- 凡是编译器或固件能“看到”的东西（端口数、包头格式、锁语义、BD 字段、寄存器偏移、地址映射）都按 AIE2 原样保留；只有物理实现细节（奇偶位、ECC、FIFO 深度、门控时钟、压缩）做简化。
-- 所有握手统一用 **valid/ready**（stream、cascade）或 **req/gnt**（存储、锁、配置）；单时钟域 `clk`、同步低有效复位 `rst_n`。
-- 跨 tile 的组合路径（相邻存储仲裁、锁仲裁）是 FPGA 时序的主要风险。存储口采用“提前一拍请求、寄存器输出受理”（参数 `DM_GNT_LAT=1`），使跨 tile 路径全部寄存；理由见 [ct-uarch.md](ct-uarch.md) 的存储子系统决策。
+**出处缩写**：`AM020` = AMD AIE-ML Architecture Manual v1.5（印刷页码）；`aie-rt` = Xilinx aie-rt 的 AIE-ML 寄存器定义（`xaiemlgbl_params.h` 等）；`TM` = mlir-aie `AIETargetModel`；`TXN` = mlir-aie NPU 事务/控制包定义；`SPEC` = [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec)（按章节名引用）；`P-xx` = aie2-isa-spec 手册 `aie2_isa.md` §1.6“待实测事项”中的探针编号；“实测”指在 Ryzen 7 8845HS 上的实机观察（aie2-isa-spec 的 `model/silicon/` 含部分实机探针）。
 
 ---
 
 ## 0. 接口总览与通用约定
+
+CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、相邻存储（core 访问 3 个邻居，并被 3 个邻居访问）、cascade（北/西入，南/东出）、锁（core 访问 4 个方向的锁模块）、DMA（4 个 stream 端点）、配置（MM 寄存器窗口加 control packet）、事件/trace、时钟复位。
+
+编译器或固件能“看到”的内容（端口数、包头格式、锁语义、BD 字段、寄存器偏移、地址映射）按 AIE2 原样保留；只有物理实现细节（奇偶位、ECC、FIFO 深度、门控时钟、压缩）做简化。
 
 ![CT 对外接口总览：ct_tile 四条边上的端口](fig/ct-intf-overview.png)
 
@@ -37,20 +30,22 @@
 | 事件/trace | 16-bit core 事件；广播 16 路×方向；2 条 trace 流 | `evt_*`、`bc_*`、`ctr_*` | §7 |
 | 时钟复位 | 单时钟域；常开域内的复位/门控寄存器 | `clk`、`rst_n` | §8 |
 
-### 0.2 Open-XDNA 通用约定（草案）
+### 0.2 通用约定
 
 1. **方向**：信号名后缀 `_i` / `_o` 均相对 CT tile；方向字母 `n/s/e/w` 指“对方在哪一侧”。
-2. **握手**：
+2. **握手**：stream、cascade 用 valid/ready，存储、锁、配置用 req/gnt。
    - valid/ready：`valid` 拉高后在 `ready` 到来之前保持数据不变；`valid & ready` 的那一拍传输一次；`ready` 可以依赖 `valid`，`valid` 不得依赖 `ready`（AXI4-Stream 规则）。
    - req/gnt：请求方拉 `req` 并保持地址/数据，受理方用 `gnt` 应答；未受理则下一拍重发（与 AM020 p26 “败者停一拍后重试”一致）。`gnt` 与 `req` 的拍距由参数给出：锁和配置为同拍（0），存储口为 1（见 §2.1）。
 3. **类型**：接口用 `rtl/common/` 下 `oxd_pkg` 中的 packed struct 定义（Verilator 友好），不强制用 SV `interface`。
 4. **参数**：位宽、端口数、FIFO 深度、边界寄存级数都是参数，默认值取 AIE2 规格。
+5. **时钟与复位**：单时钟域 `clk`，同步低有效复位 `rst_n`。
+6. **时序**：跨 tile 的组合路径（相邻存储仲裁、锁仲裁）是 FPGA 时序的主要风险。存储口采用“提前一拍请求、寄存器输出受理”（参数 `DM_GNT_LAT=1`），使跨 tile 路径全部寄存；理由见 [ct-uarch.md](ct-uarch.md) 的存储子系统一节。
 
 ---
 
 ## 1. Stream switch
 
-### 1.1 AIE2 事实
+### 1.1 AIE2 的行为
 
 **端口数**（TM `getNumDest/SourceSwitchboxConnections`；aie-rt `STREAM_SWITCH_MASTER/SLAVE_CONFIG_*`；AM020 p21、p23）：
 
@@ -92,11 +87,11 @@
 parity = 奇校验
 ```
 
-**core 直连口**：1 入 1 出，各 32 bit，core 侧无 FIFO（AM020 p24）。阻塞读写在空/满时停顿 core；非阻塞变体把成败写进 `srSS0` / `srMS0`（SPEC 同步与流指令章）。实测两 tile 间连续非阻塞写，接收端不读时前 18 次成功（实测记录）。
+**core 直连口**：1 入 1 出，各 32 bit，core 侧无 FIFO（AM020 p24）。阻塞读写在空/满时停顿 core；非阻塞变体把成败写进 `srSS0` / `srMS0`（SPEC 同步与流指令章）。实测两 tile 间连续非阻塞写，接收端不读时前 18 次成功（在 8845HS 上实测）。
 
 **背压**：每一跳都是 valid/ready 式握手，没有丢包（AM020 p21、p29）。
 
-### 1.2 Open-XDNA 接口草案
+### 1.2 Open-XDNA 的接口
 
 stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile 顶层 `ct_tile` 实例化它。因此 CT 有两层 stream 边界：
 
@@ -142,9 +137,9 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 | 项 | AIE2 | Open-XDNA | 理由 |
 |---|---|---|---|
 | 奇偶位 | 34-bit FIFO 含 1 位奇偶 | 不传奇偶 | FPGA 内部连线，奇偶无收益；包头奇校验位仍按格式生成和检查 |
-| FIFO 深度/时延 | 2–4 深、1–2 拍/口 | 参数 `SS_PORT_DEPTH`、`SS_PORT_LAT`，默认取 AIE2 值 | 需要与 8845HS 实测延迟曲线对齐，同时允许做 NoC 实验 |
+| FIFO 深度/时延 | 2–4 深、1–2 拍/口 | 参数 `SS_PORT_DEPTH`、`SS_PORT_LAT`，默认取 AIE2 值 | 需要与 8845HS 实测延迟对齐，同时允许做 NoC 实验 |
 | 配置方式 | MM 寄存器 0x3F000 起 | 同偏移、同位域（实现子集） | 让 mlir-aie 生成的 CDO/控制包无需修改 |
-| deterministic merge | 有 | tier1 不实现（寄存器读 0） | 编译器默认流程未见使用，**待确认** |
+| deterministic merge | 有 | tier1 不实现（寄存器读 0） | 编译器默认流程未见使用，待确认 |
 
 ---
 
@@ -156,12 +151,12 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ### 2.1 相邻共享数据存储
 
-#### AIE2 事实
+#### AIE2 的行为
 
 - core 可访问 4 个 memory module：本 tile、北、南、西；阵列边缘少 1–2 个（AM020 p19）。反过来，每个 memory module 被本核及北、南、东三个邻核访问（AM020 p18 Figure 7 标注）。
 - memory module 每个方向都有偶/奇两组 bank 端口，覆盖 2 个 load、1 个 store（AM020 p26）。core 的 load 口 2 × 256 bit、store 口 1 × 256 bit（AM020 p24）。
 - memtile 与 CT 之间没有存储相邻关系：行 2 的 CT 的“南”不能是 MT（TM `getMemSouth`）。
-- 地址映射（TM `getMem*BaseAddress`；SPEC 概述章“数据存储地址映射”；审计 E-05）：
+- 地址映射（TM `getMem*BaseAddress`；SPEC 概述章“数据存储地址映射”）：
 
 | 方向 | 物理 memory module | core 地址范围 | 锁号（core 指令） |
 |---|---|---|---|
@@ -170,10 +165,10 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 | North | (col, row+1) | `0x60000–0x6FFFF` | 32–47 |
 | East（本地） | (col, row) | `0x70000–0x7FFFF` | 48–63 |
 
-- AM020 p61 把 AGU 范围写成 `0x00000–0x3FFFF`；它是否为上表的别名**待实测**（审计 P-01）。
+- AM020 p61 把 AGU 范围写成 `0x00000–0x3FFFF`；它是否为上表的别名待实测（SPEC §1.6 P-01）。
 - 访问冲突：每 bank 独立轮转仲裁，败者停一拍重试；任一口冲突使 core 整条 datapath 停顿（AM020 p26、p57）。`CORE_STATUS` 有 `memory_stall_S/W/N/E` 四个位（aie-rt）。
 
-#### Open-XDNA 接口草案
+#### Open-XDNA 的接口
 
 一个“存储口束” `oxd_dm_port_t` = 3 个通道 `{lda, ldb, st}`。每个通道信号（方向相对 core）：
 
@@ -208,14 +203,14 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ### 2.2 Cascade
 
-#### AIE2 事实
+#### AIE2 的行为
 
-- 512-bit 累加器级联，输入和输出各有 2 深 512-bit FIFO（AM020 p24）。实测：接收端暂停时，发送端前 2 次写入成功、第 3 次停顿（实测记录）。官方“最多 4 个值”与实测“2 个”的差异**待确认**。
+- 512-bit 累加器级联，输入和输出各有 2 深 512-bit FIFO（AM020 p24）。在 8845HS 上实测，接收端暂停时发送端前 2 次写入成功、第 3 次停顿；AM020 的“最多 4 个值”与实测“2 个”的差异待确认。
 - 方向：北→南、西→东，有水平和垂直两种；阵列边缘的起点/终点接死（AM020 p20）。
 - 方向选择寄存器 `ACCUMULATOR_CONTROL`（tile 偏移 `0x36060`）：`bit0 input`（0 = 北，1 = 西），`bit1 output`（0 = 南，1 = 东）（aie-rt `xaie_core.c`）。
 - core 指令：`vmov $dst, SCD`（读，`lda` 槽）、`vmov MCD, $src`（写，`st` 槽）；`crSCDEn`/`crMCDEn` 复位为 1，为 0 时读全 0 / 写丢弃；FIFO 空/满时阻塞（SPEC 同步与流指令章 Cascade 小节）。`CORE_STATUS` 有 `cascade_stall_SCD/MCD` 位（aie-rt）。
 
-#### Open-XDNA 接口草案
+#### Open-XDNA 的接口
 
 | 信号 | 方向 | 位宽 | 说明 |
 |---|---|---:|---|
@@ -236,15 +231,15 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 横轴是时间，每条泳道一个参与者；两侧各自的锁只管本侧缓冲，彼此看不见，中间靠 stream 的背压（tready=0）衔接。CT core 消费慢时，背压会一路传回 MT DMA。
 
-### 3.1 AIE2 事实
+### 3.1 AIE2 的行为
 
 - CT 与 MT 之间**没有**相邻存储或锁的直接访问（TM `getMemSouth` 排除 MT；AM020 p74 MT DMA 只能访问东西相邻 MT）。两者只通过 stream switch 交换数据。
 - 一次 MT→CT 传输由两侧 DMA 各自的 BD 完成：MT 的 MM2S BD 在 MT 的锁上 acquire/release；CT 的 S2MM BD 在 CT 的锁上 acquire/release；两侧锁互不可见，衔接靠 stream 背压（AM020 p27、p33–34）。
-- 典型 CT 侧乒乓（编译器 `ObjectFifo` 展开）：S2MM 的 BD0→BD1→BD0 环；每个 BD “acquire 空锁、写满一块、release 满锁”；core “acquire 满锁、读、release 空锁”（父仓 `03_compile_flow.md`；SPEC 锁小节示例）。
+- 典型 CT 侧乒乓（编译器 `ObjectFifo` 展开）：S2MM 的 BD0→BD1→BD0 环；每个 BD “acquire 空锁、写满一块、release 满锁”；core “acquire 满锁、读、release 空锁”（SPEC 锁小节示例；mlir-aie `ObjectFifo` lowering）。
 - 分组交换时，S2MM 可按包头选择 BD（out-of-order 模式，BD 字 1 的 `out_of_order_bd_id`），并可在 TLAST 处结束（finish-on-TLAST）（AM020 p27；aie-rt `DMA_S2MM_0_CTRL`）。
 - DMA 任务完成可发 task-complete-token：一个 stream 字，经 TileControl 出口按 controller ID（低 5 位作 packet ID）路由（AM020 p13–15；aie-rt `START_QUEUE.enable_token_issue`）。
 
-### 3.2 Open-XDNA 接口草案
+### 3.2 Open-XDNA 的接口
 
 - **不新增任何 CT↔MT 专用信号**。交互完全由 §1 的 stream 端点、§4 的锁、§5 的 DMA 和 §6 的配置组成，与 AIE2 一致。
 - 必须保证的行为：
@@ -261,24 +256,24 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 左边 4 个 core 口、下边 4 个 DMA 通道、右边 MM-AXI 都汇到 RR 仲裁，再由判定逻辑读改 16 把锁。右下小表把 core 指令里的锁号 0–63 换算成方向；注意邻核用自己的方向给这组锁编号。
 
-### 4.1 AIE2 事实
+### 4.1 AIE2 的行为
 
 - **数量与状态**：每个 CT memory module 16 把信号量锁，状态 6 bit 无符号，无 acquired 位（AM020 p27）。
 - **谁能访问**：四个方向的 core、本地 DMA、MM-AXI 主设备（AM020 p27）；core 可访问 4 个方向的锁模块（AM020 p24）。
 - **core 指令语义**（SPEC 同步与流指令章“锁”）：
   1. 锁号 0–63 按 S / W / N / 本地 E 分 4 组，每组 16。
   2. `acq id, v`：`v ≥ 0` 时等到 `L == v`，不修改；`v < 0` 时等到 `L ≥ −v`，原子减 `−v`。
-  3. `rel id, d`：`L = (L + d) mod 64`，越界置 `Locks_Overflow` / `Locks_Underflow`。实测 63+1→0、0−1→63，两个状态位写 1 清（实测记录）。
+  3. `rel id, d`：`L = (L + d) mod 64`，越界置 `Locks_Overflow` / `Locks_Underflow`。在 8845HS 上实测 63+1→0、0−1→63，两个状态位写 1 清。
   4. `acq.cond` / `rel.cond`：`r26 == 0` 时为空操作。
   5. 锁指令在 E2–E5 占用锁接口（SPEC 流水线章；LLVM `SEMAPHORE`）。
-  6. `v = −64`、`acq_equal` 且 `v > 63` 的行为**未定义**（审计 U-18、P-14）。
+  6. `v = −64`、`acq_equal` 且 `v > 63` 的行为**未定义**（SPEC §1.6 P-14）。
 - **BD 中的锁字段**：`lock_acq_id[3:0]`、`lock_acq_value[11:5]`（7-bit 有符号）、`lock_acq_enable[12]`、`lock_rel_id[16:13]`、`lock_rel_value[24:18]`（aie-rt `DMA_BD0_5`；TM）。DMA 只能用本地 16 把锁（4-bit id）。
 - **MM-AXI 访问**（aie-rt `xaie_locks_aieml.c`）：
   - 请求窗口：tile 偏移 `0x40000 + id × 0x400 + (release ? 0x200 : 0) + (val & 0x7F) << 2`，读该地址返回 bit0 = 是否成功（非阻塞）。
   - 值寄存器 `LOCKn_VALUE` = `0x1F000 + 0x10 × n`（可直接写初值）；`LOCKS_OVERFLOW` `0x1F120`、`LOCKS_UNDERFLOW` `0x1F128`；`LOCKS_EVENT_SELECTION_0..7` `0x1F100`。
 - `CORE_STATUS` 有 `lock_stall_S/W/N/E` 四个位（aie-rt）。
 
-### 4.2 Open-XDNA 接口草案
+### 4.2 Open-XDNA 的接口
 
 锁请求通道 `oxd_lock_req_t`（方向相对请求方）：
 
@@ -313,7 +308,7 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 上半是 6 个 BD 字的位域，颜色区分地址、包头、锁和链接字段，白格是 §5.1 表中未列出的位。下半左边看通道怎样从 START_QUEUE 取任务并沿 next_bd 走完一条链，右边看链上每个 BD 内部先拿锁、再算地址搬数据、最后放锁的顺序。
 
-### 5.1 AIE2 事实
+### 5.1 AIE2 的行为
 
 - **通道**：2 个 S2MM（stream→存储）、2 个 MM2S（存储→stream），各一个 32-bit stream 口（AM020 p27）。
 - **BD**：16 个，任意通道可用；BD 可链接下一个 BD；BD 可关联锁（AM020 p27）。BD 寄存器在 `0x1D000 + 0x20 × n`，每个 6 个字（aie-rt；TM）。
@@ -360,7 +355,7 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 | `DMA_{S2MM,MM2S}_STATUS_{0,1}` | `0x1DF00`–`0x1DF14` | `cur_bd`、`task_queue_size`、`channel_running`、`task_queue_overflow`、`error_bd_invalid/unavailable`、`stalled_lock_acq/rel`、`stalled_stream_starvation`、`stalled_tct` 等 |
 | `DMA_S2MM_CURRENT_WRITE_COUNT_{0,1}`、`FOT_COUNT_FIFO_POP_{0,1}` | `0x1DF18`–`0x1DF24` | FoT 相关计数 |
 
-### 5.2 Open-XDNA 接口草案
+### 5.2 Open-XDNA 的接口
 
 - DMA 位于 CT memory module 内（`ct_mem`），**没有独立的 tile 外部信号**：对外只有 §1 的 4 个 stream 端点、§6 的寄存器、§3 的令牌输出；对内连 bank 仲裁器和本地锁模块。
 - 寄存器偏移与位域按 §5.1 原样实现。字段支持范围：
@@ -384,7 +379,7 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 左边是 MM-AXI / 控制包使用的 tile 内偏移（不按比例），右边是 core load/store 看到的地址。两边只有本地数据存储（tile 0x00000 = core 0x70000）和寄存器区（core 经 0x80000 起的 tm 窗口）是同一批硬件；红框提醒同一个 0x40000 在两边含义完全不同。
 
-### 6.1 AIE2 事实
+### 6.1 AIE2 的行为
 
 **MM-AXI 访问**：
 
@@ -416,10 +411,10 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 - `CORE_CONTROL`（`0x32000`）：`enable`[0]、`reset`[1]。
 - `CORE_STATUS`（`0x32004`）：`enable`[0]、`reset`[1]、`memory_stall_S/W/N/E`[2..5]、`lock_stall_S/W/N/E`[6..9]、`stream_stall_SS0`[10]、`stream_stall_MS0`[12]、`cascade_stall_SCD/MCD`[14,15]、`debug_halt`[16]、`ecc_error_stall`[17]、`ecc_scrubbing_stall`[18]、`error_halt`[19]、`core_done`[20]、`processor_bus_stall`[21]。
-- core 执行 `done` 后停止并置 `core_done`（SPEC 事件与停机；实测 trace 看到 `DISABLED` 转换）。`done` 后还会执行几个包**未定义**（审计 P-04）。
+- core 执行 `done` 后停止并置 `core_done`（SPEC 事件与停机；在 8845HS 上实测 trace 可见 `DISABLED` 转换）。`done` 后还会执行几个包**未定义**（SPEC §1.6 P-04）。
 - 存储 zeroization：每块存储一个寄存器位，写 1 开始，硬件完成后清 0（AM020 p77）。
 
-**processor bus**：core 用 `lda.tm`/`st.tm` 直接读写本 tile 寄存器，core 地址 `0x80000` 起对应 tile 寄存器空间（AM020 p57；SPEC 访存章；审计 E-05）。`CORE_PROCESSOR_BUS`（`0x32038`）`enable`[0] 须置位（父仓 `07_compute_tile_uarch_isa.md` 记录读计时器前需写 1）。
+**processor bus**：core 用 `lda.tm`/`st.tm` 直接读写本 tile 寄存器，core 地址 `0x80000` 起对应 tile 寄存器空间（AM020 p57；SPEC 访存章）。`CORE_PROCESSOR_BUS`（`0x32038`）`enable`[0] 须置位（读 tile 计时器前需写 1，参见 aie2-isa-spec `model/silicon/` 探针）。
 
 **control packet**：控制包经 stream 送到 TileControl 口。包头（SPEC `mov.cph`；TXN）：
 
@@ -433,7 +428,7 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 `TILE_CONTROL` 的 `packet_handler_status` 记录首/次包头奇偶错、TLAST 错、越权访问（aie-rt）。
 
-### 6.2 Open-XDNA 接口草案
+### 6.2 Open-XDNA 的接口
 
 **tile 配置总线** `cfg_*`（tile 内统一的简单请求/响应总线，方向相对 CT）：
 
@@ -475,7 +470,7 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 ## 7. 事件、trace、性能计数、中断
 
-### 7.1 AIE2 事实
+### 7.1 AIE2 的行为
 
 - core 对外有 16-bit 事件接口；读 64-bit tile 定时器；32-bit 执行 trace 接口（AM020 p25、p57）。
 - core 模块与 memory module 各有一套事件逻辑；事件动作（使能/关闭/复位 core、调试 halt/恢复/单步、错误 halt、计时器同步、计数器与 trace 启停、广播等）用 7-bit 事件号配置（AM020 p39–40）。
@@ -483,9 +478,9 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 - trace：每 tile 两条 trace 流（core、memory module），以 8 字分组交换包（1 头 + 7 数据）送进 stream switch；core 支持 event-time、event-PC、execution-trace 三种模式（AM020 p36–37）。
 - 性能计数器：core 4 个，memory module 2 个（AM020 p38）。
 - 中断：事件 → 每列一级中断处理 → NoC 接口 tile 的二级处理 → 4 根中断线（AM020 p53–54）。
-- `event #0..3` 指令对应事件号 33/34/68/69（实测记录；SPEC 事件与停机）。
+- `event #0..3` 指令对应事件号 33/34/68/69（8845HS 实测；SPEC 事件与停机）。
 
-### 7.2 Open-XDNA 接口草案
+### 7.2 Open-XDNA 的接口
 
 | 信号 | 方向 | 位宽 | tier1 | 说明 |
 |---|---|---:|---|---|
@@ -496,20 +491,20 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 | `irq_o` | out | 1 | 实现（简化） | `done`/错误汇总到 CP，替代 AIE2 的两级中断 |
 | `ctr_*`（commit trace） | out | 见 ct-uarch | 仅仿真 | 非架构接口，用于与金模型对拍 |
 
-差异理由：硬件 trace 与广播对“跑通编译器产物”不是必需；先用仿真侧 commit trace 解决可观测性，硬件 trace 包格式留到 B3 上板调试阶段。
+差异理由：硬件 trace 与广播对“跑通编译器产物”不是必需；先用仿真侧 commit trace 解决可观测性，硬件 trace 包格式留到上板调试阶段。
 
 ---
 
 ## 8. 时钟与复位
 
-### 8.1 AIE2 事实
+### 8.1 AIE2 的行为
 
 - 阵列单一时钟域（AM020 p11）；接口 tile 的列时钟门控寄存器控制整列 MT 与 CT 的时钟（AM020 p12）。
 - tile 的 MM-AXI、时钟门控与复位寄存器在常开域，可分别控制 core、stream switch、memory module（AM020 p8）。
 - 程序与数据存储在启动和复位时清零（AM020 p19）。
 - 软复位：`CORE_CONTROL.reset`（core）、`DMA_*_CTRL.reset`（DMA 通道）（aie-rt）。
 
-### 8.2 Open-XDNA 接口草案
+### 8.2 Open-XDNA 的接口
 
 | 信号 | 方向 | 说明 |
 |---|---|---|
@@ -518,13 +513,13 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 - 软复位全部做成寄存器位驱动的同步复位：`CORE_CONTROL.reset` 只复位 core 流水线与架构寄存器；DMA 通道复位只复位该通道状态机与队列。
 - 不做时钟门控和常开域；需要省电时用使能位停住状态机。
-- 存储清零：上电时不保证清零（FPGA BRAM 初值可设 0，但复位后不再清）；提供 `MEMORY_CONTROL` zeroization 位，由硬件逐行写 0。这与 AIE2“复位即清零”有差异，**待评估**是否影响 mlir-aie 默认流程。
+- 存储清零：上电时不保证清零（FPGA BRAM 初值可设 0，但复位后不再清）；提供 `MEMORY_CONTROL` zeroization 位，由硬件逐行写 0。这与 AIE2“复位即清零”有差异，待评估是否影响 mlir-aie 默认流程。
 
 ---
 
 ## 9. 差异汇总
 
-| 接口 | AIE2 | Open-XDNA 草案 | 理由 |
+| 接口 | 参考架构（AIE2） | Open-XDNA | 理由 |
 |---|---|---|---|
 | stream | 34-bit FIFO 含奇偶 | 33 bit（数据 + TLAST），FIFO 深度参数化 | FPGA 无需奇偶；NoC 实验需要可调深度 |
 | 相邻存储 | 偶/奇分组端口 | 256-bit 通道 + `wide` 位，存储侧拆分 | 接口更简单，功能等价 |
@@ -537,12 +532,12 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 ## 10. 待确认清单
 
-1. `0x00000–0x3FFFF` 与 `0x40000–0x7FFFF` 的关系（审计 P-01），决定越界访问的处理。
-2. cascade FIFO 深度：官方“入/出各 2 深，最多 4 值” vs 实测“第 3 次写停顿”。
+1. `0x00000–0x3FFFF` 与 `0x40000–0x7FFFF` 的关系（SPEC §1.6 P-01），决定越界访问的处理。
+2. cascade FIFO 深度：AM020 的“入/出各 2 深，最多 4 值”与实测“第 3 次写停顿”。
 3. task-complete-token 字的位格式。
 4. stream switch master `configuration[6:0]` 在分组模式下的精确位分配（arbiter / msel 使能）。
 5. DMA 各字段的“减一”编码、MM2S 控制寄存器字段、`fot_mode` 宽度。
 6. 锁模块对同一把锁、不同锁同拍多请求的处理方式。
-7. `done` 后执行包数（P-04）；`acq` 越界值（P-14）。
+7. `done` 后执行包数（SPEC §1.6 P-04）；`acq` 越界值（SPEC §1.6 P-14）。
 8. MM 写程序存储与取指同 bank 冲突时的优先级（AM020 p24 只说需仲裁）。
 9. 复位后存储不清零是否影响 mlir-aie 默认流程。

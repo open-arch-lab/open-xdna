@@ -263,5 +263,5 @@
 <text x="94" y="882" font-size="12" fill="#24292F">adv：无停顿且本拍有包发射时为 1</text>
 <text x="1372" y="860" font-size="12" fill="#24292F">粗黑框 = 写回点</text>
 <text x="1372" y="882" font-size="12" fill="#24292F">虚线 = tier2（*）</text>
-<text x="640" y="878" font-size="11" fill="#57606A">格子颜色 = 模块功能类别（同其他图）；写回拍为 AIE2 事实（SPEC 流水线章），其余分工为 Open-XDNA 草案。</text>
+<text x="640" y="878" font-size="11" fill="#57606A">格子颜色 = 模块功能类别（同其他图）；写回拍取自 SPEC 流水线章，其余分工为 Open-XDNA 的设计。</text>
 </g></svg>
