@@ -75,6 +75,15 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 4. master 配置还有 `drop_header` 位：转发时去掉包头。
 5. 另有 deterministic merge 寄存器，可把若干 slave 按固定包数轮流合并（`STREAM_SWITCH_DETERMINISTIC_MERGE_*`）。
 
+**配置寄存器**（tile 内偏移，`m`、`s` 为物理 master / slave 端口序号）：
+
+- Master 配置 `0x3F000 + 4·m`：`[31]` master 使能，`[30]` 分组使能，`[7]` drop header，`[6:3]` MSelEn 位图（该 arbiter 下接收哪几个 msel），`[2:0]` arbiter 号。电路交换时 `[6:0]` 为源 slave 号。
+- Slave 配置 `0x3F100 + 4·s`：`[31]` slave 使能，`[30]` 分组使能。
+- Slave slot `0x3F200 + 0x10·s + 4·i`（`i = 0..3`）：`[28:24]` packet ID，`[20:16]` mask，`[8]` slot 使能，`[5:4]` MSel，`[2:0]` arbiter。
+- 匹配规则：`(header_id & mask) == (slot_id & mask)`；slot 按序号依次匹配，packet type 不参与匹配。master 只接收 arbiter 号相同、且 MSelEn 中对应 msel 位为 1 的包。
+- 复位后所有端口和 slot 禁用。
+- 示例：arbiter 2、MSel 0 和 3、drop header 的 master 配置字为 `0xC00000CA`；对应 slave 配置为 `0xC0000000`；ID `0x15`、mask `0x1F`、MSel 3、arbiter 2 的 slot 为 `0x151F0132`。
+
 **包头格式**（包头奇校验位按格式生成和检查）：
 
 ```text
@@ -161,7 +170,8 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 | North | (col, row+1) | `0x60000–0x6FFFF` | 32–47 |
 | East（本地） | (col, row) | `0x70000–0x7FFFF` | 48–63 |
 
-- 手册把 AGU 范围写成 `0x00000–0x3FFFF`；它是否为上表的别名待实测。
+- 低窗口 `0x00000–0x3FFFF` 是上表四个窗口的别名：块 `0x00000`、`0x10000`、`0x20000`、`0x30000` 依次等同 South、West、North、本地，即地址 `A` 按 `A ^ 0x40000` 访问。读写都落到对应的 memory module，读不返回 0，core 也不停顿。每次低窗口访问置位 `DM_ADDRESS_OUT_OF_RANGE` 事件及所在错误组的事件，高窗口访问不置。
+- 指针后增不回绕：`0x3FFFC` 加 4 得 `0x40000`，`0x7FFFC` 加 4 得 `0x80000`，指针保留 20 位。
 - 访问冲突：每 bank 独立轮转仲裁，败者停一拍重试；任一口冲突使 core 整条 datapath 停顿。`CORE_STATUS` 有 `memory_stall_S/W/N/E` 四个位。
 
 #### 接口信号
@@ -189,7 +199,7 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 协议要点：
 
-1. 地址译码在 core 侧完成：`addr[19:16]` 选方向（4=S、5=W、6=N、7=E），只把模块内地址送出。越界访问（无邻居的方向、`0x0xxxx`）在 core 侧报错并置事件，不发请求（行为**待定**，取决于 §9 第 1 项）。
+1. 地址译码在 core 侧完成：`addr[19:16]` 选方向（4=S、5=W、6=N、7=E），只把模块内地址送出。低窗口访问（`addr[19:18]=00`）先把 `addr[18]` 置 1 再译码，同时置 `DM_ADDRESS_OUT_OF_RANGE` 事件，不停顿 core。无邻居的方向（阵列边缘）在 core 侧报错并置事件，不发请求（行为**待定**，见 §9 第 4 项）。
 2. 8/16-bit 存储是读改写：由 core 内部完成，接口上只出现 32-bit 粒度的写掩码。
 3. 读数据在受理后固定拍数返回；core 流水线按此安排 E5 读、E7 写回（见 [ct-uarch.md](ct-uarch.md)）。
 4. **提前一拍仲裁**（参数 `DM_GNT_LAT`，默认 1）：core 在 E4 拍给出“下一拍（E5）要访问 SRAM”的请求，存储侧在该拍仲裁并把结果打入寄存器，E5 拍 `gnt` 以寄存器输出返回；E5 拍真正读写 SRAM。`gnt=0` 时 core 全流水冻结，请求保持并在下一拍重新参与仲裁。这样跨 tile 的请求、应答两条路径都是寄存器到寄存器。`DM_GNT_LAT=0`（同拍组合应答）保留作调试与对照。
@@ -199,11 +209,13 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，由存储侧拆成偶/奇 bank 请求，而不是按偶/奇分两组物理端口。这样接口更少；对软件的功能和地址映射没有影响。
 
+低窗口别名在 core 侧译码时处理，存储侧不感知；别名访问与同一物理地址的高窗口访问在 bank 仲裁中等价。
+
 ### 2.2 Cascade
 
 #### 级联规则
 
-- 512-bit 累加器级联，输入和输出各有 2 深 512-bit FIFO。在 8845HS 上实测，接收端暂停时发送端前 2 次写入成功、第 3 次停顿；手册给出“最多 4 个值”，与实测的 2 个有差异，待确认。
+- 512-bit 累加器级联。单跳只缓冲 2 个 512-bit 值：接收端暂停时，发送端前 2 次写入成功，第 3 次写入停顿，直到接收端读走一项；接收端延迟越久，第 3 次写入多停越久。北→南和西→东两个方向行为一致，值按写入顺序读出。
 - 方向：北→南、西→东，有水平和垂直两种；阵列边缘的起点/终点接死。
 - 方向选择寄存器 `ACCUMULATOR_CONTROL`（tile 偏移 `0x36060`）：`bit0 input`（0 = 北，1 = 西），`bit1 output`（0 = 南，1 = 东）。
 - core 指令：`vmov $dst, SCD`（读，`lda` 槽）、`vmov MCD, $src`（写，`st` 槽）；`crSCDEn`/`crMCDEn` 复位为 1，为 0 时读全 0 / 写丢弃；FIFO 空/满时阻塞。`CORE_STATUS` 有 `cascade_stall_SCD/MCD` 位。
@@ -219,7 +231,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 - `CASC_W` 默认 512，是 ISA 契约宽度，**不随 tier2 向量位宽缩小**。若布线拥塞，可加参数 `CASC_PHY_W`（如 128）做多拍串行，对 core 仍呈现 512-bit 语义（**待定**）。
 - 入口二选一、出口二选一的选择器在 CT 内部，受 `ACCUMULATOR_CONTROL` 控制；未选中的出口 `valid=0`，未选中的入口 `ready=0`。
-- 入、出各一个深度 `CASC_FIFO_DEPTH`（默认 2）的 FIFO，放在接收侧。
+- FIFO 放在接收侧，深度 `CASC_FIFO_DEPTH`（默认 2），使单跳可缓冲的值数为 2。
 
 #### 实现取舍
 
@@ -239,7 +251,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 - 一次 MT→CT 传输由两侧 DMA 各自的 BD 完成：MT 的 MM2S BD 在 MT 的锁上 acquire/release；CT 的 S2MM BD 在 CT 的锁上 acquire/release；两侧锁互不可见，衔接靠 stream 背压。
 - 典型 CT 侧乒乓（编译器 `ObjectFifo` 展开）：S2MM 的 BD0→BD1→BD0 环；每个 BD “acquire 空锁、写满一块、release 满锁”；core “acquire 满锁、读、release 空锁”。
 - 分组交换时，S2MM 可按包头选择 BD（out-of-order 模式，BD 字 1 的 `out_of_order_bd_id`），并可在 TLAST 处结束（finish-on-TLAST）。
-- DMA 任务完成可发 task-complete-token：一个 stream 字，经 TileControl 出口按 controller ID（低 5 位作 packet ID）路由。
+- DMA 任务完成可发 task-complete-token：TileControl 出口发出的单个 32-bit 字，`[4:0]` 是路由用的 packet ID，取自该 DMA 通道 CTRL 寄存器 `controller_id[7:0]` 的低 5 位，其余位的格式尚未确定（见 §9）。
 
 ### 3.2 接口要求
 
@@ -248,7 +260,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
   1. S2MM 在锁未获得时不从 stream 取数（`tready=0`），把背压传回 MT。
   2. MM2S 在锁未获得时不发数（`tvalid=0`）。
   3. BD 结束条件：长度计满，或（FoT 模式）收到 TLAST。
-  4. 任务完成且 `enable_token_issue=1` 时，从 `tctl_o` 发一个令牌字。令牌字的具体位格式**待确认**（需实机抓取确认）。
+  4. 任务完成且 `enable_token_issue=1` 时，从 `tctl_o` 发一个令牌字。令牌字 `[4:0]` 为 packet ID，其余位暂按 0 输出；CT 内部保留来源 tile、方向、通道和完整 8-bit controller ID，打包逻辑集中在 TileControl 响应路径，格式确定后只改这一处。令牌按完整队列任务的完成产生，队列任务中首个和中间 BD 的完成不单独发令牌。
 
 ---
 
@@ -268,7 +280,9 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
   3. `rel id, d`：`L = (L + d) mod 64`，越界置 `Locks_Overflow` / `Locks_Underflow`。在 8845HS 上实测 63+1→0、0−1→63，两个状态位写 1 清。
   4. `acq.cond` / `rel.cond`：`r26 == 0` 时为空操作。
   5. 锁指令在 E2–E5 占用锁接口。
-  6. `v = −64`、`acq_equal` 且 `v > 63` 的行为**未定义**。
+  6. 寄存器值取低 7 位按 7-bit 有符号数解释：64 → −64，65 → −63，127 → −1，128 → 0。
+  7. 锁值 6 bit，`rel` 超出范围按模 64 回绕并置状态位：锁值 5 时，`rel +63` 得 4 并置溢出，`rel +64`（即 −64）得 5 并置下溢，`rel +65`（即 −63）得 6 并置下溢，`rel +127`（即 −1）得 4，不置状态位。
+  8. `acq −64` 需要锁值 ≥ 64，永远无法满足：core 一直等待，锁值不变（锁值为 0 和 63 时都是如此）。
 - **BD 中的锁字段**：`lock_acq_id[3:0]`、`lock_acq_value[11:5]`（7-bit 有符号）、`lock_acq_enable[12]`、`lock_rel_id[16:13]`、`lock_rel_value[24:18]`。DMA 只能用本地 16 把锁（4-bit id）。
 - **MM-AXI 访问**：
   - 请求窗口：tile 偏移 `0x40000 + id × 0x400 + (release ? 0x200 : 0) + (val & 0x7F) << 2`，读该地址返回 bit0 = 是否成功（非阻塞）。
@@ -297,10 +311,11 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 协议与语义：
 
 1. **轮询式阻塞**：acquire 条件不满足时 `gnt=0`，请求方保持 `req` 每拍重试；core 因此停顿并置对应 `lock_stall_*`。软件看到的行为是停顿直到条件满足。
-2. **原子性**：锁模块每拍对同一把锁最多执行一个操作；同拍多个请求按轮转仲裁。不同锁同拍是否并行处理尚未确认，不影响功能。
+2. **原子性与并行**：锁模块每拍对同一把锁最多执行一个操作；同一把锁的同拍请求串行处理，后到者多等 1 拍；不同锁的同拍请求并行处理，互不等待。DMA 与北侧 core 同时等同一把锁的新令牌时，两者胜负互有，不是固定优先级。三方同时竞争同一把锁的规则尚未确定（见 §9）。
 3. **溢出**：release 越界按模 64 回卷并置溢出/下溢位（在 8845HS 上实测一致）。
 4. **MM 访问**：锁请求窗口和值寄存器按 §4.1 的偏移实现，由 §6 的配置总线进入。
 5. **DMA**：4 个通道各一个本地锁请求口，在锁模块内部连接，不出 tile。
+6. **实现取舍**：每把锁一个轮转仲裁器，不同锁的仲裁器并行工作；同一把锁上请求方轮流胜出，不设固定优先级。
 
 ---
 
@@ -320,42 +335,52 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 | 字 | 位段 | 字段 | 说明 |
 |---:|---|---|---|
-| 0 | [27:14] | `base_address` | 起始地址，32-bit 字为单位（14 bit 覆盖 64 KB） |
-| 0 | [13:0] | `buffer_length` | 长度，32-bit 字为单位 |
-| 1 | [31] | `enable_compression` | 压缩/解压使能 |
+| 0 | [27:14] | `base_address` | 起始地址，32-bit 字为单位（14 bit 覆盖 64 KB）；字节地址须 4 B 对齐，写字节地址 ÷ 4 |
+| 0 | [13:0] | `buffer_length` | 长度，32-bit 字为单位，写实际字数（0–16383） |
+| 1 | [31] | `enable_compression` | 本 BD 的压缩/解压使能（还需通道使能） |
 | 1 | [30] | `enable_packet` | MM2S 输出前加包头 |
-| 1 | [29:24] | `out_of_order_bd_id` | 乱序模式下的 BD 标识 |
+| 1 | [29:24] | `out_of_order_bd_id` | 乱序模式下的 BD 标识；MM2S 把它插入包头，接收端开启乱序时按它选 BD |
 | 1 | [23:19] | `packet_id` | 包头 stream ID |
 | 1 | [18:16] | `packet_type` | 包头类型 |
-| 2 | [25:13] | `d1_stepsize` | 第 1 维步长 |
-| 2 | [12:0] | `d0_stepsize` | 第 0 维步长 |
-| 3 | [28:21] | `d1_wrap` | 第 1 维长度 |
-| 3 | [20:13] | `d0_wrap` | 第 0 维长度 |
-| 3 | [12:0] | `d2_stepsize` | 第 2 维步长 |
-| 4 | [24:19] | `iteration_current` | 当前迭代号 |
-| 4 | [18:13] | `iteration_wrap` | 迭代次数 |
-| 4 | [12:0] | `iteration_stepsize` | 迭代偏移步长 |
+| 2 | [25:13] | `d1_stepsize` | 第 1 维步长，写“步长 − 1”（实际 1–8192 字） |
+| 2 | [12:0] | `d0_stepsize` | 第 0 维步长，写“步长 − 1” |
+| 3 | [28:21] | `d1_wrap` | 第 1 维步数，直接写（0–255），0 表示该维不回绕 |
+| 3 | [20:13] | `d0_wrap` | 第 0 维长度，32-bit 字数，直接写（0–255），0 表示不回绕 |
+| 3 | [12:0] | `d2_stepsize` | 第 2 维步长，写“步长 − 1”；没有 d2 wrap |
+| 4 | [24:19] | `iteration_current` | 当前迭代号，直接写（0–63） |
+| 4 | [18:13] | `iteration_wrap` | 迭代周期，写“周期 − 1”（实际 1–64），`iteration_current` 到达该值后回绕 |
+| 4 | [12:0] | `iteration_stepsize` | 迭代偏移步长，写“步长 − 1” |
 | 5 | [31] | `tlast_suppress` | MM2S 不在结尾打 TLAST |
 | 5 | [30:27] | `next_bd` | 下一个 BD |
 | 5 | [26] | `use_next_bd` | 是否链接 |
 | 5 | [25] | `valid_bd` | BD 有效 |
-| 5 | [24:18] | `lock_rel_value` | release 增量（7-bit 有符号） |
+| 5 | [24:18] | `lock_rel_value` | release 增量（7-bit 二补码），0 表示不做 release |
 | 5 | [16:13] | `lock_rel_id` | release 锁号 |
 | 5 | [12] | `lock_acq_enable` | 是否先 acquire |
-| 5 | [11:5] | `lock_acq_value` | acquire 值（7-bit 有符号） |
+| 5 | [11:5] | `lock_acq_value` | acquire 值（7-bit 二补码），负值为 ≥ 比较并扣减，非负值为 = 比较 |
 | 5 | [3:0] | `lock_acq_id` | acquire 锁号 |
 
-（步长/长度的“减一”编码与单位以 AIE-ML 原寄存器定义为准，实现前逐字段核对，**待确认**。）
+编码规则：长度、`d0_wrap`、`d1_wrap`、`iteration_current` 写实际值；三个 `stepsize`、`iteration_wrap` 和 `repeat_count` 写“值减一”；其余字段直接编码。`tlast_suppress` 作用于 MM2S 传输结束。
+
+编码示例：base 字节地址 `0x120`、长度 64 B、D0/D1/D2 步长 1/8/32 字、D0/D1 wrap 4/2、iteration current 2、wrap 4、步长 64 字，则字 0、2、3、4 依次为 `0x00120010`、`0x0000E000`、`0x0040801F`、`0x0010603F`。
 
 **通道寄存器**：
 
 | 寄存器 | 偏移 | 主要字段 |
 |---|---|---|
-| `DMA_S2MM_{0,1}_CTRL` | `0x1DE00`、`0x1DE08` | `fot_mode`（LSB16）、`controller_id`（LSB8，8 bit）、`decompression_enable`（LSB4）、`enable_out_of_order`（LSB3）、`reset`（LSB1） |
-| `DMA_S2MM_{0,1}_START_QUEUE` | `0x1DE04`、`0x1DE0C` | `enable_token_issue`[31]、`repeat_count`（LSB16，最大 255）、`start_bd_id`（LSB0） |
-| `DMA_MM2S_{0,1}_CTRL/START_QUEUE` | `0x1DE10`–`0x1DE1C` | 同上（无 FoT/乱序字段，**待确认**） |
-| `DMA_{S2MM,MM2S}_STATUS_{0,1}` | `0x1DF00`–`0x1DF14` | `cur_bd`、`task_queue_size`、`channel_running`、`task_queue_overflow`、`error_bd_invalid/unavailable`、`stalled_lock_acq/rel`、`stalled_stream_starvation`、`stalled_tct` 等 |
-| `DMA_S2MM_CURRENT_WRITE_COUNT_{0,1}`、`FOT_COUNT_FIFO_POP_{0,1}` | `0x1DF18`–`0x1DF24` | FoT 相关计数 |
+| `DMA_S2MM_{0,1}_CTRL` | `0x1DE00`、`0x1DE08` | `fot_mode`[17:16]（2 bit）、`controller_id`[15:8]、`decompression_enable`[4]、`enable_out_of_order`[3]、`reset`[1]，bit 0 保留 |
+| `DMA_S2MM_{0,1}_START_QUEUE` | `0x1DE04`、`0x1DE0C` | 只写。`enable_token_issue`[31]、`repeat_count`[23:16]、`start_bd_id`[3:0] |
+| `DMA_MM2S_{0,1}_CTRL` | `0x1DE10`、`0x1DE18` | `controller_id`[15:8]、`compression_enable`[4]、`reset`[1]，无 FoT 和乱序字段 |
+| `DMA_MM2S_{0,1}_START_QUEUE` | `0x1DE14`、`0x1DE1C` | 同 S2MM 的 START_QUEUE |
+| `DMA_{S2MM,MM2S}_STATUS_{0,1}` | S2MM `0x1DF00`、`0x1DF04`；MM2S `0x1DF10`、`0x1DF14` | `cur_bd`、`task_queue_size`、`channel_running`、`task_queue_overflow`、`error_bd_invalid/unavailable`、`stalled_lock_acq/rel`、`stalled_stream_starvation`、`stalled_tct` 等；bit 5：S2MM 为 TCT 或 FoT 计数 FIFO 阻塞，MM2S 为 TCT 阻塞 |
+| `DMA_S2MM_CURRENT_WRITE_COUNT_{0,1}`、`FOT_COUNT_FIFO_POP_{0,1}` | `0x1DF18`–`0x1DF24` | 当前写计数 `[13:0]`；FIFO pop：`[31]` valid、`[30]` 任务内最后一项、`[29:24]` BD 号、`[17:0]` 本次写入的字数，valid = 0 时其余位无意义 |
+
+通道规则：
+
+1. `fot_mode`：`00` 关闭，`01` 无计数，`10` 计数随任务完成令牌给出，`11` 计数通过寄存器读取。
+2. `repeat_count` 写“执行次数 − 1”，0 对应执行 1 次，255 对应 256 次。
+3. 乱序模式下 S2MM 忽略 `start_bd_id`，按包头里的 BD 标识选 BD。
+4. 任务队列深 4。
 
 ### 5.2 接口与实现范围
 
@@ -371,7 +396,9 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 | finish-on-TLAST、out-of-order BD | 后续 | 控制包 / trace 落盘场景才用，**待评估** |
 | 压缩 / 解压 | 不支持 | 首版裁剪；置位时报 `error_bd_invalid`（**待定**） |
 
-- 内部存储口：每个 DMA 通道一个 128-bit（或 32-bit，参数 `DMA_BANK_W`）bank 请求口，与 core 的存储口一起在 bank 级轮转仲裁（见 [ct-uarch.md](ct-uarch.md)）。DMA 的 stream 口是 32 bit/拍，所以 DMA 侧窄口不影响吞吐。
+- 内部存储口：每个 DMA 通道一个固定 128-bit 的 bank 请求口，与 core 的存储口一起在 bank 级轮转仲裁（见 [ct-uarch.md](ct-uarch.md)）。DMA 的 stream 口是 32 bit/拍，口宽与 stream 的差由行缓冲吸收。
+- S2MM 在通道内用一行 128-bit 缓冲攒数据：连续 4 个 32-bit 流字攒满后整行写入存储，攒满之前已到的字对 core 和其他访问方都不可见；BD 末尾不足一行的字在 BD 结束时按 32-bit 写使能写入。BD 结束后释放锁之前，缓冲中的数据必须已写入存储。
+- MM2S 一次读出整行 128 bit，再拆成 4 个 32-bit 流字依次发送。
 
 ---
 
@@ -413,7 +440,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 - `CORE_CONTROL`（`0x32000`）：`enable`[0]、`reset`[1]。
 - `CORE_STATUS`（`0x32004`）：`enable`[0]、`reset`[1]、`memory_stall_S/W/N/E`[2..5]、`lock_stall_S/W/N/E`[6..9]、`stream_stall_SS0`[10]、`stream_stall_MS0`[12]、`cascade_stall_SCD/MCD`[14,15]、`debug_halt`[16]、`ecc_error_stall`[17]、`ecc_scrubbing_stall`[18]、`error_halt`[19]、`core_done`[20]、`processor_bus_stall`[21]。
-- core 执行 `done` 后停止并置 `core_done`（在 8845HS 上实测 trace 可见 `DISABLED` 转换）。`done` 后还会执行几个包**未定义**。
+- core 执行 `done` 后停止并置 `core_done`（在 8845HS 上实测 trace 可见 `DISABLED` 转换）。`done` 之后紧跟的第 1–4 个包中的存储写入仍然生效，第 5 个包起不再生效（用 NOP 填充对照时全部生效）。这只说明存储写入的可见性。Open-XDNA 取 4 个包：`done` 之后已发射的 4 个包照常提交，之后的包不提交。
 - 存储 zeroization：每块存储一个寄存器位，写 1 开始，硬件完成后清 0。
 
 **processor bus**：core 用 `lda.tm`/`st.tm` 直接读写本 tile 寄存器，core 地址 `0x80000` 起对应 tile 寄存器空间。`CORE_PROCESSOR_BUS`（`0x32038`）`enable`[0] 须置位（读 tile 计时器前需写 1）。
@@ -505,7 +532,8 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 - 阵列单一时钟域；接口 tile 的列时钟门控寄存器控制整列 MT 与 CT 的时钟。
 - tile 的 MM-AXI、时钟门控与复位寄存器在常开域，可分别控制 core、stream switch、memory module。
-- 程序与数据存储在启动和复位时清零。
+- 配置寄存器都有确定的复位值：core 复位后 `CORE_CONTROL.reset = 1`、`enable = 0`，`crSCDEn` 与 `crMCDEn` 为 1；16 个 BD 的六个字为 0，全部无效；DMA 通道队列、计数 FIFO 和悬挂的令牌清空；16 把锁归零；stream switch 的 master、slave、slot 全部禁用，stream 与 cascade FIFO 为空。
+- 程序存储和数据存储在复位时不清零。core 软复位和 DMA 通道软复位都保留存储内容，因此可以在已加载程序的 core 上复位后重新启动。
 - 软复位：`CORE_CONTROL.reset`（core）、`DMA_*_CTRL.reset`（DMA 通道）。
 
 ### 8.2 接口信号与实现取舍
@@ -517,20 +545,21 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 - 软复位全部做成寄存器位驱动的同步复位：`CORE_CONTROL.reset` 只复位 core 流水线与架构寄存器；DMA 通道复位只复位该通道状态机与队列。
 - 不做时钟门控和常开域；需要省电时用使能位停住状态机。
-- 存储清零：上电时不保证清零（SRAM 上电内容不确定，复位不清零）；提供 `MEMORY_CONTROL` zeroization 位，由硬件逐行写 0。参考的 XDNA1 在启动和复位时清零存储，两者不同，是否影响 mlir-aie 默认流程待评估（见 §9）。
+- 存储初值：上电时不保证清零（SRAM 上电内容不确定，复位也不清零），需要的初值由加载流程写入，包括全零的数据段和显式给出的缓冲区初值；默认配置流只读取已初始化的内存，因此不依赖复位清零。冷启动和分区交接时需要整片零初值的，由固件通过 `MEMORY_CONTROL` 的 zeroization 位触发（写 1 开始，硬件逐行写 0，忙期间读 1，完成后读 0），等两块存储都完成后再放行配置流。
+- 仅重放配置流不会清除上一次留下的 slot、BD、锁和通道状态，重新分配分区前应先完成 tile 配置复位。
 
 ---
 
 ## 9. 待确认清单
 
-1. `0x00000–0x3FFFF` 与 `0x40000–0x7FFFF` 的关系，决定越界访问的处理。
-2. cascade FIFO 深度：手册的“入/出各 2 深，最多 4 值”与实测“第 3 次写停顿”不一致。
-3. task-complete-token 字的位格式。
-4. stream switch master `configuration[6:0]` 在分组模式下的精确位分配（arbiter / msel 使能）。
-5. DMA 各字段的“减一”编码、MM2S 控制寄存器字段、`fot_mode` 宽度。
-6. 锁模块对同一把锁、不同锁同拍多请求的处理方式。
-7. `done` 后还会执行几个包，以及 `acq` 的 `v = −64`、`v > 63` 越界值的行为。
-8. 复位后存储不清零是否影响 mlir-aie 默认流程。
+1. task-complete-token 除 `[4:0]` 之外的位格式，包括 controller ID 高 3 位的去向、带计数令牌的计数位置，以及控制包读响应、带响应写的返回字序与普通令牌的关系。
+2. 三方及以上同时竞争同一把锁（core、DMA、配置口）的仲裁规则。
+3. S2MM 攒满一行后写入占用 bank 的拍数；BD 在 TLAST 与长度到达这两个条件分别满足时的行为；FoT 带计数时长度限额与 TLAST 冲突的优先级、乱序模式的 BD 查找、任务队列满时的逐拍行为。
+4. 阵列边缘缺邻居的方向上，低窗口与高窗口访问的行为；向量及多字访问跨窗口时的行为；低窗口能否配置成错误停核。
+5. stream switch 分组模式的异常配置：arbiter 号 6、7，多个 slot 同时匹配时的优先级，无匹配包的去向，drop header 遇单字包的处理。
+6. cascade 两项缓冲在物理上怎样分布，以及接收端尚未使能时的容量。
+7. `TILE_CONTROL` 隔离位的复位默认值，以及混合初值与零初值的数据段在加载时的覆盖范围。
+8. `done` 之后第 5 个包起，寄存器写回是否同样被取消。
 
 ## 参考资料
 
