@@ -52,8 +52,7 @@
   <path d="M456,808 L600,808" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
   <path d="M620,796 L650,796" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
   <path d="M700,796 L730,796" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
-  <path d="M890,796 L910,796" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
-  <path d="M960,796 L980,796" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
+  <path d="M890,796 L980,796" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
   <path d="M1000,784 L1150,784" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
   <path d="M1000,808 L1014,808 L1014,892" fill="none" stroke="#2E7D32" stroke-width="4" marker-end="url(#ag)"/>
   <path d="M420,1000 L460,1000" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
@@ -112,8 +111,6 @@
   <polygon points="980,782 1000,770 1000,822 980,810" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
   <rect x="650" y="784" width="50" height="24" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
   <line x1="675" y1="784" x2="675" y2="808" stroke="#6C8EBF" stroke-width="1"/>
-  <rect x="910" y="784" width="50" height="24" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-  <line x1="935" y1="784" x2="935" y2="808" stroke="#6C8EBF" stroke-width="1"/>
   <rect x="730" y="766" width="160" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
   <rect x="40" y="992" width="26" height="16" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
   <rect x="40" y="1016" width="26" height="16" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
@@ -215,8 +212,8 @@
   <text x="1024" y="870" font-size="10" fill="#2E7D32">casc_s_o（南邻）</text>
   <text x="610" y="844" font-size="10" fill="#57606A" text-anchor="middle">bit0：0 = 北，1 = 西</text>
   <text x="990" y="844" font-size="10" fill="#57606A" text-anchor="end">bit1：0 = 南，1 = 东</text>
-  <text x="675" y="778" font-size="10" fill="#24292F" text-anchor="middle">FIFO ×2</text>
-  <text x="935" y="778" font-size="10" fill="#24292F" text-anchor="middle">FIFO ×2</text>
+  <text x="675" y="778" font-size="10" fill="#24292F" text-anchor="middle">FIFO ×2（接收侧）</text>
+  <text x="935" y="778" font-size="10" fill="#24292F" text-anchor="middle">出口直通</text>
   <text x="810" y="793" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_core</text>
   <text x="810" y="809" font-size="10" fill="#24292F" text-anchor="middle">SCD 读 · MCD 写</text>
   <text x="810" y="892" font-size="10" fill="#57606A" text-anchor="middle">512b 累加器；FIFO 空 / 满时 core 停顿（cascade_stall_SCD / MCD）</text>
