@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" viewBox="0 0 1240 900">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker><marker id="ao" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#D79B00"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<text x="40" y="32" font-size="20" font-weight="700" fill="#1F2328">noc_ss 顶层框图（以 CT 端口表为例）</text>
+<text x="40" y="54" font-size="12" fill="#57606A">本图回答：数据从哪些 slave 口进入，经电路交换选择器或包仲裁器，从哪些 master 口离开，以及旁路的配置、事件和 FIFO。</text>
+<text x="40" y="88" font-size="12" font-weight="700" fill="#57606A">slave 口（数据进入）· CT 共 25 个</text>
+<text x="980" y="88" font-size="12" font-weight="700" fill="#57606A">master 口（数据离开）· CT 共 23 个</text>
+<rect x="40" y="100" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="118" font-size="12" font-weight="700" fill="#1F2328">Core（0）</text>
+<text x="52" y="133" font-size="10" fill="#24292F">ss_slave_port ×1</text>
+<text x="52" y="146" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,127 L290,127" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="162" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="180" font-size="12" font-weight="700" fill="#1F2328">DMA（1–2）</text>
+<text x="52" y="195" font-size="10" fill="#24292F">ss_slave_port ×2</text>
+<text x="52" y="208" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,189 L290,189" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="224" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="242" font-size="12" font-weight="700" fill="#1F2328">TileControl（3）</text>
+<text x="52" y="257" font-size="10" fill="#24292F">ss_slave_port ×1</text>
+<text x="52" y="270" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,251 L290,251" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="286" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="304" font-size="12" font-weight="700" fill="#1F2328">FIFO（4）</text>
+<text x="52" y="319" font-size="10" fill="#24292F">ss_slave_port ×1</text>
+<text x="52" y="332" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,313 L290,313" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="348" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="366" font-size="12" font-weight="700" fill="#1F2328">South（5–10）</text>
+<text x="52" y="381" font-size="10" fill="#24292F">ss_slave_port ×6</text>
+<text x="52" y="394" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,375 L290,375" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="410" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="428" font-size="12" font-weight="700" fill="#1F2328">West（11–14）</text>
+<text x="52" y="443" font-size="10" fill="#24292F">ss_slave_port ×4</text>
+<text x="52" y="456" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,437 L290,437" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="472" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="490" font-size="12" font-weight="700" fill="#1F2328">North（15–18）</text>
+<text x="52" y="505" font-size="10" fill="#24292F">ss_slave_port ×4</text>
+<text x="52" y="518" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,499 L290,499" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="534" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="552" font-size="12" font-weight="700" fill="#1F2328">East（19–22）</text>
+<text x="52" y="567" font-size="10" fill="#24292F">ss_slave_port ×4</text>
+<text x="52" y="580" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,561 L290,561" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="40" y="596" width="220" height="54" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="52" y="614" font-size="12" font-weight="700" fill="#1F2328">Trace（23–24）</text>
+<text x="52" y="629" font-size="10" fill="#24292F">ss_slave_port ×2</text>
+<text x="52" y="642" font-size="10" fill="#57606A">4 深缓冲 + 4 slot 匹配</text>
+<path d="M260,623 L290,623" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<line x1="290" y1="127" x2="290" y2="623" stroke="#24292F" stroke-width="2"/>
+<rect x="980" y="100" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="118" font-size="12" font-weight="700" fill="#1F2328">Core（0）</text>
+<text x="992" y="133" font-size="10" fill="#24292F">ss_master_port ×1</text>
+<text x="992" y="146" font-size="10" fill="#57606A">2 深缓冲 · drop header</text>
+<path d="M950,127 L980,127" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="162" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="180" font-size="12" font-weight="700" fill="#1F2328">DMA（1–2）</text>
+<text x="992" y="195" font-size="10" fill="#24292F">ss_master_port ×2</text>
+<text x="992" y="208" font-size="10" fill="#57606A">2 深缓冲 · drop header</text>
+<path d="M950,189 L980,189" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="224" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="242" font-size="12" font-weight="700" fill="#1F2328">TileControl（3）</text>
+<text x="992" y="257" font-size="10" fill="#24292F">ss_master_port ×1</text>
+<text x="992" y="270" font-size="10" fill="#57606A">2 深缓冲 · drop header</text>
+<path d="M950,251 L980,251" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="286" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="304" font-size="12" font-weight="700" fill="#1F2328">FIFO（4）</text>
+<text x="992" y="319" font-size="10" fill="#24292F">ss_master_port ×1</text>
+<text x="992" y="332" font-size="10" fill="#57606A">2 深缓冲 · drop header</text>
+<path d="M950,313 L980,313" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="348" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="366" font-size="12" font-weight="700" fill="#1F2328">South（5–8）</text>
+<text x="992" y="381" font-size="10" fill="#24292F">ss_master_port ×4</text>
+<text x="992" y="394" font-size="10" fill="#57606A">4 深缓冲 · drop header</text>
+<path d="M950,375 L980,375" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="410" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="428" font-size="12" font-weight="700" fill="#1F2328">West（9–12）</text>
+<text x="992" y="443" font-size="10" fill="#24292F">ss_master_port ×4</text>
+<text x="992" y="456" font-size="10" fill="#57606A">4 深缓冲 · drop header</text>
+<path d="M950,437 L980,437" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="472" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="490" font-size="12" font-weight="700" fill="#1F2328">North（13–18）</text>
+<text x="992" y="505" font-size="10" fill="#24292F">ss_master_port ×6</text>
+<text x="992" y="518" font-size="10" fill="#57606A">4 深缓冲 · drop header</text>
+<path d="M950,499 L980,499" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="980" y="534" width="220" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="992" y="552" font-size="12" font-weight="700" fill="#1F2328">East（19–22）</text>
+<text x="992" y="567" font-size="10" fill="#24292F">ss_master_port ×4</text>
+<text x="992" y="580" font-size="10" fill="#57606A">4 深缓冲 · drop header</text>
+<path d="M950,561 L980,561" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<line x1="950" y1="127" x2="950" y2="561" stroke="#24292F" stroke-width="2"/>
+<rect x="330" y="100" width="580" height="200" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<text x="344" y="122" font-size="13" font-weight="700" fill="#1F2328">电路交换：master 选择器</text>
+<text x="344" y="142" font-size="10.5" fill="#24292F">master 配置 [31]=1、[30]=0 为电路模式；每个 master 一个 25 选 1，选源 [4:0]</text>
+<text x="344" y="158" font-size="10.5" fill="#57606A">多个 master 可选同一 slave：电路广播，全部选中它的 master 就绪才出队</text>
+<path d="M490,196 L545,196" fill="none" stroke="#24292F" stroke-width="1.5"/>
+<path d="M490,210 L545,210" fill="none" stroke="#24292F" stroke-width="1.5"/>
+<path d="M490,224 L545,224" fill="none" stroke="#24292F" stroke-width="1.5"/>
+<path d="M490,238 L545,238" fill="none" stroke="#24292F" stroke-width="1.5"/>
+<path d="M490,252 L545,252" fill="none" stroke="#24292F" stroke-width="1.5"/>
+<polygon points="545,184 615,204 615,246 545,266" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="580" y="230" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">25:1</text>
+<text x="517" y="280" font-size="10" fill="#57606A" text-anchor="middle">25 路 slave（CT）</text>
+<path d="M615,225 L675,225" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<text x="730" y="222" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">→ 每个 master 口</text>
+<text x="730" y="238" font-size="10" fill="#57606A" text-anchor="middle">不合法组合也可走通</text>
+<text x="730" y="252" font-size="10" fill="#57606A" text-anchor="middle">（参数 SS_CONN_MASK 可裁剪）</text>
+<path d="M290,198 L330,198" fill="none" stroke="#24292F" stroke-width="2.5" marker-end="url(#ak)"/>
+<path d="M910,198 L950,198" fill="none" stroke="#24292F" stroke-width="2.5"/>
+<circle cx="290" cy="198" r="3" fill="#24292F"/>
+<circle cx="950" cy="198" r="3" fill="#24292F"/>
+<path d="M910,198 L948,198" fill="none" stroke="#24292F" stroke-width="2.5" marker-end="url(#ak)"/>
+<rect x="330" y="330" width="580" height="244" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<text x="344" y="352" font-size="13" font-weight="700" fill="#1F2328">包交换：6 个包仲裁器 ss_arb 0–5</text>
+<rect x="342" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="383" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 0</text>
+<text x="383" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<rect x="436" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="477" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 1</text>
+<text x="477" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<rect x="530" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="571" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 2</text>
+<text x="571" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<rect x="624" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="665" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 3</text>
+<text x="665" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<rect x="718" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="759" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 4</text>
+<text x="759" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<rect x="812" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="853" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 5</text>
+<text x="853" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="344" y="452" font-size="10.5" font-weight="700" fill="#24292F">包级轮转，持有到 TLAST；输出带 2-bit msel 标记</text>
+<text x="344" y="470" font-size="10.5" fill="#24292F">slave 口按 4 个 slot 匹配包头得到 (arbiter, msel)，向仲裁器请求</text>
+<text x="344" y="488" font-size="10.5" fill="#24292F">master 口用 arbiter[2:0] 选仲裁器，MSelEn[6:3] 订阅 msel；订阅者全部就绪才前进</text>
+<text x="344" y="506" font-size="10.5" fill="#24292F">仲裁结果寄存一拍：包交换每跳 +1 拍</text>
+<text x="344" y="524" font-size="10.5" fill="#57606A">同一仲裁器同一时刻只转发一个包；多个 master 订阅同一 (arbiter, msel) 即包广播</text>
+<text x="344" y="542" font-size="10.5" fill="#B85450">无命中 / 无订阅 / arbiter 号 6、7：整包丢弃</text>
+<path d="M290,450 L330,450" fill="none" stroke="#24292F" stroke-width="2.5" marker-end="url(#ak)"/>
+<circle cx="290" cy="450" r="3" fill="#24292F"/>
+<path d="M910,450 L948,450" fill="none" stroke="#24292F" stroke-width="2.5" marker-end="url(#ak)"/>
+<circle cx="950" cy="450" r="3" fill="#24292F"/>
+<rect x="40" y="672" width="290" height="72" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="54" y="694" font-size="13" font-weight="700" fill="#1F2328">ss_cfg</text>
+<text x="54" y="712" font-size="10.5" fill="#24292F">寄存器译码，基址 SS_BASE</text>
+<text x="54" y="728" font-size="10" fill="#57606A">master / slave 配置、slot、事件选择</text>
+<rect x="350" y="672" width="290" height="72" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="364" y="694" font-size="13" font-weight="700" fill="#1F2328">ss_evt</text>
+<text x="364" y="712" font-size="10.5" fill="#24292F">8 个事件端口选择器</text>
+<text x="364" y="728" font-size="10" fill="#57606A">Idle / Running / Stalled / TLAST → ct_evt</text>
+<rect x="660" y="672" width="290" height="72" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<text x="674" y="694" font-size="13" font-weight="700" fill="#1F2328">ss_fifo</text>
+<text x="674" y="712" font-size="10.5" fill="#24292F">16 深 × 33 bit（32 数据 + TLAST）</text>
+<text x="674" y="728" font-size="10" fill="#57606A">master FIFO0 → ss_fifo → slave FIFO0</text>
+<rect x="970" y="672" width="230" height="72" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<text x="984" y="694" font-size="13" font-weight="700" fill="#1F2328">ss_dmerge*</text>
+<text x="984" y="712" font-size="10.5" fill="#24292F">deterministic merge（tier2）</text>
+<text x="984" y="728" font-size="10" fill="#57606A">两组 × 4 个位置</text>
+<path d="M1200,313 L1222,313 L1222,655 L805,655 L805,672" fill="none" stroke="#24292F" stroke-width="1.75" marker-end="url(#ak)"/>
+<path d="M805,744 L805,762 L20,762 L20,313 L40,313" fill="none" stroke="#24292F" stroke-width="1.75" marker-end="url(#ak)"/>
+<text x="830" y="782" font-size="10.5" font-weight="700" fill="#57606A">FIFO0 环路</text>
+<rect x="40" y="800" width="1160" height="80" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<text x="54" y="822" font-size="12" font-weight="700" fill="#1F2328">图例</text>
+<rect x="120" y="810" width="36" height="18" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="164" y="824" font-size="11" fill="#24292F">tier1 模块（实线框）</text>
+<rect x="330" y="810" width="36" height="18" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<text x="374" y="824" font-size="11" fill="#24292F">tier2 模块（虚线框，名称带 *）</text>
+<rect x="600" y="810" width="36" height="18" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="644" y="824" font-size="11" fill="#24292F">包仲裁器</text>
+<rect x="740" y="810" width="36" height="18" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<text x="784" y="824" font-size="11" fill="#24292F">FIFO</text>
+<path d="M900,819 L944,819" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<text x="952" y="824" font-size="11" fill="#24292F">数据流方向</text>
+<text x="54" y="852" font-size="10.5" fill="#57606A">端口序号为物理序号，寄存器偏移按它计算；缺失的边缘方向保留序号并在 tile 内接死。</text>
+<text x="54" y="870" font-size="10.5" fill="#57606A">本地口（Core、DMA、TileControl、FIFO）的 master 缓冲 2 深，外部方向口（South / West / North / East）4 深；缓冲深度为规格值，另有 SS_SKID 额外项。</text>
+</g></svg>

@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker><marker id="ao" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#D79B00"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<text x="30" y="32" font-size="20" font-weight="700" fill="#1F2328">一个包经过 noc_ss 的路径</text>
+<text x="30" y="54" font-size="12" fill="#57606A">本图回答：包模式下，一个包从 slave 口队头到 master 口出口，经过哪五步、各步看什么。</text>
+<rect x="30" y="80" width="240" height="500" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<rect x="30" y="80" width="240" height="34" rx="6" fill="#E9EDF2" stroke="#B8C2CC" stroke-width="1.25"/>
+<circle cx="50" cy="97" r="11" fill="#24292F" stroke="#24292F" stroke-width="1.25"/>
+<text x="50" y="101.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="102" font-size="14" font-weight="700" fill="#1F2328">识别包头</text>
+<path d="M273,330 L302,330" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="305" y="80" width="240" height="500" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<rect x="305" y="80" width="240" height="34" rx="6" fill="#E9EDF2" stroke="#B8C2CC" stroke-width="1.25"/>
+<circle cx="325" cy="97" r="11" fill="#24292F" stroke="#24292F" stroke-width="1.25"/>
+<text x="325" y="101.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="345" y="102" font-size="14" font-weight="700" fill="#1F2328">slot 匹配</text>
+<path d="M548,330 L577,330" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="580" y="80" width="240" height="500" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<rect x="580" y="80" width="240" height="34" rx="6" fill="#E9EDF2" stroke="#B8C2CC" stroke-width="1.25"/>
+<circle cx="600" cy="97" r="11" fill="#24292F" stroke="#24292F" stroke-width="1.25"/>
+<text x="600" y="101.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="620" y="102" font-size="14" font-weight="700" fill="#1F2328">包级仲裁</text>
+<path d="M823,330 L852,330" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="855" y="80" width="240" height="500" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<rect x="855" y="80" width="240" height="34" rx="6" fill="#E9EDF2" stroke="#B8C2CC" stroke-width="1.25"/>
+<circle cx="875" cy="97" r="11" fill="#24292F" stroke="#24292F" stroke-width="1.25"/>
+<text x="875" y="101.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="895" y="102" font-size="14" font-weight="700" fill="#1F2328">master 订阅</text>
+<path d="M1098,330 L1127,330" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="1130" y="80" width="240" height="500" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<rect x="1130" y="80" width="240" height="34" rx="6" fill="#E9EDF2" stroke="#B8C2CC" stroke-width="1.25"/>
+<circle cx="1150" cy="97" r="11" fill="#24292F" stroke="#24292F" stroke-width="1.25"/>
+<text x="1150" y="101.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1170" y="102" font-size="14" font-weight="700" fill="#1F2328">出口取舍</text>
+<text x="44" y="140" font-size="11.5" font-weight="700" fill="#1F2328">slave 口队头出现包头</text>
+<rect x="44" y="152" width="46" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="67" y="171" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">D2</text>
+<rect x="96" y="152" width="46" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="119" y="171" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">D1</text>
+<rect x="148" y="152" width="46" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="171" y="171" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">D0</text>
+<rect x="200" y="152" width="46" height="28" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="223" y="171" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">H</text>
+<path d="M223,206 L223,184" fill="none" stroke="#B85450" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="223" y="220" font-size="10" font-weight="700" fill="#B85450" text-anchor="middle">队头</text>
+<text x="44" y="220" font-size="10" fill="#57606A">4 深缓冲（←先入）</text>
+<text x="44" y="248" font-size="11.5" font-weight="700" fill="#1F2328">包头字段（其余位为 0）</text>
+<rect x="44" y="258" width="66" height="24" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="77" y="274" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">[31]</text>
+<text x="118" y="274" font-size="11" fill="#24292F">全字奇校验</text>
+<rect x="44" y="288" width="66" height="24" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="77" y="304" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">[27:21]</text>
+<text x="118" y="304" font-size="11" fill="#24292F">源列</text>
+<rect x="44" y="318" width="66" height="24" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="77" y="334" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">[20:16]</text>
+<text x="118" y="334" font-size="11" fill="#24292F">源行</text>
+<rect x="44" y="348" width="66" height="24" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="77" y="364" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">[14:12]</text>
+<text x="118" y="364" font-size="11" fill="#24292F">packet type</text>
+<rect x="44" y="378" width="66" height="24" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="77" y="394" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">[4:0]</text>
+<text x="118" y="394" font-size="11" fill="#24292F">stream ID（用于匹配）</text>
+<text x="44" y="428" font-size="11.5" font-weight="700" fill="#1F2328">哪个字是包头：</text>
+<text x="44" y="447" font-size="11" fill="#24292F">· 复位 / 使能后的第一个字</text>
+<text x="44" y="464" font-size="11" fill="#24292F">· 每个 TLAST 之后的第一个字</text>
+<text x="44" y="489" font-size="10.5" fill="#57606A">包以 TLAST 结束；包头与数据字</text>
+<text x="44" y="505" font-size="10.5" fill="#57606A">同走一条通路，包头随包送出。</text>
+<text x="319" y="140" font-size="11.5" font-weight="700" fill="#1F2328">按 slot 0 → 3 顺序匹配</text>
+<rect x="319" y="150" width="212" height="44" rx="4" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<text x="425.0" y="168" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">(header_id &amp; mask)</text>
+<text x="425.0" y="184" font-size="10" fill="#24292F" text-anchor="middle">== (slot_id &amp; mask)，且 enable[8]=1</text>
+<rect x="319" y="214" width="212" height="34" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="331" y="236" font-size="12" font-weight="700" fill="#1F2328">slot 0</text>
+<text x="519" y="236" font-size="11" font-weight="700" fill="#57606A" text-anchor="end">未命中</text>
+<path d="M425.0,248 L425.0,258" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<rect x="319" y="258" width="212" height="34" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="331" y="280" font-size="12" font-weight="700" fill="#1F2328">slot 1</text>
+<text x="519" y="280" font-size="11" font-weight="700" fill="#1F2328" text-anchor="end">命中（第一个）</text>
+<path d="M425.0,292 L425.0,302" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<rect x="319" y="302" width="212" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="4 3"/>
+<text x="331" y="324" font-size="12" font-weight="700" fill="#1F2328">slot 2</text>
+<text x="519" y="324" font-size="11" fill="#57606A" text-anchor="end">不再比较</text>
+<path d="M425.0,336 L425.0,346" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<rect x="319" y="346" width="212" height="34" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="4 3"/>
+<text x="331" y="368" font-size="12" font-weight="700" fill="#1F2328">slot 3</text>
+<text x="519" y="368" font-size="11" fill="#57606A" text-anchor="end">不再比较</text>
+<path d="M425.0,380 L425.0,404" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<rect x="319" y="408" width="212" height="36" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="425.0" y="424" font-size="10.5" fill="#24292F" text-anchor="middle">命中的 slot 给出</text>
+<text x="425.0" y="438" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">(arbiter[2:0], msel[5:4])</text>
+<text x="319" y="466" font-size="10.5" fill="#57606A">只比较 stream ID；type 与源坐标</text>
+<text x="319" y="482" font-size="10.5" fill="#57606A">不参与匹配。</text>
+<text x="319" y="506" font-size="11" font-weight="700" fill="#B85450">都不命中：整包丢弃（直到 TLAST）</text>
+<text x="319" y="522" font-size="10.5" fill="#B85450">（含无订阅、arbiter 号 6/7）</text>
+<text x="319" y="548" font-size="10.5" fill="#57606A">命中后 slave 口向该仲裁器请求。</text>
+<text x="594" y="140" font-size="11.5" font-weight="700" fill="#1F2328">仲裁器在请求者间轮转</text>
+<rect x="594" y="156" width="92" height="40" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="640" y="173" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">slave A</text>
+<text x="640" y="188" font-size="10" fill="#57606A" text-anchor="middle">请求</text>
+<path d="M686,176 L712,176" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<rect x="594" y="210" width="92" height="40" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="640" y="227" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">slave B</text>
+<text x="640" y="242" font-size="10" fill="#57606A" text-anchor="middle">请求</text>
+<path d="M686,230 L712,230" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="4 3"/>
+<rect x="594" y="264" width="92" height="40" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="640" y="281" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">slave C</text>
+<text x="640" y="296" font-size="10" fill="#57606A" text-anchor="middle">请求</text>
+<path d="M686,284 L712,284" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="4 3"/>
+<rect x="714" y="156" width="92" height="148" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="760" y="200" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb n</text>
+<text x="760" y="220" font-size="10.5" fill="#24292F" text-anchor="middle">包级轮转</text>
+<text x="760" y="236" font-size="10.5" fill="#24292F" text-anchor="middle">授权持有到</text>
+<text x="760" y="252" font-size="10.5" fill="#24292F" text-anchor="middle">TLAST</text>
+<text x="760" y="272" font-size="10" fill="#57606A" text-anchor="middle">指针 → 下一个</text>
+<text x="594" y="322" font-size="10.5" fill="#24292F">授权后的包（含包头），</text>
+<text x="594" y="337" font-size="10.5" font-weight="700" fill="#1F2328">输出带 msel 标记</text>
+<path d="M760,304 L760,346" fill="none" stroke="#24292F" stroke-width="2.5" marker-end="url(#ak)"/>
+<rect x="594" y="352" width="212" height="34" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="700.0" y="374" font-size="10.5" fill="#24292F" text-anchor="middle">输出一个字流：{字, msel, TLAST}</text>
+<text x="594" y="412" font-size="11" fill="#24292F">授权在 TLAST 之后释放，</text>
+<text x="594" y="428" font-size="11" fill="#24292F">再选下一个请求者。</text>
+<rect x="594" y="448" width="212" height="50" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="700.0" y="468" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">仲裁结果寄存一拍</text>
+<text x="700.0" y="486" font-size="11" fill="#24292F" text-anchor="middle">包交换每跳 +1 拍</text>
+<text x="594" y="524" font-size="10.5" fill="#57606A">同一仲裁器同一时刻只转发一个包。</text>
+<text x="869" y="140" font-size="11.5" font-weight="700" fill="#1F2328">订阅者收字</text>
+<rect x="869" y="152" width="212" height="44" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="975.0" y="170" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb n 输出</text>
+<text x="975.0" y="187" font-size="10.5" fill="#24292F" text-anchor="middle">(arbiter = n, msel = k)</text>
+<line x1="865" y1="174" x2="865" y2="396" stroke="#24292F" stroke-width="2"/>
+<path d="M869,174 L865,174" fill="none" stroke="#24292F" stroke-width="2"/>
+<rect x="883" y="238" width="198" height="52" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="982.0" y="258" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">master X：订阅</text>
+<text x="982.0" y="276" font-size="9.5" fill="#24292F" text-anchor="middle">arbiter[2:0]=n，MSelEn[k]=1</text>
+<path d="M865,264 L883,264" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<circle cx="865" cy="264" r="2.5" fill="#24292F"/>
+<rect x="883" y="304" width="198" height="52" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="982.0" y="324" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">master Y：订阅</text>
+<text x="982.0" y="342" font-size="9.5" fill="#24292F" text-anchor="middle">arbiter[2:0]=n，MSelEn[k]=1</text>
+<path d="M865,330 L883,330" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<circle cx="865" cy="330" r="2.5" fill="#24292F"/>
+<rect x="883" y="370" width="198" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="4 3"/>
+<text x="982.0" y="390" font-size="11.5" font-weight="700" fill="#57606A" text-anchor="middle">master Z：未订阅</text>
+<text x="982.0" y="408" font-size="9.5" fill="#57606A" text-anchor="middle">MSelEn[k]=0，不收</text>
+<path d="M865,396 L883,396" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="4 3"/>
+<circle cx="865" cy="396" r="2.5" fill="#24292F"/>
+<rect x="869" y="440" width="212" height="50" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="975.0" y="460" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">全部订阅者就绪</text>
+<text x="975.0" y="478" font-size="11" fill="#24292F" text-anchor="middle">才前进一个字（包广播）</text>
+<text x="869" y="516" font-size="10.5" fill="#57606A">master [30]=1 包模式，[2:0] 选仲裁器，</text>
+<text x="869" y="532" font-size="10.5" fill="#57606A">[6:3] 为 MSelEn 位图。</text>
+<text x="1144" y="140" font-size="11.5" font-weight="700" fill="#1F2328">master 口出口：drop header</text>
+<text x="1144" y="164" font-size="10.5" fill="#57606A">进入 master 口的字序列</text>
+<rect x="1144" y="172" width="40" height="28" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="1164.0" y="190" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">H</text>
+<rect x="1188" y="172" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1208.0" y="190" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D0</text>
+<rect x="1232" y="172" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1252.0" y="190" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D1</text>
+<rect x="1276" y="172" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1296.0" y="190" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D2</text>
+<text x="1322" y="190" font-size="10" fill="#24292F"></text>
+<text x="1144" y="220" font-size="10" fill="#57606A">TLAST 在 D2 字上（最后一个字）</text>
+<path d="M1190,228 L1190,262" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M1318,186 L1344,186 L1344,394" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<text x="1144" y="282" font-size="11.5" font-weight="700" fill="#1F2328">drop header = 0（留头）</text>
+<rect x="1144" y="292" width="40" height="28" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="1164.0" y="310" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">H</text>
+<rect x="1188" y="292" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1208.0" y="310" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D0</text>
+<rect x="1232" y="292" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1252.0" y="310" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D1</text>
+<rect x="1276" y="292" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1296.0" y="310" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D2</text>
+<text x="1144" y="336" font-size="10.5" fill="#24292F">输出：H D0 D1 D2(TLAST)</text>
+<text x="1144" y="372" font-size="11.5" font-weight="700" fill="#1F2328">drop header = 1（丢头）</text>
+<rect x="1144" y="382" width="40" height="28" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="3 3"/>
+<text x="1164.0" y="400" font-size="11" font-weight="700" fill="#57606A" text-anchor="middle">H</text>
+<rect x="1188" y="382" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1208.0" y="400" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D0</text>
+<rect x="1232" y="382" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1252.0" y="400" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D1</text>
+<rect x="1276" y="382" width="40" height="28" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="1296.0" y="400" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">D2</text>
+<text x="1144" y="426" font-size="10.5" fill="#24292F">输出：D0 D1 D2(TLAST)</text>
+<text x="1164" y="444" font-size="10" fill="#B85450">H：丢掉每个包的第一个字</text>
+<text x="1144" y="474" font-size="10.5" fill="#57606A">中间跳通常留头，最终出口按需丢头。</text>
+<text x="1144" y="490" font-size="10.5" fill="#57606A">mlir-aie 默认：DMA、shim South</text>
+<text x="1144" y="506" font-size="10.5" fill="#57606A">出口丢头；core、TileControl、</text>
+<text x="1144" y="522" font-size="10.5" fill="#57606A">普通转发口留头。</text>
+<text x="1144" y="546" font-size="10.5" fill="#57606A">电路模式下 drop header 不起作用。</text>
+<rect x="30" y="600" width="1340" height="92" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<text x="44" y="622" font-size="12" font-weight="700" fill="#1F2328">图例</text>
+<rect x="100" y="610" width="30" height="16" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="138" y="623" font-size="11" fill="#24292F">包头字 H</text>
+<rect x="230" y="610" width="30" height="16" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="268" y="623" font-size="11" fill="#24292F">数据字 / 字段</text>
+<rect x="400" y="610" width="30" height="16" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="438" y="623" font-size="11" fill="#24292F">命中 / 仲裁器</text>
+<rect x="560" y="610" width="30" height="16" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="3 3"/>
+<text x="598" y="623" font-size="11" fill="#24292F">未命中 / 不参与 / 被丢弃</text>
+<path d="M780,618 L820,618" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<text x="828" y="623" font-size="11" fill="#24292F">数据流方向</text>
+<text x="44" y="652" font-size="10.5" fill="#57606A">字格上的 D0、D1、D2 是数据字；TLAST 标在包的最后一个字上；H 是包头字。</text>
+<text x="44" y="670" font-size="10.5" fill="#57606A">示例中包头命中 slot 1，arbiter = n，msel = k；实际由寄存器 slot 配置决定。</text>
+</g></svg>

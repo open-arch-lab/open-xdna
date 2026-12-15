@@ -53,7 +53,7 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 | South | 4 | 6 | 南邻 tile（CT 或 MT）的 North |
 | East | 4 | 4 | 东邻 tile 的 West |
 | West | 4 | 4 | 西邻 tile 的 East |
-| Core | 1 | 1 | 本 tile core 的 `MS` / `SS` |
+| Core | 1 | 1 | 本 tile core 的 `SS` / `MS` |
 | DMA | 2 | 2 | 本 tile DMA 的 S2MM 0/1 / MM2S 0/1 |
 | TileControl | 1 | 1 | 控制包处理器（入：控制包；出：读响应 / task-complete-token） |
 | FIFO | 1 | 1 | 可插入的 16 深 FIFO |
@@ -70,14 +70,14 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 **交换方式**：
 
 1. 每个端口配置为电路交换或分组交换，二选一。
-2. 电路交换：master 配置寄存器 `[6:0]` 写源 slave 号；一个 slave 可同时驱动多个 master（多播）。任一接收方不就绪，整个多播停住。
+2. 电路交换：master 配置寄存器 `[4:0]` 写源 slave 号；一个 slave 可同时驱动多个 master（多播）。任一接收方不就绪，整个多播停住。
 3. 分组交换：slave 口有 4 个 slot，每个 slot 含 `ID[4:0]`、`MASK[4:0]`、`MSEL[1:0]`、`ARBIT[2:0]`、`ENABLE`；包头 ID 与 slot 匹配后选中某个仲裁器（共 6 个，每个 4 个 msel），由仲裁器把输出口分给该包，直到 TLAST 才释放。
 4. master 配置还有 `drop_header` 位：转发时去掉包头。
 5. 另有 deterministic merge 寄存器，可把若干 slave 按固定包数轮流合并（`STREAM_SWITCH_DETERMINISTIC_MERGE_*`）。
 
 **配置寄存器**（tile 内偏移，`m`、`s` 为物理 master / slave 端口序号）：
 
-- Master 配置 `0x3F000 + 4·m`：`[31]` master 使能，`[30]` 分组使能，`[7]` drop header，`[6:3]` MSelEn 位图（该 arbiter 下接收哪几个 msel），`[2:0]` arbiter 号。电路交换时 `[6:0]` 为源 slave 号。
+- Master 配置 `0x3F000 + 4·m`：`[31]` master 使能，`[30]` 分组使能，`[7]` drop header，`[6:3]` MSelEn 位图（该 arbiter 下接收哪几个 msel），`[2:0]` arbiter 号。电路交换时 `[4:0]` 为源 slave 号。
 - Slave 配置 `0x3F100 + 4·s`：`[31]` slave 使能，`[30]` 分组使能。
 - Slave slot `0x3F200 + 0x10·s + 4·i`（`i = 0..3`）：`[28:24]` packet ID，`[20:16]` mask，`[8]` slot 使能，`[5:4]` MSel，`[2:0]` arbiter。
 - 匹配规则：`(header_id & mask) == (slot_id & mask)`；slot 按序号依次匹配，packet type 不参与匹配。master 只接收 arbiter 号相同、且 MSelEn 中对应 msel 位为 1 的包。
@@ -100,7 +100,7 @@ parity = 奇校验
 
 ### 1.2 信号定义
 
-stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile 顶层 `ct_tile` 实例化它。因此 CT 有两层 stream 边界：
+stream switch 本体放在 `rtl/noc/`（模块名 `noc_ss`，内部结构见 [noc-ss-uarch.md](noc-ss-uarch.md)），CT tile 顶层 `ct_tile` 实例化它。因此 CT 有两层 stream 边界：
 
 - **tile 之间**（`ct_tile` 端口）：四个方向的 32-bit 流束。
 - **tile 内部**（`ct_core` / `ct_mem` 与 `noc_ss` 之间）：core、DMA、TileControl、trace 端点。
