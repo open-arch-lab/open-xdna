@@ -443,7 +443,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 - core 执行 `done` 后停止并置 `core_done`（在 8845HS 上实测 trace 可见 `DISABLED` 转换）。`done` 之后紧跟的第 1–4 个包中的存储写入仍然生效，第 5 个包起不再生效（用 NOP 填充对照时全部生效）。这只说明存储写入的可见性。Open-XDNA 取 4 个包：`done` 之后已发射的 4 个包照常提交，之后的包不提交。
 - 存储 zeroization：每块存储一个寄存器位，写 1 开始，硬件完成后清 0。
 
-**processor bus**：core 用 `lda.tm`/`st.tm` 直接读写本 tile 寄存器，core 地址 `0x80000` 起对应 tile 寄存器空间。`CORE_PROCESSOR_BUS`（`0x32038`）`enable`[0] 须置位（读 tile 计时器前需写 1）。
+**processor bus**：core 用 `lda.tm`/`st.tm` 直接读写本 tile 寄存器，core 地址 `0x80000` 起对应 tile 寄存器空间。`CORE_PROCESSOR_BUS`（`0x32038`）`enable`[0] 须置位（读 tile 计时器前需写 1）。 为 0 时，/ 请求不被响应，core 停在该指令（整条流水线冻结，与其他停顿源相同），直到该位被置位或 core 复位。
 
 **control packet**：控制包经 stream 送到 TileControl 口。包头：
 
