@@ -55,7 +55,8 @@
 <path d="M290,671 L409.441,671" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M290,705 L408.167,705" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M290,739 L405.619,739" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M290,773 L401.798,773" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,773 L800,773" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<rect x="800" y="750" width="360" height="46" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
 <path d="M464,654 L560,654" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M710,654 L800,654" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M40,862 L84,862" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
@@ -101,7 +102,7 @@
 <rect x="40" y="692" width="250" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="40" y="726" width="250" height="26" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="40" y="760" width="250" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<path d="M400,522 Q428.8,522 464,654 Q428.8,786 400,786 Q419.2,654 400,522 Z" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M400,522 Q428.8,522 464,654 Q428.8,752 400,752 Q419.2,654 400,522 Z" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
 <rect x="560" y="629" width="150" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="835" y="634" width="10" height="40" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
 <polygon points="836,674 844,674 840,667" fill="none" stroke="#24292F" stroke-width="1"/>
@@ -123,7 +124,7 @@
 <rect x="560" y="876" width="30" height="15" rx="3" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="3 2"/>
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">停顿模型：全流水冻结 vs 只冻前端</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：同一段代码遇到 1 拍停顿时，两种模式下 vlda 的结果在第几个发射包可见；所有停顿来源怎样汇成一根 adv。</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：同一段代码遇到 1 拍停顿时，两种模式下 vlda 的结果在第几个发射包可见；停顿来源与前端气泡怎样分别控制流水寄存器。</text>
 <text x="24" y="96" font-size="13" font-weight="700" fill="#24292F">(a) 全流水冻结（采用，与实测一致）：在途指令一起停，vlda 的写回推后 1 拍</text>
 <text x="314" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
 <text x="414" y="124" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
@@ -205,7 +206,7 @@
 <text x="814" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E6</text>
 <text x="914" y="409.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">E7 写回</text>
 <text x="264" y="440" font-size="11" fill="#57606A">第 6 个发射包就看到新值——可见点随停顿发生的时机变化。t+3 的停顿来源与 vlda 无关（如另一通道 bank 冲突）。</text>
-<text x="24" y="500" font-size="13" font-weight="700" fill="#24292F">停顿来源汇总（ct_ctrl）：任一来源成立，本拍不推进</text>
+<text x="24" y="500" font-size="13" font-weight="700" fill="#24292F">停顿来源汇总（ct_ctrl）：前 7 项任一成立 → 冻结 F1–E11 全部；最后一项（气泡）→ 只停 E1–E11</text>
 <text x="165" y="538.96" font-size="11" fill="#24292F" text-anchor="middle">锁：acq 条件未满足</text>
 <text x="165" y="572.96" font-size="11" fill="#24292F" text-anchor="middle">SS 空 / MS 满</text>
 <text x="165" y="606.96" font-size="11" fill="#24292F" text-anchor="middle">SCD 空 / MCD 满</text>
@@ -213,13 +214,16 @@
 <text x="165" y="674.96" font-size="11" fill="#24292F" text-anchor="middle">processor bus（lda.tm / st.tm）</text>
 <text x="165" y="708.96" font-size="11" fill="#24292F" text-anchor="middle">cfg：外部 MM 访问</text>
 <text x="165" y="742.96" font-size="11" fill="#24292F" text-anchor="middle">事件 halt / debug / error</text>
+<text x="540" y="765" font-size="10" fill="#57606A" text-anchor="middle">仅后端不推进</text>
+<text x="816" y="770" font-size="12" font-weight="700" fill="#24292F">be_en = adv ∧ 本拍有包发射</text>
+<text x="816" y="787" font-size="10" fill="#57606A">E1–E11 的使能；前端 F1–F3 不受影响，继续取指</text>
 <text x="165" y="776.96" font-size="11" fill="#24292F" text-anchor="middle">前端本拍无包（气泡）</text>
 <text x="422" y="658" font-size="12" font-weight="700" fill="#24292F">OR</text>
-<text x="512" y="646" font-size="10" fill="#57606A" text-anchor="middle">不推进</text>
+<text x="512" y="646" font-size="10" fill="#57606A" text-anchor="middle">冻结</text>
 <text x="635" y="651" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_ctrl</text>
-<text x="635" y="668" font-size="11" fill="#24292F" text-anchor="middle">adv = ¬(任一来源)</text>
+<text x="635" y="668" font-size="11" fill="#24292F" text-anchor="middle">adv = ¬(前 7 项任一)</text>
 <text x="755" y="646" font-size="10" fill="#57606A" text-anchor="middle">adv</text>
-<text x="816" y="616" font-size="12" font-weight="700" fill="#24292F">全部流水寄存器的使能（F1–E11）</text>
+<text x="816" y="616" font-size="12" font-weight="700" fill="#24292F">adv：F1–E11 全部流水寄存器的使能</text>
 <text x="816" y="700" font-size="10" fill="#57606A">SRAM / 锁已完成的动作结果进保持寄存器</text>
 <text x="560" y="724" font-size="10" fill="#57606A">时序要点：来源尽量取自寄存器（bank gnt、锁 gnt 均寄存 1 拍，stream 用 FIFO 寄存状态位）；</text>
 <text x="560" y="740" font-size="10" fill="#57606A">被拒的通道单独重发，已受理的通道不重复访问。</text>

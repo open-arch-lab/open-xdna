@@ -164,7 +164,7 @@
 <rect x="1330" y="870" width="30" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 流水线映射：F1–D 前端 + E1–E11 后端</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：每个流水级由哪个模块做什么，结果在哪一级写回（之后发射的包才能看到），全局推进使能 adv 控制哪些寄存器。</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：每个流水级由哪个模块做什么，结果在哪一级写回（之后发射的包才能看到），推进使能 adv 控制哪些寄存器：停顿冻结 F1–E11，无包气泡只停 E1–E11。</text>
 <text x="226.5" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F1</text>
 <text x="319.5" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F2</text>
 <text x="412.5" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F3</text>
@@ -255,12 +255,13 @@
 <text x="1528.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">子字写</text>
 <text x="556" y="688" font-size="11" fill="#57606A" text-anchor="middle">◀ 前端（可有气泡） │ 发射点 D→E1 │ 后端（延迟线，无记分牌） ▶</text>
 <text x="28" y="750" font-size="11" font-weight="700" fill="#57606A" font-family="DejaVu Sans Mono, monospace">ct_ctrl.adv</text>
-<text x="28" y="766" font-size="10" fill="#57606A">推进使能，全部级共用</text>
+<text x="28" y="766" font-size="10" fill="#57606A">推进使能：停顿时 F1–E11 全冻结；</text>
+<text x="28" y="780" font-size="10" fill="#57606A">无包气泡只停 E1–E11，前端继续取指</text>
 <text x="40" y="816" font-size="13" font-weight="700" fill="#1F2328">图例</text>
 <text x="40" y="838" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
 <text x="1330" y="838" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
 <text x="94" y="860" font-size="12" fill="#24292F">E4 请求提前一拍参与仲裁，E5 拿到寄存的 gnt</text>
-<text x="94" y="882" font-size="12" fill="#24292F">adv：无停顿且本拍有包发射时为 1</text>
+<text x="94" y="882" font-size="12" fill="#24292F">adv：无停顿时为 1；E1–E11 另需本拍有包发射</text>
 <text x="1372" y="860" font-size="12" fill="#24292F">粗黑框 = 写回点</text>
 <text x="1372" y="882" font-size="12" fill="#24292F">虚线 = tier2（*）</text>
 <text x="640" y="878" font-size="11" fill="#57606A">格子颜色 = 模块功能类别（同其他图）；写回拍与指令集规定的流水线时序一致，其余分工为 Open-XDNA 的设计。</text>
