@@ -8,7 +8,7 @@
 
 `ct_tile` 由五部分组成：`ct_core`（取指、对齐、译码、6 槽执行、寄存器堆、控制）、`ct_mem`（8 个数据 bank、bank 仲裁、16 把锁、DMA）、`noc_ss`（stream switch，来自 `rtl/noc/`）、`ct_cfg`（寄存器译码与控制包桥）和 `ct_evt`（事件、定时器、计数器）。
 
-![CT 顶层框图](fig/ct-top-block.png)
+![CT 顶层框图](fig/ct-uarch/ct-top-block.png)
 
 读图提示：左边 `ct_core` 按“前端 → 6 槽执行单元 → 寄存器堆 → `ct_lsu`”自上而下排列，中间 `ct_mem` 是锁、bank 仲裁、8 个 bank 和 DMA，右边是 stream switch 与配置；线宽和斜杠数字给出位宽，虚线框（`*`）是 tier2 模块，四周虚线框是 tile 外的对端。
 
@@ -68,7 +68,7 @@
 
 流水线分前端 F1–F3 加译码 D，后端 E1–E11。后端是“延迟线”式暴露流水线：每条指令带着结果沿固定拍数走到自己的写回级，没有记分牌。
 
-![CT 流水线映射](fig/ct-pipeline-map.png)
+![CT 流水线映射](fig/ct-uarch/ct-pipeline-map.png)
 
 读图提示：竖粗线是发射点（D→E1），粗黑框是写回点，最下面一行汇总每一级写回什么；底部的 `adv` 同时驱动 F1–E11 全部级的流水寄存器：出现停顿时全部级一起冻结，这就是 §4.2 的“全流水冻结”；前端本拍无包（气泡）时只有 E1–E11 不推进，F1–F3 继续取指。
 
@@ -105,7 +105,7 @@
 
 tier1 先做标量/AGU/访存/锁/stream/ZOL/cascade 搬运，能跑 Peano 编出的控制流与数据搬运内核；tier2 再加参数化 1D 向量（`mv` 槽）和矩阵 MAC（`vec` 槽）。
 
-![CT 分层实现计划](fig/ct-tier-plan.png)
+![CT 分层实现计划](fig/ct-uarch/ct-tier-plan.png)
 
 读图提示：每个方块下方白条是它的验证 Oracle；tier1 完成后可做 Peano 编出的 ELF 与金模型的逐指令差分，tier2 完成后以定点 1D FFT 内核比特一致作为完成判据。
 
@@ -136,7 +136,7 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.1 取指：变长包缓冲、5 个分支延迟槽、ZOL 时序
 
-![取指前端、延迟槽与 ZOL 时序](fig/ct-fetch-zol.png)
+![取指前端、延迟槽与 ZOL 时序](fig/ct-uarch/ct-fetch-zol.png)
 
 读图提示：(a) 中 `#n` 是发射序号，气泡拍后端不推进、不计数，所以延迟槽永远是“分支后 5 个发射的包”；(b) 把 112 B 规则换算成地址轴，前端超前量 96 B 落在 `le` 之前，F1 比较 `le` 时一定已看到新值。
 
@@ -170,7 +170,7 @@ tier1 期间遇到 tier2 指令：译码为“未实现”，置 `error_halt` �
 
 ### 4.2 停顿模型：全流水冻结还是只冻前端
 
-![停顿模型对比](fig/ct-stall-model.png)
+![停顿模型对比](fig/ct-uarch/ct-stall-model.png)
 
 读图提示：两张时序表只差 t+3 那一拍在途指令停不停；(a) 中第 7 个发射包看到新值，与不停顿时一致，(b) 中提前到第 6 个。8845HS 上的 bank 冲突实测结果与 (a) 相同。下方是 `ct_ctrl` 的控制逻辑：真正的停顿来源汇成 `adv`，冻结 F1–E11 全部流水寄存器；前端本拍无包则只让 E1–E11 不推进，前端继续取指。
 
@@ -232,7 +232,7 @@ vlda:     E1   E2   E3   E3   E4   E5   E6   E7(写回)
 
 ### 4.3 寄存器堆端口与同拍写回冲突
 
-![寄存器堆端口](fig/ct-rf-ports.png)
+![寄存器堆端口](fig/ct-uarch/ct-rf-ports.png)
 
 读图提示：左侧是读口（按接收槽），右侧是写口（按生产者类别，`@Ex` 为写回拍）；以 R 为例画出写口合并处“同拍同号后发射者胜”和 `wb_conflict` trace 标记，其他寄存器堆同理。
 
@@ -279,7 +279,7 @@ vlda:     E1   E2   E3   E3   E4   E5   E6   E7(写回)
 
 ### 4.4 存储子系统：仲裁、相邻 tile 接口、SRAM 宏组织
 
-![数据存储子系统](fig/ct-dm-arb.png)
+![数据存储子系统](fig/ct-uarch/ct-dm-arb.png)
 
 读图提示：上半部分是 17 个请求方经地址译码分到 8 个物理 bank，每 bank 一个 Arb，偶/奇成对共享轮转指针；下半部分是一次 core 访存在 E1–E7 各拍的位置，E4 组合仲裁、E5 用寄存的 `gnt` 访问 SRAM。
 
@@ -338,7 +338,7 @@ vlda:     E1   E2   E3   E3   E4   E5   E6   E7(写回)
 
 ### 4.5 与 ISS 对拍用的 commit trace 接口
 
-![commit trace 对拍](fig/ct-commit-trace.png)
+![commit trace 对拍](fig/ct-uarch/ct-commit-trace.png)
 
 读图提示：左列是 RTL 采样点，中列是对应的 trace 记录（都带发射序号 `seq`），右列金模型按 issue 序列重放并逐事件比较；底部回路表示停顿拍数、stream 数据、锁等待等外部时序由 RTL 喂给模型，只作输入、不比较。
 

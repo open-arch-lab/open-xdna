@@ -8,7 +8,7 @@
 
 8845HS 的 NPU 物理上是 5 列 × 6 行的 AIE-ML 阵列；开源工具链 `mlir-aie` 的 `npu1` 目标只用其中 4 列：每列自下而上 1 个 Shim tile、1 个 Memory tile、4 个 Compute tile，合计 4 + 4 + 16 = 24 个 tile。
 
-![XDNA1（8845HS）NPU 阵列排布：4 列 × 6 行，行 0 Shim、行 1 MT、行 2–5 CT](fig/xdna1-array-layout.png)
+![XDNA1（8845HS）NPU 阵列排布：4 列 × 6 行，行 0 Shim、行 1 MT、行 2–5 CT](fig/xdna-overview/xdna1-array-layout.png)
 
 从下往上读：最下一行 Shim 经 AXI-MM 接 DDR，上一行是 MT（L2），再往上 4 行是 CT（L1）；每格标出 tile 坐标和存储容量。灰显的是物理存在但 npu1 不用的第 5 列，只示意数量，不代表它在芯片上的真实位置。
 
@@ -23,7 +23,7 @@
 
 ## 2. 各类 tile 的组成
 
-![Shim、MT、CT 三类 tile 的内部组成](fig/xdna1-tile-types.png)
+![Shim、MT、CT 三类 tile 的内部组成](fig/xdna-overview/xdna1-tile-types.png)
 
 三类 tile 并排只为对比，不表示它们东西相邻；同一种颜色在三者中代表同一类部件。对比时重点看 DMA 通道数（2+2 / 6+6 / 2+2）、BD 数、锁数、存储容量和 stream 能走的方向。
 
@@ -67,7 +67,7 @@
 
 存储分三级显式管理：主机 DDR（L3）→ Memory tile 512 KB（L2）→ Compute tile 64 KB（L1）。没有 cache，所有搬运都由软件配置的 DMA 完成，同步靠硬件信号量锁。核间通信有三种方式：32-bit stream switch（可电路交换，也可分组交换）、相邻 tile 共享数据存储（core 直接 load/store）、512-bit cascade（累加器直传）。
 
-![XDNA 一列内的数据通路：DDR → Shim → MT → CT core，以及三种核间通道](fig/xdna-datapath.png)
+![XDNA 一列内的数据通路：DDR → Shim → MT → CT core，以及三种核间通道](fig/xdna-overview/xdna-datapath.png)
 
 上半按编号 ①→④ 读输入方向的主干，⑤ 是反向输出；线越粗位宽越大，tile 之间都是 32b stream。下半三个小图是不经 DMA 的核间通道：(a) 相邻共享存储、(b) cascade、(c) core 直连 stream。
 
@@ -110,7 +110,7 @@
 
 主机驱动 `amdxdna` 把命令交给 NPU 内的管理微控制器（Xtensa）固件；固件逐条执行编译器生成的 `insts.bin` 事务（寄存器写、块写、轮询、等待完成令牌），通过 memory-mapped AXI 或 control packet 写阵列寄存器。
 
-![XDNA 控制通路：一次执行从主机提交到完成](fig/xdna-control-path.png)
+![XDNA 控制通路：一次执行从主机提交到完成](fig/xdna-overview/xdna-control-path.png)
 
 按圆圈编号顺序读：命令经 XRT、驱动和 mailbox 到管理 μC，μC 逐条执行 insts.bin 写 tile 寄存器，最后等完成令牌再通知主机。4a / 4b 是两条配置路径（MM-AXI 与控制包）。
 
@@ -136,7 +136,7 @@
 
 ## 5. 软件栈与编译流程
 
-![软件栈：编译期产物与运行期调用链](fig/xdna-sw-flow.png)
+![软件栈：编译期产物与运行期调用链](fig/xdna-overview/xdna-sw-flow.png)
 
 左栏是编译期，IRON 程序最终产出 final.xclbin（静态配置）和 insts.bin（运行期事务）两个产物；右栏是运行期各软件层。每层右侧的 “→” 标注 Open-XDNA 替换成什么，没有标注的层保持不变。
 
@@ -153,7 +153,7 @@
 
 数据搬运部件（IT、MT、NoC）按 AIE2 契约尽量完整复刻；CT 分两档渐进实现（先标量/AGU/访存/锁/流/ZOL，再补参数化向量/MAC）；闭源 CP 固件换成开源的极简命令处理器。对外接口只保留标准 `AXI4-MM`（DDR）和 `AXI4-Lite`（控制）。
 
-![AIE2 / XDNA1 部件到 Open-XDNA 模块的映射](fig/open-xdna-mapping.png)
+![AIE2 / XDNA1 部件到 Open-XDNA 模块的映射](fig/xdna-overview/open-xdna-mapping.png)
 
 每行左边是 AIE2 部件，中间是实现它的 Open-XDNA 目录与做法，右边是复刻程度（完整复刻 / 两档渐进 / 替换）。外框标出 Open-XDNA 顶层对外仅剩的两个接口。
 

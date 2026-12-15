@@ -10,7 +10,7 @@
 
 CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、相邻存储（core 访问 3 个邻居，并被 3 个邻居访问）、cascade（北/西入，南/东出）、锁（core 访问 4 个方向的锁模块）、DMA（4 个 stream 端点）、配置（MM 寄存器窗口加 control packet）、事件/trace、时钟复位。
 
-![CT 对外接口总览：ct_tile 四条边上的端口](fig/ct-intf-overview.png)
+![CT 对外接口总览：ct_tile 四条边上的端口](fig/ct-intf/ct-intf-overview.png)
 
 端口按物理方位画在对应的边上（上北、下南、左西、右东），每条线标信号前缀和位宽，线型区分 stream、相邻存储、锁、cascade 和配置。框内只画到 ct_core / ct_mem / noc_ss 三个子模块这一层。
 
@@ -150,7 +150,7 @@ stream switch 本体放在 `rtl/noc/`（模块名暂定 `noc_ss`），CT tile �
 
 ## 2. 相邻 CT
 
-![相邻 CT 之间的存储、锁与 cascade](fig/ct-neighbor-ports.png)
+![相邻 CT 之间的存储、锁与 cascade](fig/ct-intf/ct-neighbor-ports.png)
 
 (a) 从中心 core 出发，看它访问的 4 块存储各在哪、core 地址基址和锁号段是多少；(b) 反过来看中心存储被哪 4 个 core 访问；(c) 是 cascade 的固定走向和 ACCUMULATOR_CONTROL 的两个选择位。
 
@@ -241,7 +241,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 ## 3. 与 MT 的交互
 
-![MT → CT 一次乒乓传输的时序](fig/ct-mt-handshake.png)
+![MT → CT 一次乒乓传输的时序](fig/ct-intf/ct-mt-handshake.png)
 
 横轴是时间，每条泳道一个参与者；两侧各自的锁只管本侧缓冲，彼此看不见，中间靠 stream 的背压（tready=0）衔接。CT core 消费慢时，背压会一路传回 MT DMA。
 
@@ -266,7 +266,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 ## 4. 锁
 
-![CT 本地锁模块：请求方、仲裁与判定](fig/ct-lock-access.png)
+![CT 本地锁模块：请求方、仲裁与判定](fig/ct-intf/ct-lock-access.png)
 
 左边 4 个 core 口、下边 4 个 DMA 通道、右边 MM-AXI 都汇到 RR 仲裁，再由判定逻辑读改 16 把锁。右下小表把 core 指令里的锁号 0–63 换算成方向；注意邻核用自己的方向给这组锁编号。
 
@@ -321,7 +321,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 ## 5. DMA
 
-![CT DMA 的 BD：位域、成链与执行顺序](fig/ct-dma-bd.png)
+![CT DMA 的 BD：位域、成链与执行顺序](fig/ct-intf/ct-dma-bd.png)
 
 上半是 6 个 BD 字的位域，颜色区分地址、包头、锁和链接字段，白格是 §5.1 表中未列出的位。下半左边看通道怎样从 START_QUEUE 取任务并沿 next_bd 走完一条链，右边看链上每个 BD 内部先拿锁、再算地址搬数据、最后放锁的顺序。
 
@@ -404,7 +404,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 ## 6. 配置与控制
 
-![CT 的两套地址：tile 地址图 vs core 地址视图](fig/ct-cfg-map.png)
+![CT 的两套地址：tile 地址图 vs core 地址视图](fig/ct-intf/ct-cfg-map.png)
 
 左边是 MM-AXI / 控制包使用的 tile 内偏移（不按比例），右边是 core load/store 看到的地址。两边只有本地数据存储（tile 0x00000 = core 0x70000）和寄存器区（core 经 0x80000 起的 tm 窗口）是同一批硬件；红框提醒同一个 0x40000 在两边含义完全不同。
 
