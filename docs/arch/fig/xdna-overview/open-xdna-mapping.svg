@@ -91,7 +91,7 @@
   <text x="200" y="266" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Compute tile</text>
   <text x="200" y="282" font-size="11" fill="#24292F" text-anchor="middle">VLIW core · 64 KB · DMA 2+2</text>
   <text x="960" y="266" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">rtl/ct/</text>
-  <text x="960" y="282" font-size="11" fill="#24292F" text-anchor="middle">tier1：标量/AGU/访存/锁/流/ZOL；tier2：向量/MAC</text>
+  <text x="960" y="282" font-size="11" fill="#24292F" text-anchor="middle">tier1：标量/访存/锁/流/ZOL/向量寄存器堆；tier2：向量计算/MAC</text>
   <text x="560" y="273" font-size="11" fill="#24292F" text-anchor="middle">两档渐进</text>
   <text x="200" y="332" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">stream switch · cascade</text>
   <text x="200" y="348" font-size="11" fill="#24292F" text-anchor="middle">相邻存储连线</text>

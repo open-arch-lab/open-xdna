@@ -83,7 +83,7 @@
   <text x="315" y="556" font-size="11" fill="#1F2328" text-anchor="middle">TILE_CONTROL · ACCUMULATOR_CTRL</text>
   <text x="182" y="556" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x36030–0x36070</text>
   <text x="315" y="584" font-size="11" fill="#1F2328" text-anchor="middle">stream switch 配置</text>
-  <text x="182" y="584" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x3F000–0x3FF00</text>
+  <text x="182" y="584" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x3F000–0x3FF38</text>
   <text x="315" y="615" font-size="11" fill="#1F2328" text-anchor="middle">锁请求窗口（§4）</text>
   <text x="182" y="615" font-size="10" fill="#24292F" text-anchor="end" font-family="DejaVu Sans Mono, monospace">0x40000–0x43FFF</text>
   <text x="315" y="649" font-size="11" fill="#8C959F" text-anchor="middle">其余：表中未列</text>

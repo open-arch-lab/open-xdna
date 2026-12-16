@@ -68,7 +68,7 @@
 <line x1="880" y1="718" x2="880" y2="733" stroke="#8C6D46" stroke-width="1"/>
 <rect x="860" y="740" width="30" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
 <!-- texts -->
-<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">commit trace 对拍：发射 trace + 写回事件 trace</text>
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">commit trace 对拍：发射 trace + 事件 trace</text>
 <text x="24" y="58" font-size="12" fill="#57606A">本图回答：RTL 在哪些点采样，trace 记录带什么字段，金模型怎样按同一发射序列重放并逐事件比较。</text>
 <text x="40" y="98" font-size="14" font-weight="700" fill="#24292F">RTL ct_core</text>
 <text x="136.892" y="98" font-size="11" fill="#57606A">采样点</text>
@@ -82,22 +82,22 @@
 <text x="591" y="162.96" font-size="11" fill="#24292F" text-anchor="middle">seq · pc · len · bits · flags</text>
 <text x="184" y="231" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">寄存器堆各写口</text>
 <text x="184" y="248" font-size="11" fill="#24292F" text-anchor="middle">NWP 个写口，写回拍采样</text>
-<text x="591" y="230.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">wb</text>
-<text x="591" y="244.96" font-size="11" fill="#24292F" text-anchor="middle">seq(生产者) · rf · idx · data · conflict</text>
+<text x="591" y="230.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">wb（每写口）</text>
+<text x="591" y="244.96" font-size="11" fill="#24292F" text-anchor="middle">seq(生产者) · rf · idx · mask · data · conflict</text>
 <text x="184" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu 访存点</text>
-<text x="184" y="330" font-size="11" fill="#24292F" text-anchor="middle">SRAM 实际受理的那一拍</text>
+<text x="184" y="330" font-size="11" fill="#24292F" text-anchor="middle">申请、获准、作废、实际访问、读返回</text>
 <text x="591" y="312.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">mem</text>
-<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">we · addr · wdata · wmask · rdata</text>
+<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 通道 · 阶段 · we · addr · data · mask</text>
 <text x="184" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">锁 / stream / cascade 端口</text>
-<text x="184" y="412" font-size="11" fill="#24292F" text-anchor="middle">锁结果、收发的字</text>
+<text x="184" y="412" font-size="11" fill="#24292F" text-anchor="middle">登记、请求、成功、弹出、握手、消费</text>
 <text x="591" y="394.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">side-effect</text>
-<text x="591" y="408.96" font-size="11" fill="#24292F" text-anchor="middle">lock · ss · ms · scd · mcd · evt</text>
+<text x="591" y="408.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 阶段：lock · ss · ms · scd · mcd · evt</text>
 <text x="184" y="477" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_ctrl</text>
-<text x="184" y="494" font-size="11" fill="#24292F" text-anchor="middle">adv、停顿原因、done / 错误</text>
+<text x="184" y="494" font-size="11" fill="#24292F" text-anchor="middle">停顿原因、done / 错误</text>
 <text x="591" y="476.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">state</text>
-<text x="591" y="490.96" font-size="11" fill="#24292F" text-anchor="middle">stall_cause · done · err</text>
-<text x="388" y="572" font-size="11" fill="#57606A">ctr_seq：发射序号，只在 adv = 1 的拍递增</text>
-<text x="388" y="590" font-size="11" fill="#57606A">ctr_cycle：真实时钟拍数（只用于性能对比）</text>
+<text x="591" y="490.96" font-size="11" fill="#24292F" text-anchor="middle">stall_cause(32) · done · err</text>
+<text x="388" y="572" font-size="11" fill="#57606A">ctr_seq：只在真实发射包时加 1；ctr_step 另计排空空包</text>
+<text x="388" y="590" font-size="11" fill="#57606A">ctr_cycle：真实时钟拍数，每拍加 1（性能对比用）</text>
 <text x="388" y="608" font-size="11" fill="#57606A">W 256b / CM 1024b 宽数据只在仿真中存在</text>
 <text x="40" y="572" font-size="11" fill="#57606A">仅仿真，不进入正式综合版本；</text>
 <text x="40" y="590" font-size="11" fill="#57606A">以后需要上板 trace 时再压缩成</text>
@@ -113,7 +113,7 @@
 <text x="784" y="144" font-size="10" fill="#24292F" text-anchor="middle">issue 序列</text>
 <text x="982" y="238" font-size="10" fill="#24292F">预期事件</text>
 <text x="790" y="272" font-size="10" fill="#24292F">实际</text>
-<text x="612" y="546" font-size="10" fill="#24292F">外部时序作为输入（不比较）：停顿拍数、stream 到达数据、锁等待拍数</text>
+<text x="612" y="546" font-size="10" fill="#24292F">外部时序作为输入（不比较）：停顿拍数、stream 字到达时刻、锁等待长度</text>
 <text x="982" y="362" font-size="10" fill="#57606A">done</text>
 <text x="388" y="626" font-size="11" fill="#57606A">SV DPI-C 实时送模型；也可写文件离线比较</text>
 <text x="40" y="686" font-size="13" font-weight="700" fill="#1F2328">图例</text>
@@ -131,5 +131,5 @@
 <text x="574" y="774" font-size="12" fill="#24292F">done 触发 / 报告</text>
 <text x="902" y="730" font-size="12" fill="#24292F">记录队列</text>
 <text x="902" y="752" font-size="12" fill="#24292F">输出（给人看）</text>
-<text x="40" y="802" font-size="11" fill="#57606A">外部不确定性（stream 何时到、锁何时放）由 RTL 侧记录并喂给模型，模型只验证功能效果，不预测停顿。</text>
+<text x="40" y="802" font-size="11" fill="#57606A">外部不确定性（stream 何时到、锁何时放）由 RTL 侧记录并喂给模型；RTL 自己的选择（取哪个字、是否重复握手、锁值、下一个 PC）由模型独立计算后比较。</text>
 </g></svg>

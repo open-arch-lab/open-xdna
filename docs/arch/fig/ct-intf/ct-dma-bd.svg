@@ -204,7 +204,7 @@
   <text x="125" y="760" font-size="10" fill="#57606A">是：再从 start_bd_id 走一遍</text>
   <text x="448" y="810" font-size="10" fill="#57606A">否：任务完成</text>
   <text x="60" y="843" font-size="12" font-weight="700" fill="#1F2328">enable_token_issue = 1 → 发 task-complete-token</text>
-  <text x="60" y="860" font-size="10" fill="#24292F">一个 stream 字；之后通道取队列里的下一个任务</text>
+  <text x="60" y="860" font-size="10" fill="#24292F">普通模式下是一个 stream 字；之后通道取队列里的下一个任务</text>
   <text x="515" y="840" font-size="10" fill="#0E8088" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">tctl_o</text>
   <text x="775" y="545" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">取 BD</text>
   <text x="775" y="561" font-size="10" fill="#24292F" text-anchor="middle">cur_bd ← BD 号，读 6 个字</text>
@@ -217,7 +217,8 @@
   <text x="775" y="675" font-size="10" fill="#24292F" text-anchor="middle">d0 / d1 / d2 步长与 wrap</text>
   <text x="926" y="652" font-size="9.5" fill="#57606A" font-family="DejaVu Sans Mono, monospace">addr = base + i0·d0 + i1·d1 + i2·d2</text>
   <text x="966" y="666" font-size="9.5" fill="#57606A" font-family="DejaVu Sans Mono, monospace">+ iter·iteration_stepsize</text>
-  <text x="926" y="680" font-size="9.5" fill="#57606A">i0 &lt; d0_wrap，i1 &lt; d1_wrap</text>
+  <text x="926" y="680" font-size="9.5" fill="#57606A">wrap ≠ 0 时 i0 &lt; d0_wrap，i1 &lt; d1_wrap；</text>
+  <text x="926" y="693" font-size="9.5" fill="#57606A">wrap = 0 时该维不回绕，只由长度终止</text>
   <text x="775" y="716" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">搬运 buffer_length 个字</text>
   <text x="775" y="732" font-size="10" fill="#24292F" text-anchor="middle">S2MM：stream → bank；MM2S 反向</text>
   <text x="926" y="716" font-size="10" fill="#57606A">MM2S：enable_packet 先发包头；</text>

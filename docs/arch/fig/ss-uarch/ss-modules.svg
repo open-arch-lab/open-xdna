@@ -16,7 +16,7 @@
 <path d="M235,195 L235,215" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
 <rect x="90" y="215" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <text x="100" y="233" font-size="12" font-weight="700" fill="#1F2328">包头状态机（包模式）</text>
-<text x="100" y="250" font-size="10" fill="#24292F">HEAD → FWD → HEAD（TLAST 出队后回到 HEAD）</text>
+<text x="100" y="250" font-size="10" fill="#24292F">HEAD 当拍发 req → 授权后 FWD → 尾字传出回 HEAD</text>
 <text x="100" y="265" font-size="10" fill="#24292F">不命中 / 无订阅 / arbiter 6、7 → DROP</text>
 <text x="100" y="279" font-size="10" fill="#57606A">一个口同一时刻只处理一个包</text>
 <path d="M235,285 L235,305" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
@@ -28,8 +28,8 @@
 <path d="M235,375 L235,395" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
 <rect x="90" y="395" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <text x="100" y="413" font-size="12" font-weight="700" fill="#1F2328">路由寄存器 (arbiter, msel)</text>
-<text x="100" y="430" font-size="10" fill="#24292F">锁存到本包的 TLAST 字出队</text>
-<text x="100" y="445" font-size="10" fill="#57606A">命中后进入 FWD，向仲裁器发 req</text>
+<text x="100" y="430" font-size="10" fill="#24292F">保持到本包的 TLAST 字传出</text>
+<text x="100" y="445" font-size="10" fill="#57606A">命中当拍发 req，授权后进入 FWD</text>
 <text x="540" y="88" font-size="12" font-weight="700" fill="#57606A">电路选择网络</text>
 <rect x="540" y="100" width="200" height="130" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="550" y="120" font-size="12" font-weight="700" fill="#1F2328">电路选择网络</text>
@@ -105,7 +105,7 @@
 <text x="930" y="556" font-size="10" fill="#24292F">8 个选择器监视选中的端口，产生事件</text>
 <path d="M1100,520 L1100,480" fill="none" stroke="#57606A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ac)"/>
 <text x="1108" y="505" font-size="10" fill="#57606A">旁路监视 tvalid/tready/tlast</text>
-<text x="40" y="606" font-size="12" font-weight="700" fill="#57606A">FIFO0 环路（路由想多要缓冲时绕一圈；没有路由经过时闲置）</text>
+<text x="40" y="606" font-size="12" font-weight="700" fill="#57606A">FIFO0 环路（只走电路路由：想多要缓冲时绕一圈；没有路由经过时闲置）</text>
 <rect x="40" y="620" width="260" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <text x="52" y="640" font-size="12" font-weight="700" fill="#1F2328">master 口 FIFO0</text>
 <text x="52" y="656" font-size="10" fill="#24292F">路由把字送到这个 master 口</text>

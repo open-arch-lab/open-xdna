@@ -163,7 +163,7 @@
 |---|---|---|---|
 | Shim tile（DMA、MM-AXI 入口、锁） | `rtl/it/` | 契约完整复刻 | Shim DMA 对外换成标准 `AXI4-MM` 主口；MM 配置入口接 CP |
 | Memory tile | `rtl/mt/` | 契约完整复刻 | 多 bank SRAM；BD 链式 DMA（4D + 零填充）；64 锁；东西邻 MT 访问 |
-| Compute tile | `rtl/ct/` | 两档渐进 | tier1：标量/AGU/访存/锁/流/ZOL；tier2：参数化向量/MAC |
+| Compute tile | `rtl/ct/` | 两档渐进 | tier1：标量/AGU/访存/锁/流/ZOL、向量寄存器堆存储；tier2：参数化向量/MAC 计算 |
 | stream switch、cascade、相邻存储连线 | `rtl/noc/` | 基准按 AIE2，预留扩展插槽 | 每 tile 实例化同一个参数化 stream switch；cascade 与相邻存储是 tile 间连线 |
 | 管理 μC + 固件 + mailbox | `rtl/cp/` + `fw/` | 替换 | 极简 RISC-V 或硬件 FSM，执行 `insts.bin` 的事务子集 |
 | 驱动 + XRT | `fw/` 薄 runtime | 替换 | 只对齐 `xrt::bo` 与 `insts.bin` 语义 |
@@ -177,7 +177,7 @@
 5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。
 6. **CP 去闭源化**：不做 mailbox、上下文切换、安全启动；CP 只解析 `insts.bin` 的常用事务（写、块写、掩码写、轮询、TCT 同步、地址补丁）。
 7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 优先做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)），硬件 trace 包格式后补。
-8. **CT 向量位宽参数化**：tier2 的向量/MAC 宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；这会改变吞吐，但不改变指令语义：宽度不足时，执行单元把一条向量指令分多拍完成，期间整条流水线冻结（与其他停顿同一机制，[ct-uarch.md](ct-uarch.md) §4.2），所以按发射包数计的延迟不变，只是周期数增加。
+8. **CT 向量位宽参数化**：tier2 的向量/MAC 计算通路宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；架构寄存器保持完整宽度。这会改变吞吐，但不改变指令语义：宽度不足时，执行单元把一条向量指令分多拍完成，期间整条流水线冻结（与其他停顿同一机制，[ct-uarch.md](ct-uarch.md) §4.2），所以按发射包数计的延迟不变，只是周期数增加。
 
 ### 6.3 保持不变的契约
 
@@ -186,7 +186,8 @@
 1. core 的 ISA、ELF 格式、程序/数据地址映射。
 2. tile 内寄存器偏移（BD、DMA 通道、锁、stream switch 配置、core 控制/状态），与 AIE-ML 原定义一致。
 3. MM 地址格式（列/行/偏移）、stream 包头与控制包头格式。
-4. 锁语义、BD 字段语义、task-complete-token 格式。
+4. 锁语义、BD 字段语义。
+5. task-complete-token 与控制包响应在 AMD 公开描述的范围内保持一致；公开资料没有给出的线上字段由 Open-XDNA 自行定义，只在收发两端都是 Open-XDNA 时有效（[ct-intf.md](ct-intf.md) §3.3）。
 
 不在以上清单里的内部实现（流水线组织、仲裁细节、FIFO 深度）可以自由选择，但会影响周期级行为，需在验证报告中注明差异。
 

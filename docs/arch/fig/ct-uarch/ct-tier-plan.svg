@@ -13,21 +13,18 @@
 <path d="M640,778 L684,778" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
 <!-- mods -->
 <rect x="24" y="650" width="856" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="240" y="116" width="196" height="70" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="240" y="116" width="196" height="70" rx="4" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
 <rect x="241" y="164" width="194" height="21" fill="#FFFFFF"/>
-<line x1="240" y1="164" x2="436" y2="164" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="240" y1="164" x2="436" y2="164" stroke="#B85450" stroke-width="0.75"/>
 <rect x="452" y="116" width="196" height="70" rx="4" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
 <rect x="453" y="164" width="194" height="21" fill="#FFFFFF"/>
 <line x1="452" y1="164" x2="648" y2="164" stroke="#B85450" stroke-width="0.75"/>
-<rect x="664" y="116" width="196" height="70" rx="4" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="664" y="116" width="196" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="665" y="164" width="194" height="21" fill="#FFFFFF"/>
-<line x1="664" y1="164" x2="860" y2="164" stroke="#B85450" stroke-width="0.75"/>
-<rect x="240" y="208" width="196" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<line x1="664" y1="164" x2="860" y2="164" stroke="#D6B656" stroke-width="0.75"/>
+<rect x="240" y="208" width="196" height="70" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="241" y="256" width="194" height="21" fill="#FFFFFF"/>
-<line x1="240" y1="256" x2="436" y2="256" stroke="#D6B656" stroke-width="0.75"/>
-<rect x="452" y="208" width="196" height="70" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="453" y="256" width="194" height="21" fill="#FFFFFF"/>
-<line x1="452" y1="256" x2="648" y2="256" stroke="#8C959F" stroke-width="0.75"/>
+<line x1="240" y1="256" x2="436" y2="256" stroke="#8C959F" stroke-width="0.75"/>
 <rect x="40" y="354" width="196" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="41" y="402" width="194" height="21" fill="#FFFFFF"/>
 <line x1="40" y1="402" x2="236" y2="402" stroke="#6C8EBF" stroke-width="0.75"/>
@@ -61,6 +58,9 @@
 <rect x="460" y="538" width="196" height="70" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="461" y="586" width="194" height="21" fill="#FFFFFF"/>
 <line x1="460" y1="586" x2="656" y2="586" stroke="#8C6D46" stroke-width="0.75"/>
+<rect x="670" y="538" width="196" height="70" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="671" y="586" width="194" height="21" fill="#FFFFFF"/>
+<line x1="670" y1="586" x2="866" y2="586" stroke="#9673A6" stroke-width="0.75"/>
 <rect x="908" y="116" width="268" height="150" rx="6" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
 <rect x="908" y="354" width="268" height="150" rx="6" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
 <rect x="40" y="770" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
@@ -77,28 +77,25 @@
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 分层实现计划：tier1 → tier2</text>
 <text x="24" y="58" font-size="12" fill="#57606A">本图回答：先做哪些功能、后做哪些，每块用什么 Oracle 验证，做完能达到哪个里程碑。</text>
 <text x="240" y="102" font-size="14" font-weight="700" fill="#24292F">tier2</text>
-<text x="285.1" y="102" font-size="11" fill="#57606A">参数化向量（VEC_W*、MAC_LANES*）</text>
+<text x="285.1" y="102" font-size="11" fill="#57606A">参数化向量计算通路（VEC_W*、MAC_LANES*）</text>
 <text x="40" y="338" font-size="14" font-weight="700" fill="#24292F">tier1</text>
-<text x="85.1" y="338" font-size="11" fill="#57606A">标量 · 访存 · 同步 · 搬运（先做）</text>
+<text x="85.1" y="338" font-size="11" fill="#57606A">标量 · 访存 · 同步 · 搬运 · 向量寄存器堆存储（先做）</text>
 <text x="452" y="672" font-size="12" fill="#24292F" text-anchor="middle">前置：数据搬运底座（IT + MT + NoC + 极简 CP，CT 位置先用 stub 占位）</text>
-<text x="250" y="136" font-size="13" font-weight="700" fill="#1F2328">向量寄存器堆</text>
-<text x="250" y="153" font-size="11" fill="#24292F">w/x/y · cm/bm/am · q</text>
-<text x="250" y="179" font-size="10" fill="#57606A">✓ 金模型</text>
-<text x="462" y="136" font-size="13" font-weight="700" fill="#1F2328">mv 槽 1D 向量</text>
-<text x="462" y="153" font-size="11" fill="#24292F">ALU · shuffle · vups/vsrsm</text>
-<text x="462" y="179" font-size="10" fill="#57606A">✓ 金模型 vec_mv_ops / shuffle</text>
-<text x="674" y="136" font-size="13" font-weight="700" fill="#1F2328">vec 槽矩阵 MAC</text>
-<text x="674" y="153" font-size="11" fill="#24292F">int8/int16/cint16/bf16 子集</text>
-<text x="674" y="179" font-size="10" fill="#57606A">✓ 金模型 matrix_vec_ops + FFT</text>
-<text x="250" y="228" font-size="13" font-weight="700" fill="#1F2328">访存内嵌变换</text>
-<text x="250" y="245" font-size="11" fill="#24292F">UPS / SRS / PACK / CONV</text>
-<text x="250" y="271" font-size="10" fill="#57606A">✓ 金模型</text>
-<text x="462" y="228" font-size="13" font-weight="700" fill="#1F2328">稀疏 / 压缩加载</text>
-<text x="462" y="245" font-size="11" fill="#24292F">可选</text>
-<text x="462" y="271" font-size="10" fill="#57606A">✓ 按需再定</text>
-<text x="664" y="230" font-size="10" fill="#57606A">tier1 期间遇到 tier2 指令：</text>
-<text x="664" y="246" font-size="10" fill="#57606A">译码为“未实现”→ error_halt，</text>
-<text x="664" y="262" font-size="10" fill="#57606A">并在 commit trace 中报告</text>
+<text x="250" y="136" font-size="13" font-weight="700" fill="#1F2328">mv 槽 1D 向量</text>
+<text x="250" y="153" font-size="11" fill="#24292F">ALU · shuffle · vups/vsrsm</text>
+<text x="250" y="179" font-size="10" fill="#57606A">✓ 金模型 vec_mv_ops / shuffle</text>
+<text x="462" y="136" font-size="13" font-weight="700" fill="#1F2328">vec 槽矩阵 MAC</text>
+<text x="462" y="153" font-size="11" fill="#24292F">int8/int16/cint16/bf16 子集</text>
+<text x="462" y="179" font-size="10" fill="#57606A">✓ 金模型 matrix_vec_ops + FFT</text>
+<text x="674" y="136" font-size="13" font-weight="700" fill="#1F2328">访存内嵌变换</text>
+<text x="674" y="153" font-size="11" fill="#24292F">UPS / SRS / PACK / CONV</text>
+<text x="674" y="179" font-size="10" fill="#57606A">✓ 金模型</text>
+<text x="250" y="228" font-size="13" font-weight="700" fill="#1F2328">稀疏 / 压缩加载</text>
+<text x="250" y="245" font-size="11" fill="#24292F">可选</text>
+<text x="250" y="271" font-size="10" fill="#57606A">✓ 按需再定</text>
+<text x="468" y="230" font-size="10" fill="#57606A">tier1 期间遇到 tier2 指令：</text>
+<text x="468" y="246" font-size="10" fill="#57606A">译码为“未实现”→ error_halt，</text>
+<text x="468" y="262" font-size="10" fill="#57606A">并在 commit trace 中报告</text>
 <text x="50" y="374" font-size="13" font-weight="700" fill="#1F2328">取指 · 对齐 · 拆槽</text>
 <text x="50" y="391" font-size="11" fill="#24292F">变长包，78 模板</text>
 <text x="50" y="417" font-size="10" fill="#57606A">✓ 全模板编码样本 + Peano 反汇编</text>
@@ -132,6 +129,9 @@
 <text x="470" y="558" font-size="13" font-weight="700" fill="#1F2328">commit trace</text>
 <text x="470" y="575" font-size="11" fill="#24292F">ct_trace（仅仿真）</text>
 <text x="470" y="601" font-size="10" fill="#57606A">✓ 与金模型逐事件对拍（§4.5）</text>
+<text x="680" y="558" font-size="13" font-weight="700" fill="#1F2328">向量寄存器堆</text>
+<text x="680" y="575" font-size="11" fill="#24292F">w/x/y · cm/bm/am · q 全宽</text>
+<text x="680" y="601" font-size="10" fill="#57606A">✓ 金模型</text>
 <text x="924" y="140" font-size="14" font-weight="700" fill="#1F2328">tier2 完成判据</text>
 <text x="924" y="164" font-size="12" fill="#24292F">目标内核（定点 1D FFT）在 RTL 上的</text>
 <text x="924" y="182" font-size="12" fill="#24292F">输出与金模型、8845HS 实机</text>

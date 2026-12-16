@@ -56,7 +56,8 @@
 <rect x="24" y="794" width="1552" height="96" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
 <!-- lines -->
 <path d="M919,425 L929,425" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M150,746 L1567,746" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3"/>
+<path d="M150,746 L505,746" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3"/>
+<path d="M520,746 L1567,746" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3"/>
 <path d="M273,746 L273,730" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M366,746 L366,730" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M459,746 L459,730" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
@@ -95,18 +96,27 @@
 <rect x="836" y="410" width="83" height="30" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
 <rect x="929" y="410" width="83" height="30" rx="3" fill="#FFE6CC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="1487" y="410" width="83" height="30" rx="3" fill="#FFE6CC" stroke="#24292F" stroke-width="2.2"/>
+<rect x="1115" y="410" width="83" height="30" rx="3" fill="#FFE6CC" stroke="#24292F" stroke-width="2.2"/>
+<rect x="1394" y="372" width="83" height="30" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="557" y="448" width="83" height="30" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="650" y="448" width="83" height="30" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <rect x="1115" y="448" width="83" height="30" rx="3" fill="#D0F0EF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="1208" y="448" width="83" height="30" rx="3" fill="#D0F0EF" stroke="#24292F" stroke-width="2.2"/>
+<rect x="557" y="486" width="83" height="30" rx="3" fill="#EEEEEE" stroke="#6E7781" stroke-width="1.25"/>
+<rect x="929" y="486" width="83" height="30" rx="3" fill="#EEEEEE" stroke="#6E7781" stroke-width="1.25"/>
 <rect x="1115" y="486" width="83" height="30" rx="3" fill="#EEEEEE" stroke="#24292F" stroke-width="2.2"/>
-<rect x="1115" y="524" width="176" height="30" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="557" y="562" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
+<rect x="650" y="524" width="83" height="30" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="1208" y="524" width="83" height="30" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<path d="M733,539 L1208,539" fill="none" stroke="#8C6D46" stroke-width="1.25" marker-end="url(#ak)"/>
+<rect x="650" y="562" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
+<rect x="743" y="562" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="836" y="562" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="743" y="600" width="83" height="30" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="929" y="600" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="1022" y="600" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="557" y="639" width="83" height="28" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="650" y="639" width="83" height="28" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="2.2"/>
+<rect x="743" y="639" width="83" height="28" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="836" y="639" width="83" height="28" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="929" y="639" width="83" height="28" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="1022" y="639" width="83" height="28" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="2.2"/>
@@ -163,7 +173,7 @@
 <rect x="1330" y="870" width="30" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 流水线映射：F1–D 前端 + E1–E11 后端</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：每个流水级由哪个模块做什么，结果在哪一级写回（之后发射的包才能看到），推进使能 adv 控制哪些寄存器：停顿冻结 F1–E11，无包气泡只停 E1–E11。</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：每个流水级由哪个模块做什么，结果在哪一级写回（之后发射的包才能看到），step 驱动 E1–E11、fe_en 驱动 F1–F3：真实停顿时两者都为 0，前端气泡只让 step 为 0。</text>
 <text x="226.5" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F1</text>
 <text x="319.5" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F2</text>
 <text x="412.5" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F3</text>
@@ -225,42 +235,60 @@
 <text x="1342.5" y="397.1" font-size="10" fill="#24292F" text-anchor="middle">写回 *</text>
 <text x="877.5" y="422.1" font-size="10" fill="#24292F" text-anchor="middle">提前一拍</text>
 <text x="877.5" y="435.1" font-size="10" fill="#24292F" text-anchor="middle">仲裁</text>
-<text x="970.5" y="422.1" font-size="10" fill="#24292F" text-anchor="middle">gnt 寄存</text>
+<text x="970.5" y="422.1" font-size="10" fill="#24292F" text-anchor="middle">标签 + 提交位</text>
 <text x="970.5" y="435.1" font-size="10" fill="#24292F" text-anchor="middle">SRAM 读/写</text>
 <text x="1528.5" y="422.1" font-size="10" fill="#24292F" text-anchor="middle">子字写</text>
+<text x="1156.5" y="422.1" font-size="10" fill="#24292F" text-anchor="middle">vst.srs</text>
+<text x="1156.5" y="435.1" font-size="10" fill="#24292F" text-anchor="middle">写 SRAM</text>
+<text x="1435.5" y="384.1" font-size="10" fill="#24292F" text-anchor="middle">子字合并</text>
+<text x="1435.5" y="397.1" font-size="10" fill="#24292F" text-anchor="middle">发申请</text>
 <text x="1528.5" y="435.1" font-size="10" fill="#24292F" text-anchor="middle">回 SRAM</text>
-<text x="598.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">MS 写出</text>
-<text x="1156.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">SS 写回</text>
+<text x="598.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">MS 一次性握手</text>
+<text x="691.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">SS 读登记</text>
+<text x="1156.5" y="460.1" font-size="10" fill="#24292F" text-anchor="middle">SS 写回</text>
+<text x="1156.5" y="473.1" font-size="10" fill="#24292F" text-anchor="middle">空则冻结</text>
 <text x="1249.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">srSS0 更新</text>
-<text x="1156.5" y="504.6" font-size="10" fill="#24292F" text-anchor="middle">SCD 写回</text>
-<text x="1203" y="542.6" font-size="10" fill="#24292F" text-anchor="middle">acq / rel：E7 请求 → E8 判定</text>
-<text x="598.5" y="574.1" font-size="10" fill="#24292F" text-anchor="middle">mv 单拍</text>
-<text x="598.5" y="587.1" font-size="10" fill="#24292F" text-anchor="middle">写回</text>
+<text x="598.5" y="498.1" font-size="10" fill="#24292F" text-anchor="middle">MCD 一次性握手</text>
+<text x="598.5" y="511.1" font-size="10" fill="#24292F" text-anchor="middle">采样 crMCDEn</text>
+<text x="970.5" y="498.1" font-size="10" fill="#24292F" text-anchor="middle">SCD 登记</text>
+<text x="970.5" y="511.1" font-size="10" fill="#24292F" text-anchor="middle">采样 crSCDEn</text>
+<text x="1156.5" y="498.1" font-size="10" fill="#24292F" text-anchor="middle">SCD 写回</text>
+<text x="1156.5" y="511.1" font-size="10" fill="#24292F" text-anchor="middle">空则冻结</text>
+<text x="691.5" y="536.1" font-size="10" fill="#24292F" text-anchor="middle">acq / rel</text>
+<text x="691.5" y="549.1" font-size="10" fill="#24292F" text-anchor="middle">登记锁队列</text>
+<text x="970.5" y="534" font-size="9" fill="#8C6D46" text-anchor="middle">队列按物理拍请求锁，不受冻结影响</text>
+<text x="1249.5" y="536.1" font-size="10" fill="#24292F" text-anchor="middle">acq 消费</text>
+<text x="1249.5" y="549.1" font-size="10" fill="#24292F" text-anchor="middle">未获取则冻结</text>
+<text x="691.5" y="574.1" font-size="10" fill="#24292F" text-anchor="middle">mv 写回</text>
+<text x="691.5" y="587.1" font-size="10" fill="#24292F" text-anchor="middle">（mv 旁路）</text>
+<text x="784.5" y="580.6" font-size="10" fill="#24292F" text-anchor="middle">vups 写回</text>
 <text x="877.5" y="580.6" font-size="10" fill="#24292F" text-anchor="middle">vsrs 写回</text>
 <text x="784.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">读累加器</text>
 <text x="970.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">vmac 写回</text>
 <text x="1063.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">vmac.f 写回</text>
 <text x="34" y="658" font-size="12" font-weight="700" fill="#1F2328">写回点汇总</text>
-<text x="598.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">标量 · AGU</text>
-<text x="598.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">mv</text>
-<text x="691.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">mul</text>
+<text x="598.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">标量 · AGU</text>
+<text x="691.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">mul · mv</text>
+<text x="784.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vups</text>
 <text x="877.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">lr · vsrs</text>
 <text x="970.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vmac · SRAM</text>
 <text x="1063.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vmac.f</text>
 <text x="1156.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">load · SS</text>
-<text x="1156.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">SCD</text>
+<text x="1156.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">SCD · vst.srs</text>
 <text x="1249.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">srSS0</text>
 <text x="1342.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vlda.ups</text>
 <text x="1528.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">子字写</text>
 <text x="556" y="688" font-size="11" fill="#57606A" text-anchor="middle">◀ 前端（可有气泡） │ 发射点 D→E1 │ 后端（延迟线，无记分牌） ▶</text>
-<text x="28" y="750" font-size="11" font-weight="700" fill="#57606A" font-family="DejaVu Sans Mono, monospace">ct_ctrl.adv</text>
-<text x="28" y="766" font-size="10" fill="#57606A">推进使能：停顿时 F1–E11 全冻结；</text>
-<text x="28" y="780" font-size="10" fill="#57606A">无包气泡只停 E1–E11，前端继续取指</text>
+<text x="28" y="750" font-size="11" font-weight="700" fill="#57606A" font-family="DejaVu Sans Mono, monospace">ct_ctrl</text>
+<text x="28" y="766" font-size="10" fill="#57606A">真实停顿：fe_en = step = 0；</text>
+<text x="28" y="780" font-size="10" fill="#57606A">前端气泡：只有 step = 0</text>
+<text x="366" y="762" font-size="11" font-weight="700" fill="#57606A" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">fe_en</text>
+<text x="1060" y="762" font-size="11" font-weight="700" fill="#57606A" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">step</text>
 <text x="40" y="816" font-size="13" font-weight="700" fill="#1F2328">图例</text>
 <text x="40" y="838" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
 <text x="1330" y="838" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
-<text x="94" y="860" font-size="12" fill="#24292F">E4 请求提前一拍参与仲裁，E5 拿到寄存的 gnt</text>
-<text x="94" y="882" font-size="12" fill="#24292F">adv：无停顿时为 1；E1–E11 另需本拍有包发射</text>
+<text x="94" y="860" font-size="12" fill="#24292F">E4 申请带标签、提前一拍仲裁，E5 按授权与提交位访问；锁队列按物理拍请求</text>
+<text x="94" y="882" font-size="12" fill="#24292F">fe_en / step：无真实停顿时 fe_en = 1；step 另需本拍发射包或排空空包</text>
 <text x="1372" y="860" font-size="12" fill="#24292F">粗黑框 = 写回点</text>
 <text x="1372" y="882" font-size="12" fill="#24292F">虚线 = tier2（*）</text>
 <text x="640" y="878" font-size="11" fill="#57606A">格子颜色 = 模块功能类别（同其他图）；写回拍与指令集规定的流水线时序一致，其余分工为 Open-XDNA 的设计。</text>
