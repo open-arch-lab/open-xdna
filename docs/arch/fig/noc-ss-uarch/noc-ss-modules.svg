@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="790" viewBox="0 0 1260 790">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker><marker id="ao" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#D79B00"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<text x="40" y="32" font-size="20" font-weight="700" fill="#1F2328">noc_ss 内部模块与信号（一个 slave 口、选择网络、一个仲裁器、一个 master 口）</text>
+<text x="40" y="54" font-size="12" fill="#57606A">本图回答：各模块内部有什么，相互之间传哪些信号。黑线为数据方向，红线为反向的就绪 / 授权。</text>
+<text x="70" y="88" font-size="12" font-weight="700" fill="#57606A">ss_slave_port（slave 口）</text>
+<rect x="70" y="100" width="330" height="380" rx="4" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<path d="M20,160 L90,160" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="8" y="150" font-size="10" fill="#57606A">上游</text>
+<rect x="90" y="125" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="100" y="143" font-size="12" font-weight="700" fill="#1F2328">输入缓冲</text>
+<text x="100" y="160" font-size="10" fill="#24292F">深度 SS_PORT_DEPTH + SS_SKID（默认 4 + 1）</text>
+<text x="100" y="175" font-size="10" fill="#57606A">tready 由寄存器输出；空载 2 拍</text>
+<text x="100" y="189" font-size="10" fill="#57606A">配置 [31] 使能，[30] 包模式</text>
+<path d="M235,195 L235,215" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="90" y="215" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="100" y="233" font-size="12" font-weight="700" fill="#1F2328">包头状态机（包模式）</text>
+<text x="100" y="250" font-size="10" fill="#24292F">HEAD → FWD → HEAD（TLAST 出队后回到 HEAD）</text>
+<text x="100" y="265" font-size="10" fill="#24292F">不命中 / 无订阅 / arbiter 6、7 → DROP</text>
+<text x="100" y="279" font-size="10" fill="#57606A">一个口同一时刻只处理一个包</text>
+<path d="M235,285 L235,305" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="90" y="305" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="100" y="323" font-size="12" font-weight="700" fill="#1F2328">4 个 slot 并行比较</text>
+<text x="100" y="340" font-size="10" fill="#24292F">(header_id &amp; mask) == (slot_id &amp; mask)，且 enable</text>
+<text x="100" y="355" font-size="10" fill="#57606A">slot 0..3 各一个比较器，只在包头上做一次</text>
+<text x="100" y="369" font-size="10" fill="#57606A">按 0→3 优先级取第一个命中</text>
+<path d="M235,375 L235,395" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="90" y="395" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="100" y="413" font-size="12" font-weight="700" fill="#1F2328">路由寄存器 (arbiter, msel)</text>
+<text x="100" y="430" font-size="10" fill="#24292F">锁存到本包的 TLAST 字出队</text>
+<text x="100" y="445" font-size="10" fill="#57606A">命中后进入 FWD，向仲裁器发 req</text>
+<text x="540" y="88" font-size="12" font-weight="700" fill="#57606A">电路选择网络</text>
+<rect x="540" y="100" width="200" height="130" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="550" y="120" font-size="12" font-weight="700" fill="#1F2328">电路选择网络</text>
+<text x="550" y="137" font-size="10" fill="#24292F">每个 master 口前一个 25 选 1</text>
+<text x="550" y="152" font-size="10" fill="#57606A">选择器在 ss_master_port 内</text>
+<text x="550" y="172" font-size="10" fill="#24292F">slave 侧出队条件：</text>
+<text x="550" y="187" font-size="10" fill="#24292F">选中它的 master 口都就绪（与）</text>
+<text x="550" y="202" font-size="10" fill="#57606A">该与在 noc_ss 顶层</text>
+<text x="550" y="220" font-size="10" fill="#57606A">读 master 配置 [4:0]</text>
+<path d="M380,150 L540,150" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="408" y="143" font-size="10" fill="#1F2328">队头字</text>
+<text x="408" y="168" font-size="9" fill="#57606A">tdata/tlast/tvalid</text>
+<path d="M540,200 L380,200" fill="none" stroke="#B85450" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="405" y="194" font-size="10" fill="#B85450">出队条件</text>
+<text x="540" y="300" font-size="12" font-weight="700" fill="#57606A">ss_arb ×6</text>
+<rect x="540" y="312" width="200" height="170" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<text x="550" y="332" font-size="12" font-weight="700" fill="#1F2328">包仲裁器（共 6 个）</text>
+<text x="550" y="350" font-size="10" fill="#24292F">收各 slave 口的 req（带 msel）</text>
+<text x="550" y="366" font-size="10" fill="#24292F">包级轮转，指针指向上次获准的下一个</text>
+<text x="550" y="382" font-size="10" fill="#24292F">授权打一拍后生效（每跳 +1 拍）</text>
+<text x="550" y="398" font-size="10" fill="#24292F">持有到被授权包的 TLAST</text>
+<text x="550" y="414" font-size="10" fill="#24292F">输出 = 获准字流 + 该包 msel</text>
+<text x="550" y="430" font-size="10" fill="#57606A">6 个仲裁器 × 4 种 msel = 24 组</text>
+<text x="550" y="446" font-size="10" fill="#57606A">同一时刻一个仲裁器只转发一个包</text>
+<text x="550" y="470" font-size="10" fill="#57606A">不读配置；tier2 可换固定顺序合并</text>
+<path d="M380,415 L540,415" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="408" y="408" font-size="10" fill="#24292F">req + msel</text>
+<path d="M540,440 L380,440" fill="none" stroke="#B85450" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="408" y="457" font-size="10" fill="#B85450">gnt</text>
+<path d="M380,250 L470,250 L470,350 L540,350" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="478" y="300" font-size="10" fill="#24292F">获准后</text>
+<text x="478" y="313" font-size="10" fill="#24292F">字流</text>
+<text x="478" y="326" font-size="10" fill="#57606A">含包头</text>
+<text x="900" y="88" font-size="12" font-weight="700" fill="#57606A">ss_master_port（master 口）</text>
+<rect x="880" y="100" width="330" height="380" rx="4" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="900" y="125" width="290" height="140" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="910" y="143" font-size="12" font-weight="700" fill="#1F2328">输入选择</text>
+<text x="910" y="160" font-size="10" fill="#24292F">电路模式：取选择网络的输出</text>
+<text x="910" y="175" font-size="10" fill="#24292F">包模式：取所属仲裁器的输出，</text>
+<text x="910" y="190" font-size="10" fill="#24292F">且只收 msel 在 MSelEn 中置位的包</text>
+<text x="910" y="208" font-size="10" fill="#57606A">配置 [30] 模式，[4:0] 源 slave，</text>
+<text x="910" y="222" font-size="10" fill="#57606A">[2:0] 仲裁器，[6:3] MSelEn</text>
+<text x="910" y="252" font-size="10" fill="#57606A">多个 master 可订阅同一组（广播）</text>
+<path d="M740,165 L900,165" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="748" y="158" font-size="10" fill="#24292F">选中字流</text>
+<path d="M900,200 L740,200" fill="none" stroke="#B85450" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="748" y="215" font-size="10" fill="#B85450">tready</text>
+<path d="M740,360 L830,360 L830,235 L900,235" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="748" y="353" font-size="10" fill="#24292F">字流 + msel</text>
+<path d="M900,255 L850,255 L850,400 L740,400" fill="none" stroke="#B85450" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="748" y="418" font-size="10" fill="#B85450">订阅者全就绪</text>
+<path d="M1045,265 L1045,295" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="900" y="295" width="290" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="910" y="313" font-size="12" font-weight="700" fill="#1F2328">drop header</text>
+<text x="910" y="330" font-size="10" fill="#24292F">[7] 置位：丢掉每个包的第一个字</text>
+<text x="910" y="345" font-size="10" fill="#57606A">只留数据字和 TLAST</text>
+<path d="M1045,355 L1045,385" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="900" y="385" width="290" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="910" y="403" font-size="12" font-weight="700" fill="#1F2328">输出缓冲</text>
+<text x="910" y="420" font-size="10" fill="#24292F">外部方向 4 深 2 拍；本地口 2 深 1 拍</text>
+<text x="910" y="435" font-size="10" fill="#57606A">再多留 SS_SKID 项，tready 寄存器输出</text>
+<path d="M1190,420 L1245,420" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="1218" y="440" font-size="10" fill="#57606A" text-anchor="middle">下游</text>
+<rect x="40" y="520" width="860" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="52" y="540" font-size="12" font-weight="700" fill="#1F2328">ss_cfg</text>
+<text x="52" y="556" font-size="10" fill="#24292F">对 SS_BASE 起的寄存器译码，保存各端口和 slot 的配置，把配置向量送给所有模块；复位后全部禁用</text>
+<path d="M220,520 L220,480" fill="none" stroke="#D79B00" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ao)"/>
+<text x="228" y="505" font-size="10" fill="#D79B00">配置</text>
+<path d="M880,520 L880,480" fill="none" stroke="#D79B00" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ao)"/>
+<text x="872" y="505" text-anchor="end" font-size="10" fill="#D79B00">配置（同样送给 master 口）</text>
+<rect x="920" y="520" width="290" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<text x="930" y="540" font-size="12" font-weight="700" fill="#1F2328">ss_evt</text>
+<text x="930" y="556" font-size="10" fill="#24292F">8 个选择器监视选中的端口，产生事件</text>
+<path d="M1100,520 L1100,480" fill="none" stroke="#57606A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+<text x="1108" y="505" font-size="10" fill="#57606A">旁路监视 tvalid/tready/tlast</text>
+<text x="40" y="606" font-size="12" font-weight="700" fill="#57606A">FIFO0 环路（路由想多要缓冲时绕一圈；没有路由经过时闲置）</text>
+<rect x="40" y="620" width="260" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="52" y="640" font-size="12" font-weight="700" fill="#1F2328">master 口 FIFO0</text>
+<text x="52" y="656" font-size="10" fill="#24292F">路由把字送到这个 master 口</text>
+<text x="52" y="670" font-size="10" fill="#57606A">ss_master_port</text>
+<path d="M300,650 L440,650" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="310" y="643" font-size="10" fill="#24292F">tdata/tlast/tvalid</text>
+<rect x="440" y="620" width="260" height="60" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<text x="452" y="640" font-size="12" font-weight="700" fill="#1F2328">ss_fifo</text>
+<text x="452" y="656" font-size="10" fill="#24292F">16 项 × 33 bit（32 数据 + TLAST）</text>
+<text x="452" y="670" font-size="10" fill="#57606A">CT、IT 各一个，MT 没有</text>
+<path d="M700,650 L840,650" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<text x="710" y="643" font-size="10" fill="#24292F">tdata/tlast/tvalid</text>
+<rect x="840" y="620" width="260" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="852" y="640" font-size="12" font-weight="700" fill="#1F2328">slave 口 FIFO0</text>
+<text x="852" y="656" font-size="10" fill="#24292F">读端回到这个 slave 口，再按配置路由</text>
+<text x="852" y="670" font-size="10" fill="#57606A">ss_slave_port</text>
+<path d="M840,672 L700,672" fill="none" stroke="#B85450" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="1112" y="650" font-size="10" fill="#B85450">反压沿反方向逐级传回</text>
+<text x="40" y="724" font-size="11" fill="#57606A">读图提示：左右两个灰色大框分别是一个 slave 口和一个 master 口的内部，中间是选择网络和仲裁器。电路模式走上面那条路径，不看包头；</text>
+<text x="40" y="742" font-size="11" fill="#57606A">包模式走下面那条路径：slot 比较得到 (arbiter, msel)，仲裁器授权后字流带 msel 送出，master 口按 MSelEn 订阅。slot 在 slave 口内，不在仲裁器里。</text>
+<text x="40" y="760" font-size="11" fill="#57606A">slot 的 4 条与 msel 的 4 种是两回事：前者是每个 slave 口的匹配规则条数，后者是仲裁器输出上的标记取值。</text>
+</g></svg>
