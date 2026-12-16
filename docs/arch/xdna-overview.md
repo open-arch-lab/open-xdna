@@ -93,7 +93,7 @@
 ### 3.3 相邻共享存储
 
 - CT 的 core 能直接 load/store 本 tile 以及北、南、西三个相邻 CT 的数据存储（最多 4 × 64 KB），不经过 stream switch。
-- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）。手册另有 `0x00000–0x3FFFF` 的写法，二者关系待实测。
+- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）。手册另有 `0x00000–0x3FFFF` 的写法：实测这一段是上述四个窗口的别名，Open-XDNA 按别名实现，并在访问时置 `DM_ADDRESS_OUT_OF_RANGE` 事件（[ct-intf.md](ct-intf.md) §2.1）。
 - 生产者核写、消费者核读，用锁做乒乓同步。
 
 ### 3.4 cascade
@@ -173,11 +173,11 @@
 1. **规模参数化**：阵列列数、CT 行数是参数；起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
 2. **单时钟、单复位**：不做列时钟门控、常开域和电源管理；软复位与使能保留为寄存器位。
 3. **不做 ECC/奇偶**：存储纠错与注错、ECC scrubbing 不实现（保留状态位读 0）。
-4. **不做压缩/解压与稀疏**：DMA 的压缩位、core 的稀疏加载在首版视为不支持（配置即报错或忽略，**待定**）。
+4. **不做压缩/解压与稀疏**：DMA 的压缩位、core 的稀疏加载在首版不支持：DMA 通道的压缩位置 1 后启动任务即报 `error_bd_invalid` 并停止该通道（[ct-intf.md](ct-intf.md) §5.2）；稀疏加载属于 tier2 可选项，未实现时与其他未实现指令一样置 `error_halt`（[ct-uarch.md](ct-uarch.md) §3）。
 5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。
 6. **CP 去闭源化**：不做 mailbox、上下文切换、安全启动；CP 只解析 `insts.bin` 的常用事务（写、块写、掩码写、轮询、TCT 同步、地址补丁）。
 7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 优先做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)），硬件 trace 包格式后补。
-8. **CT 向量位宽参数化**：tier2 的向量/MAC 宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；这会改变吞吐，但不改变指令语义（宽度不足时用多拍实现，**待定**）。
+8. **CT 向量位宽参数化**：tier2 的向量/MAC 宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；这会改变吞吐，但不改变指令语义：宽度不足时，执行单元把一条向量指令分多拍完成，期间整条流水线冻结（与其他停顿同一机制，[ct-uarch.md](ct-uarch.md) §4.2），所以按发射包数计的延迟不变，只是周期数增加。
 
 ### 6.3 保持不变的契约
 
@@ -198,5 +198,5 @@
 - Xilinx/AMD aie-rt 驱动库（AIE-ML 寄存器定义）。
 - mlir-aie（`AIETargetModel`、NPU 事务编码）。
 - llvm-aie（AIE2 调度模型与指令信息）。
-- aie2-isa-spec：https://github.com/open-arch-lab/aie2-isa-spec ，指令集、流水线时序与待实测事项。
+- aie2-isa-spec：https://github.com/open-arch-lab/aie2-isa-spec ，指令集与流水线时序。
 - A. Rico et al., *AMD XDNA NPU in Ryzen AI Processors*, IEEE Micro, 2024。

@@ -52,7 +52,7 @@
 <text x="930" y="358" font-size="10" font-weight="700" fill="#B85450" text-anchor="middle">→ 到达 tile B slave 口</text>
 <rect x="40" y="372" width="1220" height="56" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
 <text x="56" y="394" font-size="12" font-weight="700" fill="#1F2328">实测（4 字包，CT 之间单向，core 定时器校准）：T₀(H) = 5H + 12 拍</text>
-<text x="56" y="414" font-size="10.5" fill="#24292F">H = 2、3、4、6 时为 22、27、32、42 拍；每跳 5 拍与上面的分解一致，12 拍是端点和包序列化的固定部分。电路交换每跳 4 拍尚未单独实测。</text>
+<text x="56" y="414" font-size="10.5" fill="#24292F">H = 2、3、4、6 时为 22、27、32、42 拍；每跳 5 拍与上面的分解一致，12 拍是端点和包序列化的固定部分。电路交换每跳 4 拍（外部 slave 口 2 + 外部 master 口 2）是 Open-XDNA 的设计值。</text>
 <line x1="40" y1="452" x2="1260" y2="452" stroke="#D0D7DE" stroke-width="1"/>
 <text x="40" y="482" font-size="13" font-weight="700" fill="#1F2328">下半：相邻两个 CT 之间 core → core 电路路径的缓冲容量</text>
 <text x="40" y="520" font-size="11.5" font-weight="700" fill="#57606A">tile A（发送端）</text>
@@ -71,7 +71,7 @@
 <text x="52" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
 <text x="52" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
 <text x="52" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="52" y="698" font-size="10" fill="#B85450">实际位置待实测</text>
+<text x="52" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
 <path d="M306,625 L338,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
 <rect x="342" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
 <text x="354" y="562" font-size="12" font-weight="700" fill="#1F2328">tile A 外部 master 口</text>
@@ -85,7 +85,7 @@
 <text x="354" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
 <text x="354" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
 <text x="354" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="354" y="698" font-size="10" fill="#B85450">实际位置待实测</text>
+<text x="354" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
 <path d="M608,625 L640,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
 <rect x="644" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
 <text x="656" y="562" font-size="12" font-weight="700" fill="#1F2328">tile B 外部 slave 口</text>
@@ -99,7 +99,7 @@
 <text x="656" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
 <text x="656" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
 <text x="656" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="656" y="698" font-size="10" fill="#B85450">实际位置待实测</text>
+<text x="656" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
 <path d="M910,625 L942,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
 <rect x="946" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
 <text x="958" y="562" font-size="12" font-weight="700" fill="#1F2328">tile B 本地 master 口</text>
@@ -111,8 +111,8 @@
 <text x="958" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 2 字，加额外项 3 字</text>
 <text x="958" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
 <text x="958" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="958" y="698" font-size="10" fill="#B85450">实际位置待实测</text>
+<text x="958" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
 <rect x="40" y="722" width="1220" height="60" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
 <text x="56" y="744" font-size="11.5" font-weight="700" fill="#1F2328">规格合计 4 + 4 + 4 + 2 = 14 字；每段 +1 后合计 5 + 5 + 5 + 3 = 18 字，与实测一致（接收端不读时，发送端前 18 次非阻塞写成功，多出 4 字）。</text>
-<text x="56" y="764" font-size="10.5" fill="#B85450">这只是一种可能的解释：差额 4 字的实际位置待逐段替换端点做差分实测确认。</text>
+<text x="56" y="764" font-size="10.5" fill="#B85450">参考硬件里多出的 4 字落在哪一段未公开，不影响 Open-XDNA 的设计：每段各加 1 项，合计 18 字。</text>
 </g></svg>

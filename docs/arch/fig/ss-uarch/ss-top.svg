@@ -118,22 +118,22 @@
 <text x="344" y="352" font-size="13" font-weight="700" fill="#1F2328">包交换：6 个包仲裁器 ss_arb 0–5</text>
 <rect x="342" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="383" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 0</text>
-<text x="383" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="383" y="412" font-size="10" fill="#24292F" text-anchor="middle">带 msel 0–3</text>
 <rect x="436" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="477" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 1</text>
-<text x="477" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="477" y="412" font-size="10" fill="#24292F" text-anchor="middle">带 msel 0–3</text>
 <rect x="530" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="571" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 2</text>
-<text x="571" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="571" y="412" font-size="10" fill="#24292F" text-anchor="middle">带 msel 0–3</text>
 <rect x="624" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="665" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 3</text>
-<text x="665" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="665" y="412" font-size="10" fill="#24292F" text-anchor="middle">带 msel 0–3</text>
 <rect x="718" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="759" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 4</text>
-<text x="759" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="759" y="412" font-size="10" fill="#24292F" text-anchor="middle">带 msel 0–3</text>
 <rect x="812" y="370" width="82" height="58" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <text x="853" y="394" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ss_arb 5</text>
-<text x="853" y="412" font-size="10" fill="#24292F" text-anchor="middle">× 4 msel</text>
+<text x="853" y="412" font-size="10" fill="#24292F" text-anchor="middle">带 msel 0–3</text>
 <text x="344" y="452" font-size="10.5" font-weight="700" fill="#24292F">包级轮转，持有到 TLAST；输出带 2-bit msel 标记</text>
 <text x="344" y="470" font-size="10.5" fill="#24292F">slave 口按 4 个 slot 匹配包头得到 (arbiter, msel)，向仲裁器请求</text>
 <text x="344" y="488" font-size="10.5" fill="#24292F">master 口用 arbiter[2:0] 选仲裁器，MSelEn[6:3] 订阅 msel；订阅者全部就绪才前进</text>

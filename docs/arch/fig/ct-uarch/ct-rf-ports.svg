@@ -76,7 +76,7 @@
 <circle cx="412.025" cy="266" r="2.5" fill="#24292F"/>
 <rect x="760" y="232" width="151.21" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="921.21" y="232" width="62.99" height="22" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="994.2" y="232" width="96.21" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="994.2" y="232" width="96.21" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <circle cx="835.605" cy="266" r="2.5" fill="#24292F"/>
 <circle cx="952.705" cy="266" r="2.5" fill="#24292F"/>
 <rect x="470" y="312" width="220" height="56" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
@@ -147,7 +147,7 @@
 <text x="813.385" y="190.96" font-size="11" fill="#24292F" text-anchor="middle">WM：mv 搬运 @E1</text>
 <text x="694" y="178" font-size="10" fill="#24292F">32</text>
 <text x="990" y="150" font-size="11" font-weight="700" fill="#B85450">同拍同号：后发射者胜</text>
-<text x="990" y="166" font-size="10" fill="#57606A">（设计规定，尚未实测）</text>
+<text x="990" y="166" font-size="10" fill="#57606A">（设计规定）</text>
 <text x="766" y="226" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">ct_trace：wb_conflict</text>
 <text x="580" y="222" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">P</text>
 <text x="580" y="260" font-size="11" fill="#24292F" text-anchor="middle">8 × 20</text>
@@ -156,7 +156,7 @@
 <text x="464" y="280" font-size="10" fill="#24292F" text-anchor="end">20</text>
 <text x="835.605" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU-A/B/S 后改写 @E1 ×3</text>
 <text x="952.705" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1</text>
-<text x="1042.31" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">load 写 P？待核</text>
+<text x="1042.31" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">load 写 P（A）</text>
 <text x="728" y="280" font-size="10" fill="#24292F">20</text>
 <text x="580" y="306" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">M / DJ / DN</text>
 <text x="580" y="344" font-size="11" fill="#24292F" text-anchor="middle">各 8 × 20</text>
@@ -210,6 +210,6 @@
 <text x="484" y="840" font-size="12" fill="#24292F">trace 标记</text>
 <text x="862" y="796" font-size="12" fill="#24292F">寄存器堆（触发器实现）</text>
 <text x="862" y="818" font-size="12" fill="#24292F">写口合并</text>
-<text x="862" y="840" font-size="12" fill="#24292F">虚线 = tier2 / 待核</text>
+<text x="862" y="840" font-size="12" fill="#24292F">虚线 = tier2</text>
 <text x="40" y="868" font-size="11" fill="#57606A">同一写口同拍两写：编译器保证不发生；若发生，后发射者胜、先发射者整体丢弃（与实测一致），RTL 仿真断言；写口划分与编译器调度资源 R_WX / R_WA / RS_WM / P_WM … 一一对应。</text>
 </g></svg>

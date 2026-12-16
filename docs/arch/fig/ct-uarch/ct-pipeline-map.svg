@@ -81,7 +81,6 @@
 <rect x="464" y="182" width="83" height="30" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="464" y="220" width="83" height="30" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="557" y="220" width="83" height="30" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="836" y="220" width="83" height="30" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="557" y="258" width="83" height="30" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
 <rect x="557" y="296" width="83" height="30" rx="3" fill="#D5E8D4" stroke="#24292F" stroke-width="2.2"/>
 <rect x="650" y="296" width="83" height="30" rx="3" fill="#D5E8D4" stroke="#24292F" stroke-width="2.2"/>
@@ -100,7 +99,7 @@
 <rect x="1115" y="448" width="83" height="30" rx="3" fill="#D0F0EF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="1208" y="448" width="83" height="30" rx="3" fill="#D0F0EF" stroke="#24292F" stroke-width="2.2"/>
 <rect x="1115" y="486" width="83" height="30" rx="3" fill="#EEEEEE" stroke="#24292F" stroke-width="2.2"/>
-<rect x="650" y="524" width="362" height="30" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="1115" y="524" width="176" height="30" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="557" y="562" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="836" y="562" width="83" height="30" rx="3" fill="#F8CECC" stroke="#24292F" stroke-width="2.2"/>
 <rect x="743" y="600" width="83" height="30" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
@@ -203,10 +202,10 @@
 <text x="412.5" y="169.1" font-size="10" fill="#24292F" text-anchor="middle">识别延迟槽</text>
 <text x="505.5" y="194.1" font-size="10" fill="#24292F" text-anchor="middle">拆槽</text>
 <text x="505.5" y="207.1" font-size="10" fill="#24292F" text-anchor="middle">槽内译码</text>
-<text x="505.5" y="238.6" font-size="10" fill="#24292F" text-anchor="middle">发射检查</text>
+<text x="505.5" y="232.1" font-size="10" fill="#24292F" text-anchor="middle">发射检查</text>
+<text x="505.5" y="245.1" font-size="10" fill="#24292F" text-anchor="middle">done 放行计数</text>
 <text x="598.5" y="232.1" font-size="10" fill="#24292F" text-anchor="middle">分支决议</text>
 <text x="598.5" y="245.1" font-size="10" fill="#24292F" text-anchor="middle">延迟槽计数</text>
-<text x="877.5" y="238.6" font-size="10" fill="#24292F" text-anchor="middle">done 生效</text>
 <text x="598.5" y="270.1" font-size="10" fill="#24292F" text-anchor="middle">读源操作数</text>
 <text x="598.5" y="283.1" font-size="10" fill="#24292F" text-anchor="middle">先读后写</text>
 <text x="598.5" y="308.1" font-size="10" fill="#24292F" text-anchor="middle">运算</text>
@@ -234,7 +233,7 @@
 <text x="1156.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">SS 写回</text>
 <text x="1249.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">srSS0 更新</text>
 <text x="1156.5" y="504.6" font-size="10" fill="#24292F" text-anchor="middle">SCD 写回</text>
-<text x="831" y="542.6" font-size="10" fill="#24292F" text-anchor="middle">acq / rel：请求发出 → 等待应答</text>
+<text x="1203" y="542.6" font-size="10" fill="#24292F" text-anchor="middle">acq / rel：E7 请求 → E8 判定</text>
 <text x="598.5" y="574.1" font-size="10" fill="#24292F" text-anchor="middle">mv 单拍</text>
 <text x="598.5" y="587.1" font-size="10" fill="#24292F" text-anchor="middle">写回</text>
 <text x="877.5" y="580.6" font-size="10" fill="#24292F" text-anchor="middle">vsrs 写回</text>
