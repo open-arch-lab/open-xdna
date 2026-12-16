@@ -112,7 +112,7 @@
   <text x="650" y="626" font-size="10" fill="#7F7F7F">先在 Shim 行内走到目标列，</text>
   <text x="650" y="640" font-size="10" fill="#7F7F7F">再逐 tile 向北转发</text>
   <text x="972" y="470" font-size="10" fill="#0E8088">TileControl 口收控制包，</text>
-  <text x="972" y="484" font-size="10" fill="#0E8088">发出读响应与完成令牌</text>
+  <text x="972" y="484" font-size="10" fill="#0E8088">发出响应包与完成令牌</text>
   <text x="972" y="576" font-size="10" fill="#57606A">控制包由谁注入（固件或 Shim DMA）</text>
   <text x="972" y="590" font-size="10" fill="#57606A">随工具链流程而定，这里只画</text>
   <text x="972" y="604" font-size="10" fill="#57606A">它在阵列内的走向</text>

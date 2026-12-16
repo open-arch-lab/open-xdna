@@ -120,7 +120,7 @@
 <line x1="904" y1="704" x2="904" y2="709" stroke="#24292F" stroke-width="1"/>
 <line x1="984" y1="704" x2="984" y2="709" stroke="#24292F" stroke-width="1"/>
 <rect x="106" y="622" width="76" height="30" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
-<rect x="185" y="626" width="78" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="185" y="626" width="78" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="265" y="626" width="158" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="425" y="626" width="78" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="505" y="626" width="78" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
@@ -150,7 +150,7 @@
 <text x="475" y="152" font-size="10" fill="#24292F" text-anchor="middle">128</text>
 <text x="575" y="152" font-size="9" fill="#24292F" text-anchor="middle">2×128</text>
 <text x="717" y="152" font-size="10" fill="#24292F" text-anchor="middle">≤128</text>
-<text x="560" y="284" font-size="10" fill="#24292F" text-anchor="middle">写 ls / le / lc（E1 生效）→ 冲刷未发射的包，重装 lc_f</text>
+<text x="560" y="284" font-size="10" fill="#24292F" text-anchor="middle">写 ls / le / lc（离开 E1 时生效）→ 冲刷 F1–F3，重装 lc_f</text>
 <text x="104" y="140" font-size="10" fill="#24292F" text-anchor="end">顺序 +16</text>
 <text x="104" y="167" font-size="10" fill="#24292F" text-anchor="end">ls 所在块</text>
 <text x="56" y="205" font-size="10" fill="#24292F">重定向目标</text>
@@ -231,7 +231,7 @@
 <text x="450" y="532" font-size="11" fill="#57606A" text-anchor="middle">5 个延迟槽，按“发射的包”计数</text>
 <text x="716" y="532" font-size="11" fill="#B85450" text-anchor="middle">前端气泡：step = 0</text>
 <text x="798" y="532" font-size="11" fill="#57606A">槽5 在 t+3 切出 → t+4 起 F1 改取目标（此例 2 拍气泡，取决于前端深度）</text>
-<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) 写 ls/le/lc：在 E1 生效时冲刷全部未发射的包，从下一个包重取，F1 比较 le 总看到新值</text>
+<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) 写 ls/le/lc：离开 E1 时生效，同一沿 D 中的包照常发射，冲刷 F1–F3 后从它的后继重取</text>
 <text x="184" y="722" font-size="10" fill="#24292F" text-anchor="middle">X</text>
 <text x="264" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+16</text>
 <text x="344" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+32</text>
@@ -247,14 +247,14 @@
 <text x="24" y="642" font-size="12" font-weight="700" fill="#24292F">前端占用</text>
 <text x="144" y="634.24" font-size="9" fill="#24292F" text-anchor="middle">写 ls/le/lc</text>
 <text x="144" y="646.24" font-size="9" fill="#24292F" text-anchor="middle">的包 @E1</text>
-<text x="224" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">D</text>
+<text x="224" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">D：同沿发射</text>
 <text x="344" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">对齐窗口 32</text>
 <text x="464" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F2</text>
 <text x="544" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F1</text>
-<text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">下一包重取</text>
+<text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">后继重取</text>
 <text x="750" y="630" font-size="11" font-weight="700" fill="#B85450">le（距离不限）</text>
 <text x="750" y="646" font-size="10" fill="#57606A">（参考硬件要求写入点到 le ≥ 112 B）</text>
-<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">冲刷 D、对齐窗口、F2、F1 中未发射的包；epoch + 1，lc_f 从架构 lc 重装</text>
+<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">D 中的包同一沿发射；冲刷对齐窗口、F2、F1；epoch + 1，lc_f 按新 lc 重装</text>
 <text x="24" y="752" font-size="12" font-weight="700" fill="#24292F">循环回跳</text>
 <text x="564" y="751.6" font-size="10" fill="#24292F" text-anchor="middle">循环体（ls 不必 16 B 对齐）</text>
 <text x="784" y="751.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">末包 @le</text>

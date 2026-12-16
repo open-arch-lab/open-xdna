@@ -176,7 +176,7 @@
 4. **不做压缩/解压与稀疏**：DMA 的压缩位、core 的稀疏加载在首版不支持：DMA 通道的压缩位置 1 后启动任务即报 `error_bd_invalid` 并停止该通道（[ct-intf.md](ct-intf.md) §5.2）；稀疏加载属于 tier2 可选项，未实现时与其他未实现指令一样置 `error_halt`（[ct-uarch.md](ct-uarch.md) §3）。
 5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。
 6. **CP 去闭源化**：不做 mailbox、上下文切换、安全启动；CP 只解析 `insts.bin` 的常用事务（写、块写、掩码写、轮询、TCT 同步、地址补丁）。
-7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 优先做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)），硬件 trace 包格式后补。
+7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)）；硬件 trace 包在 tier1 只保留接口、输出接 0。
 8. **CT 向量位宽参数化**：tier2 的向量/MAC 计算通路宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；架构寄存器保持完整宽度。这会改变吞吐，但不改变指令语义：宽度不足时，执行单元把一条向量指令分多拍完成，期间整条流水线冻结（与其他停顿同一机制，[ct-uarch.md](ct-uarch.md) §4.2），所以按发射包数计的延迟不变，只是周期数增加。
 
 ### 6.3 保持不变的契约

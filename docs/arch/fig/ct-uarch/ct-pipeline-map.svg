@@ -246,7 +246,7 @@
 <text x="598.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">MS 一次性握手</text>
 <text x="691.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">SS 读登记</text>
 <text x="1156.5" y="460.1" font-size="10" fill="#24292F" text-anchor="middle">SS 写回</text>
-<text x="1156.5" y="473.1" font-size="10" fill="#24292F" text-anchor="middle">空则冻结</text>
+<text x="1156.5" y="473.1" font-size="10" fill="#24292F" text-anchor="middle">阻塞空则冻结</text>
 <text x="1249.5" y="466.6" font-size="10" fill="#24292F" text-anchor="middle">srSS0 更新</text>
 <text x="598.5" y="498.1" font-size="10" fill="#24292F" text-anchor="middle">MCD 一次性握手</text>
 <text x="598.5" y="511.1" font-size="10" fill="#24292F" text-anchor="middle">采样 crMCDEn</text>

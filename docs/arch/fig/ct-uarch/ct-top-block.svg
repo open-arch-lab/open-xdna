@@ -190,7 +190,7 @@
 <text x="256" y="454" font-size="10" fill="#24292F" text-anchor="end">ld 2×256 · st 256</text>
 <text x="107" y="448" font-size="10" fill="#24292F">512</text>
 <text x="649" y="444" font-size="10" fill="#24292F">32</text>
-<text x="566" y="285" font-size="10" fill="#8C6D46">锁请求 13b</text>
+<text x="566" y="285" font-size="10" fill="#8C6D46">锁请求 17b</text>
 <text x="690" y="540" font-size="10" fill="#24292F" text-anchor="middle">3×256</text>
 <text x="437" y="604" font-size="10" fill="#24292F">3 方向 × 3×256</text>
 <text x="66" y="594" font-size="10" fill="#2E7D32" text-anchor="end">SCD 512</text>

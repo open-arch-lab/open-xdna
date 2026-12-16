@@ -79,7 +79,7 @@
   <text x="540" y="410" font-size="10" fill="#24292F">acq id, v（v &lt; 0）：等到 L ≥ −v，原子 L −= −v</text>
   <text x="540" y="428" font-size="10" fill="#24292F">rel id, d：L = (L + d) mod 64，越界置 overflow / underflow</text>
   <text x="540" y="446" font-size="10" fill="#24292F">条件不满足 → gnt = 0，请求方保持 req 每拍重试</text>
-  <text x="540" y="464" font-size="10" fill="#24292F">同一 tag 的重复请求只执行一次，只再给一次 gnt</text>
+  <text x="540" y="464" font-size="10" fill="#24292F">gnt 只给一次；见 gnt 后撤 req ≥1 拍，才清去重</text>
   <text x="1025" y="147" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">锁请求窗口（读：bit0 = 是否成功）</text>
   <text x="1025" y="163" font-size="10" fill="#24292F" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">0x40000 + id·0x400 + acq·0x200 + (val&amp;0x7F)&lt;&lt;2</text>
   <text x="1025" y="296" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">锁值寄存器（可直接写初值）</text>

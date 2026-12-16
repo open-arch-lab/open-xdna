@@ -61,7 +61,7 @@
 
 1. **Core**：master `Core0` 送 core 的 `SS` 输入，core 的 `MS` 输出进 slave `Core0`。
 2. **DMA**：master 送 S2MM 通道，MM2S 通道进 slave。
-3. **TileControl**：master 送控制包处理器；读响应和 task-complete-token 从同名 slave 注入。
+3. **TileControl**：master 送控制包处理器；读响应、写确认、出错响应和 task-complete-token 从同名 slave 注入。
 4. **FIFO**：master `FIFO0` 写入 `ss_fifo`，`ss_fifo` 的读端回到 slave `FIFO0`。
 5. **Trace**：CT 的两个 trace slave 分别来自 core trace 和 memory trace；MT、IT 各一个。trace slave 只作输入，tier1 的 trace 源接常 0。
 6. **MT** 没有东西向 stream，也没有 FIFO 和 core 端点。
@@ -289,6 +289,8 @@ deterministic merge 让一个仲裁器不再轮转，而是按固定顺序和包
 
 包交换多跳时，多条包路由可能各自持有一个仲裁器、又在等对方持有的仲裁器，形成跨 tile 的等待环。这属于路由层面的问题，由编译器选路时避免，硬件不检测。
 
+端口在包传输中途被禁用或复位，会留下没有 TLAST 的半包，下游仲裁器会一直持有。正常的软复位应在包边界、路径静止之后进行；异常中断时，要先清空沿途 FIFO、仲裁器的持有和收发两端的状态，再重新使能（[ct-intf.md](ct-intf.md) §8.2）。
+
 ---
 
 ## 5. 配置寄存器
@@ -316,7 +318,7 @@ deterministic merge 让一个仲裁器不再轮转，而是按固定顺序和包
 
 1. tier1 实现 master/slave 配置、slot 和事件端口选择。
 2. Parity 状态读 0、注入写入忽略：Open-XDNA 的 stream 链路不带奇偶位（[ct-intf.md](ct-intf.md) §1.3），switch 不检查包头奇校验，照原样转发。
-3. 控制包处理状态由 `ct_cfg` 的控制包处理器产生，`ss_cfg` 只做地址译码转发。控制包处理器检查路由头和控制头的奇校验：错了就置 `0x3FF30` 的对应位（`[0]` 第一个头、`[1]` 第二个头，写 1 清零），丢弃该包直到 TLAST，不执行访问、不发响应。
+3. 控制包处理状态由 `ct_cfg` 的控制包处理器产生，`ss_cfg` 只做地址译码转发。控制包处理器检查路由头和控制头的奇校验：错了就置 `0x3FF30` 的对应位（`[0]` 第一个头、`[1]` 第二个头，写 1 清零），丢弃该包直到 TLAST，不执行访问、不发响应。TLAST 错和 SLVERR 的处理见 [ct-intf.md](ct-intf.md) §6.1。
 4. 时钟门控寄存器读回复位值，不实现门控。
 
 **事件**：8 个选择器各选一个 master 或 slave 口，输出 4 个事件：Idle（无有效字）、Running（本拍有传输）、Stalled（有效但下游不就绪）、TLAST（本拍传输的是 TLAST 字）。事件号按选择器连续编号，CT 第 0 组的 Idle 为 74。事件送 `ct_evt`。
@@ -356,17 +358,17 @@ deterministic merge 让一个仲裁器不再轮转，而是按固定顺序和包
 | 方案 | 做法 |
 |---|---|
 | A | 端口缓冲用组合 ready（满即不收），深度等于规格值 |
-| B | 每个端口缓冲的 ready 由寄存器输出，缓冲多留 1 项吸收 ready 晚一拍撤销期间进来的字 |
+| B | 每个端口缓冲的 ready 由寄存器输出，按本拍进出之后的占用预先算好 |
 
-**选择 B**。所有端口缓冲的 ready 都从寄存器发出：跨 tile 的 ready 路径被切断，广播的“与”也只在寄存器输出之间做，便于时序收敛。代价是每个缓冲多 1 项，额外项数做成参数 `SS_SKID`，默认 1。
+**选择 B**。所有端口缓冲的 ready 都从寄存器发出：跨 tile 的 ready 路径被切断，广播的“与”也只在寄存器输出之间做，便于时序收敛。每个缓冲的容量 C = 规格深度 `DEPTH` + `SS_SKID`（默认 1），多出的一项用来对齐实测的路径容量（§4.2）。
 
-**ready 的计算**：ready 寄存器在每拍末按本拍的占用更新，`ready ← (占用 < DEPTH + SKID − 1)`。ready 比占用晚一拍，撤销时最多再进 1 个字，所以占用上限正好是 DEPTH + SKID，而且连续写入时能填满：
+**ready 的计算**：每拍先算出本拍推入、弹出之后的占用 `occ_d = occ_q + push − pop`，再把 `ready_d = (occ_d < C)` 与 `occ_d` 在同一个时钟沿打进寄存器，对外只用寄存后的 `ready_q`。`ready_q` 为 1 时占用至多 C − 1，本拍再进一个字也不会溢出；不论写入是连续的还是间断的，缓冲都能填满 C 个字：
 
 - 外部口与本地 slave 口：4 + 1 = 5 字；
 - 本地 master 口：2 + 1 = 3 字；
 - 相邻 CT 的 core 到 core 电路路径：本地 slave 口 5 + 外部 master 口 5 + 外部 slave 口 5 + 本地 master 口 3 = 18 字，与实测总量一致（§4.2）。
 
-ready 只依赖本缓冲的占用寄存器，不依赖本拍的进出，所以不会和上下游串成组合路径。core 的阻塞流写用的就是本地 slave 口 `Core0` 的这个 ready（[ct-uarch.md](ct-uarch.md) §4.2.5）。cascade 接收 FIFO 另用“计数 < 2”直接作 ready、不留额外项，容量为 2（[ct-intf.md](ct-intf.md) §2.2）。
+`push` 用本口寄存的 ready，`pop` 用下游寄存的 ready，组合逻辑只到本口的 ready 寄存器为止，上下游之间不会串成组合的 ready 链。core 的阻塞流写用的就是本地 slave 口 `Core0` 的这个 ready（[ct-uarch.md](ct-uarch.md) §4.2.5）。cascade 接收 FIFO 用同样的方法，容量为 2、不留额外项（[ct-intf.md](ct-intf.md) §2.2）。
 
 ### 6.3 仲裁：轮转粒度与指针更新
 
@@ -422,7 +424,7 @@ ready 只依赖本缓冲的占用寄存器，不依赖本拍的进出，所以�
 | 事件端口选择 | ✓ | | 定向测试 |
 | MT、IT 端口表 | | ✓（随 MT、IT 实现） | 端口表比对 + mlir-aie 生成的 shim / MT 路由 |
 | deterministic merge | | ✓ | 定向测试 |
-| 包头奇校验 | switch 不检查，照原样转发 | 控制包处理器检查路由头和控制头 | 定向测试 |
+| 包头奇校验 | 控制包处理器检查路由头和控制头；switch 在两档都照原样转发 | | 定向测试 |
 
 ---
 

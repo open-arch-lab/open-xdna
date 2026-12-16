@@ -205,10 +205,10 @@
 <text x="714" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E5</text>
 <text x="814" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E6</text>
 <text x="914" y="409.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">E7 写回</text>
-<text x="264" y="440" font-size="11" fill="#57606A">第 6 个发射包就看到新值——可见点随停顿发生的时机变化。t+3 的停顿来源与 vlda 无关（如另一通道 bank 冲突）。</text>
+<text x="264" y="440" font-size="11" fill="#57606A">第 6 个发射包就看到新值——可见点随停顿发生的时机变化。t+3 的停顿来自同一通道上更早访存的重发。</text>
 <text x="24" y="500" font-size="13" font-weight="700" fill="#24292F">停顿汇总（ct_ctrl）：前 7 项是寄存的真实停顿原因，任一成立 → stall = 1，前后端一起冻结；最后一项只让 step = 0</text>
-<text x="165" y="538.96" font-size="11" fill="#24292F" text-anchor="middle">锁：E8 的 acq 尚未获取</text>
-<text x="165" y="572.96" font-size="11" fill="#24292F" text-anchor="middle">SS：E7 读无数据；MS：E1 未握手</text>
+<text x="165" y="538.96" font-size="11" fill="#24292F" text-anchor="middle">锁：E8 的 acq 未获取；E1 锁队列满</text>
+<text x="165" y="572.96" font-size="11" fill="#24292F" text-anchor="middle">SS：E7 阻塞读无数据；MS：E1 未握手</text>
 <text x="165" y="606.96" font-size="11" fill="#24292F" text-anchor="middle">SCD：E7 读无数据；MCD：E1 未握手</text>
 <text x="165" y="640.96" font-size="11" fill="#24292F" text-anchor="middle">访存：访问级无匹配的有效授权</text>
 <text x="165" y="674.96" font-size="11" fill="#24292F" text-anchor="middle">processor bus（lda.tm / st.tm）</text>

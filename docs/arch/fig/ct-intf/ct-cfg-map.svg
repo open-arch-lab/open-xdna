@@ -112,8 +112,8 @@
   <text x="470" y="174" font-size="10" fill="#57606A">MM-AXI 访问它时是 bank 仲裁的一个请求方</text>
   <text x="464" y="382" font-size="11" font-weight="700" fill="#24292F">寄存器区</text>
   <text x="464" y="408" font-size="10" fill="#57606A" font-family="DejaVu Sans Mono, monospace">0x11000–0x3FFFF</text>
-  <text x="464" y="424" font-size="10" fill="#57606A">夹在中间的程序存储能否</text>
-  <text x="464" y="438" font-size="10" fill="#57606A">经 tm 访问：未核实</text>
+  <text x="464" y="424" font-size="10" fill="#57606A">tm 窗口按 §6.1 访问寄存器；</text>
+  <text x="464" y="438" font-size="10" fill="#57606A">程序存储由 cfg 通路装载</text>
   <text x="630" y="448" font-size="10" fill="#7F7F7F">core 读写本 tile 寄存器</text>
   <text x="482" y="608" font-size="11" font-weight="700" fill="#B85450">同一个 0x40000，两边不同：</text>
   <text x="482" y="626" font-size="10" fill="#24292F">tile 视角 = 本 tile 的锁请求窗口</text>
