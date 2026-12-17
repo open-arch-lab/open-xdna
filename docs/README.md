@@ -8,3 +8,7 @@
 - [ss-uarch.md](arch/ss-uarch.md)：stream switch（`noc_ss`）微架构——术语与 CT/MT/IT 端口表、逐模块的硬件微架构（slave 口、选择网络、仲裁器、master 口、FIFO、配置与事件）、电路与包交换的数据流、时序与缓冲、配置寄存器、六个骨架决策和验证方法。
 
 插图按文档分子目录存放在 `arch/fig/<文档名>/`：SVG 是源文件，同名 PNG 由 SVG 渲染，文档只引用 PNG。绘图规范与配色见各图图例。
+
+## `proposals/`：工作方式提案
+
+- [rtl-design-verification-flow.md](proposals/rtl-design-verification-flow.md)：RTL 设计与验证工作流提案——文档分层（架构文档、模块 spec、机器可读的单一来源）、设计与验证的分工和分歧处理、四级验证、单个模块的开发流程，以及试点模块 `ct_lock`。
