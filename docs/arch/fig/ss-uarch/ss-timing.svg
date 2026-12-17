@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="800" viewBox="0 0 1300 800">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker><marker id="ao" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#D79B00"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<text x="40" y="32" font-size="20" font-weight="700" fill="#1F2328">一跳的流水与缓冲</text>
+<text x="40" y="54" font-size="12" fill="#57606A">本图回答：一个字跨一个 tile 边界要几拍，以及相邻 CT 之间 core 到 core 的路径能存多少字。</text>
+<text x="40" y="90" font-size="13" font-weight="700" fill="#1F2328">上半：一个字从 tile A 到 tile B 的逐拍位置</text>
+<path d="M230,124 L1140,124" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
+<line x1="230" y1="118" x2="230" y2="130" stroke="#24292F" stroke-width="1.25"/>
+<text x="230" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">第 0 拍</text>
+<line x1="370" y1="118" x2="370" y2="130" stroke="#24292F" stroke-width="1.25"/>
+<text x="370" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">1</text>
+<line x1="510" y1="118" x2="510" y2="130" stroke="#24292F" stroke-width="1.25"/>
+<text x="510" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">2</text>
+<line x1="650" y1="118" x2="650" y2="130" stroke="#24292F" stroke-width="1.25"/>
+<text x="650" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">3</text>
+<line x1="790" y1="118" x2="790" y2="130" stroke="#24292F" stroke-width="1.25"/>
+<text x="790" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">4</text>
+<line x1="930" y1="118" x2="930" y2="130" stroke="#24292F" stroke-width="1.25"/>
+<text x="930" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">5</text>
+<text x="1140" y="114" font-size="11" font-weight="700" fill="#57606A" text-anchor="end">拍</text>
+<text x="40" y="170" font-size="12.5" font-weight="700" fill="#1F2328">电路交换</text>
+<text x="40" y="188" font-size="10.5" fill="#57606A">每跳 4 拍</text>
+<rect x="230" y="150" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="370.0" y="174" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 slave 口缓冲</text>
+<text x="370.0" y="192" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
+<rect x="510" y="150" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="650.0" y="174" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 master 口缓冲</text>
+<text x="650.0" y="192" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
+<rect x="790" y="150" width="210.0" height="56" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25"/>
+<text x="895.0" y="174" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile B slave 口…</text>
+<text x="895.0" y="192" font-size="10" fill="#24292F" text-anchor="middle">下一跳</text>
+<line x1="790" y1="142" x2="790" y2="222" stroke="#B85450" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="790" y="238" font-size="10" font-weight="700" fill="#B85450" text-anchor="middle">→ 到达 tile B slave 口</text>
+<path d="M510,146 L510,218" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="4 3"/>
+<text x="516" y="222" font-size="10" fill="#57606A">交叉开关：选择 + 组合通路，电路模式不加拍</text>
+<text x="40" y="290" font-size="12.5" font-weight="700" fill="#1F2328">包交换</text>
+<text x="40" y="308" font-size="10.5" fill="#57606A">每跳 5 拍（多 1 拍仲裁）</text>
+<rect x="230" y="270" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="370.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 slave 口缓冲</text>
+<text x="370.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
+<rect x="510" y="270" width="140" height="56" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<text x="580.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">交叉开关仲裁</text>
+<text x="580.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">+1 拍</text>
+<rect x="650" y="270" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<text x="790.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 master 口缓冲</text>
+<text x="790.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
+<rect x="930" y="270" width="210.0" height="56" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25"/>
+<text x="1035.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile B slave 口…</text>
+<text x="1035.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">下一跳</text>
+<line x1="930" y1="262" x2="930" y2="342" stroke="#B85450" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="930" y="358" font-size="10" font-weight="700" fill="#B85450" text-anchor="middle">→ 到达 tile B slave 口</text>
+<rect x="40" y="372" width="1220" height="56" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<text x="56" y="394" font-size="12" font-weight="700" fill="#1F2328">实测（4 字包，CT 之间单向，core 定时器校准）：T₀(H) = 5H + 12 拍</text>
+<text x="56" y="414" font-size="10.5" fill="#24292F">H = 2、3、4、6 时为 22、27、32、42 拍；每跳 5 拍与上面的分解一致，12 拍是端点和包序列化的固定部分。电路交换每跳 4 拍（外部 slave 口 2 + 外部 master 口 2）是 Open-XDNA 的设计值。</text>
+<line x1="40" y1="452" x2="1260" y2="452" stroke="#D0D7DE" stroke-width="1"/>
+<text x="40" y="482" font-size="13" font-weight="700" fill="#1F2328">下半：相邻两个 CT 之间 core → core 电路路径的缓冲容量</text>
+<text x="40" y="520" font-size="11.5" font-weight="700" fill="#57606A">tile A（发送端）</text>
+<text x="644" y="520" font-size="11.5" font-weight="700" fill="#57606A">tile B（接收端）</text>
+<line x1="40" y1="526" x2="604" y2="526" stroke="#8C959F" stroke-width="1.5"/>
+<line x1="644" y1="526" x2="1208" y2="526" stroke="#8C959F" stroke-width="1.5"/>
+<rect x="40" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<text x="52" y="562" font-size="12" font-weight="700" fill="#1F2328">tile A 本地 slave 口</text>
+<text x="52" y="579" font-size="10.5" fill="#57606A">Core0（规格 4 字）</text>
+<rect x="52" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="86" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="120" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="154" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="188" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
+<text x="203" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
+<text x="52" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
+<text x="52" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
+<text x="52" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
+<text x="52" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
+<path d="M306,625 L338,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="342" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<text x="354" y="562" font-size="12" font-weight="700" fill="#1F2328">tile A 外部 master 口</text>
+<text x="354" y="579" font-size="10.5" fill="#57606A">South（规格 4 字）</text>
+<rect x="354" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="388" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="422" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="456" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="490" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
+<text x="505" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
+<text x="354" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
+<text x="354" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
+<text x="354" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
+<text x="354" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
+<path d="M608,625 L640,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="644" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<text x="656" y="562" font-size="12" font-weight="700" fill="#1F2328">tile B 外部 slave 口</text>
+<text x="656" y="579" font-size="10.5" fill="#57606A">North（规格 4 字）</text>
+<rect x="656" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="690" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="724" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="758" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="792" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
+<text x="807" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
+<text x="656" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
+<text x="656" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
+<text x="656" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
+<text x="656" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
+<path d="M910,625 L942,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<rect x="946" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
+<text x="958" y="562" font-size="12" font-weight="700" fill="#1F2328">tile B 本地 master 口</text>
+<text x="958" y="579" font-size="10.5" fill="#57606A">Core0（规格 2 字）</text>
+<rect x="958" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="992" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="1026" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
+<text x="1041" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
+<text x="958" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 2 字，加额外项 3 字</text>
+<text x="958" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
+<text x="958" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
+<text x="958" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
+<rect x="40" y="722" width="1220" height="60" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
+<text x="56" y="744" font-size="11.5" font-weight="700" fill="#1F2328">规格合计 4 + 4 + 4 + 2 = 14 字；每段 +1 后合计 5 + 5 + 5 + 3 = 18 字，与实测一致（接收端不读时，发送端前 18 次非阻塞写成功，多出 4 字）。</text>
+<text x="56" y="764" font-size="10.5" fill="#B85450">参考硬件里多出的 4 字落在哪一段未公开，不影响 Open-XDNA 的设计：每段各加 1 项，合计 18 字。</text>
+</g></svg>

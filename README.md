@@ -22,7 +22,7 @@ An open-source, synthesizable **SystemVerilog** hardware implementation, verific
 - `tb/`: Verilator / Cocotb testbenches and golden-model co-simulation harness.
 - `fw/`: Open CP firmware and thin host runtime.
 - `fpga/`: Target-specific FPGA board shells and constraints.
-- `docs/`: Microarchitecture interface specifications, register maps, and synthesis reports.
+- `docs/`: Architecture and interface specifications (index: [`docs/README.md`](docs/README.md)).
 
 ## Reference Spec & Golden Model
 

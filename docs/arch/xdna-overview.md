@@ -1,0 +1,203 @@
+# XDNA 架构概览（以 Ryzen 7 8845HS / XDNA1 为例）
+
+本文介绍 AMD XDNA1 NPU（AIE-ML / AIE2 阵列，以 Ryzen 7 8845HS 为例）的整体结构，包括阵列规模、三类 tile 的组成、数据通路、控制通路和软件栈，最后说明 Open-XDNA 的 IT / MT / CT / NoC / CP 五个模块如何对应这些部件，以及有意做的简化。CT 的全部外部接口见 [ct-intf.md](ct-intf.md)，CT 内部微架构见 [ct-uarch.md](ct-uarch.md)，目录索引见 [../README.md](../README.md)。
+
+---
+
+## 1. 阵列规模与 tile 排布
+
+8845HS 的 NPU 物理上是 5 列 × 6 行的 AIE-ML 阵列；开源工具链 `mlir-aie` 的 `npu1` 目标只用其中 4 列：每列自下而上 1 个 Shim tile、1 个 Memory tile、4 个 Compute tile，合计 4 + 4 + 16 = 24 个 tile。
+
+![XDNA1（8845HS）NPU 阵列排布：4 列 × 6 行，行 0 Shim、行 1 MT、行 2–5 CT](fig/xdna-overview/xdna1-array-layout.png)
+
+从下往上读：最下一行 Shim 经 AXI-MM 接 DDR，上一行是 MT（L2），再往上 4 行是 CT（L1）；每格标出 tile 坐标和存储容量。灰显的是物理存在但 npu1 不用的第 5 列，只示意数量，不代表它在芯片上的真实位置。
+
+要点：
+
+1. **按列组织**。同一列的 tile 由 stream switch 上下贯通；MM-AXI 配置访问也是从该列底部的 Shim tile 逐个向北转发。
+2. **`npu1` 没有 PL 接口 tile**。Versal 器件的接口行分 PL tile 和 NoC tile；NPU1 的行 0 全是带 DMA 的 NoC 型 Shim tile。
+3. **单一时钟域**。整个阵列一个时钟，对外接口处做跨时钟域。
+4. **管理微控制器**。NPU 内有一个 Xtensa 管理核，运行签名固件（8845HS 对应 `npu_7.sbin`，由 amdxdna 驱动加载）。
+
+---
+
+## 2. 各类 tile 的组成
+
+![Shim、MT、CT 三类 tile 的内部组成](fig/xdna-overview/xdna1-tile-types.png)
+
+三类 tile 并排只为对比，不表示它们东西相邻；同一种颜色在三者中代表同一类部件。对比时重点看 DMA 通道数（2+2 / 6+6 / 2+2）、BD 数、锁数、存储容量和 stream 能走的方向。
+
+### 2.1 三类 tile 对比
+
+| 属性 | Shim tile（IT） | Memory tile（MT） | Compute tile（CT） |
+|---|---|---|---|
+| 计算单元 | 无 | 无 | VLIW 标量 + 向量核 |
+| 数据存储 | 无 | 512 KB，16 bank × 32 KB，128-bit 宽 | 64 KB，8 bank × 8 KB（512×128-bit 单端口） |
+| 程序存储 | 无 | 无 | 16 KB（1024 × 128-bit） |
+| DMA 通道 | 2 S2MM + 2 MM2S，对接 AXI-MM 主口 | 6 S2MM + 6 MM2S | 2 S2MM + 2 MM2S |
+| BD 数 | 16（共享） | 48（每通道可用 24） | 16 |
+| BD 寻址维度 | 3D + iteration | 4D + iteration，支持零填充 | 3D + iteration |
+| 锁 | 16 | 64 | 16 |
+| stream switch | 有，含东西向 | 有，**仅南北向**（17 master / 18 slave） | 有，四向（23 master / 25 slave） |
+| 邻居直访 | — | DMA 通道 0–3 可访问东/西相邻 MT 的存储与锁 | core 可 load/store 北、南、西相邻 CT 的数据存储并访问其锁 |
+| cascade | — | — | 512-bit 入/出 |
+
+### 2.2 Shim tile（接口 tile）
+
+- **职责**：阵列与外部存储/片上互连之间的桥。它的 DMA 是 AXI4 主设备，把主机 DDR 读成 stream（MM2S）或把 stream 写回 DDR（S2MM）。
+- **DMA**：两个读通道共享一个 128-bit AXI 读口，两个写通道共享一个 128-bit AXI 写口；每通道每拍 4 B；每通道任务队列深 4，支持 task-complete-token。
+- **控制入口**：外部 MM-AXI 访问从这里进入阵列，先在接口行内水平走到目标列，再向北送进该列。
+- **中断**：各 tile 的事件在每列汇总，经接口 tile 生成最多 4 根中断线。
+
+### 2.3 Memory tile
+
+- **职责**：片上 L2 共享缓冲，做数据分发、汇聚、重排（转置、切片、零填充）。
+- **存储**：16 个 bank，每个 128-bit × 2K 深；每个 bank 每拍一读或一写，128-bit 粒度交错。
+- **跨列**：没有东西向 stream；跨列交换 L2 数据靠 DMA 通道 0–3 直接读写东/西相邻 MT 的存储和锁。地址按西/本地/东分三段，锁号 0–63 / 64–127 / 128–191。
+
+### 2.4 Compute tile
+
+- **core**：6 发射槽变长 VLIW，标量 32-bit RISC 部分 + 512-bit SIMD 向量部分；2 个 256-bit load 单元、1 个 256-bit store 单元，各带一个 AGU。
+- **memory module**：64 KB 数据存储、每 bank 独立轮转仲裁、DMA 2+2、16 把锁。
+- **接口**：stream switch、相邻存储、cascade、锁、MM 配置、事件/trace。详见 [ct-intf.md](ct-intf.md)。
+
+---
+
+## 3. 数据通路
+
+存储分三级显式管理：主机 DDR（L3）→ Memory tile 512 KB（L2）→ Compute tile 64 KB（L1）。没有 cache，所有搬运都由软件配置的 DMA 完成，同步靠硬件信号量锁。核间通信有三种方式：32-bit stream switch（可电路交换，也可分组交换）、相邻 tile 共享数据存储（core 直接 load/store）、512-bit cascade（累加器直传）。
+
+![XDNA 一列内的数据通路：DDR → Shim → MT → CT core，以及三种核间通道](fig/xdna-overview/xdna-datapath.png)
+
+上半按编号 ①→④ 读输入方向的主干，⑤ 是反向输出；线越粗位宽越大，tile 之间都是 32b stream。下半三个小图是不经 DMA 的核间通道：(a) 相邻共享存储、(b) cascade、(c) core 直连 stream。
+
+### 3.1 主干：DDR → Shim → MT → CT
+
+主干数据流如下：
+
+1. Shim DMA 的 MM2S 通道按 BD 描述的地址模式读 DDR，转成 32-bit stream 送进 Shim 的 stream switch。
+2. stream 向北经 stream switch 到达 MT，MT 的 S2MM 通道写进 512 KB 存储。
+3. MT 的 MM2S 通道按 4D 地址模式（可插零）重新读出，经 stream switch 送到目标 CT。
+4. CT 的 S2MM 通道把 stream 写进 64 KB 本地存储；core 用 load 指令读取。
+5. 输出方向相反：core 写本地存储 → CT MM2S → MT → Shim S2MM → DDR。
+
+每一级之间的“谁写完、谁可读”都靠锁：BD 可以配置“开始前 acquire 某锁、结束后 release 某锁”，core 侧用 `acq`/`rel` 指令配合，组成乒乓缓冲。
+
+### 3.2 stream switch 网络
+
+- 每个 tile 一个 32-bit AXI4-Stream 交叉开关，配置为静态路由，带背压。
+- **电路交换**：一个源口对一个或多个目的口的固定连接，无包头，延迟确定。
+- **分组交换**：每个包带一个 32-bit 包头（含 5-bit stream ID），多条逻辑流共享物理口；每跳按 ID 匹配路由，包尾以 TLAST 标记。
+- 相邻 tile 之间：向北 6 路、向南 4 路、东西各 4 路。穿越一个开关 3–4 拍。
+
+### 3.3 相邻共享存储
+
+- CT 的 core 能直接 load/store 本 tile 以及北、南、西三个相邻 CT 的数据存储（最多 4 × 64 KB），不经过 stream switch。
+- 工具链把四块存储映射到 core 地址 `0x40000`（南）、`0x50000`（西）、`0x60000`（北）、`0x70000`（本地）。手册另有 `0x00000–0x3FFFF` 的写法：实测这一段是上述四个窗口的别名，Open-XDNA 按别名实现，并在访问时置 `DM_ADDRESS_OUT_OF_RANGE` 事件（[ct-intf.md](ct-intf.md) §2.1）。
+- 生产者核写、消费者核读，用锁做乒乓同步。
+
+### 3.4 cascade
+
+- 相邻 CT 之间有一条 512-bit 单向通道，直接把上游核的累加器数据送到下游核，方向为西→东或北→南，可由寄存器选择。
+
+### 3.5 core 直连 stream
+
+- 每个 core 有 1 个 32-bit stream 输入口和 1 个输出口，直接挂在本 tile 的 stream switch 上；core 侧没有 FIFO。指令 `mov r, SS` / `mov ms, r` 读写它。
+
+---
+
+## 4. 控制通路
+
+主机驱动 `amdxdna` 把命令交给 NPU 内的管理微控制器（Xtensa）固件；固件逐条执行编译器生成的 `insts.bin` 事务（寄存器写、块写、轮询、等待完成令牌），通过 memory-mapped AXI 或 control packet 写阵列寄存器。
+
+![XDNA 控制通路：一次执行从主机提交到完成](fig/xdna-overview/xdna-control-path.png)
+
+按圆圈编号顺序读：命令经 XRT、驱动和 mailbox 到管理 μC，μC 逐条执行 insts.bin 写 tile 寄存器，最后等完成令牌再通知主机。4a / 4b 是两条配置路径（MM-AXI 与控制包）。
+
+### 4.1 主机、驱动与固件
+
+1. 主机程序通过 XRT 打开 `/dev/accel/accel0`，加载 `final.xclbin`，分配缓冲区，提交一次执行。
+2. 内核驱动 `amdxdna` 加载 NPU 固件，经 mailbox 与片上管理 μC 通信，管理硬件上下文和命令队列，并通过 IOMMU SVA 让 Shim DMA 访问主机内存。
+3. 固件执行 `insts.bin`：这是一串事务，操作码包括写寄存器、块写、带掩码写、轮询、加载 PDI、发 task-complete-token、DDR 地址补丁等。典型序列是“块写 Shim BD → 补丁 DDR 地址 → 写启动队列 → 等待完成令牌”。
+
+### 4.2 配置写入方式
+
+- **Memory-mapped AXI**：阵列内所有存储与寄存器都映射在 MM-AXI 上，32-bit 地址、32-bit 数据。地址 `[31:25]` 列号、`[24:20]` 行号、`[19:0]` tile 内偏移；每 tile 1 MB。
+- **Control packet**：把寄存器读写打成 stream 分组，经 stream switch 送到目标 tile 的 TileControl 口。控制包头含地址、字数、操作（写 / 读 / 带响应写）和回传 stream ID；读最多 4 字。
+- **core 自身**：core 可通过 processor bus 读写本 tile 的寄存器（`lda.tm`/`st.tm`）。
+
+### 4.3 同步与完成
+
+- **锁**：6-bit 计数信号量，core、DMA、MM-AXI 都能操作。
+- **task-complete-token**：DMA 通道（及其他“actor”）完成一个任务后，向 stream switch 发出一个单字令牌，按 8-bit controller ID（低 5 位作 packet ID）路由回发起者。
+- **`done`**：core 执行 `done` 后停止并置 `Core_Done` 状态。
+
+---
+
+## 5. 软件栈与编译流程
+
+![软件栈：编译期产物与运行期调用链](fig/xdna-overview/xdna-sw-flow.png)
+
+左栏是编译期，IRON 程序最终产出 final.xclbin（静态配置）和 insts.bin（运行期事务）两个产物；右栏是运行期各软件层。每层右侧的 “→” 标注 Open-XDNA 替换成什么，没有标注的层保持不变。
+
+软件栈各层的职责如下。
+
+1. **IRON**（Python 前端）：声明 tile、缓冲、`ObjectFifo` 数据流边，或下探到 `aie.flow`/`aie.packet_flow` 手工指定路由。
+2. **mlir-aie**：把逻辑图放置到物理坐标，生成 stream switch 路由、DMA BD 链和锁配置，分配每块缓冲的地址和 bank。
+3. **Peano（llvm-aie）**：把每个 CT 的内核代码编成 AIE2 ELF；编译器负责暴露流水线的全部时序约束（延迟、延迟槽、写口冲突）。
+4. **产物**：`final.xclbin` 装静态配置（路由、BD、锁初值、各核 ELF，序列化为 CDO）；`insts.bin` 装运行期命令（启动 Shim DMA、等待完成）。
+
+---
+
+## 6. Open-XDNA 如何映射这些部件
+
+数据搬运部件（IT、MT、NoC）按 AIE2 契约尽量完整复刻；CT 分两档渐进实现（先标量/AGU/访存/锁/流/ZOL，再补参数化向量/MAC）；闭源 CP 固件换成开源的极简命令处理器。对外接口只保留标准 `AXI4-MM`（DDR）和 `AXI4-Lite`（控制）。
+
+![AIE2 / XDNA1 部件到 Open-XDNA 模块的映射](fig/xdna-overview/open-xdna-mapping.png)
+
+每行左边是 AIE2 部件，中间是实现它的 Open-XDNA 目录与做法，右边是复刻程度（完整复刻 / 两档渐进 / 替换）。外框标出 Open-XDNA 顶层对外仅剩的两个接口。
+
+### 6.1 五模块映射
+
+| AIE2 部件 | Open-XDNA 模块 | 复刻程度 | 说明 |
+|---|---|---|---|
+| Shim tile（DMA、MM-AXI 入口、锁） | `rtl/it/` | 契约完整复刻 | Shim DMA 对外换成标准 `AXI4-MM` 主口；MM 配置入口接 CP |
+| Memory tile | `rtl/mt/` | 契约完整复刻 | 多 bank SRAM；BD 链式 DMA（4D + 零填充）；64 锁；东西邻 MT 访问 |
+| Compute tile | `rtl/ct/` | 两档渐进 | tier1：标量/AGU/访存/锁/流/ZOL、向量寄存器堆存储；tier2：参数化向量/MAC 计算 |
+| stream switch、cascade、相邻存储连线 | `rtl/noc/` | 基准按 AIE2，预留扩展插槽 | 每 tile 实例化同一个参数化 stream switch；cascade 与相邻存储是 tile 间连线 |
+| 管理 μC + 固件 + mailbox | `rtl/cp/` + `fw/` | 替换 | 极简 RISC-V 或硬件 FSM，执行 `insts.bin` 的事务子集 |
+| 驱动 + XRT | `fw/` 薄 runtime | 替换 | 只对齐 `xrt::bo` 与 `insts.bin` 语义 |
+
+### 6.2 有意的简化
+
+1. **规模参数化**：阵列列数、CT 行数是参数；起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
+2. **单时钟、单复位**：不做列时钟门控、常开域和电源管理；软复位与使能保留为寄存器位。
+3. **不做 ECC/奇偶**：存储纠错与注错、ECC scrubbing 不实现（保留状态位读 0）。
+4. **不做压缩/解压与稀疏**：DMA 的压缩位、core 的稀疏加载在首版不支持：DMA 通道的压缩位置 1 后启动任务即报 `error_bd_invalid` 并停止该通道（[ct-intf.md](ct-intf.md) §5.2）；稀疏加载属于 tier2 可选项，未实现时与其他未实现指令一样置 `error_halt`（[ct-uarch.md](ct-uarch.md) §3）。
+5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。
+6. **CP 去闭源化**：不做 mailbox、上下文切换、安全启动；CP 只解析 `insts.bin` 的常用事务（写、块写、掩码写、轮询、TCT 同步、地址补丁）。
+7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)）；硬件 trace 包在 tier1 只保留接口、输出接 0。
+8. **CT 向量位宽参数化**：tier2 的向量/MAC 计算通路宽度可从 AIE2 的 512-bit 缩小到 128/256-bit，以控制面积；架构寄存器保持完整宽度。这会改变吞吐，但不改变指令语义：宽度不足时，执行单元把一条向量指令分多拍完成，期间整条流水线冻结（与其他停顿同一机制，[ct-uarch.md](ct-uarch.md) §4.2），所以按发射包数计的延迟不变，只是周期数增加。
+
+### 6.3 保持不变的契约
+
+为了让同一份 IRON / mlir-aie / Peano 产物同时跑在 8845HS 和 Open-XDNA 上，以下内容按 AIE2 原样保留：
+
+1. core 的 ISA、ELF 格式、程序/数据地址映射。
+2. tile 内寄存器偏移（BD、DMA 通道、锁、stream switch 配置、core 控制/状态），与 AIE-ML 原定义一致。
+3. MM 地址格式（列/行/偏移）、stream 包头与控制包头格式。
+4. 锁语义、BD 字段语义。
+5. task-complete-token 与控制包响应在 AMD 公开描述的范围内保持一致；公开资料没有给出的线上字段由 Open-XDNA 自行定义，只在收发两端都是 Open-XDNA 时有效（[ct-intf.md](ct-intf.md) §3.3）。
+
+不在以上清单里的内部实现（流水线组织、仲裁细节、FIFO 深度）可以自由选择，但会影响周期级行为，需在验证报告中注明差异。
+
+---
+
+## 参考资料
+
+- AMD, *AIE-ML Architecture Manual (AM020)*, v1.5。
+- Xilinx/AMD aie-rt 驱动库（AIE-ML 寄存器定义）。
+- mlir-aie（`AIETargetModel`、NPU 事务编码）。
+- llvm-aie（AIE2 调度模型与指令信息）。
+- aie2-isa-spec：https://github.com/open-arch-lab/aie2-isa-spec ，指令集与流水线时序。
+- A. Rico et al., *AMD XDNA NPU in Ryzen AI Processors*, IEEE Micro, 2024。
