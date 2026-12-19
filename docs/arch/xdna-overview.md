@@ -129,7 +129,7 @@
 ### 4.3 同步与完成
 
 - **锁**：6-bit 计数信号量，core、DMA、MM-AXI 都能操作。
-- **task-complete-token**：DMA 通道（及其他“actor”）完成一个任务后，向 stream switch 发出一个单字令牌，按 8-bit controller ID（低 5 位作 packet ID）路由回发起者。
+- **task-complete-token**：DMA 通道（及其他“actor”）完成一个任务后，向 stream switch 发出一个令牌（普通情况是单字包），按 8-bit controller ID（低 5 位作 packet ID）路由回发起者。
 - **`done`**：core 执行 `done` 后停止并置 `Core_Done` 状态。
 
 ---
@@ -161,9 +161,10 @@
 
 | AIE2 部件 | Open-XDNA 模块 | 复刻程度 | 说明 |
 |---|---|---|---|
-| Shim tile（DMA、MM-AXI 入口、锁） | `rtl/it/` | 契约完整复刻 | Shim DMA 对外换成标准 `AXI4-MM` 主口；MM 配置入口接 CP |
-| Memory tile | `rtl/mt/` | 契约完整复刻 | 多 bank SRAM；BD 链式 DMA（4D + 零填充）；64 锁；东西邻 MT 访问 |
+| Shim tile（DMA、MM-AXI 入口、锁） | `rtl/it/` | 契约完整复刻 | Shim DMA 对外换成标准 `AXI4-MM` 主口；MM 配置入口接 CP，见 [it-uarch.md](it-uarch.md) |
+| Memory tile | `rtl/mt/` | 契约完整复刻 | 多 bank SRAM；BD 链式 DMA（4D + 零填充）；64 锁；东西邻 MT 访问，见 [mt-uarch.md](mt-uarch.md) |
 | Compute tile | `rtl/ct/` | 两档渐进 | tier1：标量/AGU/访存/锁/流/ZOL、向量寄存器堆存储；tier2：参数化向量/MAC 计算 |
+| 三种 tile 的 DMA | `rtl/dma/` | 契约完整复刻 | 一份参数化引擎，各 tile 实例化，存储侧由各 tile 的适配层连接，见 [dma-uarch.md](dma-uarch.md) |
 | stream switch、cascade、相邻存储连线 | `rtl/noc/` | 基准按 AIE2，预留扩展插槽 | 每 tile 实例化同一个参数化 stream switch；cascade 与相邻存储是 tile 间连线 |
 | 管理 μC + 固件 + mailbox | `rtl/cp/` + `fw/` | 替换 | 极简 RISC-V 或硬件 FSM，执行 `insts.bin` 的事务子集 |
 | 驱动 + XRT | `fw/` 薄 runtime | 替换 | 只对齐 `xrt::bo` 与 `insts.bin` 语义 |
@@ -171,7 +172,7 @@
 ### 6.2 有意的简化
 
 1. **规模参数化**：阵列列数、CT 行数是参数；起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
-2. **单时钟、单复位**：不做列时钟门控、常开域和电源管理；软复位与使能保留为寄存器位。
+2. **单时钟**：不做列时钟门控、常开域和电源管理。复位有全局复位和由 IT 寄存器控制的列复位、模块复位（[it-uarch.md](it-uarch.md) §2.6）；core 与 DMA 通道的软复位、使能保留为寄存器位。
 3. **不做 ECC/奇偶**：存储纠错与注错、ECC scrubbing 不实现（保留状态位读 0）。
 4. **不做压缩/解压与稀疏**：DMA 的压缩位、core 的稀疏加载在首版不支持：DMA 通道的压缩位置 1 后启动任务即报 `error_bd_invalid` 并停止该通道（[ct-intf.md](ct-intf.md) §5.2）；稀疏加载属于 tier2 可选项，未实现时与其他未实现指令一样置 `error_halt`（[ct-uarch.md](ct-uarch.md) §3）。
 5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。

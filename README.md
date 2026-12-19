@@ -16,6 +16,7 @@ An open-source, synthesizable **SystemVerilog** implementation of a spatial data
 - `rtl/ct/`: Compute Tile (progressive AIE2 ISA subset with parameterized vector/MAC width).
 - `rtl/mt/`: Memory Tile (multi-bank SRAM, 3D/4D BD-chaining DMA, hardware locks, stream switch).
 - `rtl/it/`: Interface / Shim Tile (Shim DMA, AXI4-MM DDR master bridge, configuration bus).
+- `rtl/dma/`: Parameterized DMA engine shared by the Compute, Memory and Interface tiles.
 - `rtl/noc/`: On-chip Stream Switch (circuit + packet switching), Cascade, neighbor memory, and pluggable dynamic NoC extensions.
 - `rtl/cp/`: Minimal open Command Processor (`insts.bin` / transaction dispatcher).
 - `rtl/top/`: Technology-independent Open-XDNA array top-level wrapper.
