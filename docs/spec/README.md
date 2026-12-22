@@ -7,11 +7,13 @@
 
 ## 目录
 
-| 文件 | 内容 |
+| 文件或目录 | 内容 |
 |---|---|
 | [template.md](template.md) | 模块 spec 的模板和写作要求 |
 | [common.yaml](common.yaml) | 各模块共用的类型，生成 `rtl/common/oxd_pkg.sv` |
-| [ct_lock.md](ct_lock.md)、[ct_lock.yaml](ct_lock.yaml) | 锁模块 |
+| [ct/](ct/README.md) | Compute Tile 的各个模块 |
+
+模块 spec 按大模块分目录存放，目录名与 `rtl/` 下的目录相同：`docs/spec/ct/ct_lock.yaml` 对应 `rtl/ct/ct_lock.sv`。几个大模块共用的模块，放在它的 RTL 所在的目录。每个目录有自己的 README，插图放在该目录的 `fig/<模块>/` 下。
 
 修改 YAML 之后运行 `make spec` 重新生成，`make docs-check` 检查生成结果、索引、链接和规则名。
 
