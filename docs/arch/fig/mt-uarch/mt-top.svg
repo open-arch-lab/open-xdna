@@ -52,9 +52,13 @@
 <path d="M1086,534 L1112,534 L1112,330 L1100,330" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
 <path d="M320,520 L320,486 L1112,486" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)"/>
 <path d="M140,201 L214,201" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)" marker-start="url(#af)"/>
-<path d="M344,201 L430,201" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
+<path d="M344,195 L430,195" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
 <path d="M279,226 L279,304 L430,304" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<line x1="275" y1="268" x2="283" y2="256" stroke="#7F7F7F" stroke-width="1"/>
+<line x1="275" y1="256" x2="283" y2="244" stroke="#7F7F7F" stroke-width="1"/>
+<path d="M279,274 L1035,274 L1035,290" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M410,304 L410,532 L430,532" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M214,214 L192,214 L192,677 L214,677" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M344,217 L430,217" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
 <path d="M1100,201 L1160,201" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
 <path d="M344,677 L430,677" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M528,826 L572,826" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
@@ -122,6 +126,8 @@
 <rect x="970" y="290" width="130" height="56" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="214" y="652" width="130" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <circle cx="1112" cy="486" r="2.5" fill="#8C6D46"/>
+<circle cx="279" cy="274" r="2.5" fill="#7F7F7F"/>
+<circle cx="410" cy="304" r="2.5" fill="#7F7F7F"/>
 <rect x="40" y="818" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <rect x="40" y="840" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="40" y="862" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
@@ -200,8 +206,9 @@
 <text x="920" y="300" font-size="11" fill="#8C6D46" text-anchor="middle">12 口</text>
 <text x="330" y="324" font-size="11" fill="#8C6D46" text-anchor="middle">邻居的锁</text>
 <text x="470" y="480" font-size="11" fill="#8C6D46" text-anchor="middle">邻居的锁请求</text>
-<text x="387" y="194" font-size="11" fill="#0E8088" text-anchor="middle">控制包</text>
-<text x="288" y="266" font-size="11" fill="#7F7F7F">32</text>
+<text x="387" y="188" font-size="11" fill="#0E8088" text-anchor="middle">控制包</text>
+<text x="288" y="254" font-size="11" fill="#7F7F7F">32</text>
+<text x="404" y="384" font-size="11" fill="#7F7F7F" text-anchor="end">配置访问</text>
 <text x="387" y="670" font-size="11" fill="#57606A" text-anchor="middle">清零</text>
 <text x="40" y="785" font-size="13" font-weight="700" fill="#24292F">图例</text>
 <text x="40" y="805" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
