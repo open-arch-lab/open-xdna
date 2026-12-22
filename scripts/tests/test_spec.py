@@ -1,0 +1,195 @@
+"""Exercise both commands in a disposable, independent document tree."""
+
+import contextlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SCRIPTS))
+import check_docs
+import gen_spec
+
+SPEC = Path("docs/spec")
+MODULE = SPEC / "demo.yaml"
+COMMON = SPEC / "common.yaml"
+MD = SPEC / "demo.md"
+PKG = Path("rtl/common/oxd_pkg.sv")
+REGS = Path("rtl/ct/demo_pkg.sv")
+RULE = "- **`DEMO_REQ`**：See `CFG_HOLD` and DEMO_REG."
+ROW = "| `DEMO_REQ` | 断言 | Send one request |"
+
+COMMON_TEXT = """package: oxd_pkg
+types:
+  - name: demo_t
+    kind: struct
+    desc: request
+    fields:
+      - {name: data, width: 3, signed: true, desc: payload}
+      - {name: op, type: op_e, desc: operation}
+  - name: op_e
+    kind: enum
+    width: 1
+    desc: operation
+    values: [{name: DEMO_IDLE, value: 0, desc: idle}]
+  - {name: extra_t, kind: struct, desc: unused, fields: [{name: b, width: 1, desc: bit}]}
+"""
+MODULE_TEXT = """module: demo
+rtl: rtl/ct/demo.sv
+rule_prefix: DEMO
+clock: clk
+reset: rst_n
+parameters:
+  - {name: DEMO_N, type: int, default: 4, allowed: [4, 8], desc: lanes}
+ports:
+  - {name: clk, dir: in, width: 1, desc: clock}
+  - {name: rst_n, dir: in, width: 1, desc: reset}
+  - {name: req, dir: in, type: demo_t, array: DEMO_N, desc: request}
+  - {name: ack, dir: out, width: DEMO_N, timing: reg, reset: 0, desc: grant}
+registers:
+  - {name: DEMO_REG, offset: 0x10, count: 2, stride: 8, access: RW, reset: 0}
+  - name: STATUS
+    offset: 0x14
+    access: RO
+    fields:
+      - {name: a, msb: 5, lsb: 3, desc: a}
+      - {name: b, msb: 1, lsb: 0, desc: b}
+  - name: WIN
+    offset: 0x20
+    size: 0x10
+    access: RO
+    window: [{name: id, msb: 3, lsb: 2, desc: select}]
+timing: {period_ns: 2.5, input_delay_ns: 0.5, output_valid_ns: 0.5}
+"""
+
+
+class TestSpec(unittest.TestCase):
+    def setUp(self):
+        temp = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(contextlib.chdir(temp))
+        SPEC.mkdir(parents=True)
+        Path("docs/README.md").write_text("[index](spec/README.md)\n")
+        (SPEC / "README.md").write_text(
+            "[spec](demo.md) [yaml](demo.yaml) [types](common.yaml) [template](template.md)\n"
+            "- **`CFG_HOLD`**：hold\n\n### 检查方式\n\n- **断言**：SVA\n")
+        (SPEC / "template.md").write_text("[link](<目标>)\n<!-- gen:types -->\n<!-- /gen -->\n")
+        COMMON.write_text(COMMON_TEXT)
+        MODULE.write_text(MODULE_TEXT)
+        markers = "".join(f"<!-- gen:{key} -->\n<!-- /gen -->\n"
+                          for key in ("parameters", "types", "ports", "registers"))
+        MD.write_text("# Demo\n\n" + markers + "\n" + RULE +
+                      "\n\n## 8. 验证对应表\n\n| 规则 | 检查方式 | 情形 |\n|---|---|---|\n" + ROW + "\n")
+        errors = []
+        gen_spec.generate(*gen_spec.load_specs(errors), errors, check=False)
+        self.assertEqual(errors, [])
+
+    def run_cli(self, command, *args):
+        Path("scripts").mkdir(exist_ok=True)
+        for script in ("gen_spec.py", "check_docs.py"):
+            shutil.copy(SCRIPTS / script, "scripts")
+        return subprocess.run([sys.executable, "-B", "scripts/" + command, *args],
+                              capture_output=True, text=True)
+
+    def assert_errors(self, *messages):
+        errors = check_docs.check()
+        for error in errors:
+            self.assertRegex(error, r"^[^:]+:[1-9]\d*: ")
+        for message in messages:
+            self.assertIn(message, "\n".join(errors))
+
+    def test_generation(self):
+        self.assertEqual(check_docs.check(), [])
+        text = MD.read_text()
+        for expected in ("`[3:1]`（有符号）", "`op_e`", "`demo_t` × `DEMO_N`",
+                         "0x10 + 0x8 × n", "`0x20`–`0x2F`", "地址位 | 字段"):
+            self.assertIn(expected, text)
+        self.assertNotIn("extra_t", text)
+        self.assertIn("extra_t", PKG.read_text())
+        self.assertLess(PKG.read_text().index("op_e;"), PKG.read_text().index("demo_t;"))
+        self.assertIn("WIN_ADDR_ID_MSB = 3;", REGS.read_text())
+        self.assertIn("<!-- gen:types -->\n<!-- /gen -->", (SPEC / "template.md").read_text())
+
+    def test_read_only_modes(self):
+        MD.write_text(MD.read_text().replace("payload", "stale"))
+        PKG.unlink()
+        REGS.write_text("stale\n")
+        result = self.run_cli("gen_spec.py", "--stub", "demo")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for part in ("module demo import oxd_pkg::*;", "demo_t [DEMO_N-1:0] req", "[DEMO_N-1:0] ack", "DEMO_N != 8", "$fatal"):
+            self.assertIn(part, result.stdout)
+        for cmd in (("gen_spec.py", "--check"), ("check_docs.py",)):
+            result = self.run_cli(*cmd)
+            self.assertNotEqual(result.returncode, 0)
+            for path in (MD, PKG, REGS):
+                self.assertIn(f"--- {path}", result.stderr)
+            self.assertIn("@@", result.stderr)
+            self.assertIn("stale", MD.read_text())
+            self.assertFalse(PKG.exists())
+            self.assertEqual(REGS.read_text(), "stale\n")
+
+    def test_yaml(self):
+        for path, before, after, message in [
+            (MODULE, "clock: clk", "clock: clk\nother: 1", "unknown key"),
+            (MODULE, "desc: grant", "typo: grant", "missing required key 'desc'"),
+            (MODULE, "timing: reg, ", "", "needs valid timing"),
+            (MODULE, "reset: 0, desc: grant", "desc: grant", "needs reset"),
+            (MODULE, "type: demo_t", "type: missing_t", "unknown type"),
+            (MODULE, "msb: 1", "msb: 3", "overlapping fields"),
+            (MODULE, "msb: 5", "msb: 32", "out of range"),
+            (MODULE, "msb: 3", "msb: 4", "out of range"),
+            (MODULE, "0x14", "0x18", "address overlap"),
+            (MODULE, "0x14", "0x2C", "address overlap"),
+            (MODULE, "default: 4", "default: 2", "default in allowed"),
+            (MODULE, "clock: clk", "clock: clk\nclock: clk", "duplicate key"),
+            (COMMON, "type: op_e", "type: demo_t", "cyclic type"),
+            (COMMON, "type: op_e", "type: bad", "unknown type"),
+            (COMMON, "value: 0", "value: 2", "out-of-range"),
+        ]:
+            with self.subTest(after=after):
+                original = path.read_text()
+                path.write_text(original.replace(before, after))
+                self.assert_errors(message)
+                path.write_text(original)
+
+    def test_markers(self):
+        MD.write_text(MD.read_text().replace("<!-- /gen -->", "", 1))
+        self.assert_errors("invalid or duplicate gen:")
+
+    def test_index_links_and_figures(self):
+        (SPEC / "new").mkdir()
+        (SPEC / "orphan.yaml").write_text("example: 1\n")
+        (SPEC / "other.md").write_text("[bad](gone.md) ![bad](gone.png) [x](demo.md#gone)")
+        fig = SPEC / "fig" / "sub"
+        fig.mkdir(parents=True)
+        (fig / "a.svg").touch()
+        (fig / "b.png").touch()
+        self.assert_errors("new/README.md:1: missing README", "link to docs/spec/new",
+                           "link to docs/spec/other.md", "link to docs/spec/orphan.yaml",
+                           "gone.md", "gone.png", "missing anchor", "counterpart a.png",
+                           "counterpart b.svg", "unreferenced PNG")
+
+    def test_markdown(self):
+        MD.write_text(MD.read_text() + "\n## 1. 锁 `A_B`！\n## 1. 锁 A_B\n"
+                      "[first](#1-锁-a_b) [second](#1-锁-a_b-1)\n"
+                      "\n~~~\n[ignored](absent.md) DEMO_BAD\n~~~\n\n    [ignored](absent.md)\n")
+        self.assertEqual(check_docs.check(), [])
+
+    def test_rules(self):
+        original = MD.read_text()
+        for before, after, error in [
+            (RULE, RULE.replace("DEMO_REQ", "BAD_REQ"), "wrong rule prefix"),
+            (RULE, RULE.replace("：", ":"), "malformed rule"),
+            (RULE, RULE + "\n" + RULE, "duplicate rule"),
+            (ROW, "", "missing verification row"),
+            (ROW, ROW + "\n" + ROW, "duplicate verification row"),
+            (ROW, ROW.replace("断言", "unknown"), "unknown check method"),
+            (RULE, RULE + " DEMO_UNKNOWN", "undefined rule DEMO_UNKNOWN"),
+            (RULE, RULE + " CFG_UNKNOWN", "undefined rule CFG_UNKNOWN"),
+            ("验证对应表", "other", "missing verification row"),
+        ]:
+            with self.subTest(error=error):
+                MD.write_text(original.replace(before, after))
+                self.assert_errors(error)

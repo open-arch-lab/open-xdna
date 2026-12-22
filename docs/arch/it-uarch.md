@@ -1,6 +1,6 @@
 # IT 微架构（`it_tile`）
 
-本文描述 Open-XDNA Interface Tile（IT，AMD 资料中的 Shim tile）的内部微架构，内容依次为顶层模块划分与对外接口，逐个模块的硬件微架构，数据和配置怎样流过 IT，时序与吞吐，寄存器地址分布，七个决定 RTL 骨架的设计问题，分层实现计划和验证方法。IT 的 DMA 是三种 tile 共用的引擎，它的通道、BD、地址生成和出错处理见 [dma-uarch.md](dma-uarch.md)，本文只写 IT 为它提供的外部总线适配层。公开资料规定了编程可见的部分（通道数与端口位宽、BD 中的总线属性、端口选择寄存器、复位与中断寄存器），IT 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案。stream switch 见 [ss-uarch.md](ss-uarch.md)，锁的协议与配置总线见 [ct-intf.md](ct-intf.md) §4、§6，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [../README.md](../README.md)。
+本文描述 Open-XDNA Interface Tile（IT，AMD 资料中的 Shim tile）的内部微架构，内容依次为顶层模块划分与对外接口，逐个模块的硬件微架构，数据和配置怎样流过 IT，时序与吞吐，寄存器地址分布，七个决定 RTL 骨架的设计问题，分层实现计划和验证方法。IT 的 DMA 是三种 tile 共用的引擎，它的通道、BD、地址生成和出错处理见 [dma-uarch.md](dma-uarch.md)，本文只写 IT 为它提供的外部总线适配层。公开资料规定了编程可见的部分（通道数与端口位宽、BD 中的总线属性、端口选择寄存器、复位与中断寄存器），IT 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案。stream switch 见 [ss-uarch.md](ss-uarch.md)，锁的协议与配置总线见 [ct-intf.md](ct-intf.md) §4、§6，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [README.md](README.md)。
 
 ---
 
