@@ -1,0 +1,17 @@
+[options]
+mode prove
+depth 5
+
+[engines]
+smtbmc boolector
+
+[script]
+plugin -i slang
+read_slang --top smoke smoke_pkg.sv smoke.sv smoke_formal.sv
+prep -top smoke
+select -assert-count 1 t:$check
+
+[files]
+tb/smoke/smoke_pkg.sv
+tb/smoke/smoke.sv
+tb/smoke/smoke_formal.sv

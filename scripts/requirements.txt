@@ -1,0 +1,3 @@
+# CPython 3.12, Linux x86-64
+cocotb==2.0.1 --hash=sha256:4fd0ae786019d18e7195a1186f93bff5afcda7b5aba8de710d3e74182e57a116
+find-libpython==0.5.1 --hash=sha256:723a8cfe6fed255a1f58b53c62ed556fb340ec0d456e9863ebc01a5cc047607d
