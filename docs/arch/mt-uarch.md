@@ -10,7 +10,7 @@ MT 是每列一个的 512 KB 共享缓冲。它没有 core，存储里的数据�
 
 ![MT 顶层框图](fig/mt-uarch/mt-top.png)
 
-读图提示：中间自上而下是主干：stream switch、DMA 通道、目标选择、bank 仲裁和 16 个 bank。左右两侧各有一个出口 `mt_nbr_out` 和一个入口 `mt_nbr_in`：出口由本 tile 的通道 0～3 使用，入口接受邻居的访问，直接参加本 tile 的 bank 仲裁。锁模块在右上，请求来自本 tile 的 12 个通道、两个邻居入口和配置口。点线是配置：`mt_cfg` 接到 stream switch、DMA、锁和清零，标“配置访问”的一路直接读写存储，是 bank 仲裁器 17 个请求方中的一个。各模块送往 `mt_evt` 的事件线从略。
+读图提示：端口按物理方位画在 tile 的四条边上，北边是同列的 CT，南边是同列的 IT，东西两边是相邻列的 MT；配置链从 IT 传来，中断汇总到 IT，所以都画在南边。中间自上而下是主干：stream switch、DMA 通道、目标选择、bank 仲裁和 16 个 bank。左右两侧各有一个出口 `mt_nbr_out` 和一个入口 `mt_nbr_in`：出口由本 tile 的通道 0～3 使用，入口接受邻居的访问，直接参加本 tile 的 bank 仲裁。stream switch 的南向端口从主干右侧通到 IT。锁模块在右上，请求来自本 tile 的 12 个通道、两个邻居入口和配置口。点线是配置：`mt_cfg` 接到 stream switch、DMA、锁和清零，标“配置访问”的一路直接读写存储，是 bank 仲裁器 17 个请求方中的一个。各模块送往 `mt_evt` 的事件线从略。
 
 ### 1.1 模块清单
 
