@@ -14,6 +14,9 @@
 <path d="M344,405 L470,405" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
 <path d="M410,405 L410,524 L470,524" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
 <path d="M279,436 L279,498" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M410,478 L1035,478 L1035,496" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M410,405 L410,346 L490,346 L490,330" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M320,390 L320,322 L470,322" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
 <path d="M140,303 L470,303" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
 <line x1="396" y1="309" x2="404" y2="297" stroke="#0E8088" stroke-width="1"/>
 <path d="M890,303 L1160,303" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
@@ -67,6 +70,7 @@
 <rect x="190" y="716" width="170" height="40" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="470" y="716" width="420" height="40" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <circle cx="410" cy="405" r="2.5" fill="#7F7F7F"/>
+<circle cx="410" cy="478" r="2.5" fill="#7F7F7F"/>
 <rect x="40" y="834" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <rect x="40" y="856" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="40" y="878" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
@@ -108,6 +112,7 @@
 <text x="680" y="748" font-size="10" fill="#57606A" text-anchor="middle">AXI4 主口，地址 48</text>
 <text x="990" y="194" font-size="11" fill="#7F7F7F" text-anchor="middle">配置链</text>
 <text x="288" y="354" font-size="11" fill="#7F7F7F">32</text>
+<text x="362" y="338" font-size="11" fill="#0E8088" text-anchor="middle">控制包</text>
 <text x="400" y="294" font-size="11" fill="#0E8088" text-anchor="middle">4 / 4 × 32</text>
 <text x="1010" y="294" font-size="11" fill="#0E8088" text-anchor="middle">4 / 4 × 32</text>
 <text x="689" y="250" font-size="11" fill="#0E8088">出 6 / 入 4 × 32</text>

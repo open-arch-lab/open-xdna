@@ -10,7 +10,7 @@ MT 是每列一个的 512 KB 共享缓冲。它没有 core，存储里的数据�
 
 ![MT 顶层框图](fig/mt-uarch/mt-top.png)
 
-读图提示：中间自上而下是主干：stream switch、DMA 通道、目标选择、bank 仲裁和 16 个 bank。左右两侧各有一个出口 `mt_nbr_out` 和一个入口 `mt_nbr_in`：出口由本 tile 的通道 0～3 使用，入口接受邻居的访问，直接参加本 tile 的 bank 仲裁。锁模块在右上，请求来自本 tile 的 12 个通道和两个邻居入口。
+读图提示：中间自上而下是主干：stream switch、DMA 通道、目标选择、bank 仲裁和 16 个 bank。左右两侧各有一个出口 `mt_nbr_out` 和一个入口 `mt_nbr_in`：出口由本 tile 的通道 0～3 使用，入口接受邻居的访问，直接参加本 tile 的 bank 仲裁。锁模块在右上，请求来自本 tile 的 12 个通道、两个邻居入口和配置口。点线是配置：`mt_cfg` 接到 stream switch、DMA、锁和清零，标“配置访问”的一路直接读写存储，是 bank 仲裁器 17 个请求方中的一个。各模块送往 `mt_evt` 的事件线从略。
 
 ### 1.1 模块清单
 
@@ -91,7 +91,7 @@ tile 内字节地址 `A[18:0]` 的分解由 `MEMORY_CONTROL[1]`（`MEMORY_INTERL
 
 ### 2.3 通道的存储口 `mt_mem_if`
 
-**做什么**：把 `dma_engine` 的存储请求（[dma-uarch.md](dma-uarch.md) §2.6）送到正确的目标，并把完成信息送回。
+**做什么**：把 `dma_engine` 的存储请求（[dma-uarch.md](dma-uarch.md) §2.6）送到正确的目标，并把完成信息送回。它与 bank 仲裁器分工不同：存储口为一个通道选择目标 tile，不判断 bank 是否空闲；仲裁器为一个 bank 选择这一拍服务的请求方，不关心请求来自哪个窗口。
 
 1. **目标选择**：行地址的最高两位给出目标。本地请求直接参与 bank 仲裁；去邻居的请求交给该侧的 `mt_nbr_out`。
 2. **可达检查**：目标不存在、通道 4 和 5 访问邻居，或该侧没有相邻 MT（`HAS_W`、`HAS_E` 为 0）时，请求不发往任何 bank。存储口把“不可达”当作第四种目标：受理这个请求，下一拍返回一次带错误标志的完成。`dma_engine` 据此置 `error_dm_access_to_unavailable`，按访问错误中止（[dma-uarch.md](dma-uarch.md) §3.4）。
