@@ -128,9 +128,9 @@
 <text x="340" y="182" font-size="11" fill="#24292F" text-anchor="middle">初值 4</text>
 <text x="805" y="148" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">4 项</text>
 <text x="196" y="161" font-size="11" fill="#24292F" text-anchor="middle">4 路</text>
-<text x="440" y="159" font-size="11" fill="#24292F" text-anchor="middle">150</text>
+<text x="440" y="159" font-size="11" fill="#24292F" text-anchor="middle">150b</text>
 <text x="960" y="159" font-size="11" fill="#24292F" text-anchor="middle">写</text>
-<text x="1140" y="167" font-size="11" fill="#24292F" text-anchor="middle">写 128</text>
+<text x="1140" y="167" font-size="11" fill="#24292F" text-anchor="middle">写 128b</text>
 <text x="760" y="225" font-size="11" fill="#57606A" text-anchor="middle">写完成</text>
 <text x="300" y="225" font-size="11" fill="#57606A" text-anchor="middle">写完成</text>
 <text x="82" y="370" font-size="12" fill="#24292F" text-anchor="middle">MM2S 0–3</text>
@@ -138,10 +138,10 @@
 <text x="340" y="346" font-size="11" fill="#24292F" text-anchor="middle">初值 4</text>
 <text x="805" y="312" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">4 项</text>
 <text x="196" y="325" font-size="11" fill="#24292F" text-anchor="middle">4 路</text>
-<text x="440" y="323" font-size="11" fill="#24292F" text-anchor="middle">20</text>
+<text x="440" y="323" font-size="11" fill="#24292F" text-anchor="middle">20b</text>
 <text x="960" y="323" font-size="11" fill="#24292F" text-anchor="middle">读</text>
-<text x="1050" y="464" font-size="11" fill="#24292F" text-anchor="middle">128</text>
-<text x="440" y="396" font-size="11" fill="#24292F" text-anchor="middle">133</text>
+<text x="1050" y="464" font-size="11" fill="#24292F" text-anchor="middle">128b</text>
+<text x="440" y="396" font-size="11" fill="#24292F" text-anchor="middle">133b</text>
 <text x="300" y="398" font-size="11" fill="#24292F" text-anchor="middle">写进行槽</text>
 <text x="82" y="554" font-size="12" fill="#24292F" text-anchor="middle">S2MM 0–3</text>
 <text x="82" y="568" font-size="10" fill="#57606A" text-anchor="middle">MM2S 0–3</text>
@@ -149,7 +149,7 @@
 <text x="350" y="544" font-size="11" fill="#24292F" text-anchor="middle">每通道 1 个</text>
 <text x="840" y="510" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">8 项</text>
 <text x="188" y="525" font-size="11" fill="#8C6D46" text-anchor="middle">8 路</text>
-<text x="450" y="521" font-size="11" fill="#8C6D46" text-anchor="middle">18</text>
+<text x="450" y="521" font-size="11" fill="#8C6D46" text-anchor="middle">18b</text>
 <text x="780" y="588" font-size="11" fill="#8C6D46" text-anchor="middle">成功 / 失败</text>
 <text x="250" y="590" font-size="11" fill="#8C6D46" text-anchor="middle">应答</text>
 <text x="40" y="711" font-size="13" font-weight="700" fill="#24292F">图例</text>

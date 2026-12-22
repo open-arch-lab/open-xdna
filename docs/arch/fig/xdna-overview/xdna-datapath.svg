@@ -103,7 +103,7 @@
   <text x="363" y="128" font-size="10" fill="#0E8088" text-anchor="middle">32b</text>
   <text x="749" y="128" font-size="10" fill="#0E8088" text-anchor="middle">32b</text>
   <line x1="1011" y1="248" x2="1019" y2="236" stroke="#24292F" stroke-width="1"/>
-  <text x="1015" y="230" font-size="10" fill="#24292F" text-anchor="middle">2×256</text>
+  <text x="1015" y="230" font-size="10" fill="#24292F" text-anchor="middle">2×256b</text>
   <text x="1015" y="266" font-size="10" fill="#24292F" text-anchor="middle">32 B/拍</text>
   <text x="1015" y="280" font-size="10" fill="#24292F" text-anchor="middle">×2 口</text>
   <text x="440" y="322" font-size="10" fill="#8C6D46">acq / rel</text>
@@ -143,9 +143,9 @@
   <circle cx="798" cy="200" r="9" fill="#24292F"/>
   <text x="798" y="204" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
   <line x1="171" y1="648" x2="179" y2="636" stroke="#24292F" stroke-width="1"/>
-  <text x="160" y="634" font-size="10" fill="#24292F">256 写</text>
+  <text x="160" y="634" font-size="10" fill="#24292F">256b 写</text>
   <line x1="176" y1="586" x2="184" y2="574" stroke="#24292F" stroke-width="1"/>
-  <text x="186" y="574" font-size="10" fill="#24292F">256 读（经“南”口）</text>
+  <text x="186" y="574" font-size="10" fill="#24292F">256b 读（经“南”口）</text>
   <text x="100" y="532.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">core B</text>
   <text x="100" y="650.56" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">core A</text>
   <text x="256" y="533" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">mem B</text>
@@ -154,13 +154,13 @@
   <text x="40" y="700" font-size="11" fill="#24292F">core 直接 load/store 本地及北、南、西邻 CT 的存储，</text>
   <text x="40" y="717" font-size="11" fill="#24292F">不经 stream；生产者写、消费者读，用锁做乒乓同步。</text>
   <line x1="587" y1="521" x2="595" y2="509" stroke="#2E7D32" stroke-width="1"/>
-  <text x="597" y="506" font-size="10" fill="#2E7D32">512</text>
+  <text x="597" y="506" font-size="10" fill="#2E7D32">512b</text>
   <line x1="587" y1="625" x2="595" y2="613" stroke="#2E7D32" stroke-width="1"/>
-  <text x="597" y="610" font-size="10" fill="#2E7D32">512</text>
+  <text x="597" y="610" font-size="10" fill="#2E7D32">512b</text>
   <line x1="495" y1="571" x2="507" y2="563" stroke="#2E7D32" stroke-width="1"/>
-  <text x="510" y="571" font-size="10" fill="#2E7D32">512</text>
+  <text x="510" y="571" font-size="10" fill="#2E7D32">512b</text>
   <line x1="675" y1="571" x2="687" y2="563" stroke="#2E7D32" stroke-width="1"/>
-  <text x="690" y="571" font-size="10" fill="#2E7D32">512</text>
+  <text x="690" y="571" font-size="10" fill="#2E7D32">512b</text>
   <text x="501" y="512" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
   <text x="501" y="528" font-size="10" fill="#24292F" text-anchor="middle">累加器 512b</text>
   <text x="681" y="512" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>
@@ -173,9 +173,9 @@
   <text x="432" y="693" font-size="11" fill="#24292F">ACCUMULATOR_CONTROL 选一个入口（北/西）</text>
   <text x="432" y="710" font-size="11" fill="#24292F">和一个出口（南/东）。阵列边缘接死。</text>
   <line x1="981" y1="546" x2="989" y2="534" stroke="#0E8088" stroke-width="1"/>
-  <text x="991" y="557" font-size="10" fill="#0E8088">32</text>
+  <text x="991" y="557" font-size="10" fill="#0E8088">32b</text>
   <line x1="981" y1="586" x2="989" y2="574" stroke="#0E8088" stroke-width="1"/>
-  <text x="991" y="575" font-size="10" fill="#0E8088">32</text>
+  <text x="991" y="575" font-size="10" fill="#0E8088">32b</text>
   <text x="948" y="512" font-size="10" fill="#0E8088">mov ms, r（MS 出）</text>
   <text x="948" y="618" font-size="10" fill="#0E8088">mov r, SS（SS 入）</text>
   <text x="885" y="557" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">core</text>

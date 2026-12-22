@@ -118,9 +118,9 @@
   <text x="222" y="116" font-size="10" fill="#0E8088">北</text>
   <text x="132" y="228" font-size="10" fill="#0E8088">2+2 × 32b</text>
   <line x1="111" y1="329" x2="123" y2="321" stroke="#24292F" stroke-width="1"/>
-  <text x="126" y="329" font-size="10" fill="#24292F">128</text>
+  <text x="126" y="329" font-size="10" fill="#24292F">128b</text>
   <line x1="111" y1="514" x2="123" y2="506" stroke="#24292F" stroke-width="1"/>
-  <text x="126" y="514" font-size="10" fill="#24292F">128 读 + 128 写</text>
+  <text x="126" y="514" font-size="10" fill="#24292F">128b 读 + 128b 写</text>
   <text x="300" y="470" font-size="10" fill="#7F7F7F">配置</text>
   <text x="204" y="181" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
   <text x="204" y="197" font-size="11" fill="#24292F" text-anchor="middle">32b · 南北 + 东西（无南邻）</text>
@@ -154,12 +154,12 @@
   <text x="866" y="228" font-size="10" fill="#0E8088">1+1</text>
   <text x="1016" y="228" font-size="10" fill="#0E8088">2+2 × 32b</text>
   <line x1="986" y1="431" x2="994" y2="419" stroke="#24292F" stroke-width="1"/>
-  <text x="974" y="452" font-size="10" fill="#24292F">3×256</text>
+  <text x="990" y="452" font-size="9" fill="#24292F" text-anchor="middle">3×256b</text>
   <text x="826" y="280" font-size="10" fill="#2E7D32">casc 入</text>
-  <text x="826" y="312" font-size="10" fill="#2E7D32">512</text>
+  <text x="826" y="312" font-size="10" fill="#2E7D32">512b</text>
   <text x="826" y="370" font-size="10" fill="#24292F">邻存储</text>
-  <text x="826" y="402" font-size="10" fill="#24292F">3×256</text>
-  <text x="912" y="500" font-size="10" fill="#2E7D32" text-anchor="end">casc 出 512</text>
+  <text x="826" y="402" font-size="10" fill="#24292F">3×256b</text>
+  <text x="912" y="500" font-size="10" fill="#2E7D32" text-anchor="end">casc 出 512b</text>
   <text x="1011" y="181" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Stream Switch</text>
   <text x="1011" y="197" font-size="11" fill="#24292F" text-anchor="middle">四向 · 23 master / 25 slave</text>
   <text x="923" y="352" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">Core</text>
@@ -195,7 +195,7 @@
   <text x="930" y="702" font-size="12" font-weight="700" fill="#57606A">图元</text>
   <text x="970" y="727" font-size="12" fill="#24292F">边界端口</text>
   <text x="970" y="751" font-size="12" fill="#24292F">斜杠 + 数字 = 位宽</text>
-  <text x="40" y="832" font-size="11" fill="#57606A">tile 边上的成对青线 = 该方向的 stream 端口（进、出各一束）；MT 只有南北两向。“3×256” = 两个 256b load 口 + 一个 256b store 口。</text>
+  <text x="40" y="832" font-size="11" fill="#57606A">tile 边上的成对青线 = 该方向的 stream 端口（进、出各一束）；MT 只有南北两向。“3×256b” = 两个 256b load 口 + 一个 256b store 口。</text>
   <text x="40" y="850" font-size="11" fill="#57606A">相邻存储：CT core 还能访问北、南邻 CT 的存储（这里只画西侧一束），本 CT 存储也被北、南、东邻 core 访问，细节见 ct-intf.md。</text>
 </g>
 </svg>

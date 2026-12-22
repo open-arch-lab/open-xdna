@@ -146,10 +146,10 @@
 <text x="599" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F3</text>
 <text x="829" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">D</text>
 <text x="1059" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">E1（ct_ctrl）</text>
-<text x="230" y="155" font-size="10" fill="#24292F" text-anchor="middle">块号 10</text>
-<text x="475" y="152" font-size="10" fill="#24292F" text-anchor="middle">128</text>
-<text x="575" y="152" font-size="9" fill="#24292F" text-anchor="middle">2×128</text>
-<text x="717" y="152" font-size="10" fill="#24292F" text-anchor="middle">≤128</text>
+<text x="230" y="155" font-size="10" fill="#24292F" text-anchor="middle">块号 10b</text>
+<text x="467" y="152" font-size="10" fill="#24292F" text-anchor="middle">128b</text>
+<text x="588" y="196" font-size="9" fill="#24292F" text-anchor="end">2×128b</text>
+<text x="717" y="152" font-size="10" fill="#24292F" text-anchor="middle">≤128b</text>
 <text x="560" y="284" font-size="10" fill="#24292F" text-anchor="middle">写 ls / le / lc（离开 E1 时生效）→ 冲刷 F1–F3，重装 lc_f</text>
 <text x="104" y="140" font-size="10" fill="#24292F" text-anchor="end">顺序 +16</text>
 <text x="104" y="167" font-size="10" fill="#24292F" text-anchor="end">ls 所在块</text>
@@ -248,7 +248,7 @@
 <text x="144" y="634.24" font-size="9" fill="#24292F" text-anchor="middle">写 ls/le/lc</text>
 <text x="144" y="646.24" font-size="9" fill="#24292F" text-anchor="middle">的包 @E1</text>
 <text x="224" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">D：同沿发射</text>
-<text x="344" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">对齐窗口 32</text>
+<text x="344" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">对齐窗口 32 B</text>
 <text x="464" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F2</text>
 <text x="544" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F1</text>
 <text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">后继重取</text>
