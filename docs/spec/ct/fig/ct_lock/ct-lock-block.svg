@@ -78,14 +78,14 @@
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_lock 框图</text>
 <text x="24" y="58" font-size="12" fill="#57606A">本图回答：一次锁请求从进入到应答经过哪些部件。</text>
 <text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_lock</text>
-<text x="89" y="188" font-size="12" fill="#24292F" text-anchor="middle">请求方 ×N_PORT</text>
+<text x="89" y="188" font-size="12" fill="#24292F" text-anchor="middle">请求方 ×8</text>
 <text x="89" y="202" font-size="10" fill="#57606A" text-anchor="middle">core · DMA</text>
 <text x="89" y="406" font-size="12" fill="#24292F" text-anchor="middle">ct_cfg</text>
 <text x="89" y="420" font-size="10" fill="#57606A" text-anchor="middle">配置口</text>
 <text x="291" y="194.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">按锁号分发</text>
 <text x="291" y="412.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">地址译码</text>
 <text x="470" y="187" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">条件判断</text>
-<text x="470" y="204" font-size="11" fill="#24292F" text-anchor="middle">N_PORT + 1 路</text>
+<text x="470" y="204" font-size="11" fill="#24292F" text-anchor="middle">9 路</text>
 <text x="645" y="187" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">轮转选择</text>
 <text x="645" y="204" font-size="11" fill="#24292F" text-anchor="middle">从 first 开始</text>
 <text x="815" y="187" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">计算新值</text>

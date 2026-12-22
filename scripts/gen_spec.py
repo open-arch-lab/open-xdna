@@ -182,7 +182,7 @@ class Validator:
                 end, previous = stop, reg["name"]
 
     def module(self, data, types):
-        self.keys(data, "module rule_prefix clock reset parameters ports", "registers")
+        self.keys(data, "module rule_prefix clock reset ports", "parameters registers")
         name = data.get("module")
         if not identifier(name) or name != self.path.stem:
             self.error(data, "module must match the YAML filename", "module")
@@ -313,7 +313,7 @@ def register_tables(registers):
 
 def blocks(data, types):
     params = [(code(p["name"]), code(p["type"]), code(p["default"]),
-               "、".join(map(code, p["allowed"])), p["desc"]) for p in data["parameters"]]
+               "、".join(map(code, p["allowed"])), p["desc"]) for p in data.get("parameters", [])]
     ports = []
     for p in data["ports"]:
         width = p.get("width")
@@ -361,14 +361,15 @@ def render_doc(path, data, types, errors):
     if start is not None:
         errors.append(f"{path}:{start}: missing /gen")
     for key in sorted(tables.keys() - seen):
-        if key == "registers" and not data.get(key):
+        if key in ("parameters", "registers") and not data.get(key):
             continue
         errors.append(f"{path}:1: missing gen:{key} block")
     return "".join(parts)
 
 
 def sv_type(item, array=None):
-    packed = f" [{array}-1:0]" if array else ""
+    high = array - 1 if isinstance(array, int) else f"{array}-1"
+    packed = f" [{high}:0]" if array else ""
     if "type" in item:
         return item["type"] + packed
     width = item["width"]
@@ -410,7 +411,7 @@ def constants(registers):
 
 def stub(data, package):
     params, ports, checks = [], [], []
-    for p in data["parameters"]:
+    for p in data.get("parameters", []):
         name = p["name"]
         params.append(f"    parameter {p['type']} {name} = {p['default']}")
         invalid = " && ".join(f"{name} != {v}" for v in p["allowed"])
