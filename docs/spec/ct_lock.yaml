@@ -1,0 +1,69 @@
+# ct_lock 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/ct/ct_lock_pkg.sv 由本文件生成。
+module: ct_lock
+rtl: rtl/ct/ct_lock.sv
+rule_prefix: LOCK
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: N_PORT, type: int, default: 8, allowed: [4, 8], desc: 请求口的个数，不含配置口。CT 用 8，IT 用 4}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: lk_req_i, dir: in, type: oxd_lock_req_t, array: N_PORT, desc: 各请求口的锁请求}
+  - {name: lk_gnt_o, dir: out, width: N_PORT, timing: reg, reset: 0, desc: 应答脉冲。为 1 表示该口的请求在上一拍已经执行}
+  - {name: lk_pend_o, dir: out, width: N_PORT, timing: reg, reset: 0, desc: 该口上一拍有请求。不表示操作是否完成}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: lk_err_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 有锁溢出或下溢尚未清除，送中断汇总}
+
+registers:
+  - name: LOCKn_VALUE
+    offset: 0x1F000
+    count: 16
+    stride: 0x10
+    access: RW
+    reset: 0
+    fields:
+      - {name: value, msb: 5, lsb: 0, desc: 锁 n 的当前值}
+    desc: n 为 0 到 15
+  - name: LOCKS_EVENT_SELECTION_n
+    offset: 0x1F100
+    count: 8
+    stride: 0x4
+    access: RAZ/WI
+    reset: 0
+    desc: 锁事件选择，不实现
+  - name: LOCKS_OVERFLOW
+    offset: 0x1F120
+    access: RW1C
+    reset: 0
+    fields:
+      - {name: overflow, msb: 15, lsb: 0, desc: 第 n 位对应锁 n，release 使锁值超过 63 时置 1}
+  - name: LOCKS_UNDERFLOW
+    offset: 0x1F128
+    access: RW1C
+    reset: 0
+    fields:
+      - {name: underflow, msb: 15, lsb: 0, desc: 第 n 位对应锁 n，release 使锁值小于 0 时置 1}
+  - name: LOCK_REQUEST
+    offset: 0x40000
+    size: 0x4000
+    access: RO
+    window:
+      - {name: id, msb: 13, lsb: 10, desc: 锁号}
+      - {name: acq, msb: 9, lsb: 9, desc: 1 为 acquire，0 为 release}
+      - {name: val, msb: 8, lsb: 2, desc: 7 位有符号值，含义同请求口的 `val`}
+    fields:
+      - {name: ok, msb: 0, lsb: 0, desc: 1 表示操作已执行，0 表示条件不满足}
+    desc: 锁请求窗口。操作编码在地址里，每次读最多执行一次，不等待条件满足
+
+timing:
+  period_ns: 2.5
+  input_delay_ns: 0.5     # 输入在时钟沿之后最晚多久到达
+  output_valid_ns: 0.5    # 输出在时钟沿之后最晚多久稳定

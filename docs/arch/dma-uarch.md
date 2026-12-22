@@ -1,6 +1,6 @@
 # DMA 微架构（`dma_engine`）
 
-本文描述 Open-XDNA 的 DMA 引擎 `dma_engine` 的内部微架构，内容依次为术语、模块划分与三种 tile 的参数，逐个模块的硬件微架构，一次任务从启动到完成的过程，时序与吞吐，寄存器，七个决定 RTL 骨架的设计问题，分层实现计划和验证方法。`dma_engine` 放在 `rtl/dma/`，CT、MT、IT 各实例化一份，差别只在参数和存储侧适配层。公开资料规定了编程可见的部分（通道数、BD 与寄存器位域、地址生成规则、锁与令牌的语义），DMA 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案。文中“实测”指在 Ryzen 7 8845HS 上的实机观察。CT 的 BD 位域与通道寄存器见 [ct-intf.md](ct-intf.md) §5，stream switch 见 [ss-uarch.md](ss-uarch.md)，CT 的 bank 仲裁见 [ct-uarch.md](ct-uarch.md) §4.4，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [../README.md](../README.md)。
+本文描述 Open-XDNA 的 DMA 引擎 `dma_engine` 的内部微架构，内容依次为术语、模块划分与三种 tile 的参数，逐个模块的硬件微架构，一次任务从启动到完成的过程，时序与吞吐，寄存器，七个决定 RTL 骨架的设计问题，分层实现计划和验证方法。`dma_engine` 放在 `rtl/dma/`，CT、MT、IT 各实例化一份，差别只在参数和存储侧适配层。公开资料规定了编程可见的部分（通道数、BD 与寄存器位域、地址生成规则、锁与令牌的语义），DMA 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案。文中“实测”指在 Ryzen 7 8845HS 上的实机观察。CT 的 BD 位域与通道寄存器见 [ct-intf.md](ct-intf.md) §5，stream switch 见 [ss-uarch.md](ss-uarch.md)，CT 的 bank 仲裁见 [ct-uarch.md](ct-uarch.md) §4.4，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [README.md](README.md)。
 
 ---
 

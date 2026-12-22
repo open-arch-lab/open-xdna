@@ -1,6 +1,6 @@
 # XDNA 架构概览（以 Ryzen 7 8845HS / XDNA1 为例）
 
-本文介绍 AMD XDNA1 NPU（AIE-ML / AIE2 阵列，以 Ryzen 7 8845HS 为例）的整体结构，包括阵列规模、三类 tile 的组成、数据通路、控制通路和软件栈，最后说明 Open-XDNA 的 IT / MT / CT / NoC / CP 五个模块如何对应这些部件，以及有意做的简化。CT 的全部外部接口见 [ct-intf.md](ct-intf.md)，CT 内部微架构见 [ct-uarch.md](ct-uarch.md)，目录索引见 [../README.md](../README.md)。
+本文介绍 AMD XDNA1 NPU（AIE-ML / AIE2 阵列，以 Ryzen 7 8845HS 为例）的整体结构，包括阵列规模、三类 tile 的组成、数据通路、控制通路和软件栈，最后说明 Open-XDNA 的 IT / MT / CT / NoC / CP 五个模块如何对应这些部件，以及有意做的简化。CT 的全部外部接口见 [ct-intf.md](ct-intf.md)，CT 内部微架构见 [ct-uarch.md](ct-uarch.md)，目录索引见 [README.md](README.md)。
 
 ---
 

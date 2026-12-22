@@ -1,6 +1,6 @@
 # stream switch 微架构（`noc_ss`）
 
-本文描述 Open-XDNA 的 stream switch 模块 `noc_ss` 的内部微架构，内容依次为术语、模块划分与端口表，逐个模块的硬件微架构，数据如何流过 switch（电路交换与包交换），时序与缓冲，配置寄存器，六个决定 RTL 骨架的设计问题，分层实现计划和验证方法。`noc_ss` 放在 `rtl/noc/`，每个 tile 实例化一份，CT、MT、IT 只是端口表和寄存器基址不同。公开资料规定了编程可见的部分（端口数与物理序号、寄存器位域、包头格式、各端口的缓冲深度与时延），switch 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案，尚未实现。文中“实测”指在 Ryzen 7 8845HS 上的实机观察。CT 一侧的端口信号见 [ct-intf.md](ct-intf.md) §1，CT 内部的其他模块见 [ct-uarch.md](ct-uarch.md)，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [../README.md](../README.md)。
+本文描述 Open-XDNA 的 stream switch 模块 `noc_ss` 的内部微架构，内容依次为术语、模块划分与端口表，逐个模块的硬件微架构，数据如何流过 switch（电路交换与包交换），时序与缓冲，配置寄存器，六个决定 RTL 骨架的设计问题，分层实现计划和验证方法。`noc_ss` 放在 `rtl/noc/`，每个 tile 实例化一份，CT、MT、IT 只是端口表和寄存器基址不同。公开资料规定了编程可见的部分（端口数与物理序号、寄存器位域、包头格式、各端口的缓冲深度与时延），switch 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案，尚未实现。文中“实测”指在 Ryzen 7 8845HS 上的实机观察。CT 一侧的端口信号见 [ct-intf.md](ct-intf.md) §1，CT 内部的其他模块见 [ct-uarch.md](ct-uarch.md)，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [README.md](README.md)。
 
 ---
 

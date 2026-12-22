@@ -23,7 +23,7 @@ An open-source, synthesizable **SystemVerilog** implementation of a spatial data
 - `tb/`: Verilator / Cocotb testbenches and golden-model co-simulation harness.
 - `fw/`: Open CP firmware and thin host runtime.
 - `fpga/`: Optional FPGA prototyping shells and constraints (deployment only; not a design constraint).
-- `docs/`: Architecture and interface specifications (index: [`docs/README.md`](docs/README.md)).
+- `docs/`: Architecture documents, module specs and the development flow (index: [`docs/README.md`](docs/README.md)).
 
 ## Reference Spec & Golden Model
 

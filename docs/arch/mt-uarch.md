@@ -1,6 +1,6 @@
 # MT 微架构（`mt_tile`）
 
-本文描述 Open-XDNA Memory Tile（MT）的内部微架构，内容依次为顶层模块划分与对外接口，逐个模块的硬件微架构，跨列访问的完整过程，时序与吞吐，寄存器地址分布，六个决定 RTL 骨架的设计问题，分层实现计划和验证方法。MT 的 DMA 是三种 tile 共用的引擎，它的通道、BD、地址生成、零填充和出错处理见 [dma-uarch.md](dma-uarch.md)，本文只写 MT 为它提供的存储侧和锁。公开资料规定了编程可见的部分（容量与 bank 数、地址窗口与锁号分段、寄存器位域），MT 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案。stream switch 见 [ss-uarch.md](ss-uarch.md)，锁的协议与配置总线见 [ct-intf.md](ct-intf.md) §4、§6，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [../README.md](../README.md)。
+本文描述 Open-XDNA Memory Tile（MT）的内部微架构，内容依次为顶层模块划分与对外接口，逐个模块的硬件微架构，跨列访问的完整过程，时序与吞吐，寄存器地址分布，六个决定 RTL 骨架的设计问题，分层实现计划和验证方法。MT 的 DMA 是三种 tile 共用的引擎，它的通道、BD、地址生成、零填充和出错处理见 [dma-uarch.md](dma-uarch.md)，本文只写 MT 为它提供的存储侧和锁。公开资料规定了编程可见的部分（容量与 bank 数、地址窗口与锁号分段、寄存器位域），MT 的内部组织没有公开，因此本文的内部组织是 Open-XDNA 自己的设计方案。stream switch 见 [ss-uarch.md](ss-uarch.md)，锁的协议与配置总线见 [ct-intf.md](ct-intf.md) §4、§6，整体架构见 [xdna-overview.md](xdna-overview.md)，目录索引见 [README.md](README.md)。
 
 ---
 
