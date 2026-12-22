@@ -1,111 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="836" viewBox="0 0 1280 836">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="836" viewBox="0 0 1240 836">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
-<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
 <!-- bg -->
-<rect x="230" y="88" width="690" height="570" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="984" y="88" width="272" height="400" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="676" width="1232" height="142" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
-<!-- lines -->
-<path d="M174,318 L254,318" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
-<path d="M254,440 L174,440" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
-<path d="M896,318 L984,318" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M984,440 L896,440" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M480,214 L480,270" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M174,600 L254,600" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<path d="M773,488 L773,540" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M860,488 L860,514 L944,514 L944,588 L984,588" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
-<path d="M560,738 L604,738" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
-<path d="M560,760 L604,760" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M560,782 L604,782" fill="none" stroke="#8C6D46" stroke-width="1.25" marker-end="url(#as)" stroke-dasharray="5 3"/>
-<path d="M560,804 L604,804" fill="none" stroke="#7F7F7F" stroke-width="1.5" marker-end="url(#af)" stroke-dasharray="1.5 3" stroke-linecap="round"/>
-<!-- mods -->
-<rect x="24" y="250" width="150" height="250" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="254" y="126" width="642" height="88" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
-<rect x="254" y="270" width="642" height="96" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="254" y="392" width="642" height="96" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="254" y="540" width="370" height="96" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="650" y="540" width="246" height="96" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="1004" y="126" width="232" height="100" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="1004" y="244" width="232" height="100" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="1004" y="362" width="232" height="108" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="984" y="540" width="272" height="96" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="24" y="560" width="150" height="76" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="40" y="730" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="40" y="752" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
-<rect x="210" y="730" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="210" y="752" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="380" y="730" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="380" y="752" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
-<!-- texts -->
-<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">dma_engine 顶层：独立的通道、共享的 BD 存储、按 tile 更换的存储适配层</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：DMA 由哪些部分组成，各部分与 stream、存储、锁、配置怎样连接。</text>
-<text x="36" y="270" font-size="13" font-weight="700" fill="#1F2328">stream switch</text>
-<text x="36" y="287" font-size="11" fill="#24292F">DMA 端口</text>
-<text x="36" y="304" font-size="11" fill="#24292F">每通道 32 bit + TLAST</text>
-<text x="36" y="321" font-size="11" fill="#57606A">CT、IT：2 进 2 出</text>
-<text x="36" y="338" font-size="11" fill="#57606A">MT：6 进 6 出</text>
-<text x="246" y="110" font-size="14" font-weight="700" fill="#24292F">dma_engine</text>
-<text x="334.581" y="110" font-size="11" fill="#57606A">（CT / MT / IT 各一份，参数不同）</text>
-<text x="266" y="146" font-size="13" font-weight="700" fill="#1F2328">dma_bd_store（BD 存储）</text>
-<text x="266" y="163" font-size="11" fill="#24292F">CT、IT：16 个 BD，一组；MT：48 个 BD，分两组，偶数通道用 0–23，奇数通道用 24–47</text>
-<text x="266" y="180" font-size="11" fill="#24292F">每组一个读口，各通道的装载请求轮转；装载时算好起始地址</text>
-<text x="266" y="197" font-size="11" fill="#24292F">iteration_current 单独计数，每次装载加 1</text>
-<text x="266" y="290" font-size="13" font-weight="700" fill="#1F2328">S2MM 通道（stream → 存储）×2 或 ×6</text>
-<text x="266" y="307" font-size="11" fill="#24292F">任务队列 4 项 · 状态机 · 地址生成与切段 · 行槽 · 在途 BD 记录</text>
-<text x="266" y="324" font-size="11" fill="#24292F">stream 的字按段填进行槽，收满一段写一次存储</text>
-<text x="266" y="341" font-size="11" fill="#57606A">每个通道互相独立，各有一个 stream 口、一个 128-bit 存储口、一个锁请求口</text>
-<text x="266" y="412" font-size="13" font-weight="700" fill="#1F2328">MM2S 通道（存储 → stream）×2 或 ×6</text>
-<text x="266" y="429" font-size="11" fill="#24292F">任务队列 4 项 · 状态机 · 地址生成与切段 · 行槽 · 在途 BD 记录</text>
-<text x="266" y="446" font-size="11" fill="#24292F">提前把数据按段读进行槽，再逐字发到 stream；包头、TLAST 在这里加</text>
-<text x="266" y="463" font-size="11" fill="#57606A">MT 的 MM2S 还能插入零填充</text>
-<text x="266" y="560" font-size="13" font-weight="700" fill="#1F2328">dma_cfg（寄存器、状态、事件）</text>
-<text x="266" y="577" font-size="11" fill="#24292F">BD、通道控制、任务队列、状态寄存器的译码</text>
-<text x="266" y="594" font-size="11" fill="#24292F">写任务队列寄存器 = 启动一个任务</text>
-<text x="266" y="611" font-size="11" fill="#57606A">事件送 tile 的事件模块</text>
-<text x="662" y="560" font-size="13" font-weight="700" fill="#1F2328">dma_token（完成令牌）</text>
-<text x="662" y="577" font-size="11" fill="#24292F">每通道一个待发令牌</text>
-<text x="662" y="594" font-size="11" fill="#24292F">从 TileControl 出口发回控制方</text>
-<text x="662" y="611" font-size="11" fill="#57606A">FoT 计数 FIFO（tier2）</text>
-<text x="1000" y="110" font-size="14" font-weight="700" fill="#24292F">存储适配层</text>
-<text x="1082.2" y="110" font-size="11" fill="#57606A">（不属于 dma_engine）</text>
-<text x="1016" y="146" font-size="13" font-weight="700" fill="#1F2328">CT</text>
-<text x="1016" y="163" font-size="11" fill="#24292F">直接接 8 个 bank 的仲裁器</text>
-<text x="1016" y="180" font-size="11" fill="#24292F">与 core、邻核轮转</text>
-<text x="1016" y="197" font-size="11" fill="#57606A">受理的下一拍访问 SRAM</text>
-<text x="1016" y="264" font-size="13" font-weight="700" fill="#1F2328">MT</text>
-<text x="1016" y="281" font-size="11" fill="#24292F">本地 16 个 bank</text>
-<text x="1016" y="298" font-size="11" fill="#24292F">通道 0–3 还可访问东、西相邻 MT</text>
-<text x="1016" y="315" font-size="11" fill="#57606A">相邻 MT 多几拍延迟</text>
-<text x="1016" y="382" font-size="13" font-weight="700" fill="#1F2328">IT</text>
-<text x="1016" y="399" font-size="11" fill="#24292F">把连续的段合并成 AXI4 突发</text>
-<text x="1016" y="416" font-size="11" fill="#24292F">接外部 DDR</text>
-<text x="1016" y="433" font-size="11" fill="#57606A">延迟可变，返回按行槽号匹配</text>
-<text x="996" y="560" font-size="13" font-weight="700" fill="#1F2328">锁模块</text>
-<text x="996" y="577" font-size="11" fill="#24292F">每通道一个请求口</text>
-<text x="996" y="594" font-size="11" fill="#24292F">acquire 成功才搬数据，搬完再 release</text>
-<text x="996" y="611" font-size="11" fill="#57606A">MT 的通道 0–3 还可用邻居的锁</text>
-<text x="36" y="580" font-size="13" font-weight="700" fill="#1F2328">配置总线</text>
-<text x="36" y="597" font-size="11" fill="#24292F">MM 或控制包</text>
-<text x="36" y="614" font-size="11" fill="#57606A">32 bit</text>
-<text x="214" y="310" font-size="10" fill="#0E8088" text-anchor="middle">32</text>
-<text x="214" y="432" font-size="10" fill="#0E8088" text-anchor="middle">32</text>
-<text x="952" y="310" font-size="10" fill="#24292F" text-anchor="middle">写 128</text>
-<text x="952" y="432" font-size="10" fill="#24292F" text-anchor="middle">读 128</text>
-<text x="490" y="246" font-size="10" fill="#24292F">装载一个 BD（各通道共用）</text>
-<text x="783" y="518" font-size="10" fill="#8C6D46">任务完成</text>
-<text x="952" y="518" font-size="10" fill="#8C6D46">锁请求，每通道一个</text>
-<text x="40" y="698" font-size="13" font-weight="700" fill="#1F2328">图例</text>
-<text x="40" y="720" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
-<text x="560" y="720" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
-<text x="74" y="742" font-size="12" fill="#24292F">DMA 通道</text>
-<text x="74" y="764" font-size="12" fill="#24292F">寄存器型存储</text>
-<text x="244" y="742" font-size="12" fill="#24292F">SRAM bank</text>
-<text x="244" y="764" font-size="12" fill="#24292F">锁 / 令牌</text>
-<text x="414" y="742" font-size="12" fill="#24292F">配置</text>
-<text x="414" y="764" font-size="12" fill="#24292F">外部</text>
-<text x="614" y="742" font-size="12" fill="#24292F">stream，32 bit</text>
-<text x="614" y="764" font-size="12" fill="#24292F">存储数据，128 bit</text>
-<text x="614" y="786" font-size="12" fill="#24292F">锁 / 完成通知</text>
-<text x="614" y="808" font-size="12" fill="#24292F">配置</text>
-</g></svg>
+<rect x="190" y="150" width="860" height="330" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="190" y="524" width="860" height="106" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="654" width="1192" height="166" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M360,118 L360,226" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="356" y1="144" x2="364" y2="132" stroke="#0E8088" stroke-width="1"/>
+<path d="M880,226 L880,118" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="876" y1="144" x2="884" y2="132" stroke="#0E8088" stroke-width="1"/>
+<path d="M300,298 L300,524" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="296" y1="506" x2="304" y2="494" stroke="#24292F" stroke-width="1"/>
+<path d="M940,524 L940,298" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="936" y1="506" x2="944" y2="494" stroke="#24292F" stroke-width="1"/>
+<path d="M530,255 L438,255" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="480" y1="261" x2="488" y2="249" stroke="#24292F" stroke-width="1"/>
+<path d="M710,255 L810,255" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="756" y1="261" x2="764" y2="249" stroke="#24292F" stroke-width="1"/>
+<path d="M290,226 L290,191 L1090,191" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
+<path d="M970,226 L970,191" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)"/>
+<path d="M150,425 L480,425" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<line x1="211" y1="431" x2="219" y2="419" stroke="#7F7F7F" stroke-width="1"/>
+<path d="M560,400 L560,284" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<line x1="556" y1="336" x2="564" y2="324" stroke="#7F7F7F" stroke-width="1"/>
+<path d="M510,400 L510,376" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<path d="M400,376 L860,376" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round"/>
+<path d="M400,376 L400,298" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M860,376 L860,298" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M360,298 L360,350 L900,350 L900,298" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3"/>
+<path d="M715,350 L715,400" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M780,425 L1090,425" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="1060" y1="431" x2="1068" y2="419" stroke="#0E8088" stroke-width="1"/>
+<path d="M545,450 L545,466 L150,466" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M504,716 L548,716" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M504,738 L548,738" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M504,760 L548,760" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M504,782 L548,782" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M504,804 L548,804" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M898.4,759 L930.4,759" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M914.4,759 L914.4,767" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<!-- mod -->
+<rect x="330" y="80" width="580" height="38" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="248" y="234" width="190" height="64" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="244" y="230" width="190" height="64" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="240" y="226" width="190" height="64" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="818" y="234" width="190" height="64" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="814" y="230" width="190" height="64" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="810" y="226" width="190" height="64" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="530" y="226" width="180" height="58" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="530" y1="235" x2="710" y2="235" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="530" y1="275" x2="710" y2="275" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="480" y="400" width="130" height="50" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="650" y="400" width="130" height="50" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="24" y="404" width="126" height="42" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="454" width="126" height="38" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1090" y="172" width="126" height="38" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1090" y="404" width="126" height="42" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="224" y="566" width="230" height="44" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="505" y="566" width="230" height="44" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="786" y="566" width="230" height="44" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<circle cx="970" cy="191" r="2.5" fill="#8C6D46"/>
+<circle cx="510" cy="376" r="2.5" fill="#7F7F7F"/>
+<circle cx="715" cy="350" r="2.5" fill="#8C6D46"/>
+<rect x="40" y="708" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="730" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="752" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="260.4" y="708" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="260.4" y="730" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="260.4" y="752" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="902.4" y="711" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="898.4" y="707" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="898.4" y="730" width="32" height="15" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="898.4" y1="734" x2="930.4" y2="734" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="898.4" y1="741" x2="930.4" y2="741" stroke="#9673A6" stroke-width="0.75"/>
+<circle cx="914.4" cy="759" r="2.5" fill="#24292F"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">dma_engine 顶层框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：DMA 由哪些模块组成，与 stream、存储、锁和配置总线怎样连接。</text>
+<text x="620" y="103" font-size="12" fill="#24292F" text-anchor="middle">stream switch 的 DMA 端口</text>
+<text x="206" y="172" font-size="14" font-weight="700" fill="#24292F">dma_engine</text>
+<text x="206" y="546" font-size="14" font-weight="700" fill="#24292F">存储适配层</text>
+<text x="288.2" y="546" font-size="11" fill="#57606A">每种 tile 用其中一种</text>
+<text x="335" y="255" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">dma_chan · S2MM</text>
+<text x="335" y="272" font-size="11" fill="#24292F" text-anchor="middle">CT/IT ×2，MT ×6</text>
+<text x="905" y="255" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">dma_chan · MM2S</text>
+<text x="905" y="272" font-size="11" fill="#24292F" text-anchor="middle">CT/IT ×2，MT ×6</text>
+<text x="620" y="219" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">dma_bd_store</text>
+<text x="620" y="259" font-size="11" fill="#24292F" text-anchor="middle">CT/IT 16 BD，MT 48 BD</text>
+<text x="545" y="422" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">dma_cfg</text>
+<text x="545" y="439" font-size="11" fill="#24292F" text-anchor="middle">寄存器 · 状态 · 事件</text>
+<text x="715" y="422" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">dma_token</text>
+<text x="715" y="439" font-size="11" fill="#24292F" text-anchor="middle">每通道 1 个令牌</text>
+<text x="87" y="423" font-size="12" fill="#24292F" text-anchor="middle">配置总线</text>
+<text x="87" y="437" font-size="10" fill="#57606A" text-anchor="middle">cfg_*</text>
+<text x="87" y="477" font-size="12" fill="#24292F" text-anchor="middle">事件模块</text>
+<text x="1153" y="195" font-size="12" fill="#24292F" text-anchor="middle">锁模块</text>
+<text x="1153" y="429" font-size="12" fill="#24292F" text-anchor="middle">TileControl 出口</text>
+<text x="339" y="585" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">CT</text>
+<text x="339" y="602" font-size="11" fill="#24292F" text-anchor="middle">ct_dm_arb</text>
+<text x="620" y="585" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">MT</text>
+<text x="620" y="602" font-size="11" fill="#24292F" text-anchor="middle">mt_mem_if</text>
+<text x="901" y="585" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">IT</text>
+<text x="901" y="602" font-size="11" fill="#24292F" text-anchor="middle">it_axi_rd · it_axi_wr</text>
+<text x="369" y="142" font-size="11" fill="#0E8088">每通道 32</text>
+<text x="889" y="142" font-size="11" fill="#0E8088">每通道 32</text>
+<text x="291" y="504" font-size="11" fill="#24292F" text-anchor="end">写 128</text>
+<text x="949" y="504" font-size="11" fill="#24292F">读 128</text>
+<text x="484" y="246" font-size="11" fill="#24292F" text-anchor="middle">整 BD</text>
+<text x="760" y="246" font-size="11" fill="#24292F" text-anchor="middle">整 BD</text>
+<text x="620" y="185" font-size="11" fill="#8C6D46" text-anchor="middle">acquire / release</text>
+<text x="215" y="416" font-size="11" fill="#7F7F7F" text-anchor="middle">32</text>
+<text x="551" y="334" font-size="11" fill="#7F7F7F" text-anchor="end">32</text>
+<text x="455" y="370" font-size="11" fill="#7F7F7F" text-anchor="middle">任务入队</text>
+<text x="642" y="344" font-size="11" fill="#8C6D46" text-anchor="middle">任务完成</text>
+<text x="1064" y="416" font-size="11" fill="#0E8088" text-anchor="middle">32</text>
+<text x="420" y="460" font-size="11" fill="#8C6D46" text-anchor="middle">事件</text>
+<text x="40" y="675" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="695" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="720" font-size="12" fill="#24292F">DMA 通道 / stream</text>
+<text x="74" y="742" font-size="12" fill="#24292F">寄存器堆</text>
+<text x="74" y="764" font-size="12" fill="#24292F">存储侧</text>
+<text x="294.4" y="720" font-size="12" fill="#24292F">锁 / 令牌 / 事件</text>
+<text x="294.4" y="742" font-size="12" fill="#24292F">配置</text>
+<text x="294.4" y="764" font-size="12" fill="#24292F">外部模块</text>
+<text x="504" y="695" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="558" y="720" font-size="12" fill="#24292F">存储数据 128b</text>
+<text x="558" y="742" font-size="12" fill="#24292F">整个 BD</text>
+<text x="558" y="764" font-size="12" fill="#24292F">AXI4-Stream</text>
+<text x="558" y="786" font-size="12" fill="#24292F">锁 / 完成 / 事件</text>
+<text x="558" y="808" font-size="12" fill="#24292F">配置</text>
+<text x="898.4" y="695" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="940.4" y="720" font-size="12" fill="#24292F">叠层 = 多个通道</text>
+<text x="940.4" y="742" font-size="12" fill="#24292F">寄存器堆（名称在上）</text>
+<text x="940.4" y="764" font-size="12" fill="#24292F">T 形分叉</text>
+</g>
+</svg>

@@ -1,204 +1,228 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="614" viewBox="0 0 1240 614">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
-<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
 <!-- bg -->
-<rect x="24" y="84" width="1232" height="216" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="316" width="1232" height="216" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="548" width="1232" height="250" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<!-- lines -->
-<!-- mods -->
-<rect x="110" y="150" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="150" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="150" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="150" width="44" height="30" fill="#CFE3FA" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="180" width="44" height="30" fill="#FBE3A6" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="180" width="44" height="30" fill="#FBE3A6" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="180" width="44" height="30" fill="#FBE3A6" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="180" width="44" height="30" fill="#FBE3A6" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="210" width="44" height="30" fill="#CBEBCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="210" width="44" height="30" fill="#CBEBCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="210" width="44" height="30" fill="#CBEBCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="210" width="44" height="30" fill="#CBEBCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="240" width="44" height="30" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="240" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="240" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="240" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="350" y="174" width="92" height="40" rx="3" fill="#CFE3FA" stroke="#8C959F" stroke-width="1"/>
-<rect x="450" y="174" width="92" height="40" rx="3" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="550" y="174" width="92" height="40" rx="3" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="650" y="174" width="92" height="40" rx="3" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="110" y="382" width="44" height="30" fill="#CFE3FA" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="382" width="44" height="30" fill="#DCCFEA" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="382" width="44" height="30" fill="#F3C9E3" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="382" width="44" height="30" fill="#B9DCF2" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="412" width="44" height="30" fill="#FBE3A6" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="412" width="44" height="30" fill="#BFE9E7" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="412" width="44" height="30" fill="#C9D6E8" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="412" width="44" height="30" fill="#F9EDB5" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="442" width="44" height="30" fill="#CBEBCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="442" width="44" height="30" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="442" width="44" height="30" fill="#D8EFB8" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="442" width="44" height="30" fill="#D9D9F5" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="472" width="44" height="30" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="472" width="44" height="30" fill="#E3E3B5" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="472" width="44" height="30" fill="#E9D3C0" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="472" width="44" height="30" fill="#CDE7D8" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="350" y="406" width="92" height="40" rx="3" fill="#CFE3FA" stroke="#8C959F" stroke-width="1"/>
-<rect x="450" y="406" width="92" height="40" rx="3" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="550" y="406" width="92" height="40" rx="3" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="650" y="406" width="92" height="40" rx="3" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="750" y="406" width="92" height="40" rx="3" fill="#DCCFEA" stroke="#8C959F" stroke-width="1"/>
-<rect x="850" y="406" width="92" height="40" rx="3" fill="#BFE9E7" stroke="#8C959F" stroke-width="1"/>
-<rect x="950" y="406" width="92" height="40" rx="3" fill="#FFFFFF" stroke="#8C959F" stroke-width="1"/>
-<rect x="110" y="614" width="44" height="30" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="614" width="44" height="30" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="614" width="44" height="30" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="614" width="44" height="30" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="644" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="644" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="644" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="644" width="44" height="30" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="110" y="674" width="44" height="30" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="154" y="674" width="44" height="30" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="198" y="674" width="44" height="30" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="242" y="674" width="44" height="30" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="452" y="632" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="496" y="632" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="540" y="632" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="584" y="632" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="628" y="632" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="672" y="632" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="452" y="666" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="496" y="666" width="44" height="28" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="540" y="666" width="44" height="28" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="584" y="666" width="44" height="28" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="628" y="666" width="44" height="28" fill="#F6CFCB" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="672" y="666" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="452" y="700" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="496" y="700" width="44" height="28" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="540" y="700" width="44" height="28" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="584" y="700" width="44" height="28" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="628" y="700" width="44" height="28" fill="#FAD9B4" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="672" y="700" width="44" height="28" fill="#D5D9DE" stroke="#B8C2CC" stroke-width="1"/>
-<!-- texts -->
+<rect x="24" y="84" width="384" height="396" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="428" y="84" width="384" height="396" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="832" y="84" width="384" height="396" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="498" width="1192" height="100" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M228,282 L228,326" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M632,282 L632,326" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M1036,282 L1036,326" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<!-- mod -->
+<rect x="132" y="146" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="180" y="146" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="228" y="146" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="276" y="146" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="132" y="176" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="180" y="176" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="228" y="176" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="276" y="176" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="132" y="206" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="180" y="206" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="228" y="206" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="276" y="206" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="132" y="236" width="48" height="30" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="180" y="236" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="228" y="236" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="276" y="236" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="64" y="344" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="100" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="128" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="156" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="184" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="220" y="344" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="248" y="344" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="276" y="344" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="304" y="344" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="340" y="344" width="28" height="28" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="536" y="146" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="584" y="146" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="632" y="146" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="680" y="146" width="48" height="30" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="536" y="176" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="584" y="176" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="632" y="176" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="680" y="176" width="48" height="30" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="536" y="206" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="584" y="206" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="632" y="206" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="680" y="206" width="48" height="30" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="536" y="236" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="584" y="236" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="632" y="236" width="48" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="680" y="236" width="48" height="30" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="480" y="344" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="516" y="344" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="552" y="344" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="588" y="344" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="624" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="660" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="696" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="732" y="344" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="480" y="386" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="516" y="386" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="552" y="386" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="588" y="386" width="28" height="28" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1"/>
+<rect x="624" y="386" width="28" height="28" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="660" y="386" width="28" height="28" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="696" y="386" width="28" height="28" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="732" y="386" width="28" height="28" rx="0" fill="#F8CECC" stroke="#B85450" stroke-width="1"/>
+<rect x="940" y="146" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="988" y="146" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="1036" y="146" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="1084" y="146" width="48" height="30" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="940" y="176" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="988" y="176" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="1036" y="176" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="1084" y="176" width="48" height="30" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="940" y="206" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="988" y="206" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="1036" y="206" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="1084" y="206" width="48" height="30" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="936" y="344" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="964" y="344" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="992" y="344" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="1020" y="344" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="1056" y="344" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="1084" y="344" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="932" y="386" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="968" y="386" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="996" y="386" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="1024" y="386" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="1052" y="386" width="28" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1"/>
+<rect x="1088" y="386" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="932" y="428" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="968" y="428" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="996" y="428" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="1024" y="428" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="1052" y="428" width="28" height="28" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1"/>
+<rect x="1088" y="428" width="28" height="28" rx="0" fill="#EEEEEE" stroke="#8C959F" stroke-width="1"/>
+<rect x="40" y="552" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="574" width="26" height="15" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="898.4" y="552" width="32" height="15" rx="0" fill="#FFFFFF" stroke="#24292F" stroke-width="1"/>
+<rect x="898.4" y="574" width="32" height="15" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="906.4" y1="574" x2="906.4" y2="589" stroke="#0E8088" stroke-width="1"/>
+<line x1="914.4" y1="574" x2="914.4" y2="589" stroke="#0E8088" stroke-width="1"/>
+<line x1="922.4" y1="574" x2="922.4" y2="589" stroke="#0E8088" stroke-width="1"/>
+<!-- txt -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">地址序列怎样切成段</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：BD 的地址序列对应存储里的哪些字，怎样切成一次次存储访问。格内数字是字在 stream 上的先后顺序。</text>
-<text x="40" y="106" font-size="14" font-weight="700" fill="#24292F">例 1：起点不对齐的连续传输</text>
-<text x="238.397" y="106" font-size="11" fill="#57606A">CT，起始字地址 3，长度 10，d0 步长 1，wrap 全为 0</text>
-<text x="132" y="142" font-size="10" fill="#57606A" text-anchor="middle">字道 0</text>
-<text x="176" y="142" font-size="10" fill="#57606A" text-anchor="middle">字道 1</text>
-<text x="220" y="142" font-size="10" fill="#57606A" text-anchor="middle">字道 2</text>
-<text x="264" y="142" font-size="10" fill="#57606A" text-anchor="middle">字道 3</text>
-<text x="100" y="170" font-size="10" fill="#57606A" text-anchor="end">行 0</text>
-<text x="264" y="170" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">0</text>
-<text x="100" y="200" font-size="10" fill="#57606A" text-anchor="end">行 1</text>
-<text x="132" y="200" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">1</text>
-<text x="176" y="200" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">2</text>
-<text x="220" y="200" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">3</text>
-<text x="264" y="200" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">4</text>
-<text x="100" y="230" font-size="10" fill="#57606A" text-anchor="end">行 2</text>
-<text x="132" y="230" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">5</text>
-<text x="176" y="230" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">6</text>
-<text x="220" y="230" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
-<text x="264" y="230" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
-<text x="100" y="260" font-size="10" fill="#57606A" text-anchor="end">行 3</text>
-<text x="132" y="260" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
-<text x="350" y="160" font-size="12" font-weight="700" fill="#24292F">切成 4 段，4 次写或读：</text>
-<text x="396" y="191" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 0</text>
-<text x="396" y="206" font-size="10" fill="#57606A" text-anchor="middle">行 0，1 字</text>
-<text x="496" y="191" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 1</text>
-<text x="496" y="206" font-size="10" fill="#57606A" text-anchor="middle">行 1，4 字</text>
-<text x="596" y="191" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 2</text>
-<text x="596" y="206" font-size="10" fill="#57606A" text-anchor="middle">行 2，4 字</text>
-<text x="696" y="191" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 3</text>
-<text x="696" y="206" font-size="10" fill="#57606A" text-anchor="middle">行 3，1 字</text>
-<text x="350" y="242" font-size="12" fill="#24292F">每段取到行尾为止。对齐之后每段 4 个字，每 4 拍占用一次存储。</text>
-<text x="350" y="264" font-size="12" fill="#24292F">S2MM 写段 0 时字写使能为 1000，写段 3 时为 0001，其余字不受影响。</text>
-<text x="40" y="338" font-size="14" font-weight="700" fill="#24292F">例 2：按列读取（转置）</text>
-<text x="208.717" y="338" font-size="11" fill="#57606A">CT，起始 0，长度 16，d0 步长 4、wrap 4，d1 步长 1</text>
-<text x="132" y="374" font-size="10" fill="#57606A" text-anchor="middle">字道 0</text>
-<text x="176" y="374" font-size="10" fill="#57606A" text-anchor="middle">字道 1</text>
-<text x="220" y="374" font-size="10" fill="#57606A" text-anchor="middle">字道 2</text>
-<text x="264" y="374" font-size="10" fill="#57606A" text-anchor="middle">字道 3</text>
-<text x="100" y="402" font-size="10" fill="#57606A" text-anchor="end">行 0</text>
-<text x="132" y="402" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">0</text>
-<text x="176" y="402" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">4</text>
-<text x="220" y="402" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
-<text x="264" y="402" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">12</text>
-<text x="100" y="432" font-size="10" fill="#57606A" text-anchor="end">行 1</text>
-<text x="132" y="432" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">1</text>
-<text x="176" y="432" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">5</text>
-<text x="220" y="432" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
-<text x="264" y="432" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
-<text x="100" y="462" font-size="10" fill="#57606A" text-anchor="end">行 2</text>
-<text x="132" y="462" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">2</text>
-<text x="176" y="462" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">6</text>
-<text x="220" y="462" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
-<text x="264" y="462" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
-<text x="100" y="492" font-size="10" fill="#57606A" text-anchor="end">行 3</text>
-<text x="132" y="492" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">3</text>
-<text x="176" y="492" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
-<text x="220" y="492" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">11</text>
-<text x="264" y="492" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
-<text x="350" y="392" font-size="12" font-weight="700" fill="#24292F">切成 16 段，每段 1 个字：</text>
-<text x="396" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 0</text>
-<text x="396" y="438" font-size="10" fill="#57606A" text-anchor="middle">行 0，字道 0</text>
-<text x="496" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 1</text>
-<text x="496" y="438" font-size="10" fill="#57606A" text-anchor="middle">行 1，字道 0</text>
-<text x="596" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 2</text>
-<text x="596" y="438" font-size="10" fill="#57606A" text-anchor="middle">行 2，字道 0</text>
-<text x="696" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 3</text>
-<text x="696" y="438" font-size="10" fill="#57606A" text-anchor="middle">行 3，字道 0</text>
-<text x="796" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 4</text>
-<text x="796" y="438" font-size="10" fill="#57606A" text-anchor="middle">行 0，字道 1</text>
-<text x="896" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">段 5</text>
-<text x="896" y="438" font-size="10" fill="#57606A" text-anchor="middle">行 1，字道 1</text>
-<text x="996" y="423" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">……</text>
-<text x="996" y="438" font-size="10" fill="#57606A" text-anchor="middle">共 16 段</text>
-<text x="350" y="474" font-size="12" fill="#24292F">步长不为 1，相邻的字不在同一行，每个字访问一次存储。</text>
-<text x="350" y="496" font-size="12" fill="#24292F">地址生成每拍一段，仍能跟上 stream 每拍一个字；读方向至少需要 5 个行槽盖住延迟。</text>
-<text x="40" y="570" font-size="14" font-weight="700" fill="#24292F">例 3：零填充</text>
-<text x="134.517" y="570" font-size="11" fill="#57606A">MT 的 MM2S，起始字地址 8，d0 wrap 4、前后各补 1，d1 步长 8、wrap 2、前补 1，长度 18</text>
-<text x="132" y="606" font-size="10" fill="#57606A" text-anchor="middle">字道 0</text>
-<text x="176" y="606" font-size="10" fill="#57606A" text-anchor="middle">字道 1</text>
-<text x="220" y="606" font-size="10" fill="#57606A" text-anchor="middle">字道 2</text>
-<text x="264" y="606" font-size="10" fill="#57606A" text-anchor="middle">字道 3</text>
-<text x="100" y="634" font-size="10" fill="#57606A" text-anchor="end">行 2</text>
-<text x="132" y="634" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
-<text x="176" y="634" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
-<text x="220" y="634" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
-<text x="264" y="634" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
-<text x="100" y="664" font-size="10" fill="#57606A" text-anchor="end">行 3</text>
-<text x="100" y="694" font-size="10" fill="#57606A" text-anchor="end">行 4</text>
-<text x="132" y="694" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
-<text x="176" y="694" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
-<text x="220" y="694" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
-<text x="264" y="694" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">16</text>
-<text x="110" y="726" font-size="11" fill="#57606A">存储中只读行 2 和行 4</text>
-<text x="350" y="618" font-size="12" font-weight="700" fill="#24292F">stream 上的 18 个字，每行是一条 d0 线，6 个字：</text>
-<text x="440" y="651" font-size="11" fill="#57606A" text-anchor="end">前填充的全 0 线</text>
-<text x="474" y="651" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="518" y="651" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="562" y="651" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="606" y="651" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="650" y="651" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="694" y="651" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="440" y="685" font-size="11" fill="#57606A" text-anchor="end">d1 = 0</text>
-<text x="474" y="685" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="518" y="685" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
-<text x="562" y="685" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
-<text x="606" y="685" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
-<text x="650" y="685" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
-<text x="694" y="685" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="440" y="719" font-size="11" fill="#57606A" text-anchor="end">d1 = 1</text>
-<text x="474" y="719" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="518" y="719" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
-<text x="562" y="719" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
-<text x="606" y="719" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
-<text x="650" y="719" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">16</text>
-<text x="694" y="719" font-size="12" fill="#57606A" text-anchor="middle">0</text>
-<text x="350" y="760" font-size="12" fill="#24292F">灰色格是插入的 0，占行槽但不访问存储。18 个字切成 8 段：4 + 2 个 0；1 个 0、4 个数据、1 个 0；再一遍。</text>
-<text x="350" y="782" font-size="12" fill="#24292F">buffer_length 包含填充的字，所以这里是 18，不是 8。</text>
-<text x="24" y="836" font-size="12" fill="#57606A">底色相同的格子属于同一段。段不跨行，也不跨 d0 的边界；例 2 中相邻两段即使同行也不合并。</text>
-</g></svg>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：三种典型 BD 访问存储里的哪些字，stream 上的字怎样分成段。</text>
+<text x="40" y="106" font-size="14" font-weight="700" fill="#24292F">(a) 起点不对齐的连续传输</text>
+<text x="156" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 0</text>
+<text x="204" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 1</text>
+<text x="252" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 2</text>
+<text x="300" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 3</text>
+<text x="122" y="165" font-size="11" fill="#57606A" text-anchor="end">行 0</text>
+<text x="300" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">0</text>
+<text x="122" y="195" font-size="11" fill="#57606A" text-anchor="end">行 1</text>
+<text x="156" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">1</text>
+<text x="204" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">2</text>
+<text x="252" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">3</text>
+<text x="300" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">4</text>
+<text x="122" y="225" font-size="11" fill="#57606A" text-anchor="end">行 2</text>
+<text x="156" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">5</text>
+<text x="204" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">6</text>
+<text x="252" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
+<text x="300" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
+<text x="122" y="255" font-size="11" fill="#57606A" text-anchor="end">行 3</text>
+<text x="156" y="255" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
+<text x="240" y="306" font-size="11" fill="#24292F">切段</text>
+<text x="78" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">0</text>
+<text x="114" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">1</text>
+<text x="142" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">2</text>
+<text x="170" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">3</text>
+<text x="198" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">4</text>
+<text x="234" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">5</text>
+<text x="262" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">6</text>
+<text x="290" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
+<text x="318" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
+<text x="354" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
+<text x="444" y="106" font-size="14" font-weight="700" fill="#24292F">(b) 按列读取（转置）</text>
+<text x="560" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 0</text>
+<text x="608" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 1</text>
+<text x="656" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 2</text>
+<text x="704" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 3</text>
+<text x="526" y="165" font-size="11" fill="#57606A" text-anchor="end">行 0</text>
+<text x="560" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">0</text>
+<text x="608" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">4</text>
+<text x="656" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
+<text x="704" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">12</text>
+<text x="526" y="195" font-size="11" fill="#57606A" text-anchor="end">行 1</text>
+<text x="560" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">1</text>
+<text x="608" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">5</text>
+<text x="656" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
+<text x="704" y="195" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
+<text x="526" y="225" font-size="11" fill="#57606A" text-anchor="end">行 2</text>
+<text x="560" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">2</text>
+<text x="608" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">6</text>
+<text x="656" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
+<text x="704" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
+<text x="526" y="255" font-size="11" fill="#57606A" text-anchor="end">行 3</text>
+<text x="560" y="255" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">3</text>
+<text x="608" y="255" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
+<text x="656" y="255" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">11</text>
+<text x="704" y="255" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
+<text x="644" y="306" font-size="11" fill="#24292F">切段</text>
+<text x="494" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">0</text>
+<text x="530" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">1</text>
+<text x="566" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">2</text>
+<text x="602" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">3</text>
+<text x="638" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">4</text>
+<text x="674" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">5</text>
+<text x="710" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">6</text>
+<text x="746" y="362" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
+<text x="494" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
+<text x="530" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
+<text x="566" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
+<text x="602" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">11</text>
+<text x="638" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">12</text>
+<text x="674" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
+<text x="710" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
+<text x="746" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
+<text x="848" y="106" font-size="14" font-weight="700" fill="#24292F">(c) 零填充</text>
+<text x="964" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 0</text>
+<text x="1012" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 1</text>
+<text x="1060" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 2</text>
+<text x="1108" y="139" font-size="10" fill="#57606A" text-anchor="middle">字道 3</text>
+<text x="930" y="165" font-size="11" fill="#57606A" text-anchor="end">行 2</text>
+<text x="964" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
+<text x="1012" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
+<text x="1060" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
+<text x="1108" y="165" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
+<text x="930" y="195" font-size="11" fill="#57606A" text-anchor="end">行 3</text>
+<text x="930" y="225" font-size="11" fill="#57606A" text-anchor="end">行 4</text>
+<text x="964" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
+<text x="1012" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
+<text x="1060" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
+<text x="1108" y="225" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">16</text>
+<text x="1048" y="306" font-size="11" fill="#24292F">切段</text>
+<text x="950" y="362" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="978" y="362" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="1006" y="362" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="1034" y="362" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="1070" y="362" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="1098" y="362" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="946" y="404" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="982" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">7</text>
+<text x="1010" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">8</text>
+<text x="1038" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">9</text>
+<text x="1066" y="404" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">10</text>
+<text x="1102" y="404" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="946" y="446" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="982" y="446" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">13</text>
+<text x="1010" y="446" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">14</text>
+<text x="1038" y="446" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">15</text>
+<text x="1066" y="446" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">16</text>
+<text x="1102" y="446" font-size="11" fill="#8C959F" text-anchor="middle">0</text>
+<text x="40" y="519" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="539" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="564" font-size="12" fill="#24292F">填充的 0</text>
+<text x="74" y="586" font-size="12" fill="#24292F">不访问的字</text>
+<text x="898.4" y="539" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="940.4" y="564" font-size="12" fill="#24292F">1 格 = 1 个字，数字 = stream 上的次序</text>
+<text x="940.4" y="586" font-size="12" fill="#24292F">相连的格 = 同一段</text>
+</g>
+</svg>

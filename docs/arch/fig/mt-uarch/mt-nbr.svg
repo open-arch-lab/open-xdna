@@ -1,146 +1,174 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860">
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="872" viewBox="0 0 1360 872">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
-<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
 <!-- bg -->
-<rect x="24" y="84" width="432" height="620" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="700" y="84" width="556" height="620" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="738" width="1232" height="106" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
-<!-- lines -->
-<path d="M254,147 L330,147" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M440,147 L730,147" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M850,147 L900,147" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M1030,147 L1090,147" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M1160,168 L1160,225 L850,225" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M730,225 L440,225" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M330,225 L254,225" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M254,333 L330,333" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M440,333 L730,333" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M850,333 L900,333" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M1030,333 L1090,333" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M1160,354 L1160,411 L850,411" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M730,411 L440,411" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M330,411 L254,411" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M254,519 L330,519" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M440,519 L730,519" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M850,519 L900,519" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M1030,519 L1090,519" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M1160,540 L1160,597 L850,597" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M730,597 L440,597" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M330,597 L254,597" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M560,800 L604,800" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M560,822 L604,822" fill="none" stroke="#8C6D46" stroke-width="1.25" marker-end="url(#as)" stroke-dasharray="5 3"/>
-<!-- mods -->
-<line x1="578" y1="92" x2="578" y2="700" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 5"/>
-<rect x="44" y="118" width="210" height="136" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
-<rect x="330" y="126" width="110" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="330" y="204" width="110" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="730" y="126" width="120" height="42" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="900" y="126" width="130" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="1090" y="126" width="140" height="42" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="730" y="204" width="120" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="44" y="304" width="210" height="136" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
-<rect x="330" y="312" width="110" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="330" y="390" width="110" height="42" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="730" y="312" width="120" height="42" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="900" y="312" width="130" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="1090" y="312" width="140" height="42" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="730" y="390" width="120" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="44" y="490" width="210" height="136" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
-<rect x="330" y="498" width="110" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="330" y="576" width="110" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="730" y="498" width="120" height="42" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="900" y="498" width="130" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="1090" y="498" width="140" height="42" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="730" y="576" width="120" height="42" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="40" y="792" width="26" height="15" rx="3" fill="#D5E8D4" stroke="#82B366" stroke-width="1.25"/>
-<rect x="40" y="814" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="210" y="792" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="210" y="814" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="380" y="792" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<!-- texts -->
-<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">跨列访问：三条独立的请求通道</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：本 tile 的通道 0–3 访问东侧相邻 MT 时，请求和返回经过哪些寄存器和缓冲。向西访问与此对称。</text>
-<text x="40" y="106" font-size="14" font-weight="700" fill="#24292F">发起访问的 MT</text>
-<text x="716" y="106" font-size="14" font-weight="700" fill="#24292F">存储所在的 MT（东邻）</text>
-<text x="578" y="722" font-size="11" fill="#57606A" text-anchor="middle">tile 边界</text>
-<text x="56" y="138" font-size="13" font-weight="700" fill="#1F2328">写出口</text>
-<text x="56" y="155" font-size="11" fill="#24292F">4 个 S2MM 通道轮转</text>
-<text x="56" y="172" font-size="11" fill="#24292F">信用 4：送出 −1，</text>
-<text x="56" y="189" font-size="11" fill="#24292F">对方出队后归还 +1</text>
-<text x="56" y="206" font-size="11" fill="#57606A">完成通知按记录号</text>
-<text x="56" y="223" font-size="11" fill="#57606A">计入对应的在途 BD</text>
-<text x="385" y="151" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">出口寄存器</text>
-<text x="385" y="229" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">返回寄存器</text>
-<text x="790" y="144" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">入口 FIFO</text>
-<text x="790" y="159" font-size="10" fill="#57606A" text-anchor="middle">4 项</text>
-<text x="965" y="144" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">bank 仲裁</text>
-<text x="965" y="159" font-size="10" fill="#57606A" text-anchor="middle">与本地请求轮转</text>
-<text x="1160" y="151" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">SRAM 写</text>
-<text x="790" y="229" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">完成寄存器</text>
-<text x="462" y="138" font-size="10" fill="#24292F">行地址 + 128-bit 数据</text>
-<text x="462" y="216" font-size="10" fill="#24292F">写完成</text>
-<text x="385" y="180" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t</text>
-<text x="640" y="164" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+1</text>
-<text x="965" y="180" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+2</text>
-<text x="1196" y="182" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+3</text>
-<text x="790" y="198" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+3</text>
-<text x="385" y="198" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+4</text>
-<text x="56" y="324" font-size="13" font-weight="700" fill="#1F2328">读出口</text>
-<text x="56" y="341" font-size="11" fill="#24292F">4 个 MM2S 通道轮转</text>
-<text x="56" y="358" font-size="11" fill="#24292F">信用 4</text>
-<text x="56" y="375" font-size="11" fill="#24292F">读之前行槽已分配好，</text>
-<text x="56" y="392" font-size="11" fill="#24292F">返回不需要反压</text>
-<text x="56" y="409" font-size="11" fill="#57606A">按行槽号写回</text>
-<text x="385" y="337" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">出口寄存器</text>
-<text x="385" y="415" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">行槽</text>
-<text x="790" y="330" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">入口 FIFO</text>
-<text x="790" y="345" font-size="10" fill="#57606A" text-anchor="middle">4 项</text>
-<text x="965" y="330" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">bank 仲裁</text>
-<text x="965" y="345" font-size="10" fill="#57606A" text-anchor="middle">与本地请求轮转</text>
-<text x="1160" y="337" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">SRAM 读</text>
-<text x="790" y="415" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">数据寄存器</text>
-<text x="462" y="324" font-size="10" fill="#24292F">行地址 + 行槽号</text>
-<text x="462" y="402" font-size="10" fill="#24292F">128-bit 数据 + 行槽号</text>
-<text x="385" y="366" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t</text>
-<text x="640" y="350" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+1</text>
-<text x="965" y="366" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+2</text>
-<text x="1196" y="368" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+3</text>
-<text x="790" y="384" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+4</text>
-<text x="385" y="384" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+5</text>
-<text x="56" y="510" font-size="13" font-weight="700" fill="#1F2328">锁出口</text>
-<text x="56" y="527" font-size="11" fill="#24292F">8 个通道轮转</text>
-<text x="56" y="544" font-size="11" fill="#24292F">每通道最多 1 笔未返回</text>
-<text x="56" y="561" font-size="11" fill="#24292F">失败：重新参加轮转</text>
-<text x="56" y="578" font-size="11" fill="#24292F">成功：给通道一个应答</text>
-<text x="56" y="595" font-size="11" fill="#57606A">不需要信用</text>
-<text x="385" y="523" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">出口寄存器</text>
-<text x="385" y="601" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">返回寄存器</text>
-<text x="790" y="516" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">入口 FIFO</text>
-<text x="790" y="531" font-size="10" fill="#57606A" text-anchor="middle">8 项</text>
-<text x="965" y="516" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">条件判定与仲裁</text>
-<text x="965" y="531" font-size="10" fill="#57606A" text-anchor="middle">条件不满足即返回</text>
-<text x="1160" y="523" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">锁值更新</text>
-<text x="790" y="601" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">结果寄存器</text>
-<text x="462" y="510" font-size="10" fill="#8C6D46">锁号 + 操作 + 值</text>
-<text x="462" y="588" font-size="10" fill="#8C6D46">成功 / 失败</text>
-<text x="385" y="552" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t</text>
-<text x="640" y="536" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+1</text>
-<text x="965" y="552" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+2</text>
-<text x="1196" y="554" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+2</text>
-<text x="790" y="570" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+2</text>
-<text x="385" y="570" font-size="10" font-weight="700" fill="#0550AE" text-anchor="middle">t+3</text>
-<text x="44" y="654" font-size="11" fill="#57606A">蓝色数字是没有冲突时每一步所在的拍，</text>
-<text x="44" y="671" font-size="11" fill="#57606A">t 为请求在出口参加轮转的那一拍。</text>
-<text x="44" y="688" font-size="11" fill="#57606A">写在 t+5 可以放锁；读在 t+5 写进行槽；锁在 t+4 看到应答。</text>
-<text x="40" y="760" font-size="13" font-weight="700" fill="#1F2328">图例</text>
-<text x="40" y="782" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
-<text x="560" y="782" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
-<text x="74" y="804" font-size="12" fill="#24292F">出口逻辑</text>
-<text x="74" y="826" font-size="12" fill="#24292F">寄存器 / 仲裁</text>
-<text x="244" y="804" font-size="12" fill="#24292F">FIFO / 行槽</text>
-<text x="244" y="826" font-size="12" fill="#24292F">SRAM bank</text>
-<text x="414" y="804" font-size="12" fill="#24292F">锁</text>
-<text x="614" y="804" font-size="12" fill="#24292F">存储请求与返回</text>
-<text x="614" y="826" font-size="12" fill="#24292F">锁请求与结果</text>
-</g></svg>
+<rect x="170" y="84" width="400" height="566" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="690" y="84" width="646" height="566" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<line x1="630" y1="96" x2="630" y2="640" stroke="#8C959F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="24" y="690" width="1312" height="166" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M140,170 L220,170" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="192" y1="176" x2="200" y2="164" stroke="#24292F" stroke-width="1"/>
+<path d="M246,168 L300,168" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M380,168 L500,168" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="436" y1="174" x2="444" y2="162" stroke="#24292F" stroke-width="1"/>
+<path d="M510,168 L740,168" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M870,168 L1000,168" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="956" y1="174" x2="964" y2="162" stroke="#24292F" stroke-width="1"/>
+<path d="M1100,176 L1180,176" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="1136" y1="182" x2="1144" y2="170" stroke="#24292F" stroke-width="1"/>
+<path d="M1000,231 L930,231" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M920,231 L510,231" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M500,231 L140,231" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M140,334 L220,334" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="192" y1="340" x2="200" y2="328" stroke="#24292F" stroke-width="1"/>
+<path d="M246,332 L300,332" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M380,332 L500,332" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="436" y1="338" x2="444" y2="326" stroke="#24292F" stroke-width="1"/>
+<path d="M510,332 L740,332" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M870,332 L1000,332" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="956" y1="338" x2="964" y2="326" stroke="#24292F" stroke-width="1"/>
+<path d="M1180,405 L1140,405 L1140,448 L960,448 L960,405 L930,405" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="1046" y1="454" x2="1054" y2="442" stroke="#24292F" stroke-width="1"/>
+<path d="M920,405 L140,405" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<line x1="436" y1="411" x2="444" y2="399" stroke="#24292F" stroke-width="1"/>
+<path d="M140,532 L220,532" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M246,530 L300,530" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M400,530 L500,530" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<line x1="446" y1="536" x2="454" y2="524" stroke="#8C6D46" stroke-width="1"/>
+<path d="M510,530 L740,530" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M940,530 L1000,530" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M1150,560 L1150,597 L930,597" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M920,597 L510,597" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<line x1="776" y1="603" x2="784" y2="591" stroke="#8C6D46" stroke-width="1"/>
+<path d="M500,597 L350,597 L350,554" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M350,597 L140,597" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M552,752 L596,752" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M552,774 L596,774" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M552,796 L596,796" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M552,818 L596,818" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M552,840 L596,840" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<!-- mod -->
+<rect x="1000" y="136" width="100" height="296" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="1180" y="136" width="120" height="296" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="1183" y="139" width="114" height="290" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="1000" y="498" width="300" height="62" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="24" y="136" width="116" height="116" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="220,136 246,150.96 246,189.04 220,204" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="300" y="144" width="80" height="48" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="500" y="138" width="10" height="60" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M501.5,198 L505,191 L508.5,198" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="740" y="154" width="130" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="772.5" y1="154" x2="772.5" y2="184" stroke="#0E8088" stroke-width="1"/>
+<line x1="805" y1="154" x2="805" y2="184" stroke="#0E8088" stroke-width="1"/>
+<line x1="837.5" y1="154" x2="837.5" y2="184" stroke="#0E8088" stroke-width="1"/>
+<rect x="920" y="214" width="10" height="34" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M921.5,248 L925,241 L928.5,248" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="500" y="214" width="10" height="34" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M501.5,248 L505,241 L508.5,248" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="24" y="300" width="116" height="132" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="220,300 246,314.96 246,353.04 220,368" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="300" y="308" width="80" height="48" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="500" y="302" width="10" height="60" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M501.5,362 L505,355 L508.5,362" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="740" y="318" width="130" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="772.5" y1="318" x2="772.5" y2="348" stroke="#0E8088" stroke-width="1"/>
+<line x1="805" y1="318" x2="805" y2="348" stroke="#0E8088" stroke-width="1"/>
+<line x1="837.5" y1="318" x2="837.5" y2="348" stroke="#0E8088" stroke-width="1"/>
+<rect x="920" y="382" width="10" height="46" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M921.5,428 L925,421 L928.5,428" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="24" y="498" width="116" height="116" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="220,498 246,512.96 246,551.04 220,566" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="300" y="506" width="100" height="48" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="500" y="500" width="10" height="60" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M501.5,560 L505,553 L508.5,560" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="740" y="516" width="200" height="30" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="765" y1="516" x2="765" y2="546" stroke="#0E8088" stroke-width="1"/>
+<line x1="790" y1="516" x2="790" y2="546" stroke="#0E8088" stroke-width="1"/>
+<line x1="815" y1="516" x2="815" y2="546" stroke="#0E8088" stroke-width="1"/>
+<line x1="840" y1="516" x2="840" y2="546" stroke="#0E8088" stroke-width="1"/>
+<line x1="865" y1="516" x2="865" y2="546" stroke="#0E8088" stroke-width="1"/>
+<line x1="890" y1="516" x2="890" y2="546" stroke="#0E8088" stroke-width="1"/>
+<line x1="915" y1="516" x2="915" y2="546" stroke="#0E8088" stroke-width="1"/>
+<rect x="920" y="580" width="10" height="34" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M921.5,614 L925,607 L928.5,614" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="500" y="580" width="10" height="34" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M501.5,614 L505,607 L508.5,614" fill="none" stroke="#24292F" stroke-width="1"/>
+<circle cx="350" cy="597" r="2.5" fill="#8C6D46"/>
+<rect x="40" y="744" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="766" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="788" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="283.2" y="744" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="283.2" y="766" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="283.2" y="788" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="997.2,743 1009.2,746.96 1009.2,757.04 997.2,761" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="987.2" y="766" width="32" height="15" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="995.2" y1="766" x2="995.2" y2="781" stroke="#0E8088" stroke-width="1"/>
+<line x1="1003.2" y1="766" x2="1003.2" y2="781" stroke="#0E8088" stroke-width="1"/>
+<line x1="1011.2" y1="766" x2="1011.2" y2="781" stroke="#0E8088" stroke-width="1"/>
+<rect x="999.2" y="787" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M1000.7,805 L1003.2,798 L1005.7,805" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">跨列访问的硬件通路（mt_nbr_out、mt_nbr_in）</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：本 tile 的通道访问东邻 MT 时，读、写、锁请求各经过哪些部件；向西访问与此对称。</text>
+<text x="186" y="106" font-size="14" font-weight="700" fill="#24292F">发起访问的 MT</text>
+<text x="293.784" y="106" font-size="11" fill="#57606A">mt_nbr_out E</text>
+<text x="706" y="106" font-size="14" font-weight="700" fill="#24292F">存储所在的 MT</text>
+<text x="813.784" y="106" font-size="11" fill="#57606A">mt_nbr_in W</text>
+<text x="630" y="668" font-size="11" fill="#57606A" text-anchor="middle">tile 边界</text>
+<text x="1050" y="281" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">mt_dm_arb</text>
+<text x="1050" y="298" font-size="11" fill="#24292F" text-anchor="middle">每 bank 轮转</text>
+<text x="1240" y="281" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">SRAM</text>
+<text x="1240" y="298" font-size="11" fill="#24292F" text-anchor="middle">16 bank</text>
+<text x="1150" y="526" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_lock</text>
+<text x="1150" y="543" font-size="11" fill="#24292F" text-anchor="middle">条件判定 · 按组仲裁</text>
+<text x="82" y="198" font-size="12" fill="#24292F" text-anchor="middle">S2MM 0–3</text>
+<text x="340" y="165" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">信用</text>
+<text x="340" y="182" font-size="11" fill="#24292F" text-anchor="middle">初值 4</text>
+<text x="805" y="148" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">4 项</text>
+<text x="196" y="161" font-size="11" fill="#24292F" text-anchor="middle">4 路</text>
+<text x="440" y="159" font-size="11" fill="#24292F" text-anchor="middle">150</text>
+<text x="960" y="159" font-size="11" fill="#24292F" text-anchor="middle">写</text>
+<text x="1140" y="167" font-size="11" fill="#24292F" text-anchor="middle">写 128</text>
+<text x="760" y="225" font-size="11" fill="#57606A" text-anchor="middle">写完成</text>
+<text x="300" y="225" font-size="11" fill="#57606A" text-anchor="middle">写完成</text>
+<text x="82" y="370" font-size="12" fill="#24292F" text-anchor="middle">MM2S 0–3</text>
+<text x="340" y="329" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">信用</text>
+<text x="340" y="346" font-size="11" fill="#24292F" text-anchor="middle">初值 4</text>
+<text x="805" y="312" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">4 项</text>
+<text x="196" y="325" font-size="11" fill="#24292F" text-anchor="middle">4 路</text>
+<text x="440" y="323" font-size="11" fill="#24292F" text-anchor="middle">20</text>
+<text x="960" y="323" font-size="11" fill="#24292F" text-anchor="middle">读</text>
+<text x="1050" y="464" font-size="11" fill="#24292F" text-anchor="middle">128</text>
+<text x="440" y="396" font-size="11" fill="#24292F" text-anchor="middle">133</text>
+<text x="300" y="398" font-size="11" fill="#24292F" text-anchor="middle">写进行槽</text>
+<text x="82" y="554" font-size="12" fill="#24292F" text-anchor="middle">S2MM 0–3</text>
+<text x="82" y="568" font-size="10" fill="#57606A" text-anchor="middle">MM2S 0–3</text>
+<text x="350" y="527" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">重试状态</text>
+<text x="350" y="544" font-size="11" fill="#24292F" text-anchor="middle">每通道 1 个</text>
+<text x="840" y="510" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">8 项</text>
+<text x="188" y="525" font-size="11" fill="#8C6D46" text-anchor="middle">8 路</text>
+<text x="450" y="521" font-size="11" fill="#8C6D46" text-anchor="middle">18</text>
+<text x="780" y="588" font-size="11" fill="#8C6D46" text-anchor="middle">成功 / 失败</text>
+<text x="250" y="590" font-size="11" fill="#8C6D46" text-anchor="middle">应答</text>
+<text x="40" y="711" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="731" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="756" font-size="12" fill="#24292F">流控 / 重试</text>
+<text x="74" y="778" font-size="12" fill="#24292F">bank 仲裁</text>
+<text x="74" y="800" font-size="12" fill="#24292F">请求 FIFO</text>
+<text x="317.2" y="756" font-size="12" fill="#24292F">SRAM bank</text>
+<text x="317.2" y="778" font-size="12" fill="#24292F">锁</text>
+<text x="317.2" y="800" font-size="12" fill="#24292F">DMA 通道</text>
+<text x="552" y="731" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="606" y="756" font-size="12" fill="#24292F">请求 ≤32b</text>
+<text x="606" y="778" font-size="12" fill="#24292F">数据 128b</text>
+<text x="606" y="800" font-size="12" fill="#24292F">数据 &gt;128b</text>
+<text x="606" y="822" font-size="12" fill="#24292F">完成通知</text>
+<text x="606" y="844" font-size="12" fill="#24292F">锁请求 / 结果</text>
+<text x="987.2" y="731" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="1029.2" y="756" font-size="12" fill="#24292F">通道间轮转</text>
+<text x="1029.2" y="778" font-size="12" fill="#24292F">FIFO</text>
+<text x="1029.2" y="800" font-size="12" fill="#24292F">边界寄存器</text>
+</g>
+</svg>

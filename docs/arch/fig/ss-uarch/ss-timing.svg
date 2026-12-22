@@ -1,118 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="800" viewBox="0 0 1300 800">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="554" viewBox="0 0 1240 554">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
-<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker><marker id="ao" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#D79B00"/></marker></defs>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
-<text x="40" y="32" font-size="20" font-weight="700" fill="#1F2328">一跳的流水与缓冲</text>
-<text x="40" y="54" font-size="12" fill="#57606A">本图回答：一个字跨一个 tile 边界要几拍，以及相邻 CT 之间 core 到 core 的路径能存多少字。</text>
-<text x="40" y="90" font-size="13" font-weight="700" fill="#1F2328">上半：一个字从 tile A 到 tile B 的逐拍位置</text>
-<path d="M230,124 L1140,124" fill="none" stroke="#24292F" stroke-width="1.5" marker-end="url(#ak)"/>
-<line x1="230" y1="118" x2="230" y2="130" stroke="#24292F" stroke-width="1.25"/>
-<text x="230" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">第 0 拍</text>
-<line x1="370" y1="118" x2="370" y2="130" stroke="#24292F" stroke-width="1.25"/>
-<text x="370" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">1</text>
-<line x1="510" y1="118" x2="510" y2="130" stroke="#24292F" stroke-width="1.25"/>
-<text x="510" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">2</text>
-<line x1="650" y1="118" x2="650" y2="130" stroke="#24292F" stroke-width="1.25"/>
-<text x="650" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">3</text>
-<line x1="790" y1="118" x2="790" y2="130" stroke="#24292F" stroke-width="1.25"/>
-<text x="790" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">4</text>
-<line x1="930" y1="118" x2="930" y2="130" stroke="#24292F" stroke-width="1.25"/>
-<text x="930" y="114" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">5</text>
-<text x="1140" y="114" font-size="11" font-weight="700" fill="#57606A" text-anchor="end">拍</text>
-<text x="40" y="170" font-size="12.5" font-weight="700" fill="#1F2328">电路交换</text>
-<text x="40" y="188" font-size="10.5" fill="#57606A">每跳 4 拍</text>
-<rect x="230" y="150" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<text x="370.0" y="174" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 slave 口缓冲</text>
-<text x="370.0" y="192" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
-<rect x="510" y="150" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<text x="650.0" y="174" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 master 口缓冲</text>
-<text x="650.0" y="192" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
-<rect x="790" y="150" width="210.0" height="56" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25"/>
-<text x="895.0" y="174" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile B slave 口…</text>
-<text x="895.0" y="192" font-size="10" fill="#24292F" text-anchor="middle">下一跳</text>
-<line x1="790" y1="142" x2="790" y2="222" stroke="#B85450" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="790" y="238" font-size="10" font-weight="700" fill="#B85450" text-anchor="middle">→ 到达 tile B slave 口</text>
-<path d="M510,146 L510,218" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="4 3"/>
-<text x="516" y="222" font-size="10" fill="#57606A">交叉开关：选择 + 组合通路，电路模式不加拍</text>
-<text x="40" y="290" font-size="12.5" font-weight="700" fill="#1F2328">包交换</text>
-<text x="40" y="308" font-size="10.5" fill="#57606A">每跳 5 拍（多 1 拍仲裁）</text>
-<rect x="230" y="270" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<text x="370.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 slave 口缓冲</text>
-<text x="370.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
-<rect x="510" y="270" width="140" height="56" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<text x="580.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">交叉开关仲裁</text>
-<text x="580.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">+1 拍</text>
-<rect x="650" y="270" width="280" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<text x="790.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile A 外部 master 口缓冲</text>
-<text x="790.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">2 拍</text>
-<rect x="930" y="270" width="210.0" height="56" rx="4" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.25"/>
-<text x="1035.0" y="294" font-size="11.5" font-weight="700" fill="#1F2328" text-anchor="middle">tile B slave 口…</text>
-<text x="1035.0" y="312" font-size="10" fill="#24292F" text-anchor="middle">下一跳</text>
-<line x1="930" y1="262" x2="930" y2="342" stroke="#B85450" stroke-width="1.5" stroke-dasharray="5 3"/>
-<text x="930" y="358" font-size="10" font-weight="700" fill="#B85450" text-anchor="middle">→ 到达 tile B slave 口</text>
-<rect x="40" y="372" width="1220" height="56" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
-<text x="56" y="394" font-size="12" font-weight="700" fill="#1F2328">实测（4 字包，CT 之间单向，core 定时器校准）：T₀(H) = 5H + 12 拍</text>
-<text x="56" y="414" font-size="10.5" fill="#24292F">H = 2、3、4、6 时为 22、27、32、42 拍；每跳 5 拍与上面的分解一致，12 拍是端点和包序列化的固定部分。电路交换每跳 4 拍（外部 slave 口 2 + 外部 master 口 2）是 Open-XDNA 的设计值。</text>
-<line x1="40" y1="452" x2="1260" y2="452" stroke="#D0D7DE" stroke-width="1"/>
-<text x="40" y="482" font-size="13" font-weight="700" fill="#1F2328">下半：相邻两个 CT 之间 core → core 电路路径的缓冲容量</text>
-<text x="40" y="520" font-size="11.5" font-weight="700" fill="#57606A">tile A（发送端）</text>
-<text x="644" y="520" font-size="11.5" font-weight="700" fill="#57606A">tile B（接收端）</text>
-<line x1="40" y1="526" x2="604" y2="526" stroke="#8C959F" stroke-width="1.5"/>
-<line x1="644" y1="526" x2="1208" y2="526" stroke="#8C959F" stroke-width="1.5"/>
-<rect x="40" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
-<text x="52" y="562" font-size="12" font-weight="700" fill="#1F2328">tile A 本地 slave 口</text>
-<text x="52" y="579" font-size="10.5" fill="#57606A">Core0（规格 4 字）</text>
-<rect x="52" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="86" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="120" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="154" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="188" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
-<text x="203" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
-<text x="52" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
-<text x="52" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
-<text x="52" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="52" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
-<path d="M306,625 L338,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<rect x="342" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
-<text x="354" y="562" font-size="12" font-weight="700" fill="#1F2328">tile A 外部 master 口</text>
-<text x="354" y="579" font-size="10.5" fill="#57606A">South（规格 4 字）</text>
-<rect x="354" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="388" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="422" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="456" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="490" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
-<text x="505" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
-<text x="354" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
-<text x="354" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
-<text x="354" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="354" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
-<path d="M608,625 L640,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<rect x="644" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
-<text x="656" y="562" font-size="12" font-weight="700" fill="#1F2328">tile B 外部 slave 口</text>
-<text x="656" y="579" font-size="10.5" fill="#57606A">North（规格 4 字）</text>
-<rect x="656" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="690" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="724" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="758" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="792" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
-<text x="807" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
-<text x="656" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 4 字，加额外项 5 字</text>
-<text x="656" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
-<text x="656" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="656" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
-<path d="M910,625 L942,625" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<rect x="946" y="540" width="262" height="170" rx="6" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1.25"/>
-<text x="958" y="562" font-size="12" font-weight="700" fill="#1F2328">tile B 本地 master 口</text>
-<text x="958" y="579" font-size="10.5" fill="#57606A">Core0（规格 2 字）</text>
-<rect x="958" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="992" y="592" width="30" height="30" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="1026" y="592" width="30" height="30" rx="4" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.25" stroke-dasharray="3 3"/>
-<text x="1041" y="612" font-size="10.5" font-weight="700" fill="#D79B00" text-anchor="middle">+1</text>
-<text x="958" y="646" font-size="10.5" font-weight="700" fill="#1F2328">规格 2 字，加额外项 3 字</text>
-<text x="958" y="666" font-size="10" fill="#24292F">+1：寄存 ready 的额外项</text>
-<text x="958" y="682" font-size="10" fill="#24292F">（Open-XDNA 设计）</text>
-<text x="958" y="698" font-size="10" fill="#B85450">每段各取这个值</text>
-<rect x="40" y="722" width="1220" height="60" rx="6" fill="#F6F8FA" stroke="#8C959F" stroke-width="1.25"/>
-<text x="56" y="744" font-size="11.5" font-weight="700" fill="#1F2328">规格合计 4 + 4 + 4 + 2 = 14 字；每段 +1 后合计 5 + 5 + 5 + 3 = 18 字，与实测一致（接收端不读时，发送端前 18 次非阻塞写成功，多出 4 字）。</text>
-<text x="56" y="764" font-size="10.5" fill="#B85450">参考硬件里多出的 4 字落在哪一段未公开，不影响 Open-XDNA 的设计：每段各加 1 项，合计 18 字。</text>
-</g></svg>
+<!-- bg -->
+<rect x="24" y="108" width="1192" height="94" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="280" y="134" width="104" height="68" fill="#F6F8FA"/>
+<rect x="488" y="134" width="104" height="68" fill="#F6F8FA"/>
+<rect x="696" y="134" width="104" height="68" fill="#F6F8FA"/>
+<rect x="904" y="134" width="104" height="68" fill="#F6F8FA"/>
+<rect x="1112" y="134" width="104" height="68" fill="#F6F8FA"/>
+<rect x="24" y="108" width="1192" height="26" fill="#EAEEF2" stroke="#B8C2CC" stroke-width="1"/>
+<line x1="176" y1="108" x2="176" y2="202" stroke="#B8C2CC" stroke-width="1"/>
+<line x1="280" y1="108" x2="280" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="384" y1="108" x2="384" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="488" y1="108" x2="488" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="592" y1="108" x2="592" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="696" y1="108" x2="696" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="800" y1="108" x2="800" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="904" y1="108" x2="904" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="1008" y1="108" x2="1008" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<line x1="1112" y1="108" x2="1112" y2="202" stroke="#8C959F" stroke-width="0.75" stroke-dasharray="2 3"/>
+<rect x="24" y="108" width="1192" height="94" fill="none" stroke="#B8C2CC" stroke-width="1"/>
+<line x1="24" y1="168" x2="1216" y2="168" stroke="#D8DEE4" stroke-width="0.75"/>
+<rect x="150" y="246" width="450" height="128" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="640" y="246" width="450" height="128" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="394" width="1192" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M114,314 L180,314" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M320,314 L358,314" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M382,314 L430,314" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M570,314 L670,314" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M810,314 L870,314" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M894,314 L960,314" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M1044,314 L1126,314" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M504,456 L548,456" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M504,478 L548,478" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<!-- mod -->
+<rect x="179" y="138" width="202" height="26" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="387" y="138" width="202" height="26" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="595" y="138" width="202" height="26" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="803" y="138" width="202" height="26" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="179" y="172" width="202" height="26" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="387" y="172" width="98" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="491" y="172" width="202" height="26" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="699" y="172" width="202" height="26" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="907" y="172" width="98" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="1011" y="172" width="202" height="26" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="24" y="284" width="90" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1126" y="284" width="90" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="180" y="298" width="112" height="32" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="208" y1="298" x2="208" y2="330" stroke="#0E8088" stroke-width="1"/>
+<line x1="236" y1="298" x2="236" y2="330" stroke="#0E8088" stroke-width="1"/>
+<line x1="264" y1="298" x2="264" y2="330" stroke="#0E8088" stroke-width="1"/>
+<rect x="292" y="298" width="28" height="32" fill="#FFFFFF" stroke="#0E8088" stroke-width="1.25" stroke-dasharray="4 3"/>
+<rect x="430" y="298" width="112" height="32" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<line x1="458" y1="298" x2="458" y2="330" stroke="#D6B656" stroke-width="1"/>
+<line x1="486" y1="298" x2="486" y2="330" stroke="#D6B656" stroke-width="1"/>
+<line x1="514" y1="298" x2="514" y2="330" stroke="#D6B656" stroke-width="1"/>
+<rect x="542" y="298" width="28" height="32" fill="#FFFFFF" stroke="#D6B656" stroke-width="1.25" stroke-dasharray="4 3"/>
+<rect x="670" y="298" width="112" height="32" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="698" y1="298" x2="698" y2="330" stroke="#0E8088" stroke-width="1"/>
+<line x1="726" y1="298" x2="726" y2="330" stroke="#0E8088" stroke-width="1"/>
+<line x1="754" y1="298" x2="754" y2="330" stroke="#0E8088" stroke-width="1"/>
+<rect x="782" y="298" width="28" height="32" fill="#FFFFFF" stroke="#0E8088" stroke-width="1.25" stroke-dasharray="4 3"/>
+<rect x="960" y="298" width="56" height="32" rx="0" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<line x1="988" y1="298" x2="988" y2="330" stroke="#D6B656" stroke-width="1"/>
+<rect x="1016" y="298" width="28" height="32" fill="#FFFFFF" stroke="#D6B656" stroke-width="1.25" stroke-dasharray="4 3"/>
+<polygon points="358,288 382,299.44 382,328.56 358,340" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<polygon points="870,288 894,299.44 894,328.56 870,340" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="40" y="448" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="470" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="492" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="514" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="898.4" y="448" width="24" height="15" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="906.4" y1="448" x2="906.4" y2="463" stroke="#0E8088" stroke-width="1"/>
+<line x1="914.4" y1="448" x2="914.4" y2="463" stroke="#0E8088" stroke-width="1"/>
+<rect x="922.4" y="448" width="8" height="15" fill="#FFFFFF" stroke="#0E8088" stroke-width="1.25" stroke-dasharray="4 3"/>
+<polygon points="908.4,469 920.4,472.96 920.4,483.04 908.4,487" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">一跳的流水与缓冲</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：一个字每跳花几拍，相邻两个 CT 之间的 core → core 电路路径由哪几段缓冲组成。</text>
+<text x="24" y="98" font-size="13" font-weight="700" fill="#24292F">(a) 一个字经过 tile A、tile B 两跳</text>
+<text x="228" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t</text>
+<text x="332" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+1</text>
+<text x="436" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+2</text>
+<text x="540" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+3</text>
+<text x="644" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+4</text>
+<text x="748" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+5</text>
+<text x="852" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+6</text>
+<text x="956" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+7</text>
+<text x="1060" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+8</text>
+<text x="1164" y="126" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">t+9</text>
+<text x="34" y="155" font-size="12" font-weight="700" fill="#24292F">电路交换</text>
+<text x="280" y="155" font-size="11" fill="#24292F" text-anchor="middle">A · slave 缓冲</text>
+<text x="488" y="155" font-size="11" fill="#24292F" text-anchor="middle">A · master 缓冲</text>
+<text x="696" y="155" font-size="11" fill="#24292F" text-anchor="middle">B · slave 缓冲</text>
+<text x="904" y="155" font-size="11" fill="#24292F" text-anchor="middle">B · master 缓冲</text>
+<text x="34" y="189" font-size="12" font-weight="700" fill="#24292F">包交换（首字）</text>
+<text x="280" y="189" font-size="11" fill="#24292F" text-anchor="middle">A · slave 缓冲</text>
+<text x="436" y="189" font-size="11" fill="#24292F" text-anchor="middle">仲裁</text>
+<text x="592" y="189" font-size="11" fill="#24292F" text-anchor="middle">A · master 缓冲</text>
+<text x="800" y="189" font-size="11" fill="#24292F" text-anchor="middle">B · slave 缓冲</text>
+<text x="956" y="189" font-size="11" fill="#24292F" text-anchor="middle">仲裁</text>
+<text x="1112" y="189" font-size="11" fill="#24292F" text-anchor="middle">B · master 缓冲</text>
+<text x="24" y="236" font-size="13" font-weight="700" fill="#24292F">(b) 相邻两个 CT 的 core → core 电路路径</text>
+<text x="166" y="268" font-size="14" font-weight="700" fill="#24292F">tile A</text>
+<text x="656" y="268" font-size="14" font-weight="700" fill="#24292F">tile B</text>
+<text x="69" y="312" font-size="12" fill="#24292F" text-anchor="middle">core A</text>
+<text x="69" y="326" font-size="10" fill="#57606A" text-anchor="middle">MS 输出</text>
+<text x="1171" y="312" font-size="12" fill="#24292F" text-anchor="middle">core B</text>
+<text x="1171" y="326" font-size="10" fill="#57606A" text-anchor="middle">SS 输入</text>
+<text x="250" y="291" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Core slave 口</text>
+<text x="250" y="345" font-size="11" fill="#24292F" text-anchor="middle">4 + 1</text>
+<text x="500" y="291" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">North master 口</text>
+<text x="500" y="345" font-size="11" fill="#24292F" text-anchor="middle">4 + 1</text>
+<text x="740" y="291" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">South slave 口</text>
+<text x="740" y="345" font-size="11" fill="#24292F" text-anchor="middle">4 + 1</text>
+<text x="1002" y="291" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">Core master 口</text>
+<text x="1002" y="345" font-size="11" fill="#24292F" text-anchor="middle">2 + 1</text>
+<text x="40" y="415" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="435" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="460" font-size="12" fill="#24292F">slave 口缓冲</text>
+<text x="74" y="482" font-size="12" fill="#24292F">master 口缓冲</text>
+<text x="74" y="504" font-size="12" fill="#24292F">包仲裁</text>
+<text x="74" y="526" font-size="12" fill="#24292F">core</text>
+<text x="504" y="435" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="558" y="460" font-size="12" fill="#24292F">AXI4-Stream</text>
+<text x="558" y="482" font-size="12" fill="#24292F">内部字 33b</text>
+<text x="898.4" y="435" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="940.4" y="460" font-size="12" fill="#24292F">一格一字（虚线 = SS_SKID 项）</text>
+<text x="940.4" y="482" font-size="12" fill="#24292F">电路选择</text>
+</g>
+</svg>

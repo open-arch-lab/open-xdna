@@ -1,145 +1,152 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900">
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="822" viewBox="0 0 1300 822">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
-<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
 <!-- bg -->
-<rect x="24" y="84" width="1232" height="210" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="310" width="1232" height="210" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="536" width="1232" height="208" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="760" width="1232" height="120" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
-<!-- lines -->
-<path d="M234,160 L300,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M510,160 L576,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M766,160 L1090,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M1163,228 L1163,262 L139,262 L139,228" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M234,386 L300,386" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M510,386 L576,386" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M766,386 L1090,386" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M1163,454 L1163,488 L139,488 L139,454" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M560,822 L604,822" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M560,844 L604,844" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M560,866 L604,866" fill="none" stroke="#57606A" stroke-width="1.25" marker-end="url(#ac)" stroke-dasharray="5 3"/>
-<!-- mods -->
-<rect x="44" y="128" width="190" height="100" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="300" y="128" width="210" height="100" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="576" y="128" width="190" height="100" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="1090" y="128" width="146" height="100" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="44" y="354" width="190" height="100" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="300" y="354" width="210" height="100" rx="4" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="576" y="354" width="190" height="100" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="1090" y="354" width="146" height="100" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="60" y="600" width="46" height="34" fill="#CFE3FA" stroke="#8C959F" stroke-width="1"/>
-<rect x="106" y="600" width="46" height="34" fill="#CFE3FA" stroke="#8C959F" stroke-width="1"/>
-<rect x="152" y="600" width="46" height="34" fill="#CFE3FA" stroke="#8C959F" stroke-width="1"/>
-<rect x="198" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="244" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="290" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="336" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="382" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="428" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="474" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="520" y="600" width="46" height="34" fill="#FBE3A6" stroke="#8C959F" stroke-width="1"/>
-<rect x="566" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="612" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="658" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="704" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="750" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="796" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="842" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="888" y="600" width="46" height="34" fill="#CBEBCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="934" y="600" width="46" height="34" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="980" y="600" width="46" height="34" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="1026" y="600" width="46" height="34" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="1072" y="600" width="46" height="34" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="1118" y="600" width="46" height="34" fill="#F6CFCB" stroke="#8C959F" stroke-width="1"/>
-<rect x="40" y="814" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="40" y="836" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="210" y="814" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="210" y="836" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<!-- texts -->
-<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">从段到 AXI4 突发</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：DMA 引擎逐段发出的请求怎样合并成外部总线上的突发，数据放在哪里，完成怎样返回。</text>
-<text x="40" y="106" font-size="14" font-weight="700" fill="#24292F">读 it_axi_rd</text>
-<text x="129.175" y="106" font-size="11" fill="#57606A">（每个 MM2S 通道一份合并逻辑，共用一个读口）</text>
-<text x="56" y="148" font-size="13" font-weight="700" fill="#1F2328">MM2S 通道</text>
-<text x="56" y="165" font-size="11" fill="#24292F">分配行槽 s、s+1 ……</text>
-<text x="56" y="182" font-size="11" fill="#24292F">逐段发读请求</text>
-<text x="56" y="199" font-size="11" fill="#57606A">每段一行，128 bit</text>
-<text x="312" y="148" font-size="13" font-weight="700" fill="#1F2328">合并</text>
-<text x="312" y="165" font-size="11" fill="#24292F">行号连续、同一条记录</text>
-<text x="312" y="182" font-size="11" fill="#24292F">满长度或到对齐边界就断开</text>
-<text x="312" y="199" font-size="11" fill="#57606A">记录起始行槽号和拍数</text>
-<text x="588" y="148" font-size="13" font-weight="700" fill="#1F2328">地址轮转</text>
-<text x="588" y="165" font-size="11" fill="#24292F">两个通道逐个突发轮转</text>
-<text x="588" y="182" font-size="11" fill="#24292F">每通道最多 16 个未完成</text>
-<text x="588" y="199" font-size="11" fill="#57606A">ARID = 通道号</text>
-<text x="1163" y="176" font-size="12" fill="#24292F" text-anchor="middle">外部总线</text>
-<text x="1163" y="190" font-size="10" fill="#57606A" text-anchor="middle">AR / R</text>
-<text x="928" y="152" font-size="10" fill="#24292F" text-anchor="middle">读地址：起始行，拍数</text>
-<text x="640" y="254" font-size="11" fill="#24292F" text-anchor="middle">第 k 拍返回的数据直接写进行槽 s + k；RREADY 恒为 1</text>
-<text x="40" y="332" font-size="14" font-weight="700" fill="#24292F">写 it_axi_wr</text>
-<text x="133.627" y="332" font-size="11" fill="#57606A">（每个 S2MM 通道一份合并逻辑和缓冲，共用一个写口）</text>
-<text x="56" y="374" font-size="13" font-weight="700" fill="#1F2328">S2MM 通道</text>
-<text x="56" y="391" font-size="11" fill="#24292F">一个段收满后发写请求</text>
-<text x="56" y="408" font-size="11" fill="#24292F">受理后行槽即释放</text>
-<text x="56" y="425" font-size="11" fill="#57606A">数据 + 4-bit 字写使能</text>
-<text x="312" y="374" font-size="13" font-weight="700" fill="#1F2328">合并与突发缓冲</text>
-<text x="312" y="391" font-size="11" fill="#24292F">合并规则与读相同</text>
-<text x="312" y="408" font-size="11" fill="#24292F">容量两个最大突发，32 行</text>
-<text x="312" y="425" font-size="11" fill="#57606A">收齐一个突发才往下送</text>
-<text x="588" y="374" font-size="13" font-weight="700" fill="#1F2328">地址轮转</text>
-<text x="588" y="391" font-size="11" fill="#24292F">地址和数据各自握手</text>
-<text x="588" y="408" font-size="11" fill="#24292F">都完成后再选下一个</text>
-<text x="588" y="425" font-size="11" fill="#57606A">AWID = 通道号</text>
-<text x="1163" y="402" font-size="12" fill="#24292F" text-anchor="middle">外部总线</text>
-<text x="1163" y="416" font-size="10" fill="#57606A" text-anchor="middle">AW / W / B</text>
-<text x="928" y="378" font-size="10" fill="#24292F" text-anchor="middle">写地址 + 数据 + 字节使能</text>
-<text x="640" y="480" font-size="11" fill="#24292F" text-anchor="middle">写响应：一次报告整个突发的段数，对应的在途记录减去这些段</text>
-<text x="40" y="558" font-size="14" font-weight="700" fill="#24292F">例：起点不对齐的 BD</text>
-<text x="190.167" y="558" font-size="11" fill="#57606A">起始字节地址 0x1FD8，长度 94 个字，最大突发 8 拍（128 B）</text>
-<text x="83" y="621" font-size="10" fill="#24292F" text-anchor="middle">1FD</text>
-<text x="129" y="621" font-size="10" fill="#24292F" text-anchor="middle">1FE</text>
-<text x="175" y="621" font-size="10" fill="#24292F" text-anchor="middle">1FF</text>
-<text x="221" y="621" font-size="10" fill="#24292F" text-anchor="middle">200</text>
-<text x="267" y="621" font-size="10" fill="#24292F" text-anchor="middle">201</text>
-<text x="313" y="621" font-size="10" fill="#24292F" text-anchor="middle">202</text>
-<text x="359" y="621" font-size="10" fill="#24292F" text-anchor="middle">203</text>
-<text x="405" y="621" font-size="10" fill="#24292F" text-anchor="middle">204</text>
-<text x="451" y="621" font-size="10" fill="#24292F" text-anchor="middle">205</text>
-<text x="497" y="621" font-size="10" fill="#24292F" text-anchor="middle">206</text>
-<text x="543" y="621" font-size="10" fill="#24292F" text-anchor="middle">207</text>
-<text x="589" y="621" font-size="10" fill="#24292F" text-anchor="middle">208</text>
-<text x="635" y="621" font-size="10" fill="#24292F" text-anchor="middle">209</text>
-<text x="681" y="621" font-size="10" fill="#24292F" text-anchor="middle">20A</text>
-<text x="727" y="621" font-size="10" fill="#24292F" text-anchor="middle">20B</text>
-<text x="773" y="621" font-size="10" fill="#24292F" text-anchor="middle">20C</text>
-<text x="819" y="621" font-size="10" fill="#24292F" text-anchor="middle">20D</text>
-<text x="865" y="621" font-size="10" fill="#24292F" text-anchor="middle">20E</text>
-<text x="911" y="621" font-size="10" fill="#24292F" text-anchor="middle">20F</text>
-<text x="957" y="621" font-size="10" fill="#24292F" text-anchor="middle">210</text>
-<text x="1003" y="621" font-size="10" fill="#24292F" text-anchor="middle">211</text>
-<text x="1049" y="621" font-size="10" fill="#24292F" text-anchor="middle">212</text>
-<text x="1095" y="621" font-size="10" fill="#24292F" text-anchor="middle">213</text>
-<text x="1141" y="621" font-size="10" fill="#24292F" text-anchor="middle">214</text>
-<text x="60" y="590" font-size="11" fill="#57606A">每格一行（16 字节），格内是行号</text>
-<text x="129" y="654" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">突发 0</text>
-<text x="129" y="671" font-size="11" fill="#57606A" text-anchor="middle">3 拍</text>
-<text x="382" y="654" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">突发 1</text>
-<text x="382" y="671" font-size="11" fill="#57606A" text-anchor="middle">8 拍</text>
-<text x="750" y="654" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">突发 2</text>
-<text x="750" y="671" font-size="11" fill="#57606A" text-anchor="middle">8 拍</text>
-<text x="1049" y="654" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">突发 3</text>
-<text x="1049" y="671" font-size="11" fill="#57606A" text-anchor="middle">5 拍</text>
-<text x="60" y="698" font-size="12" fill="#24292F">第一个突发走到 0x2000 就断开，同时避开了 4 KB 边界；此后每个突发 8 拍，最后一个在 BD 结束处截断，只有 5 拍。</text>
-<text x="60" y="720" font-size="12" fill="#24292F">行 1FD 只有字道 2、3 有效：写的时候其余字节的使能为 0，读的时候整行读回、只取这两个字。</text>
-<text x="40" y="782" font-size="13" font-weight="700" fill="#1F2328">图例</text>
-<text x="40" y="804" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
-<text x="560" y="804" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
-<text x="74" y="826" font-size="12" fill="#24292F">DMA 通道</text>
-<text x="74" y="848" font-size="12" fill="#24292F">合并</text>
-<text x="244" y="826" font-size="12" fill="#24292F">突发缓冲</text>
-<text x="244" y="848" font-size="12" fill="#24292F">仲裁</text>
-<text x="614" y="826" font-size="12" fill="#24292F">数据</text>
-<text x="614" y="848" font-size="12" fill="#24292F">请求 / 地址</text>
-<text x="614" y="870" font-size="12" fill="#24292F">完成</text>
-</g></svg>
+<rect x="170" y="84" width="960" height="262" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="170" y="372" width="960" height="270" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="662" width="1252" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M140,172 L230,172" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M364,160 L440,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M364,184 L440,184" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M466,174 L540,174" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M550,174 L1160,174" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="1006" y1="180" x2="1014" y2="168" stroke="#24292F" stroke-width="1"/>
+<path d="M505,174 L505,220 L720,220 L720,234" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M640,249 L460,249" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M330,249 L140,249" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M1160,316 L140,316" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="1006" y1="322" x2="1014" y2="310" stroke="#24292F" stroke-width="1"/>
+<path d="M395,316 L395,276" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M140,460 L230,460" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="192" y1="466" x2="200" y2="454" stroke="#24292F" stroke-width="1"/>
+<path d="M364,460 L430,460" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M594,452 L664,452" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M594,474 L664,474" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M690,462 L740,462" fill="none" stroke="#24292F" stroke-width="2"/>
+<path d="M740,462 L740,439 L800,439" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M740,462 L740,487 L800,487" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M810,439 L1160,439" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<line x1="1006" y1="445" x2="1014" y2="433" stroke="#24292F" stroke-width="1"/>
+<path d="M810,487 L1160,487" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="1006" y1="493" x2="1014" y2="481" stroke="#24292F" stroke-width="1"/>
+<path d="M740,487 L740,556" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M1160,571 L800,571" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M640,571 L140,571" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M528,724 L572,724" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M528,746 L572,746" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M528,768 L572,768" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="24" y="120" width="116" height="214" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1160" y="120" width="116" height="214" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="234" y="148" width="130" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="230" y="144" width="130" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<polygon points="440,140 466,154.96 466,193.04 440,208" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="540" y="142" width="10" height="64" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M541.5,206 L545,199 L548.5,206" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="640" y="234" width="160" height="30" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="660" y1="234" x2="660" y2="264" stroke="#9673A6" stroke-width="1"/>
+<line x1="680" y1="234" x2="680" y2="264" stroke="#9673A6" stroke-width="1"/>
+<line x1="700" y1="234" x2="700" y2="264" stroke="#9673A6" stroke-width="1"/>
+<line x1="720" y1="234" x2="720" y2="264" stroke="#9673A6" stroke-width="1"/>
+<line x1="740" y1="234" x2="740" y2="264" stroke="#9673A6" stroke-width="1"/>
+<line x1="760" y1="234" x2="760" y2="264" stroke="#9673A6" stroke-width="1"/>
+<line x1="780" y1="234" x2="780" y2="264" stroke="#9673A6" stroke-width="1"/>
+<rect x="330" y="222" width="130" height="54" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<circle cx="505" cy="174" r="2.5" fill="#24292F"/>
+<circle cx="395" cy="316" r="2.5" fill="#57606A"/>
+<rect x="24" y="408" width="116" height="222" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1160" y="408" width="116" height="222" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="234" y="436" width="130" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="230" y="432" width="130" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="434" y="448" width="160" height="34" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="430" y="444" width="160" height="34" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="450" y1="444" x2="450" y2="478" stroke="#0E8088" stroke-width="1"/>
+<line x1="470" y1="444" x2="470" y2="478" stroke="#0E8088" stroke-width="1"/>
+<line x1="490" y1="444" x2="490" y2="478" stroke="#0E8088" stroke-width="1"/>
+<line x1="510" y1="444" x2="510" y2="478" stroke="#0E8088" stroke-width="1"/>
+<line x1="530" y1="444" x2="530" y2="478" stroke="#0E8088" stroke-width="1"/>
+<line x1="550" y1="444" x2="550" y2="478" stroke="#0E8088" stroke-width="1"/>
+<line x1="570" y1="444" x2="570" y2="478" stroke="#0E8088" stroke-width="1"/>
+<polygon points="664,428 690,442.96 690,481.04 664,496" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="800" y="424" width="10" height="30" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M801.5,454 L805,447 L808.5,454" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="800" y="468" width="10" height="38" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M801.5,506 L805,499 L808.5,506" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="640" y="556" width="160" height="30" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="660" y1="556" x2="660" y2="586" stroke="#9673A6" stroke-width="1"/>
+<line x1="680" y1="556" x2="680" y2="586" stroke="#9673A6" stroke-width="1"/>
+<line x1="700" y1="556" x2="700" y2="586" stroke="#9673A6" stroke-width="1"/>
+<line x1="720" y1="556" x2="720" y2="586" stroke="#9673A6" stroke-width="1"/>
+<line x1="740" y1="556" x2="740" y2="586" stroke="#9673A6" stroke-width="1"/>
+<line x1="760" y1="556" x2="760" y2="586" stroke="#9673A6" stroke-width="1"/>
+<line x1="780" y1="556" x2="780" y2="586" stroke="#9673A6" stroke-width="1"/>
+<circle cx="740" cy="462" r="2.5" fill="#24292F"/>
+<circle cx="740" cy="487" r="2.5" fill="#24292F"/>
+<rect x="40" y="716" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="738" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="760" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="782" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="942.8" y="716" width="32" height="15" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="950.8" y1="716" x2="950.8" y2="731" stroke="#0E8088" stroke-width="1"/>
+<line x1="958.8" y1="716" x2="958.8" y2="731" stroke="#0E8088" stroke-width="1"/>
+<line x1="966.8" y1="716" x2="966.8" y2="731" stroke="#0E8088" stroke-width="1"/>
+<polygon points="952.8,737 964.8,740.96 964.8,751.04 952.8,755" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="954.8" y="759" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M956.3,777 L958.8,770 L961.3,777" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="946.8" y="785" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="942.8" y="781" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">外部总线适配层（it_axi_rd、it_axi_wr）</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：DMA 逐段发出的请求怎样合并成 AXI4 突发，完成信息怎样回到 DMA。</text>
+<text x="186" y="106" font-size="14" font-weight="700" fill="#24292F">it_axi_rd</text>
+<text x="82" y="225" font-size="12" fill="#24292F" text-anchor="middle">it_dma</text>
+<text x="82" y="239" font-size="10" fill="#57606A" text-anchor="middle">MM2S 0–1</text>
+<text x="1218" y="231" font-size="12" fill="#24292F" text-anchor="middle">AXI4 读通道</text>
+<text x="295" y="169" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">突发合并</text>
+<text x="295" y="186" font-size="11" fill="#24292F" text-anchor="middle">每通道 1 个</text>
+<text x="453" y="132" font-size="11" fill="#24292F" text-anchor="middle">轮转</text>
+<text x="720" y="279" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">未完成突发</text>
+<text x="720" y="293" font-size="11" fill="#24292F" text-anchor="middle">16 项 · 每通道 1 个</text>
+<text x="395" y="246" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">行槽号</text>
+<text x="395" y="263" font-size="11" fill="#24292F" text-anchor="middle">起始槽 + k</text>
+<text x="200" y="165" font-size="11" fill="#24292F" text-anchor="middle">段</text>
+<text x="1010" y="165" font-size="11" fill="#24292F" text-anchor="middle">AR</text>
+<text x="612" y="214" font-size="11" fill="#24292F" text-anchor="middle">起始槽 · 拍数</text>
+<text x="240" y="242" font-size="11" fill="#24292F" text-anchor="middle">行槽号</text>
+<text x="1010" y="307" font-size="11" fill="#24292F" text-anchor="middle">R 128</text>
+<text x="186" y="394" font-size="14" font-weight="700" fill="#24292F">it_axi_wr</text>
+<text x="82" y="517" font-size="12" fill="#24292F" text-anchor="middle">it_dma</text>
+<text x="82" y="531" font-size="10" fill="#57606A" text-anchor="middle">S2MM 0–1</text>
+<text x="1218" y="523" font-size="12" fill="#24292F" text-anchor="middle">AXI4 写通道</text>
+<text x="295" y="457" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">突发合并</text>
+<text x="295" y="474" font-size="11" fill="#24292F" text-anchor="middle">每通道 1 个</text>
+<text x="510" y="437" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">突发缓冲</text>
+<text x="512" y="500" font-size="11" fill="#24292F" text-anchor="middle">32 行 · 每通道 1 个</text>
+<text x="677" y="420" font-size="11" fill="#24292F" text-anchor="middle">轮转</text>
+<text x="720" y="601" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">未完成突发</text>
+<text x="720" y="615" font-size="11" fill="#24292F" text-anchor="middle">16 项 · 每通道 1 个</text>
+<text x="196" y="451" font-size="11" fill="#24292F" text-anchor="middle">128</text>
+<text x="1010" y="430" font-size="11" fill="#24292F" text-anchor="middle">AW</text>
+<text x="1010" y="478" font-size="11" fill="#24292F" text-anchor="middle">W 128</text>
+<text x="748" y="530" font-size="11" fill="#24292F">记录号 · 段数</text>
+<text x="1010" y="564" font-size="11" fill="#57606A" text-anchor="middle">B</text>
+<text x="300" y="564" font-size="11" fill="#57606A" text-anchor="middle">写完成：记录号 · 段数</text>
+<text x="40" y="683" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="703" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="728" font-size="12" fill="#24292F">合并 / 地址</text>
+<text x="74" y="750" font-size="12" fill="#24292F">数据缓冲</text>
+<text x="74" y="772" font-size="12" fill="#24292F">突发记录</text>
+<text x="74" y="794" font-size="12" fill="#24292F">外部模块</text>
+<text x="528" y="703" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="582" y="728" font-size="12" fill="#24292F">地址 / 记录</text>
+<text x="582" y="750" font-size="12" fill="#24292F">数据 128b</text>
+<text x="582" y="772" font-size="12" fill="#24292F">响应 / 控制</text>
+<text x="942.8" y="703" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="984.8" y="728" font-size="12" fill="#24292F">FIFO（格数为示意）</text>
+<text x="984.8" y="750" font-size="12" fill="#24292F">两通道轮转</text>
+<text x="984.8" y="772" font-size="12" fill="#24292F">总线输出寄存器</text>
+<text x="984.8" y="794" font-size="12" fill="#24292F">叠层 = 每通道 1 个</text>
+</g>
+</svg>
