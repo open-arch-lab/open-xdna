@@ -62,7 +62,6 @@ registers:
     size: 0x10
     access: RO
     window: [{name: id, msb: 3, lsb: 2, desc: select}]
-timing: {period_ns: 2.5, input_delay_ns: 0.5, output_valid_ns: 0.5}
 """
 
 
@@ -73,7 +72,8 @@ class TestSpec(unittest.TestCase):
         BLOCK.mkdir(parents=True)
         Path("docs/README.md").write_text("[index](spec/README.md)\n")
         (SPEC / "README.md").write_text(
-            "[ct](ct/README.md) [types](common.yaml) [template](template.md)\n"
+            "[ct](ct/README.md) [types](common.yaml) [template](template.md) [rules](conventions.md)\n")
+        (SPEC / "conventions.md").write_text(
             "- **`CFG_HOLD`**：hold\n\n### 检查方式\n\n- **断言**：SVA\n")
         (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml)\n")
         (SPEC / "template.md").write_text("[link](<目标>)\n<!-- gen:types -->\n<!-- /gen -->\n")
