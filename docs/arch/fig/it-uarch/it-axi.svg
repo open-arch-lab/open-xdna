@@ -115,7 +115,7 @@
 <text x="1010" y="165" font-size="11" fill="#24292F" text-anchor="middle">AR</text>
 <text x="612" y="214" font-size="11" fill="#24292F" text-anchor="middle">起始槽 · 拍数</text>
 <text x="240" y="242" font-size="11" fill="#24292F" text-anchor="middle">行槽号</text>
-<text x="1010" y="307" font-size="11" fill="#24292F" text-anchor="middle">R 128</text>
+<text x="1010" y="307" font-size="11" fill="#24292F" text-anchor="middle">R 128b</text>
 <text x="186" y="394" font-size="14" font-weight="700" fill="#24292F">it_axi_wr</text>
 <text x="82" y="517" font-size="12" fill="#24292F" text-anchor="middle">it_dma</text>
 <text x="82" y="531" font-size="10" fill="#57606A" text-anchor="middle">S2MM 0–1</text>
@@ -127,9 +127,9 @@
 <text x="677" y="420" font-size="11" fill="#24292F" text-anchor="middle">轮转</text>
 <text x="720" y="601" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">未完成突发</text>
 <text x="720" y="615" font-size="11" fill="#24292F" text-anchor="middle">16 项 · 每通道 1 个</text>
-<text x="196" y="451" font-size="11" fill="#24292F" text-anchor="middle">128</text>
+<text x="196" y="451" font-size="11" fill="#24292F" text-anchor="middle">128b</text>
 <text x="1010" y="430" font-size="11" fill="#24292F" text-anchor="middle">AW</text>
-<text x="1010" y="478" font-size="11" fill="#24292F" text-anchor="middle">W 128</text>
+<text x="1010" y="478" font-size="11" fill="#24292F" text-anchor="middle">W 128b</text>
 <text x="748" y="530" font-size="11" fill="#24292F">记录号 · 段数</text>
 <text x="1010" y="564" font-size="11" fill="#57606A" text-anchor="middle">B</text>
 <text x="300" y="564" font-size="11" fill="#57606A" text-anchor="middle">写完成：记录号 · 段数</text>

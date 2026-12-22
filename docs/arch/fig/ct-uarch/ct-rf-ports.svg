@@ -137,69 +137,69 @@
 <text x="250" y="92" font-size="12" font-weight="700" fill="#57606A" text-anchor="middle">读口（接收方；未标拍号的在 E1 读）</text>
 <text x="940" y="92" font-size="12" font-weight="700" fill="#57606A" text-anchor="middle">写口（生产者 @写回拍）</text>
 <text x="580" y="118" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">R</text>
-<text x="580" y="166" font-size="11" fill="#24292F" text-anchor="middle">32 × 32</text>
+<text x="580" y="166" font-size="11" fill="#24292F" text-anchor="middle">32 × 32b</text>
 <text x="403.005" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">子字 @E7 ×1</text>
 <text x="151" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">vec conf ×1</text>
 <text x="332.985" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">st ×1</text>
 <text x="275.285" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">mv ×2</text>
 <text x="216.045" y="142.96" font-size="11" fill="#24292F" text-anchor="middle">alu ×3</text>
-<text x="464" y="176" font-size="10" fill="#24292F" text-anchor="end">32</text>
+<text x="464" y="176" font-size="10" fill="#24292F" text-anchor="end">32b</text>
 <text x="829.39" y="140.96" font-size="11" fill="#24292F" text-anchor="middle">WX：alu @E1 · mul @E2</text>
 <text x="855" y="165.96" font-size="11" fill="#24292F" text-anchor="middle">WA：mova @E1 · load / SS @E7</text>
 <text x="895" y="190.96" font-size="11" fill="#24292F" text-anchor="middle">WM：搬运 @E1 · 掩码 @E2 · mov.dk @E2–E7</text>
-<text x="694" y="178" font-size="10" fill="#24292F">32</text>
+<text x="699.5" y="178" font-size="9" fill="#24292F" text-anchor="middle">32b</text>
 <text x="1040" y="150" font-size="11" font-weight="700" fill="#B85450">同拍同号：后发射者胜</text>
 <text x="1040" y="166" font-size="10" fill="#57606A">（设计规定）</text>
 <text x="1040" y="182" font-size="10" fill="#57606A">多目的写（divs、成对 R）属于</text>
 <text x="1040" y="196" font-size="10" fill="#57606A">一个生产者，不算冲突</text>
 <text x="766" y="226" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">ct_trace：wb_conflict</text>
 <text x="580" y="222" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">P</text>
-<text x="580" y="260" font-size="11" fill="#24292F" text-anchor="middle">8 × 20</text>
+<text x="580" y="260" font-size="11" fill="#24292F" text-anchor="middle">8 × 20b</text>
 <text x="412.025" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 ×1</text>
 <text x="346.185" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU ×3</text>
-<text x="464" y="280" font-size="10" fill="#24292F" text-anchor="end">20</text>
+<text x="464" y="280" font-size="10" fill="#24292F" text-anchor="end">20b</text>
 <text x="835.605" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU-A/B/S 后改写 @E1 ×3</text>
 <text x="952.705" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1</text>
 <text x="1042.31" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">load 写 P（A）</text>
-<text x="728" y="280" font-size="10" fill="#24292F">20</text>
+<text x="728" y="280" font-size="10" fill="#24292F">20b</text>
 <text x="580" y="306" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">M / DJ / DN</text>
-<text x="580" y="344" font-size="11" fill="#24292F" text-anchor="middle">各 8 × 20</text>
+<text x="580" y="344" font-size="11" fill="#24292F" text-anchor="middle">各 8 × 20b</text>
 <text x="346.52" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">AGU 3D 寻址：M 3 · DJ 6 · DN 6</text>
-<text x="464" y="364" font-size="10" fill="#24292F" text-anchor="end">20</text>
+<text x="464" y="364" font-size="10" fill="#24292F" text-anchor="end">20b</text>
 <text x="819.49" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1（各 1 口）</text>
-<text x="728" y="364" font-size="10" fill="#24292F">20</text>
+<text x="728" y="364" font-size="10" fill="#24292F">20b</text>
 <text x="580" y="390" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">DC</text>
-<text x="580" y="428" font-size="11" fill="#24292F" text-anchor="middle">8 × 20</text>
+<text x="580" y="428" font-size="11" fill="#24292F" text-anchor="middle">8 × 20b</text>
 <text x="371.82" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">AGU ×6（每 AGU 2 维）</text>
-<text x="464" y="448" font-size="10" fill="#24292F" text-anchor="end">20</text>
+<text x="464" y="448" font-size="10" fill="#24292F" text-anchor="end">20b</text>
 <text x="828.29" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">AGU 维计数更新 ×6 @E1</text>
 <text x="938.075" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1</text>
-<text x="728" y="448" font-size="10" fill="#24292F">20</text>
+<text x="728" y="448" font-size="10" fill="#24292F">20b</text>
 <text x="580" y="474" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">S</text>
-<text x="580" y="509" font-size="11" fill="#24292F" text-anchor="middle">4 × 6</text>
+<text x="580" y="509" font-size="11" fill="#24292F" text-anchor="middle">4 × 6b</text>
 <text x="403.885" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">UPS / SRS</text>
-<text x="464" y="532" font-size="10" fill="#24292F" text-anchor="end">6</text>
+<text x="464" y="532" font-size="10" fill="#24292F" text-anchor="end">6b</text>
 <text x="810.25" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">WM（与 R 共用）</text>
-<text x="728" y="532" font-size="10" fill="#24292F">6</text>
+<text x="728" y="532" font-size="10" fill="#24292F">6b</text>
 <text x="580" y="552" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">W / X</text>
-<text x="580" y="592" font-size="11" fill="#24292F" text-anchor="middle">24 × 256</text>
+<text x="580" y="592" font-size="11" fill="#24292F" text-anchor="middle">24 × 256b</text>
 <text x="416.975" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">st ×1</text>
 <text x="359.275" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">mv ×2</text>
 <text x="295.525" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">vec 2–4</text>
-<text x="464" y="610" font-size="10" fill="#24292F" text-anchor="end">256</text>
+<text x="464" y="610" font-size="10" fill="#24292F" text-anchor="end">256b</text>
 <text x="810" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">A 组 @E2/E4/E7</text>
 <text x="901" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">ldb @E7</text>
 <text x="984" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">M 组 @E2/E4</text>
-<text x="728" y="610" font-size="10" fill="#24292F">256</text>
+<text x="728" y="610" font-size="10" fill="#24292F">256b</text>
 <text x="580" y="640" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CM</text>
-<text x="580" y="680" font-size="11" fill="#24292F" text-anchor="middle">9 × 1024</text>
+<text x="580" y="680" font-size="11" fill="#24292F" text-anchor="middle">9 × 1024b</text>
 <text x="390.025" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">mv / st（SRS）</text>
 <text x="300.48" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">vec @E3</text>
-<text x="464" y="698" font-size="10" fill="#24292F" text-anchor="end">1024</text>
+<text x="464" y="698" font-size="10" fill="#24292F" text-anchor="end">1024b</text>
 <text x="801.67" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">V 组 @E5/E6</text>
 <text x="918.34" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">M 组 @E2/E3/E7/E9</text>
 
-<text x="728" y="698" font-size="10" fill="#24292F">1024</text>
+<text x="728" y="698" font-size="10" fill="#24292F">1024b</text>
 <text x="40" y="752" font-size="13" font-weight="700" fill="#1F2328">图例</text>
 <text x="40" y="774" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
 <text x="430" y="774" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>

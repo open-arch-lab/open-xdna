@@ -115,13 +115,13 @@
 <text x="400" y="310" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">slot 比较 ×4</text>
 <text x="400" y="327" font-size="11" fill="#24292F" text-anchor="middle">ID · mask</text>
 <text x="400" y="422" font-size="11" fill="#24292F" text-anchor="middle">arbiter · msel</text>
-<text x="740" y="192" font-size="11" fill="#24292F" text-anchor="middle">33</text>
+<text x="740" y="192" font-size="11" fill="#24292F" text-anchor="middle">33b</text>
 <text x="660" y="192" font-size="11" fill="#24292F" text-anchor="middle">电路模式</text>
 <text x="558" y="411" font-size="11" fill="#57606A" text-anchor="middle">req · msel</text>
 <text x="300" y="411" font-size="11" fill="#57606A" text-anchor="middle">保持</text>
 <text x="305" y="307" font-size="11" fill="#57606A" text-anchor="middle">命中</text>
 <text x="222" y="262" font-size="11" fill="#57606A">出队</text>
-<text x="680" y="331" font-size="11" fill="#24292F" text-anchor="middle">33</text>
+<text x="680" y="331" font-size="11" fill="#24292F" text-anchor="middle">33b</text>
 <text x="566" y="262" font-size="11" fill="#24292F">包模式</text>
 <text x="789" y="344" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">25:1</text>
 <text x="661" y="412" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">轮转</text>
@@ -129,7 +129,7 @@
 <text x="558" y="471" font-size="11" fill="#57606A" text-anchor="middle">gnt</text>
 <text x="965" y="205" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">25:1</text>
 <text x="965" y="344" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">6:1</text>
-<text x="881" y="331" font-size="11" fill="#24292F" text-anchor="middle">33 + 2</text>
+<text x="881" y="331" font-size="11" fill="#24292F" text-anchor="middle">33b + 2b</text>
 <text x="1054" y="344.32" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">丢包头</text>
 <text x="1054" y="421" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">msel 检查</text>
 <text x="1054" y="438" font-size="11" fill="#24292F" text-anchor="middle">MSelEn</text>

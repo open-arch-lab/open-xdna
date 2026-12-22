@@ -176,30 +176,31 @@
 <text x="430" y="668" font-size="10" fill="#57606A" text-anchor="middle">S / W / N 三个方向</text>
 <text x="1316" y="654" font-size="12" fill="#24292F" text-anchor="middle">事件广播 / trace</text>
 <text x="1316" y="668" font-size="10" fill="#57606A" text-anchor="middle">（外部）</text>
-<text x="146" y="184" font-size="10" fill="#24292F" text-anchor="middle">128</text>
-<text x="290" y="184" font-size="10" fill="#24292F" text-anchor="middle">2×128</text>
-<text x="418" y="184" font-size="10" fill="#24292F" text-anchor="middle">≤128</text>
+<text x="146" y="184" font-size="10" fill="#24292F" text-anchor="middle">128b</text>
+<text x="290" y="184" font-size="10" fill="#24292F" text-anchor="middle">2×128b</text>
+<text x="418" y="184" font-size="10" fill="#24292F" text-anchor="middle">≤128b</text>
 <text x="300" y="151" font-size="10" fill="#57606A">重定向：分支目标 / ZOL 回跳</text>
 <text x="112" y="236" font-size="10" fill="#57606A">6 槽控制字</text>
-<text x="107" y="343" font-size="10" fill="#24292F">≥512</text>
-<text x="237" y="343" font-size="10" fill="#24292F">512</text>
-<text x="377" y="347" font-size="10" fill="#24292F">20</text>
-<text x="507" y="343" font-size="10" fill="#24292F">32</text>
-<text x="320" y="450" font-size="10" fill="#24292F">3×20</text>
-<text x="448" y="448" font-size="10" fill="#24292F">32</text>
-<text x="256" y="454" font-size="10" fill="#24292F" text-anchor="end">ld 2×256 · st 256</text>
-<text x="107" y="448" font-size="10" fill="#24292F">512</text>
-<text x="649" y="444" font-size="10" fill="#24292F">32</text>
+<text x="107" y="343" font-size="10" fill="#24292F">≥512b</text>
+<text x="237" y="343" font-size="10" fill="#24292F">512b</text>
+<text x="377" y="347" font-size="10" fill="#24292F">20b</text>
+<text x="507" y="343" font-size="10" fill="#24292F">32b</text>
+<text x="320" y="450" font-size="10" fill="#24292F">3×20b</text>
+<text x="448" y="448" font-size="10" fill="#24292F">32b</text>
+<text x="256" y="454" font-size="10" fill="#24292F" text-anchor="end">ld 2×256b · st 256b</text>
+<text x="107" y="448" font-size="10" fill="#24292F">512b</text>
+<text x="649" y="444" font-size="10" fill="#24292F">32b</text>
 <text x="566" y="285" font-size="10" fill="#8C6D46">锁请求 17b</text>
-<text x="690" y="540" font-size="10" fill="#24292F" text-anchor="middle">3×256</text>
-<text x="437" y="604" font-size="10" fill="#24292F">3 方向 × 3×256</text>
-<text x="66" y="594" font-size="10" fill="#2E7D32" text-anchor="end">SCD 512</text>
-<text x="132" y="594" font-size="10" fill="#2E7D32">MCD 512</text>
+<text x="690" y="540" font-size="10" fill="#24292F" text-anchor="middle">3×256b</text>
+<text x="437" y="604" font-size="10" fill="#24292F">3 方向 × 3×256b</text>
+<text x="66" y="587" font-size="10" fill="#2E7D32" text-anchor="end">SCD</text>
+<text x="66" y="600" font-size="10" fill="#2E7D32" text-anchor="end">512b</text>
+<text x="132" y="594" font-size="10" fill="#2E7D32">MCD 512b</text>
 <text x="912" y="590" font-size="10" fill="#0E8088">SS / MS · 32b + TLAST</text>
-<text x="1008" y="218" font-size="10" fill="#24292F">3 组 × 3×256</text>
-<text x="1064" y="444" font-size="10" fill="#24292F">128</text>
-<text x="1104" y="482" font-size="10" fill="#0E8088" text-anchor="middle">4×32</text>
-<text x="1228" y="144" font-size="10" fill="#0E8088">32 × 多口</text>
+<text x="1008" y="218" font-size="10" fill="#24292F">3 组 × 3×256b</text>
+<text x="1064" y="444" font-size="10" fill="#24292F">128b</text>
+<text x="1104" y="482" font-size="10" fill="#0E8088" text-anchor="middle">4×32b</text>
+<text x="1228" y="144" font-size="10" fill="#0E8088">32b × 多口</text>
 <text x="1303" y="560" font-size="10" fill="#8C6D46" text-anchor="end">16 位事件</text>
 <text x="84" y="192" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_pm</text>
 <text x="84" y="209" font-size="11" fill="#24292F" text-anchor="middle">16 KB</text>
@@ -220,9 +221,9 @@
 <text x="499" y="288" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_alu</text>
 <text x="499" y="305" font-size="11" fill="#24292F" text-anchor="middle">alu 槽 · 32b</text>
 <text x="164" y="356" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ct_rf_vec</text>
-<text x="164" y="394" font-size="11" fill="#24292F" text-anchor="middle">W/X 24×256 · CM 9×1024</text>
+<text x="164" y="394" font-size="11" fill="#24292F" text-anchor="middle">W/X 24×256b · CM 9×1024b</text>
 <text x="439" y="356" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ct_rf_scalar</text>
-<text x="439" y="394" font-size="11" fill="#24292F" text-anchor="middle">R 32×32 · P/M/DN/DJ/DC 8×20</text>
+<text x="439" y="394" font-size="11" fill="#24292F" text-anchor="middle">R 32×32b · P/M/DN/DJ/DC 8×20b</text>
 <text x="99" y="497" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_casc_if</text>
 <text x="99" y="514" font-size="11" fill="#24292F" text-anchor="middle">SCD/MCD · FIFO</text>
 <text x="429" y="512" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu</text>
@@ -230,7 +231,7 @@
 <text x="641" y="497" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_stream_if</text>
 <text x="641" y="514" font-size="11" fill="#24292F" text-anchor="middle">SS / MS</text>
 <text x="820" y="182" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lock</text>
-<text x="820" y="199" font-size="11" fill="#24292F" text-anchor="middle">16 × 6-bit</text>
+<text x="820" y="199" font-size="11" fill="#24292F" text-anchor="middle">16 × 6b</text>
 <text x="916" y="253" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ct_dm_arb</text>
 <text x="916" y="270" font-size="11" fill="#24292F" text-anchor="middle">每物理 bank 一个 RR，偶/奇成对</text>
 <text x="774" y="330" font-size="11" font-weight="700" fill="#1F2328" text-anchor="middle">B0</text>
@@ -259,7 +260,7 @@
 <text x="1186" y="352" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">noc_ss</text>
 <text x="1186" y="369" font-size="11" fill="#24292F" text-anchor="middle">主 23 / 从 25</text>
 <text x="1313" y="198" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_cfg</text>
-<text x="1313" y="215" font-size="11" fill="#24292F" text-anchor="middle">地址 20 · 数据 32</text>
+<text x="1313" y="215" font-size="10" fill="#24292F" text-anchor="middle">地址 20b · 数据 32b</text>
 <text x="1313" y="307" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">控制包处理</text>
 <text x="1313" y="324" font-size="11" fill="#24292F" text-anchor="middle">TileCtrl 口</text>
 <text x="1313" y="447" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_evt</text>
