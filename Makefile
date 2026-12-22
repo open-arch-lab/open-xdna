@@ -62,7 +62,8 @@ ready: tools-ready
 lint: ready
 	@source scripts/env.sh
 	# Public constants need no consumer in the standalone package check.
-	verilator --lint-only -Wall -Wno-UNUSEDPARAM rtl/common/oxd_pkg.sv rtl/ct/ct_lock_pkg.sv \
+	verilator --lint-only -Wall -Wno-UNUSEDPARAM rtl/common/oxd_pkg.sv \
+	    $(filter-out rtl/common/%,$(wildcard rtl/*/*_pkg.sv)) \
 	    2>&1 | tee "$(OUT)/packages.log"
 	verilator --lint-only -Wall --assert -Werror-USERFATAL --top-module $(MODULE)_tb \
 	    $(LINT_FLAGS) $(SIM_SOURCES) 2>&1 | tee "$(OUT)/lint.log"

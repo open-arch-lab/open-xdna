@@ -14,9 +14,10 @@ import check_docs
 import gen_spec
 
 SPEC = Path("docs/spec")
-MODULE = SPEC / "demo.yaml"
+BLOCK = SPEC / "ct"
+MODULE = BLOCK / "demo.yaml"
 COMMON = SPEC / "common.yaml"
-MD = SPEC / "demo.md"
+MD = BLOCK / "demo.md"
 PKG = Path("rtl/common/oxd_pkg.sv")
 REGS = Path("rtl/ct/demo_pkg.sv")
 RULE = "- **`DEMO_REQ`**：See `CFG_HOLD` and DEMO_REG."
@@ -38,7 +39,6 @@ types:
   - {name: extra_t, kind: struct, desc: unused, fields: [{name: b, width: 1, desc: bit}]}
 """
 MODULE_TEXT = """module: demo
-rtl: rtl/ct/demo.sv
 rule_prefix: DEMO
 clock: clk
 reset: rst_n
@@ -70,11 +70,12 @@ class TestSpec(unittest.TestCase):
     def setUp(self):
         temp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(contextlib.chdir(temp))
-        SPEC.mkdir(parents=True)
+        BLOCK.mkdir(parents=True)
         Path("docs/README.md").write_text("[index](spec/README.md)\n")
         (SPEC / "README.md").write_text(
-            "[spec](demo.md) [yaml](demo.yaml) [types](common.yaml) [template](template.md)\n"
+            "[ct](ct/README.md) [types](common.yaml) [template](template.md)\n"
             "- **`CFG_HOLD`**：hold\n\n### 检查方式\n\n- **断言**：SVA\n")
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml)\n")
         (SPEC / "template.md").write_text("[link](<目标>)\n<!-- gen:types -->\n<!-- /gen -->\n")
         COMMON.write_text(COMMON_TEXT)
         MODULE.write_text(MODULE_TEXT)
@@ -154,6 +155,10 @@ class TestSpec(unittest.TestCase):
                 self.assert_errors(message)
                 path.write_text(original)
 
+    def test_module_location(self):
+        MODULE.rename(SPEC / "demo.yaml")
+        self.assert_errors("expected docs/spec/<block>/<module>.yaml")
+
     def test_markers(self):
         MD.write_text(MD.read_text().replace("<!-- /gen -->", "", 1))
         self.assert_errors("invalid or duplicate gen:")
@@ -161,7 +166,7 @@ class TestSpec(unittest.TestCase):
     def test_index_links_and_figures(self):
         (SPEC / "new").mkdir()
         (SPEC / "orphan.yaml").write_text("example: 1\n")
-        (SPEC / "other.md").write_text("[bad](gone.md) ![bad](gone.png) [x](demo.md#gone)")
+        (SPEC / "other.md").write_text("[bad](gone.md) ![bad](gone.png) [x](ct/demo.md#gone)")
         fig = SPEC / "fig" / "sub"
         fig.mkdir(parents=True)
         (fig / "a.svg").touch()

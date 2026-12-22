@@ -34,7 +34,7 @@
 | `ct_vmac` | `vec` 槽矩阵乘累加与累加器运算 | `MAC_LANES` | tier2 |
 | `ct_dm_bank` ×8 | 512 × 128 bit 单端口 bank，32-bit 字写使能 | — | tier1 |
 | `ct_dm_arb` | 每物理 bank 一个轮转仲裁器；同一逻辑 bank 的偶/奇两个仲裁器一次原子地选出一组获准请求 | 请求方数 | tier1 |
-| `ct_lock` | 16 把 6-bit 信号量；4 个 core 口 + 4 个 DMA 口 + 配置口；每把锁一个仲裁器，每拍一次判定，不同锁并行。逐拍行为见 [ct_lock.md](../spec/ct_lock.md) | `N_PORT=8` | tier1 |
+| `ct_lock` | 16 把 6-bit 信号量；4 个 core 口 + 4 个 DMA 口 + 配置口；每把锁一个仲裁器，每拍一次判定，不同锁并行。逐拍行为见 [ct_lock.md](../spec/ct/ct_lock.md) | `N_PORT=8` | tier1 |
 | `ct_dma` | 2 S2MM + 2 MM2S、16 BD、任务队列、task-complete-token；存储口固定 128 bit，按段访问。三种 tile 共用的 `dma_engine` 的 CT 实例，见 [dma-uarch.md](dma-uarch.md) | `DMA_KIND=CT` | tier1 |
 | `ct_cfg` | 1 MB 寄存器窗口译码；MM 与控制包两个来源的仲裁 | — | tier1 |
 | `ct_evt` | 16-bit 事件、64-bit 定时器、性能计数器；广播与硬件 trace 包在 tier1 只保留接口、输出接 0 | — | tier1（最小集） |

@@ -182,13 +182,12 @@ class Validator:
                 end, previous = stop, reg["name"]
 
     def module(self, data, types):
-        self.keys(data, "module rtl rule_prefix clock reset parameters ports timing", "registers")
+        self.keys(data, "module rule_prefix clock reset parameters ports timing", "registers")
         name = data.get("module")
         if not identifier(name) or name != self.path.stem:
             self.error(data, "module must match the YAML filename", "module")
-        rtl = Path(str(data.get("rtl")))
-        if not rtl.is_relative_to("rtl") or ".." in rtl.parts or rtl.name != f"{name}.sv":
-            self.error(data, "expected rtl/.../<module>.sv", "rtl")
+        if self.path.parent.parent != SPEC:
+            self.error(data, "expected docs/spec/<block>/<module>.yaml", "module")
         if not re.fullmatch(r"[A-Z][A-Z0-9_]*", str(data.get("rule_prefix", ""))):
             self.error(data, "invalid rule_prefix", "rule_prefix")
         if "timing" in data:
@@ -221,7 +220,7 @@ class Validator:
 
 def load_specs(errors):
     types, modules, package = {}, {}, None
-    for path in [COMMON, *sorted(set(SPEC.glob("*.yaml")) - {COMMON})]:
+    for path in [COMMON, *sorted(set(SPEC.rglob("*.yaml")) - {COMMON})]:
         try:
             data = yaml.load(path.read_text(), Loader=Loader)
         except yaml.YAMLError as exc:
@@ -437,7 +436,7 @@ def generate(package, types, modules, errors, check):
         outputs[md] = render_doc(md, data, types, errors)
         if data.get("registers"):
             name = data["module"] + "_pkg"
-            target = Path(data["rtl"]).with_name(name + ".sv")
+            target = Path("rtl", source.parent.name, name + ".sv")
             outputs[target] = sv_package(source, name, constants(data["registers"]))
     if errors and not check:
         return
@@ -467,7 +466,7 @@ def main():
     package, types, modules = load_specs(errors)
     if not errors:
         if args.stub:
-            module = modules.get(SPEC / f"{args.stub}.yaml")
+            module = next((d for p, d in modules.items() if p.stem == args.stub), None)
             if module is None:
                 parser.error(f"unknown module '{args.stub}'")
             print(stub(module, package))

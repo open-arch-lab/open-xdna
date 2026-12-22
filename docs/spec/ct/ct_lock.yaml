@@ -1,6 +1,5 @@
 # ct_lock 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/ct/ct_lock_pkg.sv 由本文件生成。
 module: ct_lock
-rtl: rtl/ct/ct_lock.sv
 rule_prefix: LOCK
 clock: clk
 reset: rst_n
