@@ -27,7 +27,7 @@ RTL 相关的文档分为两层，上层约束下层：
 - **示例不代替规则**：逐拍示例帮助理解，规则才是依据。
 - **每条规则都有检查**：最后一节逐条说明用什么方式检查、必须覆盖哪些情形。
 
-各节的次序和写作要求见 [spec 模板](../spec/template.md)，各模块共同的约定见 [spec 目录](../spec/README.md#共同约定)，填写示例见 [ct_lock.md](../spec/ct/ct_lock.md)。
+各节的次序和写作要求见 [spec 模板](../spec/template.md)，各模块共同的约定见 [共同约定](../spec/conventions.md)，填写示例见 [ct_lock.md](../spec/ct/ct_lock.md)。
 
 ### 2.2 细到什么程度
 
@@ -92,6 +92,8 @@ aie2-isa-spec 的 C++20 金模型描述 core 指令的语义，用于 CT 级对�
 4. **综合与时序**：每个模块用 Yosys 综合到开源标准单元库，再用 OpenSTA 按目标频率做静态时序分析。
 
 目标频率为 400 MHz（周期 2.5 ns，Nangate45 typical 角）。它由参考产品的阵列频率按 FO4 反相器延迟折算得到：Versal AIE-ML（7 nm，1.0–1.3 GHz）与 XDNA1（4 nm，最高 1.6 GHz）折算到 Nangate45 约为 310–640 MHz，取靠下的值，为其他工艺角和片上偏差留出余量。首个模块综合后按结果重新标定。
+
+时钟周期和端口的时间预算随工艺库变化，对所有模块相同，因此只写在 `Makefile` 和 `scripts/sta.tcl` 中。模块 spec 只规定拍数，以及哪些输出不得有来自输入的组合路径。
 
 ## 6. 合入条件
 

@@ -6,9 +6,11 @@ read_liberty $::env(LIBERTY)
 read_verilog "$::env(OUT)/mapped.v"
 link_design $::env(MODULE)
 create_clock -name clk -period $period [get_ports clk]
-# Fixed interface budgets in ns, ideal clock, no extracted parasitics.
-set_input_delay -clock clk 0.10 [all_inputs -no_clock]
-set_output_delay -clock clk -max 0.10 [all_outputs]
+# Interface budgets in ns, shared by all modules: inputs arrive and outputs settle
+# within io_budget after the clock edge. Ideal clock, no extracted parasitics.
+set io_budget 0.50
+set_input_delay -clock clk $io_budget [all_inputs -no_clock]
+set_output_delay -clock clk -max [expr {$period - $io_budget}] [all_outputs]
 set_output_delay -clock clk -min 0.00 [all_outputs]
 check_setup -verbose
 puts "Clock period $period ns"

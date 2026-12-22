@@ -61,8 +61,3 @@ registers:
     fields:
       - {name: ok, msb: 0, lsb: 0, desc: 1 表示操作已执行，0 表示条件不满足}
     desc: 锁请求窗口。操作编码在地址里，每次读最多执行一次，不等待条件满足
-
-timing:
-  period_ns: 2.5
-  input_delay_ns: 0.5     # 输入在时钟沿之后最晚多久到达
-  output_valid_ns: 0.5    # 输出在时钟沿之后最晚多久稳定

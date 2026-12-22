@@ -182,10 +182,10 @@ def check():
         gen_spec.generate(package, types, modules, spec_errors, check=True)
     errors.extend(spec_errors)
 
-    readme = docs.get(SPEC / "README.md")
-    if readme:
-        shared = set(definitions(readme, "CFG", errors))
-        methods = {match[1] for _, text in readme.section("检查方式")
+    conventions = docs.get(SPEC / "conventions.md")
+    if conventions:
+        shared = set(definitions(conventions, "CFG", errors))
+        methods = {match[1] for _, text in conventions.section("检查方式")
                    if (match := re.match(r"^- \*\*([^*]+)\*\*：", text))}
         owners = {}
         for path, data in modules.items():

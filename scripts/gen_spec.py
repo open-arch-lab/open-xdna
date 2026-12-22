@@ -182,7 +182,7 @@ class Validator:
                 end, previous = stop, reg["name"]
 
     def module(self, data, types):
-        self.keys(data, "module rule_prefix clock reset parameters ports timing", "registers")
+        self.keys(data, "module rule_prefix clock reset parameters ports", "registers")
         name = data.get("module")
         if not identifier(name) or name != self.path.stem:
             self.error(data, "module must match the YAML filename", "module")
@@ -190,8 +190,6 @@ class Validator:
             self.error(data, "expected docs/spec/<block>/<module>.yaml", "module")
         if not re.fullmatch(r"[A-Z][A-Z0-9_]*", str(data.get("rule_prefix", ""))):
             self.error(data, "invalid rule_prefix", "rule_prefix")
-        if "timing" in data:
-            self.keys(data["timing"], "period_ns input_delay_ns output_valid_ns")
         params = set()
         for param in self.items(data, "parameters", "type default allowed desc"):
             params.add(param["name"])
