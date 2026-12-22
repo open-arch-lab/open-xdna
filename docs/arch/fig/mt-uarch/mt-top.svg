@@ -1,235 +1,257 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="924" viewBox="0 0 1300 924">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1032" viewBox="0 0 1400 1032">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
 <!-- bg -->
-<rect x="170" y="140" width="960" height="604" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
-<rect x="24" y="764" width="1252" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<rect x="160" y="148" width="1080" height="624" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="872" width="1352" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
 <!-- wire -->
-<path d="M442.5,576 L442.5,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M470.1,576 L470.1,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M497.7,576 L497.7,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M525.3,576 L525.3,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M552.9,576 L552.9,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M580.5,576 L580.5,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M608.1,576 L608.1,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M635.7,576 L635.7,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M663.3,576 L663.3,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M690.9,576 L690.9,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M718.5,576 L718.5,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M746.1,576 L746.1,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M773.7,576 L773.7,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M801.3,576 L801.3,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M828.9,576 L828.9,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M856.5,576 L856.5,632" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M530,176 L530,112" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
-<line x1="526" y1="138" x2="534" y2="126" stroke="#0E8088" stroke-width="1"/>
-<path d="M770,176 L770,112" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
-<line x1="766" y1="138" x2="774" y2="126" stroke="#0E8088" stroke-width="1"/>
-<path d="M540,226 L540,290" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
-<line x1="536" y1="264" x2="544" y2="252" stroke="#0E8088" stroke-width="1"/>
-<path d="M760,290 L760,226" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
-<line x1="756" y1="264" x2="764" y2="252" stroke="#0E8088" stroke-width="1"/>
-<path d="M650,346 L650,402" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<line x1="646" y1="380" x2="654" y2="368" stroke="#24292F" stroke-width="1"/>
-<path d="M650,458 L650,520" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<line x1="646" y1="506" x2="654" y2="494" stroke="#24292F" stroke-width="1"/>
-<path d="M430,426 L344,426" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<line x1="383" y1="432" x2="391" y2="420" stroke="#24292F" stroke-width="1"/>
-<path d="M870,426 L956,426" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<line x1="909" y1="432" x2="917" y2="420" stroke="#24292F" stroke-width="1"/>
-<path d="M344,546 L430,546" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<line x1="383" y1="552" x2="391" y2="540" stroke="#24292F" stroke-width="1"/>
-<path d="M956,546 L870,546" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<line x1="909" y1="552" x2="917" y2="540" stroke="#24292F" stroke-width="1"/>
-<path d="M140,426 L214,426" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M1086,426 L1160,426" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M140,546 L214,546" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M1086,546 L1160,546" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M870,306 L970,306" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
-<path d="M430,330 L279,330 L279,400" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
-<path d="M870,332 L930,332 L930,374 L1000,374 L1000,400" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
-<path d="M1086,534 L1112,534 L1112,330 L1100,330" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
-<path d="M320,520 L320,486 L1112,486" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)"/>
-<path d="M140,201 L214,201" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)" marker-start="url(#af)"/>
-<path d="M344,195 L430,195" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
-<path d="M279,226 L279,304 L430,304" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<line x1="275" y1="256" x2="283" y2="244" stroke="#7F7F7F" stroke-width="1"/>
-<path d="M279,274 L1035,274 L1035,290" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<path d="M410,304 L410,532 L430,532" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<path d="M214,214 L192,214 L192,677 L214,677" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<path d="M344,217 L430,217" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<path d="M1100,201 L1160,201" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M344,677 L430,677" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M528,826 L572,826" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
-<path d="M528,848 L572,848" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M528,870 L572,870" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<path d="M528,892 L572,892" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)"/>
-<path d="M735.4,826 L779.4,826" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
-<path d="M735.4,848 L779.4,848" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
-<path d="M735.4,870 L779.4,870" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M942.8,869 L974.8,869" fill="none" stroke="#24292F" stroke-width="1.25"/>
-<path d="M958.8,869 L958.8,877" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M492.5,588 L492.5,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M520.1,588 L520.1,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M547.7,588 L547.7,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M575.3,588 L575.3,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M602.9,588 L602.9,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M630.5,588 L630.5,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M658.1,588 L658.1,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M685.7,588 L685.7,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M713.3,588 L713.3,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M740.9,588 L740.9,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M768.5,588 L768.5,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M796.1,588 L796.1,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M823.7,588 L823.7,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M851.3,588 L851.3,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M878.9,588 L878.9,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M906.5,588 L906.5,644" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M620,188 L620,104" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="616" y1="132" x2="624" y2="120" stroke="#0E8088" stroke-width="1"/>
+<path d="M840,104 L840,188" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="836" y1="132" x2="844" y2="120" stroke="#0E8088" stroke-width="1"/>
+<path d="M965,238 L965,816" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="961" y1="800" x2="969" y2="788" stroke="#0E8088" stroke-width="1"/>
+<path d="M1005,816 L1005,238" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="1001" y1="800" x2="1009" y2="788" stroke="#0E8088" stroke-width="1"/>
+<path d="M590,238 L590,302" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="586" y1="268" x2="594" y2="256" stroke="#0E8088" stroke-width="1"/>
+<path d="M810,302 L810,238" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<line x1="806" y1="268" x2="814" y2="256" stroke="#0E8088" stroke-width="1"/>
+<path d="M700,358 L700,414" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<line x1="696" y1="392" x2="704" y2="380" stroke="#24292F" stroke-width="1"/>
+<path d="M700,470 L700,532" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<line x1="696" y1="519" x2="704" y2="507" stroke="#24292F" stroke-width="1"/>
+<path d="M330,438 L480,438" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<line x1="386" y1="444" x2="394" y2="432" stroke="#24292F" stroke-width="1"/>
+<path d="M920,438 L1060,438" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<line x1="1029" y1="444" x2="1037" y2="432" stroke="#24292F" stroke-width="1"/>
+<path d="M130,438 L200,438" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M1190,438 L1270,438" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M330,558 L480,558" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<line x1="386" y1="564" x2="394" y2="552" stroke="#24292F" stroke-width="1"/>
+<path d="M920,558 L1060,558" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<line x1="1029" y1="564" x2="1037" y2="552" stroke="#24292F" stroke-width="1"/>
+<path d="M130,558 L200,558" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M1190,558 L1270,558" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M920,318 L1060,318" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
+<path d="M480,342 L265,342 L265,412" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
+<path d="M920,344 L940,344 L940,386 L1100,386 L1100,412" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
+<path d="M1190,546 L1216,546 L1216,342 L1190,342" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
+<path d="M306,532 L306,498 L1216,498" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-start="url(#as)"/>
+<path d="M180,816 L180,207 L200,207" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)" marker-start="url(#af)"/>
+<path d="M330,205 L480,205" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)" marker-start="url(#at)"/>
+<path d="M330,228 L480,228" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M265,238 L265,316 L480,316" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<line x1="261" y1="268" x2="269" y2="256" stroke="#7F7F7F" stroke-width="1"/>
+<path d="M265,286 L1125,286 L1125,302" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M450,316 L450,544 L480,544" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M450,544 L450,616 L265,616 L265,664" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M330,689 L480,689" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1125,714 L1125,816" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M568,934 L612,934" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M568,956 L612,956" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M568,978 L612,978" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M568,1000 L612,1000" fill="none" stroke="#24292F" stroke-width="4" marker-end="url(#ak)"/>
+<path d="M792.4,934 L836.4,934" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M792.4,956 L836.4,956" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M792.4,978 L836.4,978" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1016.8,933 L1048.8,933" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M1016.8,999 L1048.8,999" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M1032.8,999 L1032.8,1007" fill="none" stroke="#24292F" stroke-width="1.25"/>
 <!-- mod -->
-<rect x="430" y="76" width="200" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="670" y="76" width="200" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="24" y="178" width="116" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="1160" y="178" width="116" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="24" y="400" width="116" height="176" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="1160" y="400" width="116" height="176" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="430" y="176" width="440" height="50" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="430" y="290" width="440" height="56" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="438" y="410" width="432" height="48" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="434" y="406" width="432" height="48" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="430" y="402" width="432" height="48" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="438" y="528" width="432" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="434" y="524" width="432" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="430" y="520" width="432" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="430" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="433" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="457.6" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="460.6" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="485.2" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="488.2" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="512.8" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="515.8" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="540.4" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="543.4" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="568" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="571" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="595.6" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="598.6" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="623.2" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="626.2" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="650.8" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="653.8" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="678.4" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="681.4" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="706" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="709" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="733.6" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="736.6" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="761.2" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="764.2" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="788.8" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="791.8" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="816.4" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="819.4" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="844" y="632" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="847" y="635" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<rect x="214" y="176" width="130" height="50" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="970" y="176" width="130" height="50" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="214" y="400" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="214" y="520" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="956" y="400" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="956" y="520" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="970" y="290" width="130" height="56" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="214" y="652" width="130" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<circle cx="1112" cy="486" r="2.5" fill="#8C6D46"/>
-<circle cx="279" cy="274" r="2.5" fill="#7F7F7F"/>
-<circle cx="410" cy="304" r="2.5" fill="#7F7F7F"/>
-<rect x="40" y="818" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
-<rect x="40" y="840" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="40" y="862" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="40" y="884" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
-<rect x="271.8" y="818" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="271.8" y="840" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="271.8" y="862" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="946.8" y="821" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="942.8" y="817" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
-<rect x="942.8" y="840" width="32" height="15" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
-<rect x="945.8" y="843" width="26" height="9" fill="none" stroke="#D79B00" stroke-width="0.75"/>
-<circle cx="958.8" cy="869" r="2.5" fill="#24292F"/>
+<rect x="480" y="72" width="550" height="32" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="480" y="816" width="550" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="412" width="106" height="176" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1270" y="412" width="106" height="176" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="160" y="816" width="170" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1060" y="816" width="180" height="36" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="480" y="188" width="550" height="50" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="480" y="302" width="440" height="56" rx="4" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="488" y="422" width="432" height="48" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="484" y="418" width="432" height="48" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="480" y="414" width="432" height="48" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="488" y="540" width="432" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="484" y="536" width="432" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="480" y="532" width="432" height="48" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="480" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="483" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="507.6" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="510.6" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="535.2" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="538.2" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="562.8" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="565.8" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="590.4" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="593.4" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="618" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="621" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="645.6" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="648.6" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="673.2" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="676.2" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="700.8" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="703.8" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="728.4" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="731.4" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="756" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="759" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="783.6" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="786.6" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="811.2" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="814.2" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="838.8" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="841.8" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="866.4" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="869.4" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="894" y="644" width="25" height="92" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="897" y="647" width="19" height="86" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<rect x="200" y="188" width="130" height="50" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="200" y="412" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="200" y="532" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="200" y="664" width="130" height="50" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="1060" y="302" width="130" height="56" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="1060" y="412" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="1060" y="532" width="130" height="52" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="1060" y="664" width="130" height="50" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="156" y="434" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="1236" y="434" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="156" y="554" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="1236" y="554" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<circle cx="1216" cy="498" r="2.5" fill="#8C6D46"/>
+<circle cx="265" cy="286" r="2.5" fill="#7F7F7F"/>
+<circle cx="450" cy="316" r="2.5" fill="#7F7F7F"/>
+<circle cx="450" cy="544" r="2.5" fill="#7F7F7F"/>
+<rect x="616" y="144" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="836" y="144" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="961" y="768" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="1001" y="768" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="176" y="768" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="1121" y="768" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="40" y="926" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="948" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="970" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="40" y="992" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
+<rect x="290.8" y="926" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="290.8" y="948" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="290.8" y="970" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="1028.8" y="929" width="8" height="8" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="1020.8" y="951" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="1016.8" y="947" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="1016.8" y="970" width="32" height="15" rx="2" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
+<rect x="1019.8" y="973" width="26" height="9" fill="none" stroke="#D79B00" stroke-width="0.75"/>
+<circle cx="1032.8" cy="999" r="2.5" fill="#24292F"/>
 <!-- txt -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">MT 顶层框图（mt_tile）</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：MT 由哪些模块组成，一次访问从 DMA 通道到 bank 经过哪里，东西邻居从哪里进出。</text>
-<text x="186" y="162" font-size="14" font-weight="700" fill="#24292F">mt_tile</text>
-<text x="530" y="98" font-size="12" fill="#24292F" text-anchor="middle">同列 CT</text>
-<text x="770" y="98" font-size="12" fill="#24292F" text-anchor="middle">同列 IT</text>
-<text x="82" y="199" font-size="12" fill="#24292F" text-anchor="middle">配置链</text>
-<text x="82" y="213" font-size="10" fill="#57606A" text-anchor="middle">cfg_*</text>
-<text x="1218" y="205" font-size="12" fill="#24292F" text-anchor="middle">中断 · 广播</text>
-<text x="82" y="492" font-size="12" fill="#24292F" text-anchor="middle">西邻 MT</text>
-<text x="1218" y="492" font-size="12" fill="#24292F" text-anchor="middle">东邻 MT</text>
-<text x="650" y="198" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">noc_ss</text>
-<text x="650" y="215" font-size="11" fill="#24292F" text-anchor="middle">主 17 / 从 18</text>
-<text x="650" y="315" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_dma</text>
-<text x="650" y="332" font-size="11" fill="#24292F" text-anchor="middle">S2MM×6 · MM2S×6 · BD×48</text>
-<text x="646" y="423" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_mem_if ×12</text>
-<text x="646" y="440" font-size="11" fill="#24292F" text-anchor="middle">选目标：本地 / 西 / 东</text>
-<text x="646" y="541" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_dm_arb ×16</text>
-<text x="646" y="558" font-size="11" fill="#24292F" text-anchor="middle">每 bank 一个轮转，17 个请求方</text>
-<text x="442.5" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B0</text>
-<text x="470.1" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B1</text>
-<text x="497.7" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B2</text>
-<text x="525.3" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B3</text>
-<text x="552.9" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B4</text>
-<text x="580.5" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B5</text>
-<text x="608.1" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B6</text>
-<text x="635.7" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B7</text>
-<text x="663.3" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B8</text>
-<text x="690.9" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B9</text>
-<text x="718.5" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B10</text>
-<text x="746.1" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B11</text>
-<text x="773.7" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B12</text>
-<text x="801.3" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B13</text>
-<text x="828.9" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B14</text>
-<text x="856.5" y="676" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B15</text>
-<text x="1000" y="674" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">16 × 32 KB</text>
-<text x="1000" y="692" font-size="11" fill="#24292F" text-anchor="middle">2048×128，单口</text>
-<text x="279" y="198" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_cfg</text>
-<text x="279" y="215" font-size="11" fill="#24292F" text-anchor="middle">寄存器译码</text>
-<text x="1035" y="198" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_evt</text>
-<text x="1035" y="215" font-size="11" fill="#24292F" text-anchor="middle">事件 · 计数器</text>
-<text x="279" y="423" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_out W</text>
-<text x="279" y="440" font-size="11" fill="#24292F" text-anchor="middle">通道 0–3</text>
-<text x="279" y="543" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_in W</text>
-<text x="279" y="560" font-size="11" fill="#24292F" text-anchor="middle">请求缓冲</text>
-<text x="1021" y="423" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_out E</text>
-<text x="1021" y="440" font-size="11" fill="#24292F" text-anchor="middle">通道 0–3</text>
-<text x="1021" y="543" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_in E</text>
-<text x="1021" y="560" font-size="11" fill="#24292F" text-anchor="middle">请求缓冲</text>
-<text x="1035" y="315" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_lock</text>
-<text x="1035" y="332" font-size="11" fill="#24292F" text-anchor="middle">64 × 6-bit · 8 组</text>
-<text x="279" y="674" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_zero</text>
-<text x="279" y="691" font-size="11" fill="#24292F" text-anchor="middle">逐行写 0</text>
-<text x="539" y="136" font-size="11" fill="#0E8088">出 6 / 入 4 × 32</text>
-<text x="779" y="136" font-size="11" fill="#0E8088">出 4 / 入 6 × 32</text>
-<text x="549" y="262" font-size="11" fill="#0E8088">6×32</text>
-<text x="769" y="262" font-size="11" fill="#0E8088">6×32</text>
-<text x="659" y="378" font-size="11" fill="#24292F">12×128</text>
-<text x="659" y="504" font-size="11" fill="#24292F">12×128</text>
-<text x="387" y="417" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
-<text x="913" y="417" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
-<text x="387" y="537" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
-<text x="913" y="537" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
-<text x="920" y="300" font-size="11" fill="#8C6D46" text-anchor="middle">12 口</text>
-<text x="330" y="324" font-size="11" fill="#8C6D46" text-anchor="middle">邻居的锁</text>
-<text x="470" y="480" font-size="11" fill="#8C6D46" text-anchor="middle">邻居的锁请求</text>
-<text x="387" y="188" font-size="11" fill="#0E8088" text-anchor="middle">控制包</text>
-<text x="288" y="254" font-size="11" fill="#7F7F7F">32</text>
-<text x="404" y="384" font-size="11" fill="#7F7F7F" text-anchor="end">配置访问</text>
-<text x="387" y="670" font-size="11" fill="#57606A" text-anchor="middle">清零</text>
-<text x="40" y="785" font-size="13" font-weight="700" fill="#24292F">图例</text>
-<text x="40" y="805" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
-<text x="74" y="830" font-size="12" fill="#24292F">DMA / stream</text>
-<text x="74" y="852" font-size="12" fill="#24292F">目标选择</text>
-<text x="74" y="874" font-size="12" fill="#24292F">SRAM bank</text>
-<text x="74" y="896" font-size="12" fill="#24292F">锁 / 事件</text>
-<text x="305.8" y="830" font-size="12" fill="#24292F">仲裁 / 跨 tile / 配置</text>
-<text x="305.8" y="852" font-size="12" fill="#24292F">控制</text>
-<text x="305.8" y="874" font-size="12" fill="#24292F">外部模块</text>
-<text x="528" y="805" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
-<text x="582" y="830" font-size="12" fill="#24292F">AXI4-Stream</text>
-<text x="582" y="852" font-size="12" fill="#24292F">数据 128b</text>
-<text x="582" y="874" font-size="12" fill="#24292F">读 + 写各 128b</text>
-<text x="582" y="896" font-size="12" fill="#24292F">12×128b</text>
-<text x="789.4" y="830" font-size="12" fill="#24292F">锁 / 事件</text>
-<text x="789.4" y="852" font-size="12" fill="#24292F">配置</text>
-<text x="789.4" y="874" font-size="12" fill="#24292F">控制</text>
-<text x="942.8" y="805" font-size="12" font-weight="700" fill="#57606A">图元</text>
-<text x="984.8" y="830" font-size="12" fill="#24292F">叠层 = 多实例 ×N</text>
-<text x="984.8" y="852" font-size="12" fill="#24292F">SRAM bank</text>
-<text x="984.8" y="874" font-size="12" fill="#24292F">T 形分叉</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：MT 由哪些模块组成，一次访问从 DMA 通道到 bank 经过哪里。端口按物理方位画：上北下南、左西右东。</text>
+<text x="176" y="170" font-size="14" font-weight="700" fill="#24292F">mt_tile</text>
+<text x="755" y="92" font-size="12" fill="#24292F" text-anchor="middle">同列 CT（北）</text>
+<text x="755" y="838" font-size="12" fill="#24292F" text-anchor="middle">同列 IT（南）</text>
+<text x="77" y="498" font-size="12" fill="#24292F" text-anchor="middle">西邻 MT</text>
+<text x="77" y="512" font-size="10" fill="#57606A" text-anchor="middle">nb_w_*</text>
+<text x="1323" y="498" font-size="12" fill="#24292F" text-anchor="middle">东邻 MT</text>
+<text x="1323" y="512" font-size="10" fill="#57606A" text-anchor="middle">nb_e_*</text>
+<text x="245" y="838" font-size="12" fill="#24292F" text-anchor="middle">配置链（经 IT）</text>
+<text x="1150" y="838" font-size="12" fill="#24292F" text-anchor="middle">中断 · 广播</text>
+<text x="755" y="210" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">noc_ss</text>
+<text x="755" y="227" font-size="11" fill="#24292F" text-anchor="middle">主 17 / 从 18</text>
+<text x="700" y="327" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_dma</text>
+<text x="700" y="344" font-size="11" fill="#24292F" text-anchor="middle">S2MM×6 · MM2S×6 · BD×48</text>
+<text x="696" y="435" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_mem_if ×12</text>
+<text x="696" y="452" font-size="11" fill="#24292F" text-anchor="middle">选目标：本地 / 西 / 东</text>
+<text x="696" y="553" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_dm_arb ×16</text>
+<text x="696" y="570" font-size="11" fill="#24292F" text-anchor="middle">每 bank 一个轮转，17 个请求方</text>
+<text x="492.5" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B0</text>
+<text x="520.1" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B1</text>
+<text x="547.7" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B2</text>
+<text x="575.3" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B3</text>
+<text x="602.9" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B4</text>
+<text x="630.5" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B5</text>
+<text x="658.1" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B6</text>
+<text x="685.7" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B7</text>
+<text x="713.3" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B8</text>
+<text x="740.9" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B9</text>
+<text x="768.5" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B10</text>
+<text x="796.1" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B11</text>
+<text x="823.7" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B12</text>
+<text x="851.3" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B13</text>
+<text x="878.9" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B14</text>
+<text x="906.5" y="694" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">B15</text>
+<text x="700" y="757" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">16 × 32 KB，每个 2048 × 128 单口</text>
+<text x="265" y="210" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_cfg</text>
+<text x="265" y="227" font-size="11" fill="#24292F" text-anchor="middle">寄存器译码</text>
+<text x="265" y="435" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_out W</text>
+<text x="265" y="452" font-size="11" fill="#24292F" text-anchor="middle">通道 0–3</text>
+<text x="265" y="555" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_in W</text>
+<text x="265" y="572" font-size="11" fill="#24292F" text-anchor="middle">请求缓冲</text>
+<text x="265" y="686" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_zero</text>
+<text x="265" y="703" font-size="11" fill="#24292F" text-anchor="middle">逐行写 0</text>
+<text x="1125" y="327" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_lock</text>
+<text x="1125" y="344" font-size="11" fill="#24292F" text-anchor="middle">64 × 6-bit · 8 组</text>
+<text x="1125" y="435" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_out E</text>
+<text x="1125" y="452" font-size="11" fill="#24292F" text-anchor="middle">通道 0–3</text>
+<text x="1125" y="555" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_nbr_in E</text>
+<text x="1125" y="572" font-size="11" fill="#24292F" text-anchor="middle">请求缓冲</text>
+<text x="1125" y="686" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mt_evt</text>
+<text x="1125" y="703" font-size="11" fill="#24292F" text-anchor="middle">事件 · 计数器</text>
+<text x="629" y="130" font-size="11" fill="#0E8088">ss_n_o 6×32</text>
+<text x="849" y="130" font-size="11" fill="#0E8088">ss_n_i 4×32</text>
+<text x="956" y="798" font-size="11" fill="#0E8088" text-anchor="end">ss_s_o 4×32</text>
+<text x="1014" y="798" font-size="11" fill="#0E8088">ss_s_i 6×32</text>
+<text x="599" y="266" font-size="11" fill="#0E8088">6×32</text>
+<text x="819" y="266" font-size="11" fill="#0E8088">6×32</text>
+<text x="709" y="390" font-size="11" fill="#24292F">12×128</text>
+<text x="709" y="517" font-size="11" fill="#24292F">12×128</text>
+<text x="390" y="429" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
+<text x="1033" y="429" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
+<text x="390" y="549" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
+<text x="1033" y="549" font-size="11" fill="#24292F" text-anchor="middle">读 · 写</text>
+<text x="942" y="311" font-size="11" fill="#8C6D46" text-anchor="middle">12 口</text>
+<text x="340" y="336" font-size="11" fill="#8C6D46" text-anchor="middle">邻居的锁</text>
+<text x="540" y="492" font-size="11" fill="#8C6D46" text-anchor="middle">邻居的锁请求</text>
+<text x="188" y="798" font-size="11" fill="#7F7F7F">cfg_*</text>
+<text x="405" y="198" font-size="11" fill="#0E8088" text-anchor="middle">控制包</text>
+<text x="274" y="266" font-size="11" fill="#7F7F7F">32</text>
+<text x="444" y="390" font-size="11" fill="#7F7F7F" text-anchor="end">配置访问</text>
+<text x="405" y="682" font-size="11" fill="#57606A" text-anchor="middle">清零</text>
+<text x="1133" y="798" font-size="11" fill="#8C6D46">irq_o</text>
+<text x="40" y="893" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="913" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="938" font-size="12" fill="#24292F">DMA / stream</text>
+<text x="74" y="960" font-size="12" fill="#24292F">目标选择</text>
+<text x="74" y="982" font-size="12" fill="#24292F">SRAM bank</text>
+<text x="74" y="1004" font-size="12" fill="#24292F">锁 / 事件</text>
+<text x="324.8" y="938" font-size="12" fill="#24292F">仲裁 / 跨 tile / 配置</text>
+<text x="324.8" y="960" font-size="12" fill="#24292F">控制</text>
+<text x="324.8" y="982" font-size="12" fill="#24292F">外部模块</text>
+<text x="568" y="913" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="622" y="938" font-size="12" fill="#24292F">AXI4-Stream</text>
+<text x="622" y="960" font-size="12" fill="#24292F">数据 128b</text>
+<text x="622" y="982" font-size="12" fill="#24292F">读 + 写各 128b</text>
+<text x="622" y="1004" font-size="12" fill="#24292F">12×128b</text>
+<text x="846.4" y="938" font-size="12" fill="#24292F">锁 / 事件</text>
+<text x="846.4" y="960" font-size="12" fill="#24292F">配置</text>
+<text x="846.4" y="982" font-size="12" fill="#24292F">控制</text>
+<text x="1016.8" y="913" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="1058.8" y="938" font-size="12" fill="#24292F">tile 边界端口</text>
+<text x="1058.8" y="960" font-size="12" fill="#24292F">叠层 = 多实例 ×N</text>
+<text x="1058.8" y="982" font-size="12" fill="#24292F">SRAM bank</text>
+<text x="1058.8" y="1004" font-size="12" fill="#24292F">T 形分叉</text>
 </g>
 </svg>
