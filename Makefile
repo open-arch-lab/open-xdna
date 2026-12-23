@@ -10,6 +10,7 @@ ISA_SPEC_DIR ?= ../docs/aie2-isa-spec
 LIBERTY ?= /usr/local/share/yosys/liberty/nangate45/NangateOpenCellLibrary_typical.lib
 PERIOD ?= 2.5
 SEED ?= 1234
+SEEDS ?= 1
 WAVES ?= 0
 
 TB := tb/$(MODULE)
@@ -35,7 +36,7 @@ DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(TB)/$(MODULE)_sva.sv $(TB)/$(MODULE)_tb.sv
 CHECKS := lint sim sta docs-check spec-test
 endif
-export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED WAVES FAULT DEFINES
+export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
@@ -54,7 +55,7 @@ help:
 	echo "make struct         Check in the netlist that outputs come from registers"
 	echo "make formal         Run the SBY proofs of the module"
 	echo "make clean          Remove build/"
-	echo "MODULE=$(MODULE) SEED=$(SEED) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
+	echo "MODULE=$(MODULE) SEED=$(SEED) SEEDS=$(SEEDS) (seeds to simulate) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
