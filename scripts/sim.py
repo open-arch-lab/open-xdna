@@ -61,7 +61,7 @@ def main():
             build_dir=out,
             clean=True,
             parameters={"FAULT": int(os.environ["FAULT"])} if os.environ.get("FAULT") else {},
-            defines={name: int(value or 1, 0) for name, value in defines.items()},
+            defines={name: int(value or "1", 0) for name, value in defines.items()},
             build_args=[
                 "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
                 *dpi, *(["--trace-fst"] if waves else []),
@@ -76,6 +76,8 @@ def main():
     results = runner.test(
         hdl_toplevel=top, test_module=tests, build_dir=out,
         seed=seed, waves=waves,
+        # Registers power up with random values, so a missing reset shows.
+        plusargs=["+verilator+rand+reset+2", f"+verilator+seed+{seed % 0x7FFFFFFF or 1}"],
     )
     count, failures = get_results(results)
     if not count or failures:
