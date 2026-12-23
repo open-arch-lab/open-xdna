@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="604" viewBox="0 0 1080 604">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="650" height="340" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="444" width="1032" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M154,155 L240,155" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M250,155 L460,155" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M600,157 L910,157" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M154,280 L530,280 L530,189" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M154,310 L390,310 L390,330" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M460,360 L520,360" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M495,280 L495,322 L520,322" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M600,345 L660,345" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M790,345 L910,345" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M725,280 L725,315" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M530,280 L725,280" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M460,372 L485,372 L485,414 L840,414 L840,360 L910,360" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M440,506 L484,506" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M440,528 L484,528" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<!-- mod -->
+<rect x="24" y="125" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="250" width="130" height="80" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="240" y="125" width="10" height="60" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M241.5,185 L245,178 L248.5,185" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="460" y="125" width="140" height="64" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="320" y="330" width="140" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<polygon points="520,300 600,319.8 600,370.2 520,390" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="660" y="315" width="130" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="910" y="127" width="146" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="910" y="315" width="146" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="495" cy="280" r="2.5" fill="#24292F"/>
+<circle cx="530" cy="280" r="2.5" fill="#24292F"/>
+<rect x="40" y="498" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="520" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="542" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="564" width="26" height="15" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="792" y="497" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M793.5,515 L796,508 L798.5,515" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_agu 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：地址怎样算出，指针和计数器怎样更新。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_agu</text>
+<text x="89" y="153" font-size="12" fill="#24292F" text-anchor="middle">ct_decode</text>
+<text x="89" y="167" font-size="10" fill="#57606A" text-anchor="middle">ctl_i</text>
+<text x="89" y="288" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
+<text x="89" y="302" font-size="10" fill="#57606A" text-anchor="middle">p · m · 修饰符</text>
+<text x="245" y="119" font-size="10" fill="#57606A" text-anchor="middle">E1</text>
+<text x="530" y="154" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">有效地址</text>
+<text x="530" y="171" font-size="11" fill="#24292F" text-anchor="middle">指针加偏移</text>
+<text x="390" y="357" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">两层计数器比较</text>
+<text x="390" y="374" font-size="11" fill="#24292F" text-anchor="middle">dc · dch</text>
+<text x="560" y="349" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">选步长</text>
+<text x="725" y="342" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">新指针</text>
+<text x="725" y="359" font-size="11" fill="#24292F" text-anchor="middle">p 加步长</text>
+<text x="983" y="155" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu · ct_pbus</text>
+<text x="983" y="169" font-size="10" fill="#57606A" text-anchor="middle">addr_o</text>
+<text x="983" y="343" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
+<text x="983" y="357" font-size="10" fill="#57606A" text-anchor="middle">wr_o</text>
+<text x="365.5" y="149" font-size="11" fill="#57606A" text-anchor="middle">模式 · 立即数</text>
+<text x="755" y="151" font-size="11" fill="#24292F" text-anchor="middle">20b</text>
+<text x="424.72" y="274" font-size="11" fill="#24292F" text-anchor="middle">指针 · 偏移</text>
+<text x="224.8" y="304" font-size="11" fill="#24292F" text-anchor="middle">计数</text>
+<text x="40" y="465" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="485" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="510" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="532" font-size="12" fill="#24292F">地址运算</text>
+<text x="74" y="554" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="74" y="576" font-size="12" fill="#24292F">选择器</text>
+<text x="440" y="485" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="494" y="510" font-size="12" fill="#24292F">控制与状态</text>
+<text x="494" y="532" font-size="12" fill="#24292F">数据</text>
+<text x="780" y="485" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="822" y="510" font-size="12" fill="#24292F">流水寄存器</text>
+</g>
+</svg>

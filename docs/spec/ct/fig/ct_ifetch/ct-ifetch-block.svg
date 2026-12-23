@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="582" viewBox="0 0 1160 582">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="740" height="340" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="444" width="1112" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M250,152.5 L154,152.5" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M154,232.5 L250,232.5" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M370,240 L440,240" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M550,240 L620,240" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M730,240 L810,240" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M820,240 L990,240" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M990,365 L730,365" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M675,335 L675,270" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M440,365 L400,365 L400,150 L370,150" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M675,210 L675,176" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M790,148 L990,148" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M472,506 L516,506" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M472,528 L516,528" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<!-- mod -->
+<rect x="24" y="125" width="130" height="130" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="250" y="120" width="120" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="250" y="210" width="120" height="60" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="256" y1="210" x2="256" y2="270" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="262" y1="210" x2="262" y2="270" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="364" y1="210" x2="364" y2="270" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="358" y1="210" x2="358" y2="270" stroke="#0E8088" stroke-width="0.75"/>
+<rect x="440" y="210" width="110" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="440" y1="216" x2="550" y2="216" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="440" y1="264" x2="550" y2="264" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="620" y="210" width="110" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="810" y="205" width="10" height="70" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M811.5,275 L815,268 L818.5,275" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="440" y="335" width="290" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="440" y1="341" x2="730" y2="341" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="440" y1="389" x2="730" y2="389" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="990" y="210" width="146" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="990" y="335" width="146" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="990" y="120" width="146" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="620" y="120" width="170" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="498" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="520" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="542" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="245.2" y="498" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="245.2" y="520" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="851.2" y="497" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M852.7,515 L855.2,508 L857.7,515" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_ifetch 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：指令从程序存储到 D 级经过哪些部件。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_ifetch</text>
+<text x="89" y="188" font-size="12" fill="#24292F" text-anchor="middle">ct_pm</text>
+<text x="89" y="202" font-size="10" fill="#57606A" text-anchor="middle">程序存储</text>
+<text x="310" y="147" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">F1 选地址</text>
+<text x="310" y="164" font-size="11" fill="#24292F" text-anchor="middle">下一个 16 B 块</text>
+<text x="310" y="237" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">取指队列</text>
+<text x="310" y="254" font-size="10" fill="#24292F" text-anchor="middle">FQ_DEPTH 块</text>
+<text x="495" y="237" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">对齐窗口</text>
+<text x="495" y="254" font-size="11" fill="#24292F" text-anchor="middle">两个块</text>
+<text x="675" y="237" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_align</text>
+<text x="675" y="254" font-size="11" fill="#24292F" text-anchor="middle">切出一个包</text>
+<text x="815" y="199" font-size="10" fill="#57606A" text-anchor="middle">D 级</text>
+<text x="585" y="362" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">下一个包的状态</text>
+<text x="585" y="379" font-size="11" fill="#24292F" text-anchor="middle">npc · rem · tgt · lcf</text>
+<text x="1063" y="238" font-size="12" fill="#24292F" text-anchor="middle">ct_decode · ct_ctrl</text>
+<text x="1063" y="252" font-size="10" fill="#57606A" text-anchor="middle">d_pkt_o</text>
+<text x="1063" y="363" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl</text>
+<text x="1063" y="377" font-size="10" fill="#57606A" text-anchor="middle">fcmd_i · ls · le</text>
+<text x="1063" y="146" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl</text>
+<text x="1063" y="160" font-size="10" fill="#57606A" text-anchor="middle">link_pc_o</text>
+<text x="705" y="152.32" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">延迟槽之后的地址</text>
+<text x="216.4" y="146.5" font-size="11" fill="#57606A" text-anchor="middle">行号</text>
+<text x="226" y="226.5" font-size="11" fill="#24292F" text-anchor="middle">128b</text>
+<text x="899" y="359" font-size="11" fill="#57606A" text-anchor="middle">命令</text>
+<text x="682" y="306.5" font-size="11" fill="#57606A">起点</text>
+<text x="393" y="330" font-size="11" fill="#57606A" text-anchor="end">预测的路径</text>
+<text x="850" y="142" font-size="11" fill="#57606A" text-anchor="middle">20b</text>
+<text x="40" y="465" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="485" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="510" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="532" font-size="12" fill="#24292F">选择</text>
+<text x="74" y="554" font-size="12" fill="#24292F">先进先出缓冲</text>
+<text x="279.2" y="510" font-size="12" fill="#24292F">寄存器</text>
+<text x="279.2" y="532" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="472" y="485" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="526" y="510" font-size="12" fill="#24292F">控制与状态</text>
+<text x="526" y="532" font-size="12" fill="#24292F">数据</text>
+<text x="839.2" y="485" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="881.2" y="510" font-size="12" fill="#24292F">流水寄存器</text>
+</g>
+</svg>

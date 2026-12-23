@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="582" viewBox="0 0 960 582">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="230" y="84" width="480" height="340" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="444" width="912" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M164,137 L480,137" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M164,245 L280,245" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M400,245 L440,245 L440,162 L480,162" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M400,245 L480,245" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M400,245 L440,245 L440,342 L480,342" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M164,362 L480,362" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M668,147 L770,147" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M668,245 L770,245" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M668,357 L770,357" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M255,362 L255,153 L480,153" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M392,506 L436,506" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M392,528 L436,528" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<!-- mod -->
+<rect x="24" y="215" width="140" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="120" width="140" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="330" width="140" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="488" y="123" width="180" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="484" y="119" width="180" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="480" y="115" width="180" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="488" y="225" width="180" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="484" y="221" width="180" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="480" y="217" width="180" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="488" y="333" width="180" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="484" y="329" width="180" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="480" y="325" width="180" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="280" y="215" width="120" height="60" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="770" y="117" width="166" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="770" y="215" width="166" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="770" y="327" width="166" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="440" cy="245" r="2.5" fill="#57606A"/>
+<circle cx="255" cy="362" r="2.5" fill="#57606A"/>
+<rect x="40" y="498" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="520" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="542" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="695.2" y="501" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="691.2" y="497" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ss_join 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：三种判断各用到哪些信号。</text>
+<text x="246" y="106" font-size="14" font-weight="700" fill="#24292F">ss_join</text>
+<text x="94" y="243" font-size="12" fill="#24292F" text-anchor="middle">ss_cfg</text>
+<text x="94" y="257" font-size="10" fill="#57606A" text-anchor="middle">全部端口的配置</text>
+<text x="94" y="148" font-size="12" fill="#24292F" text-anchor="middle">slave 口 ×25</text>
+<text x="94" y="162" font-size="10" fill="#57606A" text-anchor="middle">队首有效</text>
+<text x="94" y="358" font-size="12" fill="#24292F" text-anchor="middle">master 口 ×23</text>
+<text x="94" y="372" font-size="10" fill="#57606A" text-anchor="middle">缓冲可以写入</text>
+<text x="570" y="144" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">电路交换：都就绪</text>
+<text x="570" y="161" font-size="11" fill="#24292F" text-anchor="middle">每个 slave 口一份</text>
+<text x="570" y="242" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">有无接收方</text>
+<text x="570" y="259" font-size="11" fill="#24292F" text-anchor="middle">每个 (a, k) 一份</text>
+<text x="570" y="354" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">包交换：都就绪</text>
+<text x="570" y="371" font-size="11" fill="#24292F" text-anchor="middle">每个仲裁器一份</text>
+<text x="340" y="242" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">谁接收谁</text>
+<text x="340" y="259" font-size="11" fill="#24292F" text-anchor="middle">23 个 master 口</text>
+<text x="853" y="145" font-size="12" fill="#24292F" text-anchor="middle">slave 口 · master 口</text>
+<text x="853" y="159" font-size="10" fill="#57606A" text-anchor="middle">circ_adv_o</text>
+<text x="853" y="243" font-size="12" fill="#24292F" text-anchor="middle">slave 口</text>
+<text x="853" y="257" font-size="10" fill="#57606A" text-anchor="middle">sub_o</text>
+<text x="853" y="355" font-size="12" fill="#24292F" text-anchor="middle">ss_arb</text>
+<text x="853" y="369" font-size="10" fill="#57606A" text-anchor="middle">arb_ready_o</text>
+<text x="40" y="465" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="485" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="510" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="532" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="74" y="554" font-size="12" fill="#24292F">译码与分发</text>
+<text x="392" y="485" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="446" y="510" font-size="12" fill="#24292F">控制与状态</text>
+<text x="446" y="532" font-size="12" fill="#24292F">配置访问</text>
+<text x="691.2" y="485" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="733.2" y="510" font-size="12" fill="#24292F">同样的几份</text>
+</g>
+</svg>

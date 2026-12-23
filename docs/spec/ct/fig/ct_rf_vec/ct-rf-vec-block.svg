@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="672" viewBox="0 0 1140 672">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="700" height="430" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="534" width="1092" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M960,144 L920,144 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,214 L920,214 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,284 L920,284 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,354 L920,354 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M750,235 L670,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M570,177.5 L450,177.5" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M570,235 L450,235" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M570,292.5 L450,292.5" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M154,158.5 L240,158.5" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M250,158.5 L320,158.5" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M320,165 L285,165 L285,275 L154,275" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M320,235 L285,235" fill="none" stroke="#24292F" stroke-width="1.25"/>
+<path d="M320,315 L285,315 L285,275" fill="none" stroke="#24292F" stroke-width="3"/>
+<path d="M285,315 L285,448 L440,448" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M570,448 L800,448 L800,300" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M620,300 L620,380 L240,380 L240,295 L154,295" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M464,596 L508,596" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M464,618 L508,618" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M464,640 L508,640" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<!-- mod -->
+<rect x="24" y="125" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="245" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="240" y="132" width="10" height="58" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M241.5,190 L245,183 L248.5,190" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="320" y="125" width="130" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="320" y1="131" x2="450" y2="131" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="320" y1="179" x2="450" y2="179" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="320" y="205" width="130" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="320" y1="211" x2="450" y2="211" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="320" y1="259" x2="450" y2="259" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="320" y="285" width="130" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="320" y1="291" x2="450" y2="291" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="320" y1="339" x2="450" y2="339" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="570" y="170" width="100" height="130" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="440" y="420" width="130" height="56" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="440" y1="426" x2="570" y2="426" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="440" y1="470" x2="570" y2="470" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="960" y="120" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="190" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="260" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="330" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="750" y="170" width="100" height="130" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="588" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="610" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="632" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="836.4" y="587" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M837.9,605 L840.4,598 L842.9,605" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_rf_vec 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：三个寄存器堆由谁写，vmov 和旁路走哪条路。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_rf_vec</text>
+<text x="89" y="153" font-size="12" fill="#24292F" text-anchor="middle">ct_decode</text>
+<text x="89" y="167" font-size="10" fill="#57606A" text-anchor="middle">rd_i · vmov</text>
+<text x="89" y="273" font-size="12" fill="#24292F" text-anchor="middle">向量单元 · ct_lsu</text>
+<text x="89" y="287" font-size="10" fill="#57606A" text-anchor="middle">op_o</text>
+<text x="245" y="126" font-size="10" fill="#57606A" text-anchor="middle">E1–E7</text>
+<text x="385" y="152" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">x</text>
+<text x="385" y="169" font-size="11" fill="#24292F" text-anchor="middle">12 × 512b</text>
+<text x="385" y="232" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">q</text>
+<text x="385" y="249" font-size="11" fill="#24292F" text-anchor="middle">4 × 128b</text>
+<text x="385" y="312" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">cm</text>
+<text x="385" y="329" font-size="11" fill="#24292F" text-anchor="middle">9 × 1024b</text>
+<text x="620" y="232" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">写裁决</text>
+<text x="620" y="249" font-size="11" fill="#24292F" text-anchor="middle">按切片</text>
+<text x="505" y="452.32" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">vmov 的 E2 级</text>
+<text x="1038" y="142" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu · ct_casc_if</text>
+<text x="1038" y="156" font-size="10" fill="#57606A" text-anchor="middle">wr_i[0 1 3]</text>
+<text x="1038" y="212" font-size="12" fill="#24292F" text-anchor="middle">ct_vcvt</text>
+<text x="1038" y="226" font-size="10" fill="#57606A" text-anchor="middle">wr_i[2 4 8]</text>
+<text x="1038" y="282" font-size="12" fill="#24292F" text-anchor="middle">ct_vmv</text>
+<text x="1038" y="296" font-size="10" fill="#57606A" text-anchor="middle">wr_i[5 7]</text>
+<text x="1038" y="352" font-size="12" fill="#24292F" text-anchor="middle">ct_vmac</text>
+<text x="1038" y="366" font-size="10" fill="#57606A" text-anchor="middle">wr_i[6]</text>
+<text x="800" y="232" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">组内裁决</text>
+<text x="800" y="249" font-size="11" fill="#24292F" text-anchor="middle">A B M V</text>
+<text x="222" y="268" font-size="11" fill="#24292F" text-anchor="middle">操作数</text>
+<text x="293" y="425" font-size="11" fill="#24292F">vmov 的源</text>
+<text x="685" y="442" font-size="11" fill="#24292F" text-anchor="middle">vmov 的结果</text>
+<text x="520" y="374" font-size="11" fill="#0E8088" text-anchor="middle">mv 槽旁路</text>
+<text x="40" y="555" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="575" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="600" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="622" font-size="12" fill="#24292F">寄存器</text>
+<text x="74" y="644" font-size="12" fill="#24292F">写冲突裁决</text>
+<text x="464" y="575" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="518" y="600" font-size="12" fill="#24292F">数据</text>
+<text x="518" y="622" font-size="12" fill="#24292F">控制与状态</text>
+<text x="518" y="644" font-size="12" fill="#24292F">旁路</text>
+<text x="824.4" y="575" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="866.4" y="600" font-size="12" fill="#24292F">流水寄存器</text>
+</g>
+</svg>

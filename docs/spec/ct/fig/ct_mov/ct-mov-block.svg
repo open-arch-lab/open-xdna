@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="634" viewBox="0 0 1100 634">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="670" height="370" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="474" width="1052" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M154,143 L250,143" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M154,213 L250,213" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M330,178 L390,178" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M490,178 L550,178" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M680,178 L730,178" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M820,163 L926,163" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M820,217.5 L926,217.5" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M520,178 L520,122 L752,122 L752,140" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M154,280 L755,280 L755,230" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M154,345 L790,345 L790,230" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M154,409.5 L390,409.5" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M400,407 L926,407" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M448,536 L492,536" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M448,558 L492,558" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="24" y="115" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="185" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="255" width="130" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="320" width="130" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="385" width="130" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="250,115 330,142.72 330,213.28 250,241" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="390" y="148" width="100" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="550" y="140" width="130" height="76" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="550" y1="146" x2="680" y2="146" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="550" y1="210" x2="680" y2="210" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="730" y="140" width="90" height="90" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="390" y="378" width="10" height="56" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M391.5,434 L395,427 L398.5,434" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="926" y="130" width="150" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="926" y="205" width="150" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="926" y="380" width="150" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="520" cy="178" r="2.5" fill="#24292F"/>
+<rect x="40" y="528" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="550" width="26" height="15" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="40" y="572" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="594" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="806.8" y="527" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M808.3,545 L810.8,538 L813.3,545" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_mov 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：搬运的源从哪里来，何时写回。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_mov</text>
+<text x="89" y="141" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
+<text x="89" y="155" font-size="10" fill="#57606A" text-anchor="middle">src_i</text>
+<text x="89" y="211" font-size="12" fill="#24292F" text-anchor="middle">ct_csr · ct_ctrl</text>
+<text x="89" y="225" font-size="10" fill="#57606A" text-anchor="middle">cr sr ls le lc</text>
+<text x="89" y="278" font-size="12" fill="#24292F" text-anchor="middle">ct_evt</text>
+<text x="89" y="292" font-size="10" fill="#57606A" text-anchor="middle">cntr_i</text>
+<text x="89" y="343" font-size="12" fill="#24292F" text-anchor="middle">ct_vmv</text>
+<text x="89" y="357" font-size="10" fill="#57606A" text-anchor="middle">vx_i</text>
+<text x="89" y="408" font-size="12" fill="#24292F" text-anchor="middle">ct_decode</text>
+<text x="89" y="422" font-size="10" fill="#57606A" text-anchor="middle">立即数</text>
+<text x="290" y="182" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">选源</text>
+<text x="440" y="182.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">加立即数</text>
+<text x="615" y="175" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">mov.dk 延迟级</text>
+<text x="615" y="192" font-size="11" fill="#24292F" text-anchor="middle">E2 到 E7</text>
+<text x="775" y="189.32" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">后发射者胜</text>
+<text x="395" y="372" font-size="10" fill="#57606A" text-anchor="middle">E1</text>
+<text x="1001" y="156" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
+<text x="1001" y="170" font-size="10" fill="#57606A" text-anchor="middle">wr_o · wrh_o</text>
+<text x="1001" y="228" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl</text>
+<text x="1001" y="242" font-size="10" fill="#57606A" text-anchor="middle">conflict_o</text>
+<text x="1001" y="406" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
+<text x="1001" y="420" font-size="10" fill="#57606A" text-anchor="middle">mova_o</text>
+<text x="640" y="116" font-size="11" fill="#24292F" text-anchor="middle">不推迟</text>
+<text x="454.5" y="274" font-size="11" fill="#24292F" text-anchor="middle">64b</text>
+<text x="472" y="339" font-size="11" fill="#24292F" text-anchor="middle">向量单元的标量结果</text>
+<text x="663" y="401" font-size="11" fill="#24292F" text-anchor="middle">mova</text>
+<text x="40" y="495" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="515" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="540" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="562" font-size="12" fill="#24292F">选择器</text>
+<text x="74" y="584" font-size="12" fill="#24292F">运算与仲裁</text>
+<text x="74" y="606" font-size="12" fill="#24292F">寄存器</text>
+<text x="448" y="515" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="502" y="540" font-size="12" fill="#24292F">数据</text>
+<text x="502" y="562" font-size="12" fill="#24292F">控制与状态</text>
+<text x="794.8" y="515" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="836.8" y="540" font-size="12" fill="#24292F">流水寄存器</text>
+</g>
+</svg>

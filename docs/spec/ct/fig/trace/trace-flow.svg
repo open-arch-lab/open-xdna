@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="581" viewBox="0 0 1040 581">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="24" y="84" width="300" height="220" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="640" y="84" width="376" height="220" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="421" width="992" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M175,181 L175,225" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,253 L400,253" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M480,215 L480,155 L680,155" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M560,253 L850,253" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M820,155 L915,155 L915,225" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M915,281 L915,355" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M424,483 L468,483" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M424,505 L468,505" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<!-- mod -->
+<rect x="60" y="125" width="230" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="60" y="225" width="230" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="400" y="215" width="160" height="76" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="406" y1="215" x2="406" y2="291" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="412" y1="215" x2="412" y2="291" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="554" y1="215" x2="554" y2="291" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="548" y1="215" x2="548" y2="291" stroke="#0E8088" stroke-width="0.75"/>
+<rect x="680" y="125" width="140" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="225" width="130" height="56" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="850" y="355" width="130" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="475" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="497" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="519" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="541" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">执行记录的比较流程</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：执行记录从哪里取，与什么比较。</text>
+<text x="40" y="106" font-size="14" font-weight="700" fill="#24292F">仿真</text>
+<text x="656" y="106" font-size="14" font-weight="700" fill="#24292F">参考模型</text>
+<text x="175" y="150" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_core</text>
+<text x="175" y="167" font-size="11" fill="#24292F" text-anchor="middle">内部连线</text>
+<text x="175" y="250" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">采样模块</text>
+<text x="175" y="267" font-size="11" fill="#24292F" text-anchor="middle">用 bind 接入</text>
+<text x="480" y="250" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">执行记录</text>
+<text x="480" y="267" font-size="11" fill="#24292F" text-anchor="middle">发射 · 写回 · 访存 等</text>
+<text x="750" y="152" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">指令集模型</text>
+<text x="750" y="169" font-size="11" fill="#24292F" text-anchor="middle">按发射次序重放</text>
+<text x="915" y="257.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">逐条比较</text>
+<text x="915" y="382" font-size="12" fill="#24292F" text-anchor="middle">一致或报错</text>
+<text x="585" y="149" font-size="11" fill="#57606A" text-anchor="middle">指令 · 外部输入</text>
+<text x="600" y="246" font-size="11" fill="#24292F" text-anchor="middle">实际结果</text>
+<text x="870" y="149" font-size="11" fill="#24292F">预期结果</text>
+<text x="40" y="442" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="462" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="487" font-size="12" fill="#24292F">设计与模型</text>
+<text x="74" y="509" font-size="12" fill="#24292F">采样与比较</text>
+<text x="74" y="531" font-size="12" fill="#24292F">记录文件</text>
+<text x="74" y="553" font-size="12" fill="#24292F">结果</text>
+<text x="424" y="462" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="478" y="487" font-size="12" fill="#24292F">控制与状态</text>
+<text x="478" y="509" font-size="12" fill="#24292F">数据</text>
+</g>
+</svg>

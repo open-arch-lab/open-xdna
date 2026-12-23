@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="642" viewBox="0 0 1100 642">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="690" height="400" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="504" width="1052" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M360,285 L410,285 L410,135 L460,135" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M360,285 L410,285 L410,190 L460,190" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M360,285 L410,285 L410,245 L460,245" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M360,285 L410,285 L410,300 L460,300" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M360,285 L410,285 L410,355 L460,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M360,285 L410,285 L410,410 L460,410" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M570,135 L670,135" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M570,190 L670,190" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M570,245 L670,245" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M570,300 L670,300" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M570,355 L670,355" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M570,410 L670,410" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,134.5 L936,134.5" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,186 L936,186" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,241 L936,241" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,296 L936,296" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,351 L936,351" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,406 L936,406" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M154,285 L240,285" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M448,566 L492,566" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M448,588 L492,588" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="24" y="255" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="240" y="245" width="120" height="80" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="460" y="115" width="110" height="40" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="170" width="110" height="40" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="225" width="110" height="40" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="280" width="110" height="40" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="335" width="110" height="40" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="390" width="110" height="40" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="670" y="115" width="150" height="315" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="936" y="108" width="140" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="936" y="163" width="140" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="936" y="218" width="140" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="936" y="273" width="140" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="936" y="328" width="140" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="936" y="383" width="140" height="46" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="558" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="580" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="602" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_decode 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：一个包怎样变成各单元的控制字。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_decode</text>
+<text x="89" y="283" font-size="12" fill="#24292F" text-anchor="middle">D 级的包</text>
+<text x="89" y="297" font-size="10" fill="#57606A" text-anchor="middle">pkt_i</text>
+<text x="300" y="282" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">模板匹配</text>
+<text x="300" y="299" font-size="11" fill="#24292F" text-anchor="middle">拆成各槽</text>
+<text x="515" y="139.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">lda 槽</text>
+<text x="515" y="194.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ldb 槽</text>
+<text x="515" y="249.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">st 槽</text>
+<text x="515" y="304.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">alu 槽</text>
+<text x="515" y="359.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">mv · lng 槽</text>
+<text x="515" y="414.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">vec 槽</text>
+<text x="745" y="269.5" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">按使用者分组</text>
+<text x="745" y="286.5" font-size="11" fill="#24292F" text-anchor="middle">空闲值 · 错误汇总</text>
+<text x="1006" y="129" font-size="12" fill="#24292F" text-anchor="middle">ct_agu · ct_lsu</text>
+<text x="1006" y="143" font-size="10" fill="#57606A" text-anchor="middle">agu ls</text>
+<text x="1006" y="184" font-size="12" fill="#24292F" text-anchor="middle">寄存器堆</text>
+<text x="1006" y="198" font-size="10" fill="#57606A" text-anchor="middle">读地址</text>
+<text x="1006" y="239" font-size="12" fill="#24292F" text-anchor="middle">ct_alu · ct_mov</text>
+<text x="1006" y="253" font-size="10" fill="#57606A" text-anchor="middle">alu mov mova</text>
+<text x="1006" y="294" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl</text>
+<text x="1006" y="308" font-size="10" fill="#57606A" text-anchor="middle">br sys iev</text>
+<text x="1006" y="349" font-size="12" fill="#24292F" text-anchor="middle">锁 流 cascade 总线</text>
+<text x="1006" y="363" font-size="10" fill="#57606A" text-anchor="middle">lk ss ms tm</text>
+<text x="1006" y="404" font-size="12" fill="#24292F" text-anchor="middle">向量单元</text>
+<text x="1006" y="418" font-size="10" fill="#57606A" text-anchor="middle">t2</text>
+<text x="40" y="525" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="545" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="570" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="592" font-size="12" fill="#24292F">译码与分发</text>
+<text x="74" y="614" font-size="12" fill="#24292F">每个槽的译码</text>
+<text x="448" y="545" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="502" y="570" font-size="12" fill="#24292F">指令位</text>
+<text x="502" y="592" font-size="12" fill="#24292F">控制字</text>
+</g>
+</svg>

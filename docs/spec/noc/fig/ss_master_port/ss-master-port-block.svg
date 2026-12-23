@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="562" viewBox="0 0 1080 562">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="660" height="320" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="424" width="1032" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M154,147.5 L270,147.5" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M154,222.5 L270,222.5" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M360,185 L440,185" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M560,185 L640,185" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M810,185 L920,185" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M725,215 L725,313 L920,313" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M500,280 L500,215" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M400,185 L400,305 L440,305" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M154,343 L315,343 L315,250" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M440,486 L484,486" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M440,508 L484,508" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M440,530 L484,530" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<!-- mod -->
+<rect x="24" y="115" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="195" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="315" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="270,120 360,148.6 360,221.4 270,250" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="440" y="155" width="120" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="440" y="280" width="120" height="50" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="440" y1="286" x2="560" y2="286" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="440" y1="324" x2="560" y2="324" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="640" y="155" width="170" height="60" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="646" y1="155" x2="646" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="652" y1="155" x2="652" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="804" y1="155" x2="804" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="798" y1="155" x2="798" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<rect x="920" y="155" width="136" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="920" y="285" width="136" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="400" cy="185" r="2.5" fill="#0E8088"/>
+<rect x="40" y="478" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="500" width="26" height="15" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="40" y="522" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="230" y="478" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="230" y="500" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ss_master_port 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：一个出口从哪里取字，怎样送往下游。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ss_master_port</text>
+<text x="89" y="143" font-size="12" fill="#24292F" text-anchor="middle">slave 口 ×25</text>
+<text x="89" y="157" font-size="10" fill="#57606A" text-anchor="middle">队首的字</text>
+<text x="89" y="223" font-size="12" fill="#24292F" text-anchor="middle">ss_arb ×6</text>
+<text x="89" y="237" font-size="10" fill="#57606A" text-anchor="middle">转发的字</text>
+<text x="89" y="341" font-size="12" fill="#24292F" text-anchor="middle">ss_cfg</text>
+<text x="89" y="355" font-size="10" fill="#57606A" text-anchor="middle">本端口的配置</text>
+<text x="315" y="189" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">选来源</text>
+<text x="500" y="189.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">丢掉包头</text>
+<text x="500" y="309.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">hdr</text>
+<text x="725" y="182" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">输出缓冲</text>
+<text x="725" y="199" font-size="11" fill="#24292F" text-anchor="middle">DEPTH 项 × 33b</text>
+<text x="988" y="183" font-size="12" fill="#24292F" text-anchor="middle">下游</text>
+<text x="988" y="197" font-size="10" fill="#57606A" text-anchor="middle">out_o</text>
+<text x="988" y="311" font-size="12" fill="#24292F" text-anchor="middle">ss_join</text>
+<text x="988" y="325" font-size="10" fill="#57606A" text-anchor="middle">buf_ready_o</text>
+<text x="822.5" y="307" font-size="11" fill="#57606A" text-anchor="middle">可以写入</text>
+<text x="393" y="262" font-size="11" fill="#57606A" text-anchor="end">包尾</text>
+<text x="234.5" y="337" font-size="11" fill="#7F7F7F" text-anchor="middle">sel</text>
+<text x="40" y="445" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="465" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="490" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="512" font-size="12" fill="#24292F">选择器</text>
+<text x="74" y="534" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="264" y="490" font-size="12" fill="#24292F">寄存器</text>
+<text x="264" y="512" font-size="12" fill="#24292F">先进先出缓冲</text>
+<text x="440" y="465" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="494" y="490" font-size="12" fill="#24292F">stream</text>
+<text x="494" y="512" font-size="12" fill="#24292F">控制与状态</text>
+<text x="494" y="534" font-size="12" fill="#24292F">配置访问</text>
+</g>
+</svg>

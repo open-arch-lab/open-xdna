@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="594" viewBox="0 0 1140 594">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="24" y="84" width="1092" height="330" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="434" width="1092" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M530,205 L560,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M620,205 L650,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M660,205 L690,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M750,205 L780,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M790,205 L820,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M880,205 L950,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M960,205 L1010,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M340,245 L400,245 L400,218 L520,218" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M530,280 L560,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M620,280 L650,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M660,280 L690,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M750,280 L780,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M790,280 L820,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M880,280 L950,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M960,280 L1010,280" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M400,245 L400,293 L520,293" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M530,355 L560,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M620,355 L650,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M660,355 L690,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M750,355 L780,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M790,355 L820,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M880,355 L950,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M960,355 L1010,355" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M400,245 L400,368 L520,368" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M180,245 L230,245" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M180,145 L955,145 L955,162" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M525,145 L525,162" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M655,145 L655,162" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M785,145 L785,162" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M464,496 L508,496" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M464,518 L508,518" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="60" y="215" width="120" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="60" y1="221" x2="180" y2="221" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="60" y1="269" x2="180" y2="269" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="230" y="215" width="110" height="60" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="60" y="120" width="120" height="50" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="520" y="180" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M521.5,230 L525,223 L528.5,230" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="560" y="188" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="650" y="180" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M651.5,230 L655,223 L658.5,230" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="690" y="188" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="780" y="180" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M781.5,230 L785,223 L788.5,230" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="820" y="188" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="950" y="180" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M951.5,230 L955,223 L958.5,230" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="520" y="255" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M521.5,305 L525,298 L528.5,305" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="560" y="263" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="650" y="255" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M651.5,305 L655,298 L658.5,305" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="690" y="263" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="780" y="255" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M781.5,305 L785,298 L788.5,305" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="820" y="263" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="950" y="255" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M951.5,305 L955,298 L958.5,305" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="520" y="330" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M521.5,380 L525,373 L528.5,380" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="560" y="338" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="650" y="330" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M651.5,380 L655,373 L658.5,380" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="690" y="338" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="780" y="330" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M781.5,380 L785,373 L788.5,380" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="820" y="338" width="60" height="34" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="950" y="330" width="10" height="50" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M951.5,380 L955,373 L958.5,380" fill="none" stroke="#24292F" stroke-width="1"/>
+<circle cx="525" cy="145" r="2.5" fill="#57606A"/>
+<circle cx="655" cy="145" r="2.5" fill="#57606A"/>
+<circle cx="785" cy="145" r="2.5" fill="#57606A"/>
+<rect x="40" y="488" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="510" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
+<rect x="40" y="532" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="554" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="836.4" y="487" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M837.9,505 L840.4,498 L842.9,505" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">流水线推进方式</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：同一个包怎样在全部单元中同步前进。</text>
+<text x="40" y="106" font-size="14" font-weight="700" fill="#24292F">ct_core</text>
+<text x="120" y="242" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">D 级寄存器</text>
+<text x="120" y="259" font-size="11" fill="#24292F" text-anchor="middle">一个包</text>
+<text x="285" y="242" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_decode</text>
+<text x="285" y="259" font-size="11" fill="#24292F" text-anchor="middle">组合译码</text>
+<text x="120" y="149.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_ctrl</text>
+<text x="450" y="210" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">单元 A</text>
+<text x="525" y="174" font-size="10" fill="#57606A" text-anchor="middle">E1</text>
+<text x="590" y="208.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="655" y="174" font-size="10" fill="#57606A" text-anchor="middle">E2</text>
+<text x="720" y="208.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="785" y="174" font-size="10" fill="#57606A" text-anchor="middle">E3</text>
+<text x="850" y="208.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="955" y="174" font-size="10" fill="#57606A" text-anchor="middle">E11</text>
+<text x="450" y="285" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">单元 B</text>
+<text x="590" y="283.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="720" y="283.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="850" y="283.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="450" y="360" font-size="12" font-weight="700" fill="#24292F" text-anchor="middle">其他单元</text>
+<text x="590" y="358.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="720" y="358.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="850" y="358.96" font-size="11" fill="#24292F" text-anchor="middle">动作</text>
+<text x="912" y="174" font-size="14" fill="#24292F" text-anchor="middle">…</text>
+<text x="1050" y="209" font-size="11" fill="#24292F" text-anchor="middle">离开</text>
+<text x="300" y="139" font-size="11" fill="#57606A">step · iss，全部级共用一个使能</text>
+<text x="40" y="455" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="475" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="500" font-size="12" fill="#24292F">寄存器</text>
+<text x="74" y="522" font-size="12" fill="#24292F">译码与分发</text>
+<text x="74" y="544" font-size="12" fill="#24292F">流水线控制</text>
+<text x="74" y="566" font-size="12" fill="#24292F">单元在这一级的动作</text>
+<text x="464" y="475" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="518" y="500" font-size="12" fill="#24292F">数据</text>
+<text x="518" y="522" font-size="12" fill="#24292F">控制与状态</text>
+<text x="824.4" y="475" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="866.4" y="500" font-size="12" fill="#24292F">各单元自己的级寄存器</text>
+</g>
+</svg>
