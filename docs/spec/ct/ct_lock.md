@@ -1,6 +1,6 @@
 # `ct_lock`：锁模块
 
-> 状态：草案 ｜ 架构文档：[CT 外部接口 §4](../../arch/ct-intf.md#4-锁)、[CT 微架构 §4.2.4](../../arch/ct-uarch.md)
+> 状态：已冻结 ｜ 架构文档：[CT 外部接口 §4](../../arch/ct-intf.md#4-锁)、[CT 微架构 §4.2.4](../../arch/ct-uarch.md)
 
 ## 1. 功能概述
 

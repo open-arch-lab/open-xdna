@@ -4,4 +4,4 @@
 
 | 模块 | 文件 | 状态 | 内容 |
 |---|---|---|---|
-| `ct_lock` | [ct_lock.md](ct_lock.md)、[ct_lock.yaml](ct_lock.yaml) | 草案 | 16 把信号量锁：请求仲裁、应答、寄存器访问 |
+| `ct_lock` | [ct_lock.md](ct_lock.md)、[ct_lock.yaml](ct_lock.yaml) | 已冻结 | 16 把信号量锁：请求仲裁、应答、寄存器访问 |
