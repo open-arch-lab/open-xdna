@@ -61,7 +61,7 @@ def main():
             build_dir=out,
             clean=True,
             parameters={"FAULT": int(os.environ["FAULT"])} if os.environ.get("FAULT") else {},
-            defines={name: value or 1 for name, value in defines.items()},
+            defines={name: int(value or 1, 0) for name, value in defines.items()},
             build_args=[
                 "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
                 *dpi, *(["--trace-fst"] if waves else []),
