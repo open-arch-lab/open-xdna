@@ -23,10 +23,10 @@ RTL ?= $(PKG:_pkg.sv=.sv)
 SIM_TB := $(TB)/sim
 FORMAL_TB := $(TB)/formal
 DESIGN_SOURCES := rtl/common/oxd_pkg.sv $(PKG) \
-    $(filter-out $(PKG),$(wildcard $(basename $(RTL))_*.sv)) $(RTL)
+    $(filter-out %_pkg.sv,$(wildcard $(basename $(RTL))_*.sv)) $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) \
     $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
-CHECKS := lint sim sta $(if $(wildcard $(FORMAL_TB)/*.sby),formal) docs-check spec-test
+CHECKS := lint sim sta struct formal docs-check spec-test
 else
 RTL := $(TB)/$(MODULE).sv
 SIM_TB := $(TB)
@@ -39,7 +39,7 @@ export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED WAVES FAULT DEFINES
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta formal check check-negative clean
+.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta struct formal check check-negative clean
 help:
 	@echo "make tools          Install verified binaries, OpenSTA and the Python environment"
 	echo "make spec           Regenerate module tables and SystemVerilog packages"
@@ -50,6 +50,7 @@ help:
 	echo "make lint           Treat Verilator warnings as errors"
 	echo "make sim            Run cocotb, bound assertions, DPI and coverage"
 	echo "make synth / sta    Map to standard cells / report paths and fail on negative slack"
+	echo "make struct         Check in the netlist that outputs come from registers"
 	echo "make formal         Run the SBY proofs of the module"
 	echo "make clean          Remove build/"
 	echo "MODULE=$(MODULE) SEED=$(SEED) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
@@ -108,6 +109,10 @@ sta: synth
 	@source scripts/env.sh
 	sta -no_init -exit scripts/sta.tcl 2>&1 | tee "$(OUT)/sta.log"
 
+struct: synth
+	@source scripts/env.sh
+	python -B scripts/check_reg_out.py 2>&1 | tee "$(OUT)/struct.log"
+
 formal: ready
 	@source scripts/env.sh
 	python -B scripts/formal.py
@@ -117,7 +122,8 @@ check:
 
 check-negative: ready
 	@source scripts/env.sh
-	for script in $(sort $(wildcard $(SIM_TB)/negative.py $(FORMAL_TB)/negative.py)); do
+	# Both environments of a real module must bring their own negative cases.
+	for script in $(sort $(SIM_TB)/negative.py $(FORMAL_TB)/negative.py); do
 	    python -B "$$script"
 	done
 
