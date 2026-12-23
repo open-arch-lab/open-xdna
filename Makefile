@@ -15,12 +15,13 @@ WAVES ?= 0
 
 TB := tb/$(MODULE)
 OUT := build/$(MODULE)
-# A module with a generated package is a real design. Its simulation and formal
-# environments are independent and never share files.
-PKG := $(wildcard rtl/*/$(MODULE)_pkg.sv)
-ifneq ($(PKG),)
+# A module with a spec is a real design. Its simulation and formal environments
+# are independent and never share files.
+BLOCK := $(patsubst docs/spec/%/$(MODULE).yaml,%,$(wildcard docs/spec/*/$(MODULE).yaml))
+ifneq ($(BLOCK),)
+PKG := $(wildcard rtl/$(BLOCK)/$(BLOCK)_pkg.sv rtl/$(BLOCK)/$(MODULE)_pkg.sv)
 # Point RTL at another file to run the same checks on a stand-in or a mutant.
-RTL ?= $(PKG:_pkg.sv=.sv)
+RTL ?= rtl/$(BLOCK)/$(MODULE).sv
 SIM_TB := $(TB)/sim
 FORMAL_TB := $(TB)/formal
 DESIGN_SOURCES := rtl/common/oxd_pkg.sv $(PKG) \

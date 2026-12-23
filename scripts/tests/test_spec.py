@@ -83,6 +83,9 @@ class TestSpec(unittest.TestCase):
                           for key in ("parameters", "types", "ports", "registers"))
         MD.write_text("# Demo\n\n" + markers + "\n" + RULE +
                       "\n\n## 8. 验证对应表\n\n| 规则 | 检查方式 | 情形 |\n|---|---|---|\n" + ROW + "\n")
+        self.regenerate()
+
+    def regenerate(self):
         errors = []
         gen_spec.generate(*gen_spec.load_specs(errors), errors, check=False)
         self.assertEqual(errors, [])
@@ -154,6 +157,82 @@ class TestSpec(unittest.TestCase):
                 path.write_text(original.replace(before, after))
                 self.assert_errors(message)
                 path.write_text(original)
+
+    def test_combinational_module(self):
+        text = MODULE.read_text()
+        MODULE.write_text(text.replace("timing: reg, reset: 0", "timing: comb")
+                          .replace("clock: clk\nreset: rst_n\n", ""))
+        self.regenerate()
+        self.assertIn("| 组合输出 | — | grant |", MD.read_text())
+        MODULE.write_text(text.replace("clock: clk\nreset: rst_n\n", ""))
+        self.assert_errors("needs valid timing")
+        MODULE.write_text(text.replace("clock: clk\n", ""))
+        self.assert_errors("clock must name an input port")
+
+    def test_block_types(self):
+        (BLOCK / "types.yaml").write_text("package: ct_pkg\ntypes:\n"
+            "  - {name: pair_t, kind: struct, desc: two requests,"
+            " fields: [{name: a, type: demo_t, desc: first}, {name: b, width: 2, desc: rest}]}\n")
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml) [types](types.yaml)\n")
+        MODULE.write_text(MODULE_TEXT.replace("type: demo_t", "type: pair_t"))
+        self.regenerate()
+        text = Path("rtl/ct/ct_pkg.sv").read_text()
+        self.assertIn("    import oxd_pkg::*;", text)
+        self.assertNotIn("op_e {", text)
+        result = self.run_cli("gen_spec.py", "--stub", "demo")
+        self.assertIn("import oxd_pkg::*, ct_pkg::*;", result.stdout)
+        (BLOCK / "types.yaml").write_text("package: ct_pkg\ntypes:\n"
+            "  - {name: demo_t, kind: struct, desc: x, fields: [{name: a, width: 1, desc: a}]}\n")
+        self.assert_errors("already exists in another package")
+
+    def test_netlist(self):
+        base = """module: top
+rule_prefix: TOP
+clock: clk
+reset: rst_n
+ports:
+  - {name: clk, dir: in, width: 1, desc: clock}
+  - {name: rst_n, dir: in, width: 1, desc: reset}
+  - {name: req, dir: in, type: demo_t, array: 4, desc: request}
+  - {name: ack, dir: out, width: 5, timing: comb, desc: grant}
+instances:
+  - {name: u_demo, module: demo, count: 2, desc: two users}
+nets:
+  - {name: any, width: 1, uses: ["u_demo[0].ack", "u_demo[1].ack"], desc: or of all}
+connect:
+  - {from: clk, to: ["*.clk"]}
+  - {from: rst_n, to: ["*.rst_n"]}
+  - {from: req, to: ["u_demo[0].req"]}
+  - {from: "req[1:0]", to: ["u_demo[1].req[3:2]"]}
+  - {from: "req[2]", to: ["u_demo[1].req[1]"]}
+  - {from: "req[3].data", to: ["u_demo[1].req[0].data"]}
+  - {from: "0", to: ["u_demo[1].req[0].op"]}
+  - {from: "u_demo[0].ack", to: ["ack[3:0]"]}
+  - {from: any, to: ["ack[4]"]}
+"""
+        top = BLOCK / "top.yaml"
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml) [t](top.md) [y](top.yaml)\n")
+        blocks = "".join(f"<!-- gen:{key} -->\n<!-- /gen -->\n"
+                         for key in ("types", "ports", "instances", "nets", "connect"))
+        (BLOCK / "top.md").write_text("# Top\n\n" + blocks)
+        top.write_text(base)
+        self.regenerate()
+        self.assertEqual(check_docs.check(), [])
+        self.assertIn("| `u_demo` × 2 | `demo` |", (BLOCK / "top.md").read_text())
+        for before, after, message in [
+            ('to: ["ack[4]"]', 'to: ["ack[3]"]', "ack is driven twice"),
+            ('to: ["ack[4]"]', 'to: ["ack[3]"]', "output ack is not fully driven"),
+            ('from: "req[2]"', 'from: "req[2].op"', "has 1 bits but u_demo[1].req[1] has 4"),
+            ('  - {from: "0", to: ["u_demo[1].req[0].op"]}\n', "", "u_demo[1].req is not fully driven"),
+            ('"u_demo[0].ack", "u_demo[1].ack"', '"u_demo[0].ack"', "u_demo[1].ack must be used"),
+            ("from: any", "from: other", "unknown instance or port"),
+            ('from: "req[2]"', 'from: "req[4]"', "index out of range"),
+            ('from: "u_demo[0].ack"', 'from: "u_demo[0].req"', "is not a source"),
+            ("module: demo,", "module: gone,", "unknown module 'gone'"),
+        ]:
+            with self.subTest(message=message):
+                top.write_text(base.replace(before, after))
+                self.assert_errors(message)
 
     def test_module_location(self):
         MODULE.rename(SPEC / "demo.yaml")

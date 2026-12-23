@@ -121,6 +121,8 @@ def check(spec, net, rule):
         for i, bit in enumerate(actual["bits"]):
             label = f"{name}[{i}]"
             count += 1
+            if port.get("timing") == "comb":
+                continue
             try:
                 if port.get("timing") not in ("reg", "comb_from_reg"):
                     raise ValueError("missing or invalid timing")
