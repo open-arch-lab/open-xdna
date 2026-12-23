@@ -10,6 +10,7 @@ ISA_SPEC_DIR ?= ../docs/aie2-isa-spec
 LIBERTY ?= /usr/local/share/yosys/liberty/nangate45/NangateOpenCellLibrary_typical.lib
 PERIOD ?= 2.5
 SEED ?= 1234
+SEEDS ?= 1
 WAVES ?= 0
 
 TB := tb/$(MODULE)
@@ -35,11 +36,11 @@ DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(TB)/$(MODULE)_sva.sv $(TB)/$(MODULE)_tb.sv
 CHECKS := lint sim sta docs-check spec-test
 endif
-export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED WAVES FAULT DEFINES
+export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta struct formal check check-negative clean
+.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta struct formal check check-negative mutants clean
 help:
 	@echo "make tools          Install verified binaries, OpenSTA and the Python environment"
 	echo "make spec           Regenerate module tables and SystemVerilog packages"
@@ -47,13 +48,14 @@ help:
 	echo "make spec-test      Run generator and documentation checker regression tests"
 	echo "make check          Check docs, scripts, lint, simulation, synthesis and timing"
 	echo "make check-negative Verify that injected faults fail with the right diagnostics"
+	echo "make mutants        Check that each faulty version of the RTL is detected"
 	echo "make lint           Treat Verilator warnings as errors"
 	echo "make sim            Run cocotb, bound assertions, DPI and coverage"
 	echo "make synth / sta    Map to standard cells / report paths and fail on negative slack"
 	echo "make struct         Check in the netlist that outputs come from registers"
 	echo "make formal         Run the SBY proofs of the module"
 	echo "make clean          Remove build/"
-	echo "MODULE=$(MODULE) SEED=$(SEED) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
+	echo "MODULE=$(MODULE) SEED=$(SEED) SEEDS=$(SEEDS) (seeds to simulate) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
@@ -115,7 +117,8 @@ struct: synth
 
 formal: ready
 	@source scripts/env.sh
-	python -B scripts/formal.py
+	# SBY would take its job slots from the calling Make and run one task at a time.
+	env -u MAKEFLAGS python -B scripts/formal.py
 
 check:
 	@$(MAKE) -C "$(CURDIR)" --no-print-directory -j4 -k $(CHECKS)
@@ -126,6 +129,10 @@ check-negative: ready
 	for script in $(sort $(SIM_TB)/negative.py $(FORMAL_TB)/negative.py); do
 	    python -B "$$script"
 	done
+
+mutants: ready
+	@source scripts/env.sh
+	python -B "$(TB)/mutants.py" all
 
 clean:
 	@if [[ -d build ]]; then rm -r -- build; fi

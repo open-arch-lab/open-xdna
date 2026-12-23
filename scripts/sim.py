@@ -1,8 +1,13 @@
-"""Build and run one module in a private directory, with a DPI bridge if present."""
+"""Build and run one module in a private directory, with a DPI bridge if present.
+
+SEED selects the stimulus and the power-up values of the first run, which also
+reports coverage. With SEEDS=N the same binary then runs with the next N - 1 seeds.
+"""
 
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from cocotb_tools.check_results import get_results
@@ -33,6 +38,39 @@ def report_coverage(out):
         print(f"DUT {kind} coverage {sum(hits)}/{len(hits)} ({100 * sum(hits) / len(hits):.1f}%)")
 
 
+def simulate(top, tests, out, seed, work=None, waves=False):
+    """Return the number of tests and failures of one run."""
+    options = {}
+    if work:
+        work.mkdir(parents=True, exist_ok=True)
+        options = {"test_dir": work, "log_file": work / "run.log", "extra_env": {"SEED": str(seed)}}
+    try:
+        return get_results(get_runner("verilator").test(
+            hdl_toplevel=top, hdl_toplevel_lang="verilog", test_module=tests, build_dir=out,
+            seed=seed, waves=waves, **options,
+            # Registers power up with random values, so a missing reset shows.
+            # Verilator takes 1 to 2**31 - 1 and treats 0 as "pick one".
+            plusargs=["+verilator+rand+reset+2", f"+verilator+seed+{seed % 0x7FFFFFFF + 1}"],
+        ))
+    except SystemExit as exc:
+        # The simulator ends the process when an assertion is fatal.
+        if not work or not exc.code:
+            raise
+        return 1, 1
+
+
+def replay(top, tests, out, seeds):
+    # The runner puts the process environment above extra_env.
+    os.environ.pop("SEED", None)
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(
+            lambda seed: simulate(top, tests, out, seed, out / f"seed_{seed}"), seeds))
+    bad = [seed for seed, (count, failures) in zip(seeds, results) if not count or failures]
+    print(f"Further seeds passed {len(seeds) - len(bad)}/{len(seeds)} ({seeds[0]} to {seeds[-1]})")
+    if bad:
+        sys.exit(f"Failed seeds {bad}, see {out}/seed_<n>/run.log")
+
+
 def main():
     module = os.environ["MODULE"]
     tb = Path(os.environ["SIM_TB"]).resolve()
@@ -51,6 +89,10 @@ def main():
     sys.path.insert(0, str(tb))
     waves = os.environ["WAVES"] == "1"
     seed = int(os.environ["SEED"], 0)
+    os.environ.pop("COCOTB_RANDOM_SEED", None)
+    seeds = int(os.environ.get("SEEDS") or 1)
+    if seeds < 1:
+        sys.exit(f"SEEDS={seeds} selects no run")
     top = f"{module}_tb"
     runner = get_runner("verilator")
     build_log = out / "build.log"
@@ -61,7 +103,7 @@ def main():
             build_dir=out,
             clean=True,
             parameters={"FAULT": int(os.environ["FAULT"])} if os.environ.get("FAULT") else {},
-            defines={name: int(value or 1, 0) for name, value in defines.items()},
+            defines={name: int(value or "1", 0) for name, value in defines.items()},
             build_args=[
                 "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
                 *dpi, *(["--trace-fst"] if waves else []),
@@ -73,16 +115,14 @@ def main():
     except subprocess.CalledProcessError:
         print(build_log.read_text()[-4000:], file=sys.stderr)
         raise
-    results = runner.test(
-        hdl_toplevel=top, test_module=tests, build_dir=out,
-        seed=seed, waves=waves,
-    )
-    count, failures = get_results(results)
+    count, failures = simulate(top, tests, out, seed, waves=waves)
     if not count or failures:
         sys.exit(f"cocotb: {failures} failed out of {count} tests")
     if waves and not (out / "dump.fst").stat().st_size:
         sys.exit("Empty FST trace")
     report_coverage(out)
+    if seeds > 1:
+        replay(top, tests, out, range(seed + 1, seed + seeds))
 
 
 if __name__ == "__main__":

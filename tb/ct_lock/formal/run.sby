@@ -1,0 +1,90 @@
+[tasks]
+--pycode-begin--
+import os, resource
+from math import ceil
+limit = 1792 * 1024**2
+soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+if soft == resource.RLIM_INFINITY or soft > limit:
+    resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
+tasks = ["local", "short", "reset", "window", "deep", "reach", "tags", "stream"]
+tasks += ["rel%d" % p for p in range(8)]
+selected = os.environ.get("LOCK_TASKS", " ".join(tasks)).split()
+jobs = int(os.getenv("FORMAL_JOBS", "4"))
+if not selected or set(selected) - set(tasks) or jobs not in range(1, 5):
+    raise ValueError("Invalid LOCK_TASKS or FORMAL_JOBS")
+for name in selected:
+    output(name)
+
+# SBY starts the wall clock before a task gets a slot. While a ready task
+# waits, the other jobs consume up to their combined budgets across all slots.
+budget = 500
+count = len(set(selected))
+queue = ceil((count - 1) * budget / jobs) if count > jobs else 0
+output("[options]")
+output(f"timeout {budget + queue}")
+if task:
+    kind = {"reach":"cover", "reset":"cover", "short":"bmc", "deep":"bmc", "stream":"bmc"}.get(task, "prove")
+    output("mode " + kind)
+    if kind != "prove":
+        output("depth " + ("5" if task == "short" else "26"))
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task:
+    if task in ("deep", "reach", "short", "stream", "reset"):
+        output("smtbmc --nomem boolector")
+    else:
+        output("abc scorr; pdr" if task == "tags" else "abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task:
+    driver = task in ("deep", "reach")
+    top = task if task in ("tags", "stream") else "histories" if driver else "ct_lock"
+    flags = "-DLOCAL_ONLY" if task in ("local", "tags") else ""
+    if task == "reset":
+        flags = "-DLOCAL_ONLY -DRESET_COVER"
+    if task in ("deep", "stream"):
+        flags += " -DMONITOR_ENV"
+    if task.startswith("rel"):
+        flags = "-DLANE=" + task[3:]
+    cmd = f"read_slang --top {top} {flags} @DEFINES@ @SOURCES@ checks.sv"
+    output(cmd + (" " + top + ".sv" if top != "ct_lock" else ""))
+    output("prep -top " + top)
+    if task in ("short", "reach", "stream", "deep"):
+        output("select -assert-any c:*contract.LOCK_UPDATE")
+    if task == "window" or task.startswith("rel"):
+        name = "LOCK_WIN_BOUND" if task == "window" else "LOCK_REL_BOUND"
+        output("select -assert-count 1 c:contract." + name)
+        output("chformal -assert -remove t:$check c:contract." + name + " %d")
+        output("opt_clean")
+    if task == "tags":
+        output("select -assert-count 1 c:LOCK_TAG")
+        output("chformal -assert -remove t:$check c:LOCK_TAG %d")
+        output("opt_clean")
+    if task == "reach":
+        output("select -assert-any c:hit_*")
+        output("chformal -assert -coverenable")
+    flavor = "cover" if task in ("reach", "reset") else "assert"
+    output("select -assert-any t:$check r:FLAVOR=" + flavor + " %i")
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_lock/formal/checks.sv
+tb/ct_lock/formal/stream.sv
+tb/ct_lock/formal/tags.sv
+
+--pycode-begin--
+if task in ("deep", "reach"):
+    import sys
+    sys.path.insert(0, "tb/ct_lock/formal")
+    from vectors import cases, generate
+    output("[file histories.sv]")
+    for block in generate(cases(), cover=task == "reach"):
+        for line in block.splitlines():
+            output(line)
+--pycode-end--
