@@ -1,4 +1,4 @@
-// Generated from docs/spec/ct/types.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/ct/yaml/types.yaml by scripts/gen_spec.py. Do not edit.
 package ct_pkg;
     typedef struct packed {
         logic step;

@@ -12,8 +12,13 @@ from pathlib import Path
 import yaml
 
 SPEC = Path("docs/spec")
-COMMON = SPEC / "common.yaml"
+COMMON = SPEC / "yaml" / "common.yaml"
 TIMING = {"reg": "寄存器输出", "comb_from_reg": "寄存器的组合", "comb": "组合输出"}
+
+
+def block_dir(path):
+    """Return the directory above the yaml/ directory that holds a YAML file."""
+    return path.parent.parent
 
 
 class Record(dict):
@@ -192,8 +197,8 @@ class Validator:
         name = data.get("module")
         if not identifier(name) or name != self.path.stem:
             self.error(data, "module must match the YAML filename", "module")
-        if self.path.parent.parent != SPEC:
-            self.error(data, "expected docs/spec/<block>/<module>.yaml", "module")
+        if block_dir(self.path).parent != SPEC:
+            self.error(data, "expected docs/spec/<block>/yaml/<module>.yaml", "module")
         if not re.fullmatch(r"[A-Z][A-Z0-9_]*", str(data.get("rule_prefix", ""))):
             self.error(data, "invalid rule_prefix", "rule_prefix")
         params = set()
@@ -229,9 +234,12 @@ class Validator:
 def load_specs(errors):
     """Return the packages {yaml path: (name, types)}, all types and all modules."""
     types, modules, packages = {}, {}, {}
-    blocks = sorted(SPEC.glob("*/types.yaml"))
+    blocks = sorted(SPEC.glob("*/yaml/types.yaml"))
     rest = sorted(set(SPEC.rglob("*.yaml")) - {COMMON, *blocks})
     for path in [COMMON, *blocks, *rest]:
+        if path.parent.name != "yaml":
+            errors.append(f"{path}:1: YAML files belong in a yaml/ directory")
+            continue
         try:
             data = yaml.load(path.read_text(), Loader=Loader)
         except yaml.YAMLError as exc:
@@ -661,7 +669,7 @@ def constants(registers):
 
 
 def package_path(source, name):
-    block = "common" if source == COMMON else source.parent.name
+    block = "common" if source == COMMON else block_dir(source).name
     return Path("rtl", block, name + ".sv")
 
 
@@ -703,11 +711,11 @@ def generate(packages, types, modules, errors, check):
         imports = [p for p in used_packages(packages, types, fields) if p != name]
         outputs[package_path(source, name)] = sv_package(source, name, typedefs(own), imports)
     for source, data in modules.items():
-        md = source.with_suffix(".md")
+        md = block_dir(source) / (source.stem + ".md")
         outputs[md] = render_doc(md, data, types, errors)
         if data.get("registers"):
             name = data["module"] + "_pkg"
-            target = Path("rtl", source.parent.name, name + ".sv")
+            target = Path("rtl", block_dir(source).name, name + ".sv")
             outputs[target] = sv_package(source, name, constants(data["registers"]))
     if errors and not check:
         return

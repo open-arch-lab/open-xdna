@@ -147,7 +147,7 @@ def main():
     rule = "REG_OUT"
     try:
         module = os.environ["MODULE"]
-        files = list(Path("docs/spec").glob(f"*/{module}.yaml"))
+        files = list(Path("docs/spec").glob(f"*/yaml/{module}.yaml"))
         if len(files) != 1:
             raise ValueError(f"expected one YAML for {module}, found {len(files)}")
         spec = yaml.safe_load(files[0].read_text())

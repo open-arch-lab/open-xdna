@@ -1,4 +1,4 @@
-// Generated from docs/spec/noc/noc_ctrl_pkt.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/noc/yaml/noc_ctrl_pkt.yaml by scripts/gen_spec.py. Do not edit.
 package noc_ctrl_pkt_pkg;
     localparam int unsigned CONTROL_PACKET_HANDLER_STATUS_OFFSET = 'h3FF30;
     localparam int unsigned CONTROL_PACKET_HANDLER_STATUS_TLAST_ERROR_MSB = 3;

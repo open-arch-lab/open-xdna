@@ -1,4 +1,4 @@
-// Generated from docs/spec/common/oxd_evt.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/common/yaml/oxd_evt.yaml by scripts/gen_spec.py. Do not edit.
 package oxd_evt_pkg;
     localparam int unsigned TIMER_CONTROL_OFFSET = 'h0;
     localparam int unsigned TIMER_CONTROL_RESET_MSB = 31;

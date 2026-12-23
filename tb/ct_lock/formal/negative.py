@@ -140,7 +140,7 @@ def structural_tests():
     script = Path("scripts/check_reg_out.py").resolve()
     for name, direct, comb, failure in tests:
         directory = OUT / ("struct_" + name)
-        spec = directory / "docs/spec/test/probe.yaml"
+        spec = directory / "docs/spec/test/yaml/probe.yaml"
         spec.parent.mkdir(parents=True, exist_ok=True)
         desc = deepcopy(valid)
         if name == "no_reset":

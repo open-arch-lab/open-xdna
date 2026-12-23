@@ -1,4 +1,4 @@
-// Generated from docs/spec/ct/ct_dm_arb.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/ct/yaml/ct_dm_arb.yaml by scripts/gen_spec.py. Do not edit.
 package ct_dm_arb_pkg;
     localparam int unsigned DATA_MEMORY_OFFSET = 'h0;
     localparam int unsigned DATA_MEMORY_SIZE = 'h10000;

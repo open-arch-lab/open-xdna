@@ -1,6 +1,6 @@
 # ct_lock 动态验证
 
-依据 [ct_lock 规格](../../../docs/spec/ct/ct_lock.md)、[端口和地址定义](../../../docs/spec/ct/ct_lock.yaml) 和[共同约定](../../../docs/spec/conventions.md)。动态验证覆盖 34 条规则，其中 4 条是环境假设。静态规则 `LOCK_REG_OUT` 交给综合和时序检查。
+依据 [ct_lock 规格](../../../docs/spec/ct/ct_lock.md)、[端口和地址定义](../../../docs/spec/ct/yaml/ct_lock.yaml) 和[共同约定](../../../docs/spec/conventions.md)。动态验证覆盖 34 条规则，其中 4 条是环境假设。静态规则 `LOCK_REG_OUT` 交给综合和时序检查。
 
 ## 运行
 

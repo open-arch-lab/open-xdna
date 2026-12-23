@@ -1,4 +1,4 @@
-// Generated from docs/spec/noc/ss_cfg.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/noc/yaml/ss_cfg.yaml by scripts/gen_spec.py. Do not edit.
 package ss_cfg_pkg;
     localparam int unsigned MASTER_CONFIG_M_OFFSET = 'h3F000;
     localparam int unsigned MASTER_CONFIG_M_STRIDE = 'h4;

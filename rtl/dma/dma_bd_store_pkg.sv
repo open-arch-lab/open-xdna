@@ -1,4 +1,4 @@
-// Generated from docs/spec/dma/dma_bd_store.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/dma/yaml/dma_bd_store.yaml by scripts/gen_spec.py. Do not edit.
 package dma_bd_store_pkg;
     localparam int unsigned DMA_BDN_0_OFFSET = 'h1D000;
     localparam int unsigned DMA_BDN_0_STRIDE = 'h20;

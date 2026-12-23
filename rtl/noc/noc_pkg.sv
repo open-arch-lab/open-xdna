@@ -1,4 +1,4 @@
-// Generated from docs/spec/noc/types.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/noc/yaml/types.yaml by scripts/gen_spec.py. Do not edit.
 package noc_pkg;
     typedef struct packed {
         logic en;

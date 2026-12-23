@@ -1,4 +1,4 @@
-// Generated from docs/spec/common.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/yaml/common.yaml by scripts/gen_spec.py. Do not edit.
 package oxd_pkg;
     typedef enum logic [1:0] {
         OXD_LOCK_REL = 2'd0,

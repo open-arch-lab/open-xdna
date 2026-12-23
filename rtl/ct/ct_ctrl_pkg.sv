@@ -1,4 +1,4 @@
-// Generated from docs/spec/ct/ct_ctrl.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/ct/yaml/ct_ctrl.yaml by scripts/gen_spec.py. Do not edit.
 package ct_ctrl_pkg;
     localparam int unsigned CORE_PC_OFFSET = 'h31100;
     localparam int unsigned CORE_PC_PC_MSB = 19;

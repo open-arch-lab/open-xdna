@@ -7,16 +7,25 @@
 每个模块两个文件，与本文合起来应当足以独立完成实现或验证，不需要看代码：
 
 - `<模块>.md`：行为规则、时序和验证对应表。
-- `<模块>.yaml`：参数、端口和寄存器。它们只在这里定义一次，`.md` 里的对应表格和 RTL 的 package 都由它生成。集成模块另外在这里列出实例和连线。
+- `yaml/<模块>.yaml`：参数、端口和寄存器。它们只在这里定义一次，`.md` 里的对应表格和 RTL 的 package 都由它生成。集成模块另外在这里列出实例和连线。
 
-模块 spec 按大模块分目录存放，目录名与 `rtl/` 下的目录相同：`docs/spec/ct/ct_lock.yaml` 对应 `rtl/ct/ct_lock.sv`。插图放在该目录的 `fig/<模块>/` 下。各目录的范围：
+模块 spec 按大模块分目录存放，目录名与 `rtl/` 下的目录相同，同一个模块的文件用同一个名字。以 `ct_lock` 为例：
+
+| 文件 | 路径 |
+|---|---|
+| 行为规则 | `docs/spec/ct/ct_lock.md` |
+| 参数、端口和寄存器 | `docs/spec/ct/yaml/ct_lock.yaml` |
+| 插图 | `docs/spec/ct/fig/ct_lock/` |
+| RTL | `rtl/ct/ct_lock.sv` |
+
+`yaml/` 和 `fig/` 没有自己的 README。YAML 逐个登记在上一层目录的 README 中，插图由引用它的文档给出。各目录的范围：
 
 - `ct/`：Compute Tile 专用的模块。
 - `dma/`、`noc/`：DMA 引擎和 stream switch，由各种 tile 共用。
 - `common/`：各种 tile 共用、带有本项目语义的小模块，例如 SRAM 封装、事件状态、性能计数器。
 - `util/`：与本项目无关的通用部件，例如 FIFO、轮转仲裁器。
 
-类型也按范围定义：全项目共用的在 `docs/spec/common.yaml`，生成 `rtl/common/oxd_pkg.sv`；只在一个大模块内使用的在该目录的 `types.yaml`，生成 `rtl/<目录>/<包名>.sv`。
+类型也按范围定义：全项目共用的在 `docs/spec/yaml/common.yaml`，生成 `rtl/common/oxd_pkg.sv`；只在一个大模块内使用的在该目录的 `yaml/types.yaml`，生成 `rtl/<目录>/<包名>.sv`。
 
 除 `common/` 之外，同一目录的几个模块都要遵守的约定，写成该目录下没有 YAML 的文档，例如 [CT 流水线约定](ct/pipeline.md)。其中的规则与本文的规则地位相同。
 

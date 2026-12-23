@@ -1,4 +1,4 @@
-// Generated from docs/spec/dma/dma_cfg.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/dma/yaml/dma_cfg.yaml by scripts/gen_spec.py. Do not edit.
 package dma_cfg_pkg;
     localparam int unsigned DMA_S2MM_C_CTRL_OFFSET = 'h1DE00;
     localparam int unsigned DMA_S2MM_C_CTRL_STRIDE = 'h8;

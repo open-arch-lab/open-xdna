@@ -17,7 +17,7 @@ TB := tb/$(MODULE)
 OUT := build/$(MODULE)
 # A module with a spec is a real design. Its simulation and formal environments
 # are independent and never share files.
-BLOCK := $(patsubst docs/spec/%/$(MODULE).yaml,%,$(wildcard docs/spec/*/$(MODULE).yaml))
+BLOCK := $(patsubst docs/spec/%/yaml/$(MODULE).yaml,%,$(wildcard docs/spec/*/yaml/$(MODULE).yaml))
 ifneq ($(BLOCK),)
 PKG := $(wildcard rtl/$(BLOCK)/$(BLOCK)_pkg.sv rtl/$(BLOCK)/$(MODULE)_pkg.sv)
 # Point RTL at another file to run the same checks on a stand-in or a mutant.

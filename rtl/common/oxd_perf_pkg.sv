@@ -1,4 +1,4 @@
-// Generated from docs/spec/common/oxd_perf.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/common/yaml/oxd_perf.yaml by scripts/gen_spec.py. Do not edit.
 package oxd_perf_pkg;
     localparam int unsigned PERFORMANCE_CONTROL0_OFFSET = 'h0;
     localparam int unsigned PERFORMANCE_CONTROL0_CNT1_STOP_MSB = 30;

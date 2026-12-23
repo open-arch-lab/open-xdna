@@ -1,4 +1,4 @@
-// Generated from docs/spec/dma/types.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/dma/yaml/types.yaml by scripts/gen_spec.py. Do not edit.
 package dma_pkg;
     typedef struct packed {
         logic [1:0] fot;

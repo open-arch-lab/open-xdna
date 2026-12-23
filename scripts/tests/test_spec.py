@@ -15,8 +15,9 @@ import gen_spec
 
 SPEC = Path("docs/spec")
 BLOCK = SPEC / "ct"
-MODULE = BLOCK / "demo.yaml"
-COMMON = SPEC / "common.yaml"
+MODULE = BLOCK / "yaml" / "demo.yaml"
+TYPES = BLOCK / "yaml" / "types.yaml"
+COMMON = SPEC / "yaml" / "common.yaml"
 MD = BLOCK / "demo.md"
 PKG = Path("rtl/common/oxd_pkg.sv")
 REGS = Path("rtl/ct/demo_pkg.sv")
@@ -69,13 +70,14 @@ class TestSpec(unittest.TestCase):
     def setUp(self):
         temp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(contextlib.chdir(temp))
-        BLOCK.mkdir(parents=True)
+        MODULE.parent.mkdir(parents=True)
+        COMMON.parent.mkdir()
         Path("docs/README.md").write_text("[index](spec/README.md)\n")
         (SPEC / "README.md").write_text(
-            "[ct](ct/README.md) [types](common.yaml) [template](template.md) [rules](conventions.md)\n")
+            "[ct](ct/README.md) [types](yaml/common.yaml) [template](template.md) [rules](conventions.md)\n")
         (SPEC / "conventions.md").write_text(
             "- **`CFG_HOLD`**：hold\n\n### 检查方式\n\n- **断言**：SVA\n")
-        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml)\n")
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](yaml/demo.yaml)\n")
         (SPEC / "template.md").write_text("[link](<目标>)\n<!-- gen:types -->\n<!-- /gen -->\n")
         COMMON.write_text(COMMON_TEXT)
         MODULE.write_text(MODULE_TEXT)
@@ -170,10 +172,10 @@ class TestSpec(unittest.TestCase):
         self.assert_errors("clock must name an input port")
 
     def test_block_types(self):
-        (BLOCK / "types.yaml").write_text("package: ct_pkg\ntypes:\n"
+        TYPES.write_text("package: ct_pkg\ntypes:\n"
             "  - {name: pair_t, kind: struct, desc: two requests,"
             " fields: [{name: a, type: demo_t, desc: first}, {name: b, width: 2, desc: rest}]}\n")
-        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml) [types](types.yaml)\n")
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](yaml/demo.yaml) [types](yaml/types.yaml)\n")
         MODULE.write_text(MODULE_TEXT.replace("type: demo_t", "type: pair_t"))
         self.regenerate()
         text = Path("rtl/ct/ct_pkg.sv").read_text()
@@ -181,7 +183,7 @@ class TestSpec(unittest.TestCase):
         self.assertNotIn("op_e {", text)
         result = self.run_cli("gen_spec.py", "--stub", "demo")
         self.assertIn("import oxd_pkg::*, ct_pkg::*;", result.stdout)
-        (BLOCK / "types.yaml").write_text("package: ct_pkg\ntypes:\n"
+        TYPES.write_text("package: ct_pkg\ntypes:\n"
             "  - {name: demo_t, kind: struct, desc: x, fields: [{name: a, width: 1, desc: a}]}\n")
         self.assert_errors("already exists in another package")
 
@@ -210,8 +212,8 @@ connect:
   - {from: "u_demo[0].ack", to: ["ack[3:0]"]}
   - {from: any, to: ["ack[4]"]}
 """
-        top = BLOCK / "top.yaml"
-        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](demo.yaml) [t](top.md) [y](top.yaml)\n")
+        top = BLOCK / "yaml" / "top.yaml"
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](yaml/demo.yaml) [t](top.md) [y](yaml/top.yaml)\n")
         blocks = "".join(f"<!-- gen:{key} -->\n<!-- /gen -->\n"
                          for key in ("types", "ports", "instances", "nets", "connect"))
         (BLOCK / "top.md").write_text("# Top\n\n" + blocks)
@@ -247,8 +249,14 @@ connect:
                 self.assert_errors(message)
 
     def test_module_location(self):
-        MODULE.rename(SPEC / "demo.yaml")
-        self.assert_errors("expected docs/spec/<block>/<module>.yaml")
+        for target, message in [
+            (SPEC / "yaml" / "demo.yaml", "expected docs/spec/<block>/yaml/<module>.yaml"),
+            (BLOCK / "demo.yaml", "YAML files belong in a yaml/ directory"),
+        ]:
+            with self.subTest(target=target):
+                MODULE.rename(target)
+                self.assert_errors(message, f"missing index link to {target}")
+                target.rename(MODULE)
 
     def test_markers(self):
         MD.write_text(MD.read_text().replace("<!-- /gen -->", "", 1))
@@ -256,14 +264,14 @@ connect:
 
     def test_index_links_and_figures(self):
         (SPEC / "new").mkdir()
-        (SPEC / "orphan.yaml").write_text("example: 1\n")
+        (SPEC / "yaml" / "orphan.yaml").write_text("example: 1\n")
         (SPEC / "other.md").write_text("[bad](gone.md) ![bad](gone.png) [x](ct/demo.md#gone)")
         fig = SPEC / "fig" / "sub"
         fig.mkdir(parents=True)
         (fig / "a.svg").touch()
         (fig / "b.png").touch()
         self.assert_errors("new/README.md:1: missing README", "link to docs/spec/new",
-                           "link to docs/spec/other.md", "link to docs/spec/orphan.yaml",
+                           "link to docs/spec/other.md", "link to docs/spec/yaml/orphan.yaml",
                            "gone.md", "gone.png", "missing anchor", "counterpart a.png",
                            "counterpart b.svg", "unreferenced PNG")
 

@@ -103,15 +103,16 @@ def check_links(docs, errors):
                 if entry.suffix == ".png" and entry not in references:
                     errors.append(f"{entry}:1: unreferenced PNG")
             continue
-        if not entry.is_dir():
+        if not entry.is_dir() or entry.name == "yaml":
             continue
         index = entry / "README.md"
         if index not in docs:
             errors.append(f"{index}:1: missing README.md")
             continue
         links = {target for _, target, _ in docs[index].links}
-        for child in sorted(entry.iterdir()):
-            if child == index or child.name == "fig" or child in links:
+        # A yaml/ directory has no README of its own; the README above it lists its files.
+        for child in sorted([*entry.iterdir(), *(entry / "yaml").glob("*")]):
+            if child == index or child.name in ("fig", "yaml") or child in links:
                 continue
             if child.is_dir() and child / "README.md" in links:
                 continue
@@ -220,7 +221,7 @@ def check():
                    if (match := re.match(r"^- \*\*([^*]+)\*\*：", text))}
         shared, owners, owned, prefixes = {}, {}, {}, {}
         for path, doc in docs.items():
-            data = modules.get(path.with_suffix(".yaml"))
+            data = modules.get(path.parent / "yaml" / (path.stem + ".yaml"))
             if SPEC not in path.parents or path == SPEC / "template.md":
                 continue
             if data:
