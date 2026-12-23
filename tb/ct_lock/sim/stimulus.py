@@ -9,15 +9,32 @@ def rels(n=0):
 
 
 class Trace:
-    def __init__(self):
+    def __init__(self, seed=0):
+        # Keep don't-care data independent of the valid-transaction sequence.
+        self.noise = random.Random(seed ^ 0x1D1E)
         self.model = Model()
         self.beats = []
         self.errors = {}
+
+    def arbitrary_op(self):
+        r = self.noise
+        return Op(r.getrandbits(4), r.randrange(-64, 64), r.getrandbits(2), r.getrandbits(4))
+
+    def arbitrary_cfg(self):
+        r = self.noise
+        return Cfg(r.getrandbits(20), r.getrandbits(32), bool(r.getrandbits(1)))
+
+    def random_reset(self):
+        ports = {i: self.arbitrary_op() for i in range(8) if self.noise.getrandbits(1)}
+        self.reset(ports, self.arbitrary_cfg() if self.noise.getrandbits(1) else None)
 
     def tick(self, ports=None, cfg=None, rst=False, error=None):
         if error:
             self.errors[len(self.beats)] = error
         b = self.model.step(rst, ports or {}, cfg, violation=bool(error))
+        b.idle_ports = {i: self.arbitrary_op() for i in range(8) if i not in b.ports}
+        if cfg is None:
+            b.idle_cfg = self.arbitrary_cfg()
         self.beats.append(b)
         return b
 
@@ -75,7 +92,7 @@ def bounds(t):
 def operations(t):
     for i in range(8):
         for p in (Op(i, 1), Op(i, 0, ACQ)):
-            t.reset()
+            t.random_reset()
             t.tick({i: p})
             t.tick()
             t.snapshot(i)
@@ -142,8 +159,11 @@ def handshake(t, seed):
     t.read(value(1))
     t.reset()
     t.tick({i: Op(i + 1, 2) for i in range(8)})
-    # Inactive lanes now all drive id=0.
-    t.tick()
+    # Change every granted lane's id to the same new value on withdrawal.
+    withdrawn = t.tick()
+    withdrawn.idle_cfg = withdrawn.idle_cfg._replace(addr=withdrawn.idle_cfg.addr | 0x80000)
+    for i, p in withdrawn.idle_ports.items():
+        withdrawn.idle_ports[i] = p._replace(n=0)
     t.access(write(value(1), 4), {0: Op(1, 5), 1: Op(3, 1), 2: Op(1, 2)})
     t.read(value(1), value(3))
     t.reset()
@@ -300,7 +320,7 @@ def resets(t):
     t.tick(cfg=Cfg(OVF))
     t.snapshot(0)
     t.tick(p)
-    t.reset({0: Op(2, 9)}, Cfg(0))
+    t.reset({0: Op(2, 9), 5: Op(1, -6, 3)}, Cfg(0))
     t.tick({0: Op(2, 9)})
     t.snapshot(2)
     # Dirty all locks, then probe the reset value and rotation of each.
@@ -345,16 +365,21 @@ def examples(t):
 
 
 def directed(seed):
-    t = Trace()
+    t = Trace(seed)
     rng = random.Random(seed)
     # Poison the pre-reset history through legal pins, independent of simulator
     # initialization. Never compare any output until the first reset has passed.
     for _ in range(4):
         t.tick({i: Op(rng.randrange(16), rng.randrange(-64, 64)) for i in range(8)})
         t.tick()
-    t.reset()
-    t.tick({0: Op(2, 1)})
-    t.tick()
+    t.random_reset()
+    # A plausible release on each inactive interface must have no effect.
+    probe = t.tick({0: Op(2, 1)})
+    probe.idle_cfg = win(3, 5)
+    probe.idle_ports[7] = Op(3, 1, REL, 15)
+    probe.idle_ports[1] = probe.idle_ports[1]._replace(op=2)
+    probe.idle_ports[2] = probe.idle_ports[2]._replace(op=3)
+    t.read(value(3))
     t.tick({0: Op(2, 1)})
     t.reset()
     bounds(t)
@@ -372,13 +397,13 @@ def directed(seed):
 
 def random_trace(seed, cycles=1200):
     rng = random.Random(seed)
-    t = Trace()
-    t.reset()
+    t = Trace(seed)
+    t.random_reset()
     ports, cfg = {}, None
     hot = 0
     for _ in range(cycles):
         if rng.random() < 0.025:
-            t.reset(ports, cfg)
+            t.random_reset()
             ports, cfg = {}, None
             continue
         if rng.random() < 0.14:

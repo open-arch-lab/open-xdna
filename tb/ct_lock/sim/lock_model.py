@@ -1,6 +1,6 @@
 """Cycle oracle for ct_lock. The only external data are sampled pin values."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NamedTuple
 
 BASE = 0x1F000
@@ -22,8 +22,8 @@ class Op(NamedTuple):
             return True
         return value == self.v if self.v >= 0 else value >= -self.v
 
-    def pack(self):
-        return (1 << 17) | self.n << 13 | self.op << 11 | (self.v & 127) << 4 | self.tag
+    def pack(self, valid=True):
+        return (int(valid) << 17) | self.n << 13 | self.op << 11 | (self.v & 127) << 4 | self.tag
 
 
 class Cfg(NamedTuple):
@@ -80,6 +80,15 @@ class Beat:
     overflow: int = 0
     underflow: int = 0
     result: Outputs | None = None
+
+    # Keep ignored payloads for pin-level coverage. Arbitration only sees
+    # ports with req=1 and a configuration transaction with cfg_req_i=1.
+    idle_ports: dict = field(default_factory=dict)
+    idle_cfg: Cfg = Cfg(0)
+
+    def request_bits(self):
+        return (sum(p.pack() << (18 * i) for i, p in self.ports.items())
+                | sum(p.pack(False) << (18 * i) for i, p in self.idle_ports.items()))
 
     def operation(self, lane):
         return self.window if lane == 8 else self.ports[lane]

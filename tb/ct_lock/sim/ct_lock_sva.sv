@@ -40,7 +40,14 @@ module ct_lock_sva import oxd_pkg::*; (
         errors = '0;
         defined_q = 0;
         prev_req = 0;
+        prev_ports = '0;
         pending = 0;
+        saved_cfg = '0;
+        cfg_age = 0;
+        completed = '0;
+        due = '0;
+        age = '0;
+        writes = '0;
     end
 
     always_comb begin

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import cocotb
+from cocotb.handle import Immediate
 from cocotb.triggers import Timer
 
 from lock_model import ACQ, OVF, UNF, VALUES, Outputs
@@ -37,6 +38,9 @@ def read_context(beats, index, addr):
                 return "LOCK_OP_RESULT"
         else:
             n = VALUES[addr]
+            idle = b.idle_cfg.window() if b.cfg is None else None
+            if idle and not b.idle_cfg.we and idle.n == n and n not in b.winners:
+                return "LOCK_UPDATE"
             if b.active and b.active.window() and b.active.window().n == n:
                 if b.active.we:
                     return "LOCK_WIN_WR"
@@ -112,12 +116,16 @@ class Driver:
                 b.y = self.previous.result
             d.clk.value = 0
             d.rst_n.value = int(not b.rst)
-            d.req_bits.value = sum(op.pack() << (18 * i) for i, op in b.ports.items())
+            d.req_bits.value = b.request_bits()
+            cfg = b.cfg or b.idle_cfg
             d.cfg_req_i.value = int(b.cfg is not None)
-            d.cfg_addr_i.value = b.cfg.addr if b.cfg else 0
-            d.cfg_we_i.value = int(b.cfg.we) if b.cfg else 0
-            d.cfg_wdata_i.value = b.cfg.data if b.cfg else 0
+            d.cfg_addr_i.value = cfg.addr
+            d.cfg_we_i.value = int(cfg.we)
+            d.cfg_wdata_i.value = cfg.data
             await Timer(1, unit="ns")
+            if self.previous is None:
+                assert not int(d.assertion_hits.value) and not int(d.env_errors.value), (
+                    "monitor activity before the first clock edge")
             if b.y is not None:
                 actual = Outputs(*(int(pin.value) for pin in (
                     d.lk_gnt_o, d.lk_pend_o, d.cfg_ack_o, d.cfg_rdata_o, d.lk_err_o)))
@@ -126,6 +134,12 @@ class Driver:
                 self.skipped += 1
             d.clk.value = 1
             await Timer(1, unit="ns")
+            if self.previous is None:
+                # First directed beat carries eight valid requests and no cfg.
+                expected = dict.fromkeys(ASSERTIONS, 0)
+                expected["LOCK_ENV_OP"] = 1
+                assert counters(d.assertion_hits, ASSERTIONS) == expected, (
+                    "incorrect monitor activity on the first clock edge")
             if k in trace.errors:
                 self.errors[trace.errors[k]] += 1
             observed = counters(d.env_errors, ASSERTIONS[:4])
@@ -140,6 +154,9 @@ class Driver:
 
 @cocotb.test()
 async def test_ct_lock(dut):
+    # A scheduled deposit can leave a randomized high clock in place during
+    # the first Verilator evaluation and create a spurious edge at time zero.
+    dut.clk.value = Immediate(0)
     from lock_coverage import coverage, random_events
 
     seed = int(os.environ.get("SEED", "1234"), 0)
@@ -154,11 +171,12 @@ async def test_ct_lock(dut):
         await driver.run(traffic, f"random seed={s}")
         random_stats[s] = random_events(traffic.beats)
     await driver.run(illegal(), "planned violation")
-    report = dict(directed=hits, directed_assertions=triggers,
+    report = dict(seed=seed, directed=hits, directed_assertions=triggers,
                   assertions=counters(dut.assertion_hits, ASSERTIONS),
                   expected_env_failures=driver.errors, random=random_stats,
                   compared=driver.compared, undefined=driver.skipped)
     Path("functional.json").write_text(json.dumps(report, indent=4, sort_keys=True) + "\n")
+    assert report["assertions"]["LOCK_PEND"] == driver.compared, "defined-cycle count mismatch"
     missing = [name for table in (hits, triggers, driver.errors)
                for name, count in table.items() if not count]
     missing.extend(f"random {s} {name}" for s, metrics in random_stats.items()
