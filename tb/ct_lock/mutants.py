@@ -1,10 +1,12 @@
 """Edit the real RTL so that each version breaks one rule, then run the checks on it.
 
-usage: python -B tb/ct_lock/mutants.py {sim,formal} [name ...]
+usage: python -B tb/ct_lock/mutants.py {all,sim,formal} [name ...]
 
 A version counts as detected only if a check reports a behavior that differs from
-the spec. Build errors, tool errors and timeouts do not count. Every edit has to
-match the RTL exactly once, so a change of the RTL shows which entries need work.
+the spec. Build errors, tool errors and timeouts do not count. With "all" every
+version has to be detected by at least one of the two environments, and the ones
+that only one of them detects are listed. Every edit has to match the RTL exactly
+once, so a change of the RTL shows which entries need work.
 """
 
 import os
@@ -143,20 +145,32 @@ def run(kind, out, name):
     return name, rule, "MISSED" if not code else "INVALID", str(log)
 
 
-def main():
-    kind = sys.argv[1]
-    names = sys.argv[2:] or list(MUTANTS)
-    out = Path(os.environ.get("OUT", "build/ct_lock"), "mutants", kind)
+def sweep(kind, names, out):
     start = time.monotonic()
-    with ThreadPoolExecutor(int(os.environ.get("JOBS", "2"))) as pool:
-        results = []
-        for result in pool.map(lambda name: run(kind, out, name), names):
-            results.append(result)
-            print("{2:9} {1:18} {0:32} {3}".format(*result), flush=True)
-    bad = [r[0] for r in results if r[2] != "detected"]
-    print(f"{kind}: detected {len(results) - len(bad)}/{len(results)} in {time.monotonic() - start:.0f}s")
-    if bad:
-        sys.exit(f"Not detected: {', '.join(bad)}")
+    detected = set()
+    broken = []
+    with ThreadPoolExecutor(int(os.environ.get("JOBS", "3"))) as pool:
+        for name, rule, status, detail in pool.map(lambda name: run(kind, out / kind, name), names):
+            print(f"{status:9} {rule:18} {name:32} {detail}", flush=True)
+            if status == "detected":
+                detected.add(name)
+            elif status != "MISSED":
+                broken.append(name)
+    print(f"{kind}: detected {len(detected)}/{len(names)} in {time.monotonic() - start:.0f}s", flush=True)
+    return detected, broken
+
+
+def main():
+    kinds = ["sim", "formal"] if sys.argv[1] == "all" else [sys.argv[1]]
+    names = sys.argv[2:] or list(MUTANTS)
+    out = Path(os.environ.get("OUT", "build/ct_lock"), "mutants")
+    results = {kind: sweep(kind, names, out) for kind in kinds}
+    for kind in kinds:
+        print(f"Not detected by {kind}: {', '.join(n for n in names if n not in results[kind][0]) or 'none'}")
+    broken = sorted({n for _, bad in results.values() for n in bad})
+    missed = [n for n in names if not any(n in found for found, _ in results.values())]
+    if broken or missed:
+        sys.exit(f"Not usable: {', '.join(broken) or 'none'}. Not detected at all: {', '.join(missed) or 'none'}")
 
 
 if __name__ == "__main__":
