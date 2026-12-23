@@ -17,6 +17,10 @@ puts "Clock period $period ns"
 report_checks -path_delay max -format full_clock_expanded -digits 4
 report_worst_slack -max -digits 4
 report_worst_slack -min -digits 4
+# Physical design repairs what is left here, so the counts do not fail the run.
+foreach limit {slew capacitance fanout} {
+    puts "max $limit violations [sta::max_${limit}_violation_count]"
+}
 foreach analysis {max min} {
     if {![llength [find_timing_paths -path_delay $analysis]]} {
         error "No constrained $analysis paths"

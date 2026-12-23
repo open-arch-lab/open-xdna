@@ -23,7 +23,7 @@ RTL ?= $(PKG:_pkg.sv=.sv)
 SIM_TB := $(TB)/sim
 FORMAL_TB := $(TB)/formal
 DESIGN_SOURCES := rtl/common/oxd_pkg.sv $(PKG) \
-    $(filter-out $(PKG),$(wildcard $(basename $(RTL))_*.sv)) $(RTL)
+    $(filter-out %_pkg.sv,$(wildcard $(basename $(RTL))_*.sv)) $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) \
     $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
 CHECKS := lint sim sta struct formal docs-check spec-test
