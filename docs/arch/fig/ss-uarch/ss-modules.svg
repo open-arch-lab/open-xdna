@@ -162,6 +162,6 @@
 <text x="1058.8" y="750" font-size="12" fill="#24292F">选择器</text>
 <text x="1058.8" y="772" font-size="12" fill="#24292F">寄存一拍</text>
 <text x="1032.8" y="793" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">&amp;</text>
-<text x="1058.8" y="794" font-size="12" fill="#24292F">全部就绪才为 1</text>
+<text x="1058.8" y="794" font-size="12" fill="#24292F">全部就绪才为 1（在 ss_join 中）</text>
 </g>
 </svg>

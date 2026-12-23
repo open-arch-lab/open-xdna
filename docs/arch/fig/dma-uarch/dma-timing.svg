@@ -168,7 +168,7 @@
 <text x="211.2" y="155" font-size="11" fill="#24292F" text-anchor="middle">入队</text>
 <text x="285.6" y="155" font-size="11" fill="#24292F" text-anchor="middle">读 BD</text>
 <text x="360" y="155" font-size="11" fill="#24292F" text-anchor="middle">算起址</text>
-<text x="34" y="189" font-size="12" font-weight="700" fill="#24292F">dma_lock_if</text>
+<text x="34" y="189" font-size="12" font-weight="700" fill="#24292F">锁请求口</text>
 <text x="434.4" y="189" font-size="11" fill="#24292F" text-anchor="middle">acquire</text>
 <text x="508.8" y="189" font-size="11" fill="#24292F" text-anchor="middle">应答</text>
 <text x="34" y="223" font-size="12" font-weight="700" fill="#24292F">dma_agen</text>
@@ -207,7 +207,7 @@
 <text x="34" y="463" font-size="12" font-weight="700" fill="#24292F">存储口</text>
 <text x="434.4" y="463" font-size="11" fill="#24292F" text-anchor="middle">仲裁</text>
 <text x="508.8" y="463" font-size="11" fill="#24292F" text-anchor="middle">SRAM</text>
-<text x="34" y="497" font-size="12" font-weight="700" fill="#24292F">dma_lock_if</text>
+<text x="34" y="497" font-size="12" font-weight="700" fill="#24292F">锁请求口</text>
 <text x="583.2" y="497" font-size="11" fill="#24292F" text-anchor="middle">release</text>
 <text x="657.6" y="497" font-size="11" fill="#24292F" text-anchor="middle">应答</text>
 <text x="732" y="497" font-size="11" fill="#24292F" text-anchor="middle">撤销</text>
@@ -243,7 +243,7 @@
 <text x="756.065" y="635" font-size="11" fill="#24292F" text-anchor="middle">仲裁</text>
 <text x="817.335" y="635" font-size="11" fill="#24292F" text-anchor="middle">SRAM</text>
 <text x="878.605" y="635" font-size="11" fill="#24292F" text-anchor="middle">行槽</text>
-<text x="34" y="669" font-size="12" font-weight="700" fill="#24292F">dma_lock_if</text>
+<text x="34" y="669" font-size="12" font-weight="700" fill="#24292F">锁请求口</text>
 <text x="388.445" y="669" font-size="11" fill="#24292F" text-anchor="middle">release</text>
 <text x="449.715" y="669" font-size="11" fill="#24292F" text-anchor="middle">应答</text>
 <text x="510.985" y="669" font-size="11" fill="#24292F" text-anchor="middle">撤销</text>

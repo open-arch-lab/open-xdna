@@ -102,28 +102,28 @@
   <polygon points="838,1064 852,1070 852,1078 838,1084" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
   <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 对外接口总览（ct_tile 边界）</text>
   <text x="24" y="60" font-size="12" fill="#57606A">本图回答：CT 四条边各有哪些端口、方向和位宽，对端是谁；端口按物理方位画在对应的边上（上北下南、左西右东）。</text>
-  <text x="340" y="232" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 340 232)">casc_n_i 512b</text>
-  <text x="425" y="232" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 425 232)">dm_core_n 3×256b</text>
-  <text x="465" y="232" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 465 232)">lk_core_n</text>
+  <text x="340" y="232" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 340 232)">casc_n_* 512b</text>
+  <text x="425" y="232" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 425 232)">dm_n_req_o/rsp_i</text>
+  <text x="465" y="232" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 465 232)">lk_n_req_o/gnt_i</text>
   <text x="575" y="232" font-size="10" fill="#0E8088" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 575 232)">ss_n_o ×6</text>
   <text x="635" y="232" font-size="10" fill="#0E8088" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 635 232)">ss_n_i ×4</text>
-  <text x="765" y="232" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 765 232)">dm_mem_n 3×256b</text>
-  <text x="805" y="232" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 805 232)">lk_mem_n</text>
+  <text x="765" y="232" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 765 232)">dm_n_req_i/rsp_o</text>
+  <text x="805" y="232" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 805 232)">lk_n_req_i/gnt_o</text>
   <text x="118" y="312" font-size="10" fill="#0E8088" font-family="DejaVu Sans Mono, monospace">ss_w_o/i ×4/×4</text>
-  <text x="118" y="477" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace">casc_w_i 512b</text>
-  <text x="118" y="522" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">dm_core_w 3×256b</text>
-  <text x="118" y="562" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">lk_core_w</text>
+  <text x="118" y="477" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace">casc_w_* 512b</text>
+  <text x="118" y="522" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">dm_w_req_o/rsp_i</text>
+  <text x="118" y="562" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">lk_w_req_o/gnt_i</text>
   <text x="878" y="312" font-size="10" fill="#0E8088" font-family="DejaVu Sans Mono, monospace">ss_e_o/i ×4/×4</text>
-  <text x="878" y="544" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">lk_mem_e</text>
-  <text x="878" y="642" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">dm_mem_e 3×256b</text>
-  <text x="878" y="792" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace">casc_e_o 512b</text>
-  <text x="415" y="924" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 415 924)">dm_core_s 3×256b</text>
-  <text x="445" y="924" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 445 924)">lk_core_s</text>
-  <text x="471" y="924" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 471 924)">casc_s_o 512b</text>
+  <text x="878" y="544" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace">lk_e_req_i/gnt_o</text>
+  <text x="878" y="642" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace">dm_e_req_i/rsp_o</text>
+  <text x="878" y="792" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace">casc_e_* 512b</text>
+  <text x="415" y="924" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 415 924)">dm_s_req_o/rsp_i</text>
+  <text x="445" y="924" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 445 924)">lk_s_req_o/gnt_i</text>
+  <text x="471" y="924" font-size="10" fill="#2E7D32" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 471 924)">casc_s_* 512b</text>
   <text x="595" y="924" font-size="10" fill="#0E8088" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 595 924)">ss_s_o ×4</text>
   <text x="635" y="924" font-size="10" fill="#0E8088" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 635 924)">ss_s_i ×6</text>
-  <text x="755" y="924" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 755 924)">dm_mem_s 3×256b</text>
-  <text x="795" y="924" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 795 924)">lk_mem_s</text>
+  <text x="755" y="924" font-size="10" fill="#24292F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 755 924)">dm_s_req_i/rsp_o</text>
+  <text x="795" y="924" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 795 924)">lk_s_req_i/gnt_o</text>
   <text x="305" y="890" font-size="10" fill="#7F7F7F" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 305 890)">cfg_* 20b/32b</text>
   <text x="373" y="940" font-size="10" fill="#8C6D46" font-family="DejaVu Sans Mono, monospace" transform="rotate(-90 373 940)">evt_core_o 16b · irq_o</text>
   <text x="255" y="868" font-size="10" fill="#24292F" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">clk · rst_n</text>
@@ -147,7 +147,7 @@
   <text x="310" y="662" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ct_evt</text>
   <text x="310" y="678" font-size="10" fill="#24292F" text-anchor="middle">事件·timer</text>
   <text x="310" y="742" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">ct_cfg</text>
-  <text x="310" y="758" font-size="10" fill="#24292F" text-anchor="middle">cfg·控制包</text>
+  <text x="310" y="758" font-size="10" fill="#24292F" text-anchor="middle">配置译码</text>
   <text x="580" y="118.56" font-size="12" fill="#1F2328" text-anchor="middle">北邻 tile（外部）：CT；row 5 时无</text>
   <text x="630" y="952.56" font-size="12" fill="#1F2328" text-anchor="middle">南邻 tile（外部）：CT；row 2 时为 MT，只连 stream</text>
   <text x="67" y="440" font-size="12" fill="#1F2328" text-anchor="middle">西邻 CT</text>
@@ -174,6 +174,6 @@
   <text x="830" y="1030" font-size="12" font-weight="700" fill="#57606A">图元</text>
   <text x="870" y="1055" font-size="12" fill="#24292F">边界端口</text>
   <text x="870" y="1079" font-size="12" fill="#24292F">cascade 方向选择</text>
-  <text x="40" y="1154" font-size="10" fill="#57606A">dm = {lda, ldb, st} 三通道，各 256b；方向字母指“对方在哪一侧”。广播 bc_* 与硬件 trace 接口保留、内部接 0，timer_o（64b 定时器）已实现，三者图中略。MUX 选择位来自 ACCUMULATOR_CONTROL。</text>
+  <text x="40" y="1154" font-size="10" fill="#57606A">dm 每个方向有 lda、ldb、st 三个通道，各 256b；方向字母指“对方在哪一侧”。未画出 noc_ctrl_pkt、timer_o 和静态输入 nbr_i、col_i、row_i；本版没有广播和硬件 trace 端口。MUX 选择位来自 ACCUMULATOR_CONTROL。</text>
 </g>
 </svg>

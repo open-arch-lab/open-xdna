@@ -73,7 +73,7 @@
 <text x="640" y="358" font-size="14" font-weight="700" fill="#24292F" text-anchor="middle">+</text>
 <text x="805" y="357" font-size="11" fill="#24292F" text-anchor="middle">剩余字数</text>
 <text x="951" y="144" font-size="10" fill="#57606A" text-anchor="middle">段寄存器</text>
-<text x="1164" y="188" font-size="12" fill="#24292F" text-anchor="middle">dma_rowbuf</text>
+<text x="1164" y="188" font-size="12" fill="#24292F" text-anchor="middle">行槽</text>
 <text x="1164" y="398" font-size="12" fill="#24292F" text-anchor="middle">存储请求口</text>
 <text x="400" y="124" font-size="11" fill="#24292F" text-anchor="middle">wrap · 填充</text>
 <text x="205" y="346" font-size="11" fill="#24292F" text-anchor="middle">起始</text>

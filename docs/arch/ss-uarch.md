@@ -10,7 +10,7 @@
 
 ![noc_ss 顶层框图](fig/ss-uarch/ss-top.png)
 
-读图提示：左列是 slave 口（数据进入），右列是 master 口（数据离开），框内是 bundle 名和端口个数，物理序号见 §1.3。中间有两条路：上面是电路交换，每个 master 口用一个 25:1 选择器直接选源；下面是包交换，先由 6 个仲裁器各选一个 slave 口，再由每个 master 口用 6:1 选择器选一个仲裁器。两条路在 master 口前按模式二选一。底部是 FIFO0 环路，master 口 `FIFO0` 的数据经 `ss_fifo` 回到 slave 口 `FIFO0`。图中的选择器都属于 `ss_master_port`，为了看清连接画在外面。
+读图提示：左列是 slave 口（数据进入），右列是 master 口（数据离开），框内是 bundle 名和端口个数，物理序号见 §1.3。中间有两条路：上面是电路交换，每个 master 口用一个 25:1 选择器直接选源；下面是包交换，先由 6 个仲裁器各选一个 slave 口，再由每个 master 口用 6:1 选择器选一个仲裁器。两条路在 master 口前按模式二选一。底部是 FIFO0 环路，master 口 `FIFO0` 的数据经 `oxd_fifo` 回到 slave 口 `FIFO0`。图中的选择器都属于 `ss_master_port`，为了看清连接画在外面。
 
 ### 1.1 术语
 
@@ -33,12 +33,13 @@
 | `ss_slave_port` ×NS | 输入缓冲；包模式下识别包头、按 4 个 slot 匹配、向仲裁器请求 | `SS_PORT_DEPTH` | tier1 |
 | `ss_master_port` ×NM | 输出缓冲；电路模式选源 slave，包模式从所属仲裁器收字；drop header | `SS_PORT_DEPTH` | tier1 |
 | `ss_arb` ×6 | 包级轮转仲裁，持有到 TLAST；输出带 msel 标记 | `SS_NUM_ARB=6`、`SS_NUM_MSEL=4` | tier1 |
-| `ss_fifo` | 可串接的 16 深 FIFO（master FIFO0 → slave FIFO0） | `SS_FIFO_DEPTH=16` | tier1（MT 无） |
+| `ss_join` | 组合逻辑：对每个 slave 口和每个仲裁器判断全部接收方是否就绪，并给出每个 (arbiter, msel) 有没有订阅者 | — | tier1 |
+| `oxd_fifo`（`rtl/util/`） | FIFO0：可串接的 16 深 FIFO（master FIFO0 → slave FIFO0） | `SS_FIFO_DEPTH=16` | tier1（MT 无） |
 | `ss_cfg` | 寄存器译码：master/slave 配置、slot、事件选择、状态 | `SS_BASE` | tier1 |
 | `ss_evt` | 8 个事件端口选择器，各给出 Idle / Running / Stalled / TLAST | — | tier1 |
 | `ss_dmerge` | deterministic merge，两组各 4 个位置 | — | tier2 |
 
-`×N` 表示实例个数：NS、NM 分别是 slave 口和 master 口的数量（CT 为 25 和 23）。
+`×N` 表示实例个数：NS、NM 分别是 slave 口和 master 口的数量（CT 为 25 和 23）。各模块的端口和逐拍行为规定在 [stream switch 模块 spec](../spec/noc/README.md) 中。控制包处理器 `noc_ctrl_pkt` 也放在 `rtl/noc/`，但不属于 `noc_ss`，由各 tile 的顶层例化。
 
 ### 1.3 端口表
 
@@ -62,7 +63,7 @@
 1. **Core**：master `Core0` 送 core 的 `SS` 输入，core 的 `MS` 输出进 slave `Core0`。
 2. **DMA**：master 送 S2MM 通道，MM2S 通道进 slave。
 3. **TileControl**：master 送控制包处理器；读响应、写确认、出错响应和 task-complete-token 从同名 slave 注入。
-4. **FIFO**：master `FIFO0` 写入 `ss_fifo`，`ss_fifo` 的读端回到 slave `FIFO0`。
+4. **FIFO**：master `FIFO0` 写入 FIFO0，它的读端回到 slave `FIFO0`。
 5. **Trace**：CT 的两个 trace slave 分别来自 core trace 和 memory trace；MT、IT 各一个。trace slave 只作输入，tier1 的 trace 源接常 0。
 6. **MT** 没有东西向 stream，也没有 FIFO 和 core 端点。
 7. **IT South** 的 6 出 / 8 入接 shim 的 mux/demux，再由它们接 shim DMA 和对外端点。mux/demux 是 IT 的独立模块（寄存器 `0x1F000`/`0x1F004`），不属于 `noc_ss`。
@@ -75,7 +76,7 @@
 
 ![noc_ss 内部模块与信号](fig/ss-uarch/ss-modules.png)
 
-读图提示：三个大框依次是一个 slave 口、一个仲裁器和一个 master 口的内部。实线从左到右是数据：电路模式走上面，不看包头；包模式走下面，经过仲裁器。虚线是控制：slot 比较的结果当拍作为 `req` 发给仲裁器，授权寄存一拍后以 `gnt` 返回；两个“&”表示所有目的 master 口都就绪，字才前进，上面的用于电路广播，下面的用于包广播。缓冲中的虚线格是 `SS_SKID` 多出的一项（§6.2）；输出缓冲按外部方向口画，本地口为 2 + 1。
+读图提示：三个大框依次是一个 slave 口、一个仲裁器和一个 master 口的内部。实线从左到右是数据：电路模式走上面，不看包头；包模式走下面，经过仲裁器。虚线是控制：slot 比较的结果当拍作为 `req` 发给仲裁器，授权寄存一拍后以 `gnt` 返回；两个“&”是 `ss_join` 的判断：所有目的 master 口都就绪，字才前进，上面的用于电路广播，下面的用于包广播。缓冲中的虚线格是 `SS_SKID` 多出的一项（§6.2）；输出缓冲按外部方向口画，本地口为 2 + 1。
 
 模块之间有三类内部信号：
 
@@ -93,12 +94,12 @@
 
 1. **输入缓冲**：深度 `SS_PORT_DEPTH` + `SS_SKID`（默认 4 + 1），`tready` 由寄存器输出（见 §6.2）；空载时延 `SS_PORT_LAT`（默认 2 拍）。
 2. **配置**：`[31]` 使能、`[30]` 包模式；4 个 slot，每个含 `id`、`mask`、`enable`、`msel`、`arbiter`。
-3. **未使能时不接收**（`tready` 为 0），上游被反压。这是 Open-XDNA 的选择，参考硬件未说明。
+3. **未使能时不接收**（`tready` 为 0），上游被反压。关闭之前已经在缓冲中的字保留，不清除；再次使能后，第一个字当作包头。这是 Open-XDNA 的选择，参考硬件未说明。
 4. **电路模式**：队头字直接交给电路选择网络，出队条件见 2.2。
 5. **包模式状态机**，三个状态：
    - `HEAD`：下一个队头字是包头。复位、使能后，以及每个 TLAST 字传出后，进入这个状态。包头有效且位于队头的同一拍，4 个 slot 并行比较 `(header_id & mask) == (slot_id & mask)`，按 0→3 的优先级取第一个命中，得到 `(arbiter, msel)`，并在这一拍组合地向该仲裁器发 `req`（带 msel）；查表只看包头和 slot 配置，不依赖授权返回。查表结果同时锁存到路由寄存器。仲裁器的授权寄存一拍后生效，slave 口随即进入 `FWD`；未获准时留在 `HEAD`，保持 `req`。
    - `FWD`：逐字送出（含包头），每拍最多一字，受下游就绪约束；TLAST 字成功传出的那一拍释放授权，回到 `HEAD`。同一 slave 口背靠背的下一个包：尾字传出后的下一个队头字就是包头，按同样的规则当拍申请。
-   - `DROP`：不命中任何 slot、arbiter 号为 6/7、或命中的 `(arbiter, msel)` 没有任何 master 订阅时进入；自行出队丢弃，直到 TLAST（§6.5）。`DROP` 的进入条件由 slave 口判定，这是 Open-XDNA 的选择。
+   - `DROP`：不命中任何 slot、arbiter 号为 6/7、或命中的 `(arbiter, msel)` 没有任何 master 订阅时进入；自行出队丢弃，每拍一个字，直到 TLAST（§6.5）。`DROP` 的进入条件由 slave 口判定，这是 Open-XDNA 的选择。
 6. slot 查表只在包头上做一次，结果保持到包尾；包体字不再查表。
 7. 一个 slave 口同一时刻只处理一个包。后面的包即使要去别的仲裁器，也要等前一个包的 TLAST 出队（队头阻塞）。
 
@@ -108,7 +109,7 @@
 
 ### 2.2 电路选择网络
 
-这是逻辑上的一层：选择器在 `ss_master_port` 内，就绪的“与”在 `noc_ss` 顶层。
+这是逻辑上的一层：选择器在 `ss_master_port` 内，就绪的“与”在 `ss_join` 中。
 
 1. 每个 master 口前有一个 25 选 1（CT）的选择器，按 master 配置 `[4:0]` 选源 slave。
 2. **广播**：多个 master 可以选同一个 slave。slave 口的出队条件是“所有使能、处于电路模式、并选中它的 master 口都就绪”。各分支同一拍拿到同一个字，任一分支不就绪，整组停住（§6.4）。
@@ -152,7 +153,7 @@
 
 **传哪些信号**：从选择网络或仲裁器收字流，向它们回就绪；向下游送 `tdata`/`tlast`/`tvalid`，收 `tready`。
 
-### 2.5 FIFO `ss_fifo`
+### 2.5 FIFO0
 
 1. **结构**：16 项 × 33 bit，写端接 master `FIFO0` 的输出，读端接 slave `FIFO0` 的输入，形成一个环。路由想多要缓冲时绕一下：`X → master FIFO0 → FIFO → slave FIFO0 → Y`；没有路由经过时闲置。CT、IT 各一个，MT 没有。
 2. **只用于电路交换路由**：经过 FIFO0 的一段（`X → master FIFO0` 和 `slave FIFO0 → Y`）都必须是电路交换；包交换路由经过 FIFO0 不支持。电路路由不持有仲裁器，经过 FIFO0 只是一段更长的流水，不会出现“仲裁器等 FIFO 腾空间、FIFO 又等同一个仲裁器放行”的资源环。反例：一个超过 24 字的长包经仲裁器 k 进入 FIFO0，回注后的包头又请求 k，k 要等原包尾字传出，原包尾字要等 FIFO 腾出空间，FIFO 又要等 k，于是互锁（本地 master 口 3 + FIFO 16 + slave 口 5 = 24 字）。这是路由配置约束，由生成配置的工具检查，硬件不检测。
@@ -162,7 +163,7 @@
 
 ### 2.6 配置与事件 `ss_cfg`、`ss_evt`
 
-1. **`ss_cfg`**：对 `SS_BASE` 起的寄存器做地址译码（访问来自 tile 的 MM 配置路径或控制包处理器转成的 `cfg_*` 访问，见 [ct-intf.md](ct-intf.md)），保存各端口和 slot 的配置，复位后全部禁用；寄存器表见第 5 节。
+1. **`ss_cfg`**：对 `SS_BASE` 起的寄存器做地址译码（访问来自 tile 的 MM 配置路径或控制包处理器转成的 `cfg_*` 访问，见 [ct-intf.md](ct-intf.md)），保存各端口和 slot 的配置，复位后全部禁用；寄存器表见第 5 节。`0x3FF30` 不在它的范围内，由 `ct_cfg` 直接送到 `noc_ctrl_pkt`。
 2. **`ss_evt`**：8 个选择器各选一个端口，从它的 `tvalid`/`tready`/`tlast` 产生 Idle（无有效字）、Running（本拍有传输）、Stalled（有效但下游不就绪）、TLAST（本拍传输的是 TLAST 字）四个事件，送 `ct_evt`。事件号见第 5 节。
 
 ### 2.7 deterministic merge（tier2）
@@ -318,7 +319,7 @@ deterministic merge 让一个仲裁器不再轮转，而是按固定顺序和包
 
 1. tier1 实现 master/slave 配置、slot 和事件端口选择。
 2. Parity 状态读 0、注入写入忽略：Open-XDNA 的 stream 链路不带奇偶位（[ct-intf.md](ct-intf.md) §1.3），switch 不检查包头奇校验，照原样转发。
-3. 控制包处理状态由 `ct_cfg` 的控制包处理器产生，`ss_cfg` 只做地址译码转发。控制包处理器检查路由头和控制头的奇校验：错了就置 `0x3FF30` 的对应位（`[0]` 第一个头、`[1]` 第二个头，写 1 清零），丢弃该包直到 TLAST，不执行访问、不发响应。TLAST 错和 SLVERR 的处理见 [ct-intf.md](ct-intf.md) §6.1。
+3. 控制包处理状态由控制包处理器 `noc_ctrl_pkt` 产生和保存，它有自己的配置口，不经过 `ss_cfg`。控制包处理器检查路由头和控制头的奇校验：错了就置 `0x3FF30` 的对应位（`[0]` 第一个头、`[1]` 第二个头，写 1 清零），丢弃该包直到 TLAST，不执行访问、不发响应。TLAST 错和 SLVERR 的处理见 [ct-intf.md](ct-intf.md) §6.1。
 4. 时钟门控寄存器读回复位值，不实现门控。
 
 **事件**：8 个选择器各选一个 master 或 slave 口，输出 4 个事件：Idle（无有效字）、Running（本拍有传输）、Stalled（有效但下游不就绪）、TLAST（本拍传输的是 TLAST 字）。事件号按选择器连续编号，CT 第 0 组的 Idle 为 74。事件送 `ct_evt`。

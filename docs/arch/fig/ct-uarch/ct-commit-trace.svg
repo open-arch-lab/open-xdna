@@ -73,7 +73,7 @@
 <text x="40" y="98" font-size="14" font-weight="700" fill="#24292F">RTL ct_core</text>
 <text x="136.892" y="98" font-size="11" fill="#57606A">采样点</text>
 <text x="388" y="98" font-size="14" font-weight="700" fill="#24292F">ct_trace</text>
-<text x="459.812" y="98" font-size="11" fill="#57606A">ifdef OXD_TRACE</text>
+<text x="459.812" y="98" font-size="11" fill="#57606A">用 bind 接入，仅仿真</text>
 <text x="812" y="98" font-size="14" font-weight="700" fill="#24292F">金模型</text>
 <text x="864.52" y="98" font-size="11" fill="#57606A">aie2-isa-spec/model</text>
 <text x="184" y="149" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">发射点 D → E1</text>
