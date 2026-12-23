@@ -1,0 +1,16 @@
+# ct_rf_vec 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_rf_vec
+rule_prefix: RFV
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: rd_i, dir: in, type: ct_vrd_t, desc: D 级译出的读地址}
+  - {name: vmov_i, dir: in, type: ct_vmov_ctl_t, desc: D 级 `vmov` 的控制字}
+  - {name: wr_i, dir: in, type: ct_vwr_t, array: 9, desc: 各写口，编号见下文}
+  - {name: op_o, dir: out, type: ct_vop_t, timing: comb, desc: 操作数}
+  - {name: wb_conflict_o, dir: out, width: 1, timing: comb, reset: 0, desc: 本拍有写被丢弃，只供 trace 使用}
+  - {name: rd_conflict_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 本拍两条指令争用共享读口，只供 trace 使用}

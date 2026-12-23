@@ -1,0 +1,22 @@
+# oxd_fifo 的参数和端口。spec 正文中的对应表格由本文件生成。
+module: oxd_fifo
+rule_prefix: FIFO
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: WIDTH, type: int, default: 33, allowed: [33, 512], desc: 数据位宽}
+  - {name: DEPTH, type: int, default: 2, allowed: [2, 3, 5, 16], desc: 容量，单位为项}
+  - {name: CNT_W, type: int, default: 5, allowed: [5], desc: "`count_o` 的位宽，要能表示 `DEPTH`"}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: clr_i, dir: in, width: 1, desc: 清空}
+  - {name: in_valid_i, dir: in, width: 1, desc: 写入有效}
+  - {name: in_ready_o, dir: out, width: 1, timing: reg, reset: 0, desc: 可以写入}
+  - {name: in_data_i, dir: in, width: WIDTH, desc: 写入的数据}
+  - {name: out_valid_o, dir: out, width: 1, timing: reg, reset: 0, desc: 队首有效}
+  - {name: out_ready_i, dir: in, width: 1, desc: 取走队首}
+  - {name: out_data_o, dir: out, width: WIDTH, timing: comb_from_reg, reset: 0, desc: 队首的数据，随 `out_valid_o` 有效}
+  - {name: count_o, dir: out, width: CNT_W, timing: reg, reset: 0, desc: 当前项数}

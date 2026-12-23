@@ -1,0 +1,28 @@
+# ct_decode 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_decode
+rule_prefix: DEC
+
+parameters:
+  - {name: TIER2, type: int, default: 0, allowed: [0], desc: 1 表示实现 tier2 指令。本版只支持 0}
+
+ports:
+  - {name: pkt_i, dir: in, width: 128, desc: D 级的包，超过包长的位为 0}
+  - {name: rd_o, dir: out, type: ct_rd_t, timing: comb, desc: 标量读地址}
+  - {name: agrd_o, dir: out, type: ct_agrd_t, array: 3, timing: comb, desc: 三个 AGU 的读地址，依次为 AGU-A、AGU-B、AGU-S}
+  - {name: agu_o, dir: out, type: ct_agu_ctl_t, array: 3, timing: comb, desc: 三个 AGU 的控制字，次序同上}
+  - {name: alu_o, dir: out, type: ct_alu_ctl_t, timing: comb, desc: "`ct_alu` 的控制字"}
+  - {name: mov_o, dir: out, type: ct_mov_ctl_t, timing: comb, desc: "`mv`、`lng` 槽标量搬运的控制字"}
+  - {name: mova_o, dir: out, type: ct_mova_ctl_t, timing: comb, desc: "`mova` 的控制字"}
+  - {name: br_o, dir: out, type: ct_br_ctl_t, timing: comb, desc: 控制转移的控制字}
+  - {name: sys_o, dir: out, type: ct_sys_ctl_t, timing: comb, desc: 停机、事件和译码错误}
+  - {name: iev_o, dir: out, type: ct_iev_t, timing: comb, desc: 指令类事件}
+  - {name: lk_o, dir: out, type: ct_lk_ctl_t, timing: comb, desc: 锁指令的控制字}
+  - {name: ss_o, dir: out, type: ct_ss_ctl_t, timing: comb, desc: 流读的控制字}
+  - {name: ms_o, dir: out, type: ct_ms_ctl_t, timing: comb, desc: 流写的控制字}
+  - {name: tm_o, dir: out, type: ct_tm_ctl_t, timing: comb, desc: "`lda.tm`、`st.tm` 的控制字"}
+  - {name: ls_o, dir: out, type: ct_ls_ctl_t, array: 3, timing: comb, desc: 三条访存通道的控制字，依次为 lda、ldb、st}
+  - {name: scd_o, dir: out, type: ct_scd_ctl_t, timing: comb, desc: cascade 读的控制字}
+  - {name: mcd_o, dir: out, width: 1, timing: comb, desc: cascade 写}
+  - {name: vmov_o, dir: out, type: ct_vmov_ctl_t, timing: comb, desc: "`vmov` 的控制字"}
+  - {name: vrd_o, dir: out, type: ct_vrd_t, timing: comb, desc: 向量读地址}
+  - {name: t2_o, dir: out, type: ct_t2_t, timing: comb, desc: 送给 tier2 单元的槽内容}

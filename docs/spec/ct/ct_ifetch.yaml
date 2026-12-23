@@ -1,0 +1,24 @@
+# ct_ifetch 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_ifetch
+rule_prefix: IF
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: FQ_DEPTH, type: int, default: 2, allowed: [2, 3], desc: 取指队列的容量，单位为 16 B 块}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: fcmd_i, dir: in, type: ct_fcmd_t, desc: 取指命令，单拍脉冲}
+  - {name: ls_i, dir: in, width: 20, desc: 循环首包地址}
+  - {name: le_i, dir: in, width: 20, desc: 循环末包地址}
+  - {name: iss_i, dir: in, width: 1, desc: "`d_pkt_o` 中的包在本拍发射"}
+  - {name: d_pkt_o, dir: out, type: ct_dpkt_t, timing: reg, reset: 0, desc: D 级的包}
+  - {name: link_valid_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 最近一次转移的最后一个延迟槽已经切出}
+  - {name: link_pc_o, dir: out, width: 20, timing: comb_from_reg, reset: 0, desc: 最后一个延迟槽之后的地址，随 `link_valid_o` 有效}
+  - {name: pm_req_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 取指请求}
+  - {name: pm_addr_o, dir: out, width: 10, timing: comb_from_reg, reset: 0, desc: 程序存储的行号，随 `pm_req_o` 有效}
+  - {name: pm_rdy_i, dir: in, width: 1, desc: 本拍可以受理取指请求}
+  - {name: pm_rvalid_i, dir: in, width: 1, desc: 取指数据有效}
+  - {name: pm_rdata_i, dir: in, width: 128, desc: 取指数据，随 `pm_rvalid_i` 有效}

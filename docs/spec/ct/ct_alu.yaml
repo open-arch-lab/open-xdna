@@ -1,0 +1,20 @@
+# ct_alu 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_alu
+rule_prefix: ALU
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: ctl_i, dir: in, type: ct_alu_ctl_t, desc: D 级的控制字}
+  - {name: a_i, dir: in, width: 32, desc: 第一个源操作数，E1 级的值}
+  - {name: b_i, dir: in, width: 32, desc: 第二个源操作数，E1 级的值}
+  - {name: r27_i, dir: in, width: 32, desc: E1 级的 `r27`}
+  - {name: r31_i, dir: in, width: 32, desc: E1 级的 `r31`}
+  - {name: carry_i, dir: in, width: 1, desc: "`srCarry` 的当前值"}
+  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: E1 级的结果}
+  - {name: wr31_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: "`divs` 对 `r31` 的写"}
+  - {name: mul_o, dir: out, type: ct_swr_t, timing: comb_from_reg, reset: 0, desc: E2 级的乘法结果}
+  - {name: carry_o, dir: out, type: ct_bitu_t, timing: comb, reset: 0, desc: 对 `srCarry` 的更新}

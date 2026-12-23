@@ -1,0 +1,14 @@
+# ct_agu 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_agu
+rule_prefix: AGU
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: ctl_i, dir: in, type: ct_agu_ctl_t, desc: D 级的控制字}
+  - {name: op_i, dir: in, type: ct_agop_t, desc: 操作数，E1 级的值}
+  - {name: addr_o, dir: out, width: 20, timing: comb, reset: 0, desc: E1 级的有效地址}
+  - {name: wr_o, dir: out, type: ct_agwr_t, timing: comb, reset: 0, desc: E1 级对指针和计数器的写}

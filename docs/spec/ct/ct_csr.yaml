@@ -1,0 +1,17 @@
+# ct_csr 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_csr
+rule_prefix: CSR
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: wr_i, dir: in, type: ct_swr_t, array: 2, desc: 对标量寄存器的写，依次来自 `ct_alu` 和 `mv`/`lng` 槽。本模块只取写控制、状态寄存器的}
+  - {name: carry_i, dir: in, type: ct_bitu_t, desc: E1 级对 `srCarry` 的更新}
+  - {name: ms0_i, dir: in, type: ct_bitu_t, desc: E3 级对 `srMS0` 的更新}
+  - {name: ss0_i, dir: in, type: ct_ssu_t, desc: E8 级对 `srSS0` 的更新}
+  - {name: flag_i, dir: in, type: ct_t2flag_t, array: 3, desc: 粘滞标志的置位（tier2），依次来自 `ct_vmv`、`ct_vmac`、`ct_vcvt`}
+  - {name: cr_o, dir: out, type: ct_cr_t, timing: reg, reset: 6144, desc: 控制寄存器}
+  - {name: sr_o, dir: out, type: ct_sr_t, timing: reg, reset: 0, desc: 状态寄存器}

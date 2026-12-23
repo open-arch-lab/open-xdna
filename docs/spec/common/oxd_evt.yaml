@@ -1,0 +1,64 @@
+# oxd_evt 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/common/oxd_evt_pkg.sv 由本文件生成。
+# 寄存器偏移是相对事件块基址的偏移。
+module: oxd_evt
+rule_prefix: EVT
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_EVT, type: int, default: 128, allowed: [128], desc: 事件数量，32 的倍数，最大 192}
+  - {name: USER_BASE, type: int, default: 124, allowed: [124], desc: 第一个软件事件的编号}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: src_i, dir: in, width: NUM_EVT, desc: 各事件源。由本模块产生的事件，对应位忽略}
+  - {name: evt_o, dir: out, width: NUM_EVT, timing: reg, reset: 2, desc: 各事件，比事件源晚一拍}
+  - {name: timer_o, dir: out, width: 64, timing: reg, reset: 0, desc: 定时器}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移，只使用低 12 位}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+
+registers:
+  - name: TIMER_CONTROL
+    offset: 0x000
+    access: RW
+    reset: 0
+    fields:
+      - {name: reset, msb: 31, lsb: 31, desc: 写 1 使定时器清零，读为 0}
+      - {name: reset_event, msb: 15, lsb: 8, desc: 使定时器清零的事件编号，0 为不使用}
+  - name: EVENT_GENERATE
+    offset: 0x008
+    access: WO
+    fields:
+      - {name: event, msb: 7, lsb: 0, desc: 要触发的软件事件编号}
+    desc: 读为 0
+  - name: TIMER_TRIG_EVENT_LOW_VALUE
+    offset: 0x0F0
+    access: RW
+    reset: 0
+    desc: 定时器比较值的低 32 位
+  - name: TIMER_TRIG_EVENT_HIGH_VALUE
+    offset: 0x0F4
+    access: RW
+    reset: 0
+    desc: 定时器比较值的高 32 位
+  - name: TIMER_LOW
+    offset: 0x0F8
+    access: RO
+    reset: 0
+    desc: 定时器的低 32 位
+  - name: TIMER_HIGH
+    offset: 0x0FC
+    access: RO
+    reset: 0
+    desc: 定时器的高 32 位
+  - name: EVENT_STATUS_n
+    offset: 0x200
+    count: 6
+    stride: 4
+    access: RW1C
+    desc: 第 n 字的第 i 位对应事件 32n + i。超过 `NUM_EVT` 的位读为 0

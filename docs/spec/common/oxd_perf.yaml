@@ -1,0 +1,68 @@
+# oxd_perf 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/common/oxd_perf_pkg.sv 由本文件生成。
+# 寄存器偏移是相对计数器块基址的偏移。
+module: oxd_perf
+rule_prefix: PERF
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_CNT, type: int, default: 4, allowed: [2, 4], desc: 计数器数量}
+  - {name: NUM_EVT, type: int, default: 128, allowed: [128], desc: 可以选择的事件数量}
+  - {name: SEL_W, type: int, default: 7, allowed: [7], desc: "事件选择字段的位宽，2 的 `SEL_W` 次方不小于 `NUM_EVT`"}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: evt_i, dir: in, width: NUM_EVT, desc: 各事件，来自同一模块的 `oxd_evt`}
+  - {name: match_o, dir: out, width: NUM_CNT, timing: reg, reset: 0, desc: 计数值刚刚变为等于比较值，单拍脉冲}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移，只使用低 8 位}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+
+registers:
+  - name: PERFORMANCE_CONTROL0
+    offset: 0x00
+    access: RW
+    reset: 0
+    fields:
+      - {name: cnt1_stop, msb: 30, lsb: 24, desc: 计数器 1 的停止事件}
+      - {name: cnt1_start, msb: 22, lsb: 16, desc: 计数器 1 的启动事件}
+      - {name: cnt0_stop, msb: 14, lsb: 8, desc: 计数器 0 的停止事件}
+      - {name: cnt0_start, msb: 6, lsb: 0, desc: 计数器 0 的启动事件}
+  - name: PERFORMANCE_CONTROL1
+    offset: 0x04
+    access: RW
+    reset: 0
+    fields:
+      - {name: cnt3_stop, msb: 30, lsb: 24, desc: 计数器 3 的停止事件}
+      - {name: cnt3_start, msb: 22, lsb: 16, desc: 计数器 3 的启动事件}
+      - {name: cnt2_stop, msb: 14, lsb: 8, desc: 计数器 2 的停止事件}
+      - {name: cnt2_start, msb: 6, lsb: 0, desc: 计数器 2 的启动事件}
+    desc: "`NUM_CNT` 为 2 时不实现"
+  - name: PERFORMANCE_CONTROL2
+    offset: 0x08
+    access: RW
+    reset: 0
+    fields:
+      - {name: cnt3_reset, msb: 30, lsb: 24, desc: 计数器 3 的清零事件}
+      - {name: cnt2_reset, msb: 22, lsb: 16, desc: 计数器 2 的清零事件}
+      - {name: cnt1_reset, msb: 14, lsb: 8, desc: 计数器 1 的清零事件}
+      - {name: cnt0_reset, msb: 6, lsb: 0, desc: 计数器 0 的清零事件}
+    desc: "`NUM_CNT` 为 2 时，计数器 2、3 的字段不实现"
+  - name: PERFORMANCE_COUNTERn
+    offset: 0x20
+    count: 4
+    stride: 4
+    access: RW
+    reset: 0
+    desc: "计数器 n 的计数值。n 不小于 `NUM_CNT` 时不实现"
+  - name: PERFORMANCE_COUNTERn_EVENT_VALUE
+    offset: 0x80
+    count: 4
+    stride: 4
+    access: RW
+    reset: 0
+    desc: "计数器 n 的比较值。n 不小于 `NUM_CNT` 时不实现"

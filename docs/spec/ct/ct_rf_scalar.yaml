@@ -1,0 +1,17 @@
+# ct_rf_scalar 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_rf_scalar
+rule_prefix: RFS
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: rd_i, dir: in, type: ct_rd_t, desc: D 级译出的读地址}
+  - {name: agrd_i, dir: in, type: ct_agrd_t, array: 3, desc: 三个 AGU 的读地址，依次为 AGU-A、AGU-B、AGU-S}
+  - {name: wr_i, dir: in, type: ct_swr_t, array: 10, desc: 各写口，编号见下文}
+  - {name: agwr_i, dir: in, type: ct_agwr_t, array: 3, desc: 三个 AGU 的写回}
+  - {name: op_o, dir: out, type: ct_op_t, timing: comb_from_reg, reset: 0, desc: 操作数}
+  - {name: agop_o, dir: out, type: ct_agop_t, array: 3, timing: comb_from_reg, reset: 0, desc: 三个 AGU 的操作数}
+  - {name: wb_conflict_o, dir: out, width: 1, timing: comb, reset: 0, desc: 本拍有写被丢弃，只供 trace 使用}
