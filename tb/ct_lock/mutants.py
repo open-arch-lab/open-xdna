@@ -105,7 +105,16 @@ MUTANTS = {
 
 DETECTED = {
     "sim": re.compile(r"(?:AssertionError: scoreboard|SVA) ((?:[A-Z]+_[A-Z0-9_]+ ?)+)"),
-    "formal": re.compile(r"$^"),
+    # Environment rules are checked on generated inputs and say nothing about the RTL.
+    "formal": re.compile(r"Assert failed in [^:]+: (?:\S+\.)?((?!\w+_ENV_)(?:[A-Z]+_[A-Z0-9_]+|expected_ports))\b"),
+}
+
+# Proof tasks in the order of their run time. Later groups run only if the
+# earlier ones pass, so most versions need the first group only.
+STAGES = {
+    "sim": [{}],
+    "formal": [{"LOCK_TASKS": tasks} for tasks in (
+        "local short deep", "stream window", "tags rel0 rel7")],
 }
 
 
@@ -120,13 +129,17 @@ def run(kind, out, name):
     work.mkdir(parents=True, exist_ok=True)
     source = work / "ct_lock.sv"
     source.write_text(text)
-    log = work / "run.log"
-    with log.open("w") as stream:
-        code = subprocess.run(["make", kind, "MODULE=ct_lock", f"RTL={source}", f"OUT={work}/out"],
-                              stdout=stream, stderr=subprocess.STDOUT).returncode
-    found = [m for m in DETECTED[kind].findall(log.read_text()) if "ERROR" not in m]
+    for stage, extra in enumerate(STAGES[kind]):
+        log = work / f"run{stage}.log"
+        with log.open("w") as stream:
+            code = subprocess.run(
+                ["make", kind, "MODULE=ct_lock", f"RTL={source}", f"OUT={work}/out{stage}"],
+                env={**os.environ, **extra}, stdout=stream, stderr=subprocess.STDOUT).returncode
+        found = [m.strip() for m in DETECTED[kind].findall(log.read_text()) if "ERROR" not in m]
+        if code:
+            break
     if code and found:
-        return name, rule, "detected", found[0].strip()
+        return name, rule, "detected", " ".join(dict.fromkeys(found))
     return name, rule, "MISSED" if not code else "INVALID", str(log)
 
 
