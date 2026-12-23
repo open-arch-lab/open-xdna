@@ -49,7 +49,8 @@ def simulate(top, tests, out, seed, work=None, waves=False):
             hdl_toplevel=top, hdl_toplevel_lang="verilog", test_module=tests, build_dir=out,
             seed=seed, waves=waves, **options,
             # Registers power up with random values, so a missing reset shows.
-            plusargs=["+verilator+rand+reset+2", f"+verilator+seed+{seed % 0x7FFFFFFF or 1}"],
+            # Verilator takes 1 to 2**31 - 1 and treats 0 as "pick one".
+            plusargs=["+verilator+rand+reset+2", f"+verilator+seed+{seed % 0x7FFFFFFF + 1}"],
         ))
     except SystemExit as exc:
         # The simulator ends the process when an assertion is fatal.
@@ -61,7 +62,6 @@ def simulate(top, tests, out, seed, work=None, waves=False):
 def replay(top, tests, out, seeds):
     # The runner puts the process environment above extra_env.
     os.environ.pop("SEED", None)
-    os.environ.pop("COCOTB_RANDOM_SEED", None)
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(
             lambda seed: simulate(top, tests, out, seed, out / f"seed_{seed}"), seeds))
@@ -89,6 +89,7 @@ def main():
     sys.path.insert(0, str(tb))
     waves = os.environ["WAVES"] == "1"
     seed = int(os.environ["SEED"], 0)
+    os.environ.pop("COCOTB_RANDOM_SEED", None)
     seeds = int(os.environ.get("SEEDS") or 1)
     if seeds < 1:
         sys.exit(f"SEEDS={seeds} selects no run")

@@ -135,7 +135,7 @@ def run(kind, out, name):
         log = work / f"run{stage}.log"
         with log.open("w") as stream:
             code = subprocess.run(
-                ["make", kind, "MODULE=ct_lock", f"RTL={source}", f"OUT={work}/out{stage}"],
+                ["make", kind, "MODULE=ct_lock", f"RTL={source}", f"OUT={work}/out{stage}", "SEEDS=1"],
                 env={**os.environ, **extra}, stdout=stream, stderr=subprocess.STDOUT).returncode
         found = [m.strip() for m in DETECTED[kind].findall(log.read_text()) if "ERROR" not in m]
         if code:
