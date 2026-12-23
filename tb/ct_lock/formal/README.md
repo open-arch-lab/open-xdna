@@ -26,7 +26,11 @@ export LIBERTY="$(make -s help | sed -n 's/.* LIBERTY=\([^ ]*\).*/\1/p')"
 MODULE=ct_lock OUT=build/ct_lock python -B scripts/check_reg_out.py
 ```
 
-`LOCK_TASKS` 接受空格分隔的任务名，省略时执行全部。空列表、未知任务、空性质集都会报错。每个 SBY 任务超时 500 秒，包含等待并发槽的时间，超时返回失败。默认 `FORMAL_JOBS=4`，允许 1 到 4。每个求解器进程的虚拟地址上限为 1792 MiB，四个合计上限 7 GiB。反例、覆盖轨迹和单项状态在 `$OUT/formal/run_<任务>/`。查看 `status`、`PASS`、`FAIL` 和 `engine_0/`。仅把 PDR 返回 PASS 解释为无界结论。
+`LOCK_TASKS` 接受空格分隔的任务名，省略时执行全部。空列表、未知任务、空性质集都会报错。默认 `FORMAL_JOBS=4`，允许 1 到 4。每个求解器进程的虚拟地址上限为 1792 MiB，四个合计上限 7 GiB。
+
+SBY 从任务创建时开始计时，等待并发槽的时间也计入超时。设选中的不同任务数为 `N`，并发槽数为 `J`。当 `N <= J` 时，每个任务的时限为 500 秒。当 `N > J` 时，按其余任务共用 `J` 个槽估算排队时间，每个任务的时限增至 `500 + ceil((N - 1) × 500 / J)` 秒。默认 16 个任务、4 个槽时为 2375 秒。到达时限仍未完成的任务会被 SBY 终止，`make formal` 返回失败。
+
+反例、覆盖轨迹和单项状态在 `$OUT/formal/run_<任务>/`。查看 `status`、`PASS`、`FAIL` 和 `engine_0/`。仅把 PDR 返回 PASS 解释为无界结论。
 
 ## 替身回归范围
 
