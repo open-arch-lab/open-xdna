@@ -117,7 +117,8 @@ struct: synth
 
 formal: ready
 	@source scripts/env.sh
-	python -B scripts/formal.py
+	# SBY would take its job slots from the calling Make and run one task at a time.
+	env -u MAKEFLAGS python -B scripts/formal.py
 
 check:
 	@$(MAKE) -C "$(CURDIR)" --no-print-directory -j4 -k $(CHECKS)
