@@ -1,0 +1,106 @@
+// Generated from docs/spec/dma/dma_cfg.yaml by scripts/gen_spec.py. Do not edit.
+package dma_cfg_pkg;
+    localparam int unsigned DMA_S2MM_C_CTRL_OFFSET = 'h1DE00;
+    localparam int unsigned DMA_S2MM_C_CTRL_STRIDE = 'h8;
+    localparam int unsigned DMA_S2MM_C_CTRL_COUNT = 2;
+    localparam int unsigned DMA_S2MM_C_CTRL_FOT_MODE_MSB = 17;
+    localparam int unsigned DMA_S2MM_C_CTRL_FOT_MODE_LSB = 16;
+    localparam int unsigned DMA_S2MM_C_CTRL_CONTROLLER_ID_MSB = 15;
+    localparam int unsigned DMA_S2MM_C_CTRL_CONTROLLER_ID_LSB = 8;
+    localparam int unsigned DMA_S2MM_C_CTRL_DECOMPRESSION_ENABLE_MSB = 4;
+    localparam int unsigned DMA_S2MM_C_CTRL_DECOMPRESSION_ENABLE_LSB = 4;
+    localparam int unsigned DMA_S2MM_C_CTRL_ENABLE_OUT_OF_ORDER_MSB = 3;
+    localparam int unsigned DMA_S2MM_C_CTRL_ENABLE_OUT_OF_ORDER_LSB = 3;
+    localparam int unsigned DMA_S2MM_C_CTRL_RESET_MSB = 1;
+    localparam int unsigned DMA_S2MM_C_CTRL_RESET_LSB = 1;
+
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_OFFSET = 'h1DE04;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_STRIDE = 'h8;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_COUNT = 2;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_ENABLE_TOKEN_ISSUE_MSB = 31;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_ENABLE_TOKEN_ISSUE_LSB = 31;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_REPEAT_COUNT_MSB = 23;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_REPEAT_COUNT_LSB = 16;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_START_BD_ID_MSB = 3;
+    localparam int unsigned DMA_S2MM_C_START_QUEUE_START_BD_ID_LSB = 0;
+
+    localparam int unsigned DMA_MM2S_C_CTRL_OFFSET = 'h1DE10;
+    localparam int unsigned DMA_MM2S_C_CTRL_STRIDE = 'h8;
+    localparam int unsigned DMA_MM2S_C_CTRL_COUNT = 2;
+    localparam int unsigned DMA_MM2S_C_CTRL_CONTROLLER_ID_MSB = 15;
+    localparam int unsigned DMA_MM2S_C_CTRL_CONTROLLER_ID_LSB = 8;
+    localparam int unsigned DMA_MM2S_C_CTRL_COMPRESSION_ENABLE_MSB = 4;
+    localparam int unsigned DMA_MM2S_C_CTRL_COMPRESSION_ENABLE_LSB = 4;
+    localparam int unsigned DMA_MM2S_C_CTRL_RESET_MSB = 1;
+    localparam int unsigned DMA_MM2S_C_CTRL_RESET_LSB = 1;
+
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_OFFSET = 'h1DE14;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_STRIDE = 'h8;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_COUNT = 2;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_ENABLE_TOKEN_ISSUE_MSB = 31;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_ENABLE_TOKEN_ISSUE_LSB = 31;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_REPEAT_COUNT_MSB = 23;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_REPEAT_COUNT_LSB = 16;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_START_BD_ID_MSB = 3;
+    localparam int unsigned DMA_MM2S_C_START_QUEUE_START_BD_ID_LSB = 0;
+
+    localparam int unsigned DMA_S2MM_STATUS_C_OFFSET = 'h1DF00;
+    localparam int unsigned DMA_S2MM_STATUS_C_STRIDE = 'h4;
+    localparam int unsigned DMA_S2MM_STATUS_C_COUNT = 2;
+    localparam int unsigned DMA_S2MM_STATUS_C_CUR_BD_MSB = 27;
+    localparam int unsigned DMA_S2MM_STATUS_C_CUR_BD_LSB = 24;
+    localparam int unsigned DMA_S2MM_STATUS_C_TASK_QUEUE_SIZE_MSB = 22;
+    localparam int unsigned DMA_S2MM_STATUS_C_TASK_QUEUE_SIZE_LSB = 20;
+    localparam int unsigned DMA_S2MM_STATUS_C_CHANNEL_RUNNING_MSB = 19;
+    localparam int unsigned DMA_S2MM_STATUS_C_CHANNEL_RUNNING_LSB = 19;
+    localparam int unsigned DMA_S2MM_STATUS_C_TASK_QUEUE_OVERFLOW_MSB = 18;
+    localparam int unsigned DMA_S2MM_STATUS_C_TASK_QUEUE_OVERFLOW_LSB = 18;
+    localparam int unsigned DMA_S2MM_STATUS_C_ERROR_BD_INVALID_MSB = 11;
+    localparam int unsigned DMA_S2MM_STATUS_C_ERROR_BD_INVALID_LSB = 11;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_TCT_MSB = 5;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_TCT_LSB = 5;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_STREAM_STARVATION_MSB = 4;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_STREAM_STARVATION_LSB = 4;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_LOCK_REL_MSB = 3;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_LOCK_REL_LSB = 3;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_LOCK_ACQ_MSB = 2;
+    localparam int unsigned DMA_S2MM_STATUS_C_STALLED_LOCK_ACQ_LSB = 2;
+    localparam int unsigned DMA_S2MM_STATUS_C_STATUS_MSB = 1;
+    localparam int unsigned DMA_S2MM_STATUS_C_STATUS_LSB = 0;
+
+    localparam int unsigned DMA_MM2S_STATUS_C_OFFSET = 'h1DF10;
+    localparam int unsigned DMA_MM2S_STATUS_C_STRIDE = 'h4;
+    localparam int unsigned DMA_MM2S_STATUS_C_COUNT = 2;
+    localparam int unsigned DMA_MM2S_STATUS_C_CUR_BD_MSB = 27;
+    localparam int unsigned DMA_MM2S_STATUS_C_CUR_BD_LSB = 24;
+    localparam int unsigned DMA_MM2S_STATUS_C_TASK_QUEUE_SIZE_MSB = 22;
+    localparam int unsigned DMA_MM2S_STATUS_C_TASK_QUEUE_SIZE_LSB = 20;
+    localparam int unsigned DMA_MM2S_STATUS_C_CHANNEL_RUNNING_MSB = 19;
+    localparam int unsigned DMA_MM2S_STATUS_C_CHANNEL_RUNNING_LSB = 19;
+    localparam int unsigned DMA_MM2S_STATUS_C_TASK_QUEUE_OVERFLOW_MSB = 18;
+    localparam int unsigned DMA_MM2S_STATUS_C_TASK_QUEUE_OVERFLOW_LSB = 18;
+    localparam int unsigned DMA_MM2S_STATUS_C_ERROR_BD_INVALID_MSB = 11;
+    localparam int unsigned DMA_MM2S_STATUS_C_ERROR_BD_INVALID_LSB = 11;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_TCT_MSB = 5;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_TCT_LSB = 5;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_STREAM_BACKPRESSURE_MSB = 4;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_STREAM_BACKPRESSURE_LSB = 4;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_LOCK_REL_MSB = 3;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_LOCK_REL_LSB = 3;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_LOCK_ACQ_MSB = 2;
+    localparam int unsigned DMA_MM2S_STATUS_C_STALLED_LOCK_ACQ_LSB = 2;
+    localparam int unsigned DMA_MM2S_STATUS_C_STATUS_MSB = 1;
+    localparam int unsigned DMA_MM2S_STATUS_C_STATUS_LSB = 0;
+
+    localparam int unsigned DMA_S2MM_CURRENT_WRITE_COUNT_C_OFFSET = 'h1DF18;
+    localparam int unsigned DMA_S2MM_CURRENT_WRITE_COUNT_C_STRIDE = 'h4;
+    localparam int unsigned DMA_S2MM_CURRENT_WRITE_COUNT_C_COUNT = 2;
+    localparam int unsigned DMA_S2MM_CURRENT_WRITE_COUNT_C_COUNT_MSB = 13;
+    localparam int unsigned DMA_S2MM_CURRENT_WRITE_COUNT_C_COUNT_LSB = 0;
+
+    localparam int unsigned DMA_S2MM_FOT_COUNT_FIFO_POP_C_OFFSET = 'h1DF20;
+    localparam int unsigned DMA_S2MM_FOT_COUNT_FIFO_POP_C_STRIDE = 'h4;
+    localparam int unsigned DMA_S2MM_FOT_COUNT_FIFO_POP_C_COUNT = 2;
+    localparam int unsigned DMA_S2MM_FOT_COUNT_FIFO_POP_C_VALID_MSB = 31;
+    localparam int unsigned DMA_S2MM_FOT_COUNT_FIFO_POP_C_VALID_LSB = 31;
+endpackage

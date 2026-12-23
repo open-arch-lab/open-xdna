@@ -1,0 +1,19 @@
+# ss_evt 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ss_evt
+rule_prefix: SEVT
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_S, type: int, default: 25, allowed: [25], desc: slave 口的数量}
+  - {name: NUM_M, type: int, default: 23, allowed: [23], desc: master 口的数量}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: sel_i, dir: in, type: noc_esel_t, array: 8, desc: 各事件选择器的配置}
+  - {name: s_word_i, dir: in, type: oxd_axis32_t, array: NUM_S, desc: 各 slave 口上的字，来自上游}
+  - {name: s_ready_i, dir: in, width: NUM_S, desc: 各 slave 口可以接收}
+  - {name: m_word_i, dir: in, type: oxd_axis32_t, array: NUM_M, desc: 各 master 口送出的字}
+  - {name: m_ready_i, dir: in, width: NUM_M, desc: 各 master 口的下游可以接收}
+  - {name: evt_o, dir: out, type: noc_pevt_t, array: 8, timing: reg, reset: 0, desc: 各选择器所选端口的事件}

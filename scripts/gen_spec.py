@@ -4,6 +4,7 @@
 import argparse
 import difflib
 import os
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -265,13 +266,40 @@ def load_specs(errors):
 SELECT = re.compile(r"\[(\d+)(?::(\d+))?\]|\.(\w+)")
 
 
+INDEX = re.compile(r"<(\w+)([+*-]\d+)?([+-]\d+)?>")
+
+
+def expand(link):
+    """Yield (from, to) for every index value of a link such as {for: "i=0..3", from: "u_a[<i>].x"}."""
+    names, ranges = [], []
+    for part in filter(None, str(link.get("for", "")).replace(" ", "").split(",")):
+        match = re.fullmatch(r"(\w+)=(\d+)\.\.(\d+)", part)
+        if not match:
+            raise ValueError(part)
+        names.append(match[1])
+        ranges.append(range(int(match[2]), int(match[3]) + 1))
+    for values in itertools.product(*ranges):
+        table = dict(zip(names, values))
+
+        def value(match):
+            if match[1] not in table:
+                raise ValueError(match[0])
+            result = table[match[1]]
+            for step in filter(None, match.groups()[1:]):
+                number = int(step[1:])
+                result = {"+": result + number, "-": result - number, "*": result * number}[step[0]]
+            return str(result)
+
+        yield INDEX.sub(value, str(link["from"])), [INDEX.sub(value, str(r)) for r in link["to"]]
+
+
 class Netlist:
     """Check bit by bit that an integration module connects all ports of its instances."""
 
     def __init__(self, path, data, types, modules, errors):
         self.data, self.types, self.modules = data, types, modules
         self.validator = Validator(path, errors)
-        self.instances, self.nets = {}, {}
+        self.instances, self.nets, self.driven = {}, {}, {}
 
     def error(self, obj, message):
         self.validator.error(obj, message)
@@ -344,6 +372,30 @@ class Netlist:
             raise ValueError(f"malformed reference '{ref}'")
         return kind, owner, port, lsb, size
 
+    def connect(self, link, source, refs, mark, read):
+        """Check one connection from source to refs."""
+        targets = []
+        for ref in refs:
+            if ref.startswith("*."):
+                found = [f"{name}.{ref[2:]}" for name, (module, _) in self.instances.items()
+                         if any(p["name"] == ref[2:] for p in module["ports"])]
+                if not found:
+                    self.error(link, f"'{ref}' matches no instance")
+                targets += found
+            else:
+                targets.append(ref)
+        try:
+            size = None if source.isdigit() else read(link, source)
+            for ref in targets:
+                kind, owner, port, lsb, width = self.resolve(ref)
+                if kind == "net" or (port["dir"] == "out") != (kind == "port"):
+                    raise ValueError(f"'{ref}' is not a target")
+                if size not in (None, width):
+                    self.error(link, f"{source} has {size} bits but {ref} has {width}")
+                mark(link, self.driven, kind, owner, port, lsb, width, True)
+        except ValueError as exc:
+            self.error(link, str(exc))
+
     def check(self):
         data = self.data
         for item in self.validator.items(data, "instances", "module desc", "count params"):
@@ -358,7 +410,7 @@ class Netlist:
         for net in self.validator.items(data, "nets", "desc uses", "array type width"):
             self.validator.signal(net, self.types)
             self.nets[net["name"]] = net
-        driven, used = {}, {}
+        driven, used = self.driven, {}
 
         def mark(obj, table, kind, owner, port, lsb, size, single):
             key = kind, owner, port["name"]
@@ -381,29 +433,14 @@ class Netlist:
                 except ValueError as exc:
                     self.error(net, str(exc))
         for link in data.get("connect", []):
-            if not self.validator.keys(link, "from to", "desc"):
-                continue
-            source, targets = str(link["from"]), []
-            for ref in link["to"]:
-                if ref.startswith("*."):
-                    found = [f"{name}.{ref[2:]}" for name, (module, _) in self.instances.items()
-                             if any(p["name"] == ref[2:] for p in module["ports"])]
-                    if not found:
-                        self.error(link, f"'{ref}' matches no instance")
-                    targets += found
-                else:
-                    targets.append(ref)
-            try:
-                size = None if source.isdigit() else read(link, source)
-                for ref in targets:
-                    kind, owner, port, lsb, width = self.resolve(ref)
-                    if kind == "net" or (port["dir"] == "out") != (kind == "port"):
-                        raise ValueError(f"'{ref}' is not a target")
-                    if size not in (None, width):
-                        self.error(link, f"{source} has {size} bits but {ref} has {width}")
-                    mark(link, driven, kind, owner, port, lsb, width, True)
-            except ValueError as exc:
-                self.error(link, str(exc))
+            if self.validator.keys(link, "from to", "desc for"):
+                try:
+                    copies = list(expand(link))
+                except (ValueError, SyntaxError) as exc:
+                    self.error(link, f"invalid index range: {exc}")
+                    continue
+                for source, refs in copies:
+                    self.connect(link, source, refs, mark, read)
         opened = set()
         for item in data.get("open", []):
             try:
@@ -529,8 +566,13 @@ def netlist_tables(data):
     nets = [(code(n["name"]), code(n.get("type", f"{n.get('width')}b"))
              + (f" × {n['array']}" if "array" in n else ""),
              "、".join(map(code, n["uses"])) or "—", n["desc"]) for n in data.get("nets", [])]
-    links = [(code(c["from"]), "、".join(map(code, c["to"])), c.get("desc", ""))
-             for c in data.get("connect", [])]
+    links = []
+    for c in data.get("connect", []):
+        ranges = "，".join(re.sub(r"\s*(\w+)=(\d+)\.\.(\d+)", r"\1 = \2 到 \3", part)
+                          for part in filter(None, str(c.get("for", "")).split(",")))
+        names = [INDEX.sub(lambda m: m[0][1:-1], str(ref)) for ref in (c["from"], *c["to"])]
+        links.append((code(names[0]), "、".join(map(code, names[1:])),
+                      "；".join(filter(None, (c.get("desc", ""), ranges)))))
     unused = [(code(o["port"]), o["desc"]) for o in data.get("open", [])]
     return {
         "instances": table("实例 模块 参数 作用", instances),

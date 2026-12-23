@@ -5,8 +5,9 @@ clock: clk
 reset: rst_n
 
 parameters:
-  - {name: WIDTH, type: int, default: 33, allowed: [33, 512], desc: 数据位宽}
-  - {name: DEPTH, type: int, default: 2, allowed: [2, 3, 5, 16], desc: 容量，单位为项}
+  - {name: WIDTH, type: int, default: 33, allowed: [13, 33, 512], desc: 数据位宽}
+  - {name: DEPTH, type: int, default: 2, allowed: [2, 3, 4, 5, 16], desc: 容量，单位为项}
+  - {name: LAT, type: int, default: 1, allowed: [1, 2], desc: 写入到出现在队首的最少拍数，必须小于 `DEPTH`}
   - {name: CNT_W, type: int, default: 5, allowed: [5], desc: "`count_o` 的位宽，要能表示 `DEPTH`"}
 
 ports:

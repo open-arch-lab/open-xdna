@@ -1,0 +1,139 @@
+# dma_engine 的端口、实例和连线。spec 正文中的对应表格由本文件生成。
+module: dma_engine
+rule_prefix: DMAE
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: col_i, dir: in, width: 7, desc: 本 tile 的列号，填入包头和令牌。静态输入}
+  - {name: row_i, dir: in, width: 5, desc: 本 tile 的行号，填入包头和令牌。静态输入}
+  - {name: s2mm_i, dir: in, type: oxd_axis32_t, array: 2, desc: 各 S2MM 通道的输入}
+  - {name: s2mm_ready_o, dir: out, width: 2, timing: reg, reset: 0, desc: 各 S2MM 通道可以接收}
+  - {name: mm2s_o, dir: out, type: oxd_axis32_t, array: 2, timing: reg, reset: 0, desc: 各 MM2S 通道的输出}
+  - {name: mm2s_ready_i, dir: in, width: 2, desc: 各 MM2S 通道的下游可以接收}
+  - {name: mem_req_o, dir: out, type: oxd_bank_req_t, array: 4, timing: comb_from_reg, reset: 0, desc: 各通道的存储请求。`addr`、`wmask` 随 `req` 有效，`wdata` 随 `wmask` 有效}
+  - {name: mem_rsp_i, dir: in, type: oxd_bank_rsp_t, array: 4, desc: 存储对各通道的应答}
+  - {name: lk_req_o, dir: out, type: oxd_lock_req_t, array: 4, timing: comb_from_reg, reset: 0, desc: 各通道的锁请求}
+  - {name: lk_gnt_i, dir: in, width: 4, desc: 各通道的锁应答}
+  - {name: lk_pend_i, dir: in, width: 4, desc: 锁模块还可能给出迟到的应答}
+  - {name: tok_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 各通道的令牌包}
+  - {name: tok_ready_i, dir: in, width: 4, desc: 令牌包的字被取走}
+  - {name: cfg_req_i, dir: in, width: 2, desc: 配置访问请求，依次给 `dma_bd_store`、`dma_cfg`}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 2, timing: reg, reset: 0, desc: 配置访问完成，次序同 `cfg_req_i`}
+  - {name: cfg_rdata_o, dir: out, width: 32, array: 2, timing: reg, reset: 0, desc: 读数据，次序同 `cfg_req_i`}
+  - {name: err_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 各通道有错误位为 1}
+  - {name: evt_o, dir: out, type: dma_evt_t, array: 4, timing: reg, reset: 0, desc: 各通道的事件}
+
+instances:
+  - {name: u_bd, module: dma_bd_store, desc: BD 的存储和装载}
+  - {name: u_cfg, module: dma_cfg, desc: 通道寄存器}
+  - {name: u_tq, module: oxd_fifo, count: 4, params: {WIDTH: 13, DEPTH: 4, LAT: 1}, desc: 任务队列}
+  - {name: u_ctl, module: dma_chan_ctrl, count: 4, desc: 通道控制}
+  - {name: u_ag, module: dma_agen, count: 4, desc: 地址生成}
+  - {name: u_s2, module: dma_s2mm_dp, count: 2, desc: S2MM 数据通路，通道 0、1}
+  - {name: u_m2, module: dma_mm2s_dp, count: 2, desc: MM2S 数据通路，通道 2、3}
+  - {name: u_tok, module: dma_token, count: 4, desc: 令牌}
+
+connect:
+  - {from: "clk", to: ["*.clk"]}
+  - {from: "rst_n", to: ["*.rst_n"]}
+  - {from: "col_i", to: ["*.col_i"]}
+  - {from: "row_i", to: ["*.row_i"]}
+  - {from: "0", to: ["u_ctl[<c>].mm2s_i", "u_tok[<c>].mm2s_i"], for: "c=0..1"}
+  - {from: "1", to: ["u_ctl[<c>].mm2s_i", "u_tok[<c>].mm2s_i"], for: "c=2..3"}
+  - {from: "0", to: ["u_tok[<c*2>].ch_i"], for: "c=0..1"}
+  - {from: "1", to: ["u_tok[<c*2+1>].ch_i"], for: "c=0..1"}
+  # 配置口
+  - {from: "cfg_req_i[0]", to: ["u_bd.cfg_req_i"]}
+  - {from: "cfg_req_i[1]", to: ["u_cfg.cfg_req_i"]}
+  - {from: "cfg_we_i", to: ["*.cfg_we_i"]}
+  - {from: "cfg_addr_i", to: ["*.cfg_addr_i"]}
+  - {from: "cfg_wdata_i", to: ["*.cfg_wdata_i"]}
+  - {from: "u_bd.cfg_ack_o", to: ["cfg_ack_o[0]"]}
+  - {from: "u_cfg.cfg_ack_o", to: ["cfg_ack_o[1]"]}
+  - {from: "u_bd.cfg_rdata_o", to: ["cfg_rdata_o[0]"]}
+  - {from: "u_cfg.cfg_rdata_o", to: ["cfg_rdata_o[1]"]}
+  # 任务队列
+  - {from: "u_cfg.tq_push_o[<c>]", to: ["u_tq[<c>].in_valid_i"], for: "c=0..3"}
+  - {from: "u_cfg.tq_task_o", to: ["u_tq[<c>].in_data_i"], for: "c=0..3"}
+  - {from: "u_cfg.rst_req_o[<c>]", to: ["u_tq[<c>].clr_i", "u_ctl[<c>].rst_req_i"], for: "c=0..3"}
+  - {from: "u_tq[<c>].in_ready_o", to: ["u_cfg.tq_ready_i[<c>]"], for: "c=0..3"}
+  - {from: "u_tq[<c>].count_o", to: ["u_cfg.tq_count_i[<c>]"], for: "c=0..3"}
+  - {from: "u_tq[<c>].out_valid_o", to: ["u_ctl[<c>].tq_valid_i"], for: "c=0..3"}
+  - {from: "u_tq[<c>].out_data_o", to: ["u_ctl[<c>].tq_task_i"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].tq_pop_o", to: ["u_tq[<c>].out_ready_i"], for: "c=0..3"}
+  - {from: "u_cfg.ctl_o[<c>]", to: ["u_ctl[<c>].ctl_i"], for: "c=0..3"}
+  # 装载
+  - {from: "u_ctl[<c>].bd_req_o", to: ["u_bd.req_i[<c>]"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].bd_id_o", to: ["u_bd.id_i[<c>]"], for: "c=0..3"}
+  - {from: "u_bd.gnt_o[<c>]", to: ["u_ctl[<c>].bd_gnt_i"], for: "c=0..3"}
+  - {from: "u_bd.valid_o[<c>]", to: ["u_ctl[<c>].bd_valid_i"], for: "c=0..3"}
+  - {from: "u_bd.bd_o", to: ["*.bd_i"]}
+  - {from: "u_ctl[<c>].load_o", to: ["u_ag[<c>].load_i"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].load_rec_o", to: ["u_ag[<c>].rec_i"], for: "c=0..3"}
+  - {from: "u_ctl[<c+2>].load_o", to: ["u_m2[<c>].load_i"], for: "c=0..1"}
+  - {from: "u_ctl[<c+2>].load_rec_o", to: ["u_m2[<c>].load_rec_i"], for: "c=0..1"}
+  # 段
+  - {from: "u_ctl[<c>].run_o", to: ["u_ag[<c>].run_i"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].flush_o", to: ["u_ag[<c>].clr_i"], for: "c=0..3"}
+  - {from: "u_ag[<c>].seg_o", to: ["u_ctl[<c>].seg_i"], for: "c=0..3"}
+  - {from: "u_ag[<c>].seg_o", to: ["u_s2[<c>].seg_i"], for: "c=0..1"}
+  - {from: "u_ag[<c+2>].seg_o", to: ["u_m2[<c>].seg_i"], for: "c=0..1"}
+  - {from: "u_s2[<c>].seg_ready_o", to: ["u_ag[<c>].seg_ready_i", "u_ctl[<c>].seg_ready_i"], for: "c=0..1"}
+  - {from: "u_m2[<c>].seg_ready_o", to: ["u_ag[<c+2>].seg_ready_i", "u_ctl[<c+2>].seg_ready_i"], for: "c=0..1"}
+  - {from: "u_s2[<c>].seg_done_o", to: ["u_ctl[<c>].seg_done_i"], for: "c=0..1"}
+  - {from: "u_s2[<c>].seg_rec_o", to: ["u_ctl[<c>].seg_rec_i"], for: "c=0..1"}
+  - {from: "u_m2[<c>].seg_done_o", to: ["u_ctl[<c+2>].seg_done_i"], for: "c=0..1"}
+  - {from: "u_m2[<c>].seg_rec_o", to: ["u_ctl[<c+2>].seg_rec_i"], for: "c=0..1"}
+  - {from: "0", to: ["u_ctl[<c>].strm_done_i", "u_ctl[<c>].strm_rec_i"], for: "c=0..1", desc: S2MM 不使用}
+  - {from: "u_m2[<c>].strm_done_o", to: ["u_ctl[<c+2>].strm_done_i"], for: "c=0..1"}
+  - {from: "u_m2[<c>].strm_rec_o", to: ["u_ctl[<c+2>].strm_rec_i"], for: "c=0..1"}
+  - {from: "u_ctl[<c>].flush_o", to: ["u_s2[<c>].flush_i"], for: "c=0..1"}
+  - {from: "u_ctl[<c+2>].flush_o", to: ["u_m2[<c>].flush_i"], for: "c=0..1"}
+  - {from: "u_ctl[<c+2>].close_o", to: ["u_m2[<c>].close_i"], for: "c=0..1"}
+  - {from: "u_s2[<c>].idle_o", to: ["u_ctl[<c>].dp_idle_i"], for: "c=0..1"}
+  - {from: "u_m2[<c>].idle_o", to: ["u_ctl[<c+2>].dp_idle_i"], for: "c=0..1"}
+  # stream、存储和锁
+  - {from: "s2mm_i[<c>]", to: ["u_s2[<c>].in_i"], for: "c=0..1"}
+  - {from: "u_s2[<c>].in_ready_o", to: ["s2mm_ready_o[<c>]"], for: "c=0..1"}
+  - {from: "u_m2[<c>].out_o", to: ["mm2s_o[<c>]"], for: "c=0..1"}
+  - {from: "mm2s_ready_i[<c>]", to: ["u_m2[<c>].out_ready_i"], for: "c=0..1"}
+  - {from: "u_s2[<c>].mem_req_o", to: ["mem_req_o[<c>]"], for: "c=0..1"}
+  - {from: "u_m2[<c>].mem_req_o", to: ["mem_req_o[<c+2>]"], for: "c=0..1"}
+  - {from: "mem_rsp_i[<c>]", to: ["u_s2[<c>].mem_rsp_i"], for: "c=0..1"}
+  - {from: "mem_rsp_i[<c+2>]", to: ["u_m2[<c>].mem_rsp_i"], for: "c=0..1"}
+  - {from: "u_ctl[<c>].lk_req_o", to: ["lk_req_o[<c>]"], for: "c=0..3"}
+  - {from: "lk_gnt_i[<c>]", to: ["u_ctl[<c>].lk_gnt_i"], for: "c=0..3"}
+  - {from: "lk_pend_i[<c>]", to: ["u_ctl[<c>].lk_pend_i"], for: "c=0..3"}
+  # 令牌
+  - {from: "u_ctl[<c>].tok_set_o", to: ["u_tok[<c>].set_i"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].tok_cid_o", to: ["u_tok[<c>].cid_i"], for: "c=0..3"}
+  - {from: "u_tok[<c>].pend_o", to: ["u_ctl[<c>].tok_pend_i"], for: "c=0..3"}
+  - {from: "u_tok[<c>].done_o", to: ["u_ctl[<c>].tok_done_i"], for: "c=0..3"}
+  - {from: "u_tok[<c>].tok_o", to: ["tok_o[<c>]"], for: "c=0..3"}
+  - {from: "tok_ready_i[<c>]", to: ["u_tok[<c>].tok_ready_i"], for: "c=0..3"}
+  # 状态和事件
+  - {from: "u_ctl[<c>].st_o", to: ["u_cfg.st_i[<c>]"], for: "c=0..3"}
+  - {from: "u_s2[<c>].starve_o", to: ["u_cfg.strm_stall_i[<c>]"], for: "c=0..1"}
+  - {from: "u_s2[<c>].blocked_o", to: ["u_cfg.mem_stall_i[<c>]"], for: "c=0..1"}
+  - {from: "u_m2[<c>].blocked_o", to: ["u_cfg.strm_stall_i[<c+2>]"], for: "c=0..1"}
+  - {from: "u_m2[<c>].starve_o", to: ["u_cfg.mem_stall_i[<c+2>]"], for: "c=0..1"}
+  - {from: "u_s2[<c>].count_o", to: ["u_cfg.count_i[<c>]"], for: "c=0..1"}
+  - {from: "u_cfg.err_o", to: ["err_o"]}
+  - {from: "u_ctl[<c>].evt_start_o", to: ["evt_o[<c>].start_task"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].evt_bd_o", to: ["evt_o[<c>].bd_done"], for: "c=0..3"}
+  - {from: "u_ctl[<c>].evt_task_o", to: ["evt_o[<c>].task_done"], for: "c=0..3"}
+  - {from: "u_cfg.evt_lock_o[<c>]", to: ["evt_o[<c>].lock_stall"], for: "c=0..3"}
+  - {from: "u_cfg.evt_strm_o[<c>]", to: ["evt_o[<c>].strm_stall"], for: "c=0..3"}
+  - {from: "u_cfg.evt_mem_o[<c>]", to: ["evt_o[<c>].mem_stall"], for: "c=0..3"}
+  - {from: "u_cfg.evt_err_o[<c>]", to: ["evt_o[<c>].error"], for: "c=0..3"}
+  - {from: "u_cfg.evt_tok_o[<c>]", to: ["evt_o[<c>].tok_stall"], for: "c=0..3"}
+
+open:
+  - {port: "u_ctl[0].close_o", desc: S2MM 不使用}
+  - {port: "u_ctl[1].close_o", desc: S2MM 不使用}

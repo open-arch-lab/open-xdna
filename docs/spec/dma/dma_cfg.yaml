@@ -1,0 +1,131 @@
+# dma_cfg 的端口和寄存器。spec 正文中的对应表格和 rtl/dma/dma_cfg_pkg.sv 由本文件生成。
+module: dma_cfg
+rule_prefix: DCFG
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: ctl_o, dir: out, type: dma_ctl_t, array: 4, timing: reg, reset: 0, desc: 各通道的控制寄存器}
+  - {name: rst_req_o, dir: out, width: 4, timing: reg, reset: 0, desc: 请求通道软复位，单拍脉冲}
+  - {name: tq_push_o, dir: out, width: 4, timing: reg, reset: 0, desc: 向任务队列写入一个任务，单拍脉冲}
+  - {name: tq_task_o, dir: out, type: dma_task_t, timing: reg, reset: 0, desc: 写入的任务，随 `tq_push_o` 有效}
+  - {name: tq_ready_i, dir: in, width: 4, desc: 各任务队列未满}
+  - {name: tq_count_i, dir: in, width: 5, array: 4, desc: 各任务队列中的任务数}
+  - {name: st_i, dir: in, type: dma_st_t, array: 4, desc: 各通道控制部分的状态}
+  - {name: strm_stall_i, dir: in, width: 4, desc: 各通道的 stream 停顿}
+  - {name: mem_stall_i, dir: in, width: 4, desc: 各通道的存储停顿}
+  - {name: count_i, dir: in, width: 14, array: 2, desc: 各 S2MM 通道当前的 BD 已经收到的字数}
+  - {name: err_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 各通道有错误位为 1}
+  - {name: evt_err_o, dir: out, width: 4, timing: reg, reset: 0, desc: 各通道有错误位由 0 变为 1，单拍脉冲}
+  - {name: evt_strm_o, dir: out, width: 4, timing: reg, reset: 0, desc: 上一拍的 `strm_stall_i`}
+  - {name: evt_mem_o, dir: out, width: 4, timing: reg, reset: 0, desc: 上一拍的 `mem_stall_i`}
+  - {name: evt_lock_o, dir: out, width: 4, timing: reg, reset: 0, desc: 各通道正在等待锁的应答}
+  - {name: evt_tok_o, dir: out, width: 4, timing: reg, reset: 0, desc: 各通道的令牌还没有发出，后面的任务因此等待}
+
+registers:
+  - name: DMA_S2MM_c_CTRL
+    offset: 0x1DE00
+    count: 2
+    stride: 0x8
+    access: RW
+    reset: 0
+    fields:
+      - {name: fot_mode, msb: 17, lsb: 16, desc: 不为 0 时启动任务会报错}
+      - {name: controller_id, msb: 15, lsb: 8, desc: 填入令牌}
+      - {name: decompression_enable, msb: 4, lsb: 4, desc: 为 1 时启动任务会报错}
+      - {name: enable_out_of_order, msb: 3, lsb: 3, desc: 为 1 时启动任务会报错}
+      - {name: reset, msb: 1, lsb: 1, desc: 由 0 写成 1 时请求软复位}
+    desc: S2MM 通道 c 的控制
+  - name: DMA_S2MM_c_START_QUEUE
+    offset: 0x1DE04
+    count: 2
+    stride: 0x8
+    access: WO
+    fields:
+      - {name: enable_token_issue, msb: 31, lsb: 31, desc: 任务完成时发令牌}
+      - {name: repeat_count, msb: 23, lsb: 16, desc: 执行次数减 1}
+      - {name: start_bd_id, msb: 3, lsb: 0, desc: 起始 BD 的编号}
+    desc: S2MM 通道 c 的任务队列，写入即入队，读为 0
+  - name: DMA_MM2S_c_CTRL
+    offset: 0x1DE10
+    count: 2
+    stride: 0x8
+    access: RW
+    reset: 0
+    fields:
+      - {name: controller_id, msb: 15, lsb: 8, desc: 填入令牌}
+      - {name: compression_enable, msb: 4, lsb: 4, desc: 为 1 时启动任务会报错}
+      - {name: reset, msb: 1, lsb: 1, desc: 由 0 写成 1 时请求软复位}
+    desc: MM2S 通道 c 的控制
+  - name: DMA_MM2S_c_START_QUEUE
+    offset: 0x1DE14
+    count: 2
+    stride: 0x8
+    access: WO
+    fields:
+      - {name: enable_token_issue, msb: 31, lsb: 31, desc: 任务完成时发令牌}
+      - {name: repeat_count, msb: 23, lsb: 16, desc: 执行次数减 1}
+      - {name: start_bd_id, msb: 3, lsb: 0, desc: 起始 BD 的编号}
+    desc: MM2S 通道 c 的任务队列，写入即入队，读为 0
+  - name: DMA_S2MM_STATUS_c
+    offset: 0x1DF00
+    count: 2
+    stride: 0x4
+    access: RW1C
+    reset: 0
+    fields:
+      - {name: cur_bd, msb: 27, lsb: 24, desc: 最近一次装载的 BD 编号}
+      - {name: task_queue_size, msb: 22, lsb: 20, desc: 排队的任务数，不含正在执行的}
+      - {name: channel_running, msb: 19, lsb: 19, desc: 还有任务没有结束}
+      - {name: task_queue_overflow, msb: 18, lsb: 18, desc: 队列已满时写入了任务，写 1 清零}
+      - {name: error_bd_invalid, msb: 11, lsb: 11, desc: BD 或任务配置无效，只读}
+      - {name: stalled_tct, msb: 5, lsb: 5, desc: 令牌还没有发出，后面的任务因此等待}
+      - {name: stalled_stream_starvation, msb: 4, lsb: 4, desc: 可以接收而没有数据}
+      - {name: stalled_lock_rel, msb: 3, lsb: 3, desc: 正在等待 release 的应答}
+      - {name: stalled_lock_acq, msb: 2, lsb: 2, desc: 正在等待 acquire}
+      - {name: status, msb: 1, lsb: 0, desc: 0 空闲，1 在做搬数据以外的事，2 正在搬数据，3 因错误中止}
+    desc: S2MM 通道 c 的状态
+  - name: DMA_MM2S_STATUS_c
+    offset: 0x1DF10
+    count: 2
+    stride: 0x4
+    access: RW1C
+    reset: 0
+    fields:
+      - {name: cur_bd, msb: 27, lsb: 24, desc: 最近一次装载的 BD 编号}
+      - {name: task_queue_size, msb: 22, lsb: 20, desc: 排队的任务数，不含正在执行的}
+      - {name: channel_running, msb: 19, lsb: 19, desc: 还有任务没有结束}
+      - {name: task_queue_overflow, msb: 18, lsb: 18, desc: 队列已满时写入了任务，写 1 清零}
+      - {name: error_bd_invalid, msb: 11, lsb: 11, desc: BD 或任务配置无效，只读}
+      - {name: stalled_tct, msb: 5, lsb: 5, desc: 令牌还没有发出，后面的任务因此等待}
+      - {name: stalled_stream_backpressure, msb: 4, lsb: 4, desc: 有数据而没有被接收}
+      - {name: stalled_lock_rel, msb: 3, lsb: 3, desc: 正在等待 release 的应答}
+      - {name: stalled_lock_acq, msb: 2, lsb: 2, desc: 正在等待 acquire}
+      - {name: status, msb: 1, lsb: 0, desc: 0 空闲，1 在做搬数据以外的事，2 正在搬数据，3 因错误中止}
+    desc: MM2S 通道 c 的状态
+  - name: DMA_S2MM_CURRENT_WRITE_COUNT_c
+    offset: 0x1DF18
+    count: 2
+    stride: 0x4
+    access: RO
+    reset: 0
+    fields:
+      - {name: count, msb: 13, lsb: 0, desc: 字数}
+    desc: S2MM 通道 c 当前的 BD 已经收到的字数
+  - name: DMA_S2MM_FOT_COUNT_FIFO_POP_c
+    offset: 0x1DF20
+    count: 2
+    stride: 0x4
+    access: RO
+    reset: 0
+    fields:
+      - {name: valid, msb: 31, lsb: 31, desc: 恒为 0，表示没有计数}
+    desc: 按 TLAST 结束时的计数，不实现

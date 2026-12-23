@@ -1,0 +1,19 @@
+# dma_token 的端口。spec 正文中的对应表格由本文件生成。
+module: dma_token
+rule_prefix: DTOK
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: col_i, dir: in, width: 7, desc: 本 tile 的列号。静态输入}
+  - {name: row_i, dir: in, width: 5, desc: 本 tile 的行号。静态输入}
+  - {name: mm2s_i, dir: in, width: 1, desc: 通道的方向，1 为 MM2S。静态输入}
+  - {name: ch_i, dir: in, width: 1, desc: 通道在本方向内的编号。静态输入}
+  - {name: set_i, dir: in, width: 1, desc: 产生一个令牌}
+  - {name: cid_i, dir: in, width: 8, desc: "`controller_id`"}
+  - {name: tok_o, dir: out, type: oxd_axis32_t, timing: comb_from_reg, reset: 0, desc: 令牌包}
+  - {name: tok_ready_i, dir: in, width: 1, desc: 令牌包的字被取走}
+  - {name: pend_o, dir: out, width: 1, timing: reg, reset: 0, desc: 有令牌还没有发出}
+  - {name: done_o, dir: out, width: 1, timing: comb, reset: 0, desc: 令牌包的最后一个字在本拍握手}

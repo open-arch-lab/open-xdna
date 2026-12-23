@@ -1,0 +1,41 @@
+# stream switch 内部各模块共用的类型。生成 rtl/noc/noc_pkg.sv 和各 spec 的类型表。
+# 结构体的字段按从高位到低位的顺序排列。
+package: noc_pkg
+types:
+  - name: noc_scfg_t
+    kind: struct
+    desc: 一个 slave 口的配置
+    fields:
+      - {name: en, width: 1, desc: 使能}
+      - {name: pkt, width: 1, desc: "1 为包交换，0 为电路交换"}
+  - name: noc_slot_t
+    kind: struct
+    desc: slave 口的一个包匹配槽
+    fields:
+      - {name: en, width: 1, desc: 使能}
+      - {name: id, width: 5, desc: 要匹配的 stream ID}
+      - {name: mask, width: 5, desc: 为 1 的位参与比较}
+      - {name: msel, width: 2, desc: 命中后使用的 msel}
+      - {name: arb, width: 3, desc: "命中后请求的仲裁器，0 到 5"}
+  - name: noc_mcfg_t
+    kind: struct
+    desc: 一个 master 口的配置
+    fields:
+      - {name: en, width: 1, desc: 使能}
+      - {name: pkt, width: 1, desc: "1 为包交换，0 为电路交换"}
+      - {name: drop, width: 1, desc: "包交换时丢掉包头"}
+      - {name: sel, width: 7, desc: "电路交换时低 5 位是源 slave 的编号；包交换时低 3 位是所属的仲裁器，高 4 位是 MSelEn，第 k 位为 1 表示接收 msel 为 k 的包"}
+  - name: noc_esel_t
+    kind: struct
+    desc: 一个事件选择器的配置
+    fields:
+      - {name: mst, width: 1, desc: "1 选 master 口，0 选 slave 口"}
+      - {name: idx, width: 5, desc: 端口编号}
+  - name: noc_pevt_t
+    kind: struct
+    desc: 一个端口的四个事件
+    fields:
+      - {name: tlast, width: 1, desc: 传输了一个带 TLAST 的字}
+      - {name: stalled, width: 1, desc: 有字而没有被接收}
+      - {name: running, width: 1, desc: 传输了一个字}
+      - {name: idle, width: 1, desc: 没有字}

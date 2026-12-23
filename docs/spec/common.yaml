@@ -61,5 +61,6 @@ types:
     desc: 数据存储对 `oxd_bank_req_t` 的应答
     fields:
       - {name: gnt, width: 1, desc: 本拍的请求被受理}
-      - {name: rvalid, width: 1, desc: 读数据有效，在受理之后第 2 拍}
+      - {name: wdone, width: 1, desc: 一次写已经执行，每次受理的写恰好一拍}
+      - {name: rvalid, width: 1, desc: 读数据有效，每次受理的读恰好一拍}
       - {name: rdata, width: 128, desc: 读数据，随 `rvalid` 有效}

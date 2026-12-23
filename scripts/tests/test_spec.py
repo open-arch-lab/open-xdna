@@ -219,6 +219,18 @@ connect:
         self.regenerate()
         self.assertEqual(check_docs.check(), [])
         self.assertIn("| `u_demo` × 2 | `demo` |", (BLOCK / "top.md").read_text())
+        ranged = base.replace('{from: req, to: ["u_demo[0].req"]}',
+                              '{from: "req[<i>]", to: ["u_demo[0].req[<i>]"], for: "i=0..3", desc: each}')
+        top.write_text(ranged)
+        self.regenerate()
+        self.assertEqual(check_docs.check(), [])
+        self.assertIn("| `req[i]` | `u_demo[0].req[i]` | each；i = 0 到 3 |", (BLOCK / "top.md").read_text())
+        top.write_text(ranged.replace("i=0..3", "i=0..2"))
+        self.assert_errors("u_demo[0].req is not fully driven")
+        top.write_text(ranged.replace("i=0..3", "i=0-3"))
+        self.assert_errors("invalid index range")
+        top.write_text(base)
+        self.regenerate()
         for before, after, message in [
             ('to: ["ack[4]"]', 'to: ["ack[3]"]', "ack is driven twice"),
             ('to: ["ack[4]"]', 'to: ["ack[3]"]', "output ack is not fully driven"),

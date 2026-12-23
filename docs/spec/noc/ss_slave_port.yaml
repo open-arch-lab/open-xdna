@@ -1,0 +1,24 @@
+# ss_slave_port 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ss_slave_port
+rule_prefix: SSP
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: DEPTH, type: int, default: 5, allowed: [5], desc: 输入缓冲的容量，单位为字}
+  - {name: LAT, type: int, default: 2, allowed: [2], desc: 输入缓冲从写入到出现在队首的最少拍数}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: cfg_i, dir: in, type: noc_scfg_t, desc: 本端口的配置}
+  - {name: slot_i, dir: in, type: noc_slot_t, array: 4, desc: 本端口的 4 个包匹配槽}
+  - {name: in_i, dir: in, type: oxd_axis32_t, desc: 上游送来的字}
+  - {name: in_ready_o, dir: out, width: 1, timing: comb, reset: 0, desc: 可以接收上游的字}
+  - {name: head_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, desc: 队首的字。`tvalid` 为 0 时其余位无效}
+  - {name: req_o, dir: out, width: 6, timing: comb, reset: 0, desc: 包头向各仲裁器的请求，最多一位为 1}
+  - {name: msel_o, dir: out, width: 2, timing: comb, desc: 包头命中的 msel，随 `req_o` 有效}
+  - {name: sub_i, dir: in, width: 4, array: 6, desc: 第 a 个元素的第 k 位为 1 表示至少有一个 master 口接收仲裁器 a 上 msel 为 k 的包}
+  - {name: gnt_i, dir: in, width: 6, desc: 各仲裁器正在转发本端口的包}
+  - {name: arb_adv_i, dir: in, width: 6, desc: 各仲裁器在本拍取走一个字}
+  - {name: circ_adv_i, dir: in, width: 1, desc: 电路交换的字在本拍被取走}

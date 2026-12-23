@@ -49,6 +49,7 @@ package oxd_pkg;
 
     typedef struct packed {
         logic gnt;
+        logic wdone;
         logic rvalid;
         logic [127:0] rdata;
     } oxd_bank_rsp_t;

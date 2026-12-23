@@ -1,0 +1,16 @@
+# dma_agen 的端口。spec 正文中的对应表格由本文件生成。
+module: dma_agen
+rule_prefix: AGEN
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: clr_i, dir: in, width: 1, desc: 丢弃当前的 BD}
+  - {name: load_i, dir: in, width: 1, desc: 装入一个 BD}
+  - {name: bd_i, dir: in, type: dma_bd_t, desc: 要装入的 BD，随 `load_i` 有效}
+  - {name: rec_i, dir: in, width: 2, desc: 这个 BD 的在途记录号，随 `load_i` 有效}
+  - {name: run_i, dir: in, width: 1, desc: 允许送出段}
+  - {name: seg_o, dir: out, type: dma_seg_t, timing: comb, reset: 0, desc: 当前的段}
+  - {name: seg_ready_i, dir: in, width: 1, desc: 行槽可以接收一个段}

@@ -1,6 +1,6 @@
 # ct_core 的参数、端口、实例和连线。spec 正文中的对应表格由本文件生成。
 module: ct_core
-rule_prefix: CORE
+rule_prefix: CCORE
 clock: clk
 reset: rst_n
 

@@ -1,0 +1,73 @@
+# ss_cfg 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/noc/ss_cfg_pkg.sv 由本文件生成。
+module: ss_cfg
+rule_prefix: SCFG
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_S, type: int, default: 25, allowed: [25], desc: slave 口的数量}
+  - {name: NUM_M, type: int, default: 23, allowed: [23], desc: master 口的数量}
+  - {name: NUM_SLOT, type: int, default: 100, allowed: [100], desc: 包匹配槽的总数，等于 `NUM_S` 的 4 倍}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: scfg_o, dir: out, type: noc_scfg_t, array: NUM_S, timing: reg, reset: 0, desc: 各 slave 口的配置}
+  - {name: slot_o, dir: out, type: noc_slot_t, array: 100, timing: reg, reset: 0, desc: 各包匹配槽，第 4s + i 个是 slave 口 s 的槽 i}
+  - {name: mcfg_o, dir: out, type: noc_mcfg_t, array: NUM_M, timing: reg, reset: 0, desc: 各 master 口的配置}
+  - {name: esel_o, dir: out, type: noc_esel_t, array: 8, timing: reg, reset: 0, desc: 各事件选择器的配置}
+
+registers:
+  - name: MASTER_CONFIG_m
+    offset: 0x3F000
+    count: 23
+    stride: 0x4
+    access: RW
+    reset: 0
+    fields:
+      - {name: enable, msb: 31, lsb: 31, desc: 使能}
+      - {name: packet, msb: 30, lsb: 30, desc: 1 为包交换，0 为电路交换}
+      - {name: drop_header, msb: 7, lsb: 7, desc: 包交换时丢掉包头}
+      - {name: select, msb: 6, lsb: 0, desc: "电路交换时 `[4:0]` 为源 slave 的编号；包交换时 `[6:3]` 为 MSelEn，`[2:0]` 为仲裁器"}
+    desc: master 口 m 的配置
+  - name: SLAVE_CONFIG_s
+    offset: 0x3F100
+    count: 25
+    stride: 0x4
+    access: RW
+    reset: 0
+    fields:
+      - {name: enable, msb: 31, lsb: 31, desc: 使能}
+      - {name: packet, msb: 30, lsb: 30, desc: 1 为包交换，0 为电路交换}
+    desc: slave 口 s 的配置
+  - name: SLAVE_SLOT_n
+    offset: 0x3F200
+    count: 100
+    stride: 0x4
+    access: RW
+    reset: 0
+    fields:
+      - {name: id, msb: 28, lsb: 24, desc: 要匹配的 stream ID}
+      - {name: mask, msb: 20, lsb: 16, desc: 为 1 的位参与比较}
+      - {name: enable, msb: 8, lsb: 8, desc: 使能}
+      - {name: msel, msb: 5, lsb: 4, desc: 命中后使用的 msel}
+      - {name: arbiter, msb: 2, lsb: 0, desc: 命中后请求的仲裁器}
+    desc: "slave 口 n / 4 的槽 n % 4"
+  - name: EVENT_PORT_SELECTION_n
+    offset: 0x3FF00
+    count: 2
+    stride: 0x4
+    access: RW
+    reset: 0
+    fields:
+      - {name: sel3, msb: 29, lsb: 24, desc: "选择器 4n + 3：`[29]` 为 1 选 master 口，`[28:24]` 为端口编号"}
+      - {name: sel2, msb: 21, lsb: 16, desc: 选择器 4n + 2，格式同上}
+      - {name: sel1, msb: 13, lsb: 8, desc: 选择器 4n + 1，格式同上}
+      - {name: sel0, msb: 5, lsb: 0, desc: 选择器 4n，格式同上}
+    desc: 第 n 字管理事件选择器 4n 到 4n + 3
