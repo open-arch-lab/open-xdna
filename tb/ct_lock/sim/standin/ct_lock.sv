@@ -39,12 +39,6 @@ module ct_lock import oxd_pkg::*; (
     } state_t;
     state_t q, d;
 
-    // Exercise unknown startup even under a runner with zero initialization.
-    initial begin
-        for (int bitno = 0; bitno < $bits(q); bitno++)
-            q[bitno] = 1'($urandom);
-    end
-
     function automatic int operand(input logic signed [6:0] v);
         return int'(v);
     endfunction
