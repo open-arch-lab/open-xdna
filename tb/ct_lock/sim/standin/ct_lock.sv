@@ -16,15 +16,8 @@ module ct_lock import oxd_pkg::*; (
     output logic lk_err_o
 );
 `ifdef CT_LOCK_FAULT
-    // The cocotb runner quotes DEFINE values, while lint passes integers.
-    int FAULT;
-    initial begin
-        string choice;
-        choice = string'(`CT_LOCK_FAULT);
-        FAULT = int'(`CT_LOCK_FAULT);
-        if (FAULT > 32) FAULT = choice.atoi();
-        if (FAULT < 1 || FAULT > 32) $fatal(1, "Invalid CT_LOCK_FAULT");
-    end
+    localparam int FAULT = `CT_LOCK_FAULT;
+    initial if (FAULT < 1 || FAULT > 34) $fatal(1, "Invalid CT_LOCK_FAULT");
 `elsif CT_LOCK_FAULT_BANK
     int FAULT;
     initial if (!$value$plusargs("fault=%d", FAULT)) FAULT = 0;
@@ -85,11 +78,14 @@ module ct_lock import oxd_pkg::*; (
             d.served[k] = q.served[k] && lk_req_i[k].req;
             requests[k].req = lk_req_i[k].req && (!q.served[k] ||
                 (FAULT == 8 && lk_req_i[k].op == OXD_LOCK_REL && !q.grant[k]));
+            if (FAULT == 34 && !lk_req_i[k].req && lk_req_i[k].op == OXD_LOCK_REL &&
+                lk_req_i[k].tag == 15) requests[k].req = 1;
             if (FAULT == 9 && q.blocked[k] && !lk_req_i[k].req) d.grant[k] = 1;
             if (FAULT == 10 && q.served[k]) d.pend[k] = 0;
         end
         requests[8] = '{
-            req: (selected && window && (!cfg_we_i || FAULT == 16)) || replay,
+            req: (selected && window && (!cfg_we_i || FAULT == 16)) || replay ||
+                 (FAULT == 33 && !cfg_req_i && window && !cfg_we_i),
             id: cfg_addr_i[13:10],
             op: cfg_addr_i[9] ? OXD_LOCK_ACQ : OXD_LOCK_REL,
             val: cfg_addr_i[8:2],

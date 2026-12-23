@@ -20,14 +20,23 @@ python -B tb/ct_lock/sim/negative.py --powerup-only
 python -B tb/ct_lock/sim/negative.py
 ```
 
-- `--powerup-only` 复用最近一次 `make sim` 生成的可执行文件，适用于真实设计或替身。自定义输出目录时给 Python 命令传同一个 `OUT`。两次启动分别带 `+verilator+rand+reset+2` 和种子 3491、90137，结果在 `OUT/powerup/`。普通仿真也在首次复位前发送随机请求，替身还主动随机初始化状态。
-- 无参数时在 `OUT/negative/` 下重编替身，先检查无错误版本和两种随机初值，再逐个启动 32 个独立进程，每次只激活一个错误。每个子目录保留 `run.log`。SVA 植错必须得到指定的 SVA 致命错误，其他植错必须得到带指定规则名的逐拍比较失败。单纯的编译错误、非零退出码或其他规则报错都不能通过。
-- 批量运行用 `CT_LOCK_FAULT_BANK` 宏启用运行时选择。独立复现可用下面的命令，预期仿真失败并报告 `LOCK_REL_BOUND`。替身接受整数和 cocotb 传递的带引号数字。
+- `--powerup-only` 复用最近一次 `make sim` 生成的可执行文件，适用于真实设计或替身。自定义输出目录时给 Python 命令传同一个 `OUT`。并行度为 4，种子 N 从 1 到 60。每个进程带 `+verilator+rand+reset+2 +verilator+seed+N`，同时把 `SEED` 和 cocotb 随机种子设为 N，检查 `functional.json` 内的种子。每个进程的日志和结果分别保存在 `OUT/powerup/startup_N/`。
+- 无参数时在 `OUT/negative/` 下重编替身，先检查无错误版本，再用同样的方式并行重放 16 个上电种子。基线通过后运行 34 个独立植错用例，每次只激活一个错误。每个子目录保留 `run.log`。SVA 植错必须得到指定的 SVA 致命错误，其他植错必须得到带指定规则名的逐拍比较失败。单纯的编译错误、非零退出码或其他规则报错都不能通过。
+- 批量运行用 `DEFINES=CT_LOCK_FAULT_BANK=1` 启用运行时选择。独立复现可用下面的命令，预期仿真失败并报告 `LOCK_REL_BOUND`。编号用整数表示。
 
 ```sh
 make sim MODULE=ct_lock RTL=tb/ct_lock/sim/standin/ct_lock.sv \
     DEFINES=CT_LOCK_FAULT=31 OUT=build/ct_lock/fault31
 ```
+
+## 上电和无效输入
+
+随机初始化也会改变顶层时钟的初值。普通 cocotb 赋值可能延迟到首轮求值之后，高电平初值会让绑定检查器在 0 ns 先采样一次随机输入。若此时复位有效，检查器会过早把输出视为有定义，否则可能记录虚假请求。测试入口用 `Immediate(0)` 在首次求值前拉低时钟，检查器显式初始化全部历史和计数器。首个计划上升沿之前要求计数为零，沿后确认只有请求操作检查触发一次。全程还核对 `LOCK_PEND` 的触发拍数和参考模型的有定义拍数。
+
+定向和随机序列使用独立的随机数流产生无效载荷。`req=0` 时仍驱动全部 17 位字段，包含操作码 2、3。`cfg_req_i=0` 时仍驱动读写方向、完整地址和写数据，地址可越界。随机序列的复位拍和部分定向复位拍还随机化所有请求有效位。专门检查复位中保持和撤销的序列保留规定的值。
+
+- `LOCK_GNT_EXCL.withdrawn_same_id` 从当前驱动字中逐口提取请求位和锁号，检查所有应答口都已撤销、锁号改成同一个新值。其余字段仍然随机。
+- 定向序列还在空闲配置口和无效的请求口放置看似可执行的 release，随后读回目标锁，检查无效请求没有改变状态。
 
 ## 文件和检查方法
 
@@ -36,7 +45,7 @@ make sim MODULE=ct_lock RTL=tb/ct_lock/sim/standin/ct_lock.sv \
 - [lock_model.py](lock_model.py) 从端口激励计算逐拍状态和 5 组输出。按候选到轮转起点的模 9 距离取最小值，用整数 `divmod` 同时得到模 64 结果和越界方向。[standin/ct_lock.sv](standin/ct_lock.sv) 采用逐锁顺序扫描、带符号整数求和和低位截取。
 - [stimulus.py](stimulus.py) 生成定向、约束随机和违规序列。`examples` 用规格 §9 的逐拍常量交叉检查模型。随机激励偏向热点锁和边界值，保留未撤销请求的全部字段，配置访问保持到应答或复位。
 - [test_ct_lock.py](test_ct_lock.py) 在上升沿前采样当拍所有有定义输出，在沿后核对断言和比较结果。首次复位拍及之前跳过比较。违规当拍仍比较，从下一拍至下一个复位拍跳过，随后恢复。环境监视器失败分支输出 `SVA ERROR` 并记录次数，测试每拍核对这些次数。正常通过时预期出现 21 条，包括请求保持 4 次、非法操作 2 次、配置保持 5 次和地址错误 10 次。
-- [lock_coverage.py](lock_coverage.py) 从通过逐拍比较的定向记录重建请求、仲裁和配置事务。`directed` 包含 363 个具名覆盖点，边界运算要求读回锁值和两组状态，轮转指针用后继争用的实际胜者验证。`directed_assertions` 和 `assertions` 分别记录定向阶段和全程的触发次数。`random` 分种子报告争用、边界值、撤销、应答后保持、复位、直接写冲突和窗口推迟。任一必测点、定向断言触发数或各种子的上述随机事件为零都会失败。
+- [lock_coverage.py](lock_coverage.py) 从通过逐拍比较的定向记录重建请求、仲裁和配置事务。`directed` 包含 370 个具名覆盖点，边界运算要求读回锁值和两组状态，轮转指针用后继争用的实际胜者验证。`directed_assertions` 和 `assertions` 分别记录定向阶段和全程的触发次数。`random` 分种子报告争用、边界值、撤销、应答后保持、复位、直接写冲突、窗口推迟、空闲请求的非法操作码和空闲配置口的越界地址及读写方向。任一必测点、定向断言触发数或各种子的上述随机事件为零都会失败。
 - [negative.py](negative.py) 管理随机上电复测和植错回归。多个规则可能产生相同的端口差异，读回失败会同时列出读规则和相关的先前操作。规则名用于定位，不能仅凭端口唯一推断内部故障。
 
 ## 规则对应
@@ -50,14 +59,14 @@ make sim MODULE=ct_lock RTL=tb/ct_lock/sim/standin/ct_lock.sv \
 | `CFG_ENV_HOLD` | `a_CFG_ENV_HOLD`、`bounds`、`resets`、`illegal` | 等待或应答时撤销、改变控制或数据 |
 | `CFG_ENV_ADDR` | `a_CFG_ENV_ADDR`、`config`、`registers`、`illegal` | 越界或未对齐 |
 | `LOCK_OP_RESULT` | `operations` 两条路径的算术边界和读回 | 1 和为 126 时漏置溢出 |
-| `LOCK_UPDATE` | `rotation` 六种非零起点操作后再争用 | 2 零增量未推进起点 |
+| `LOCK_UPDATE` | `rotation` 六种非零起点操作后再争用、`directed` 空闲窗口读回 | 2 零增量未推进起点，33 空闲配置口静默执行窗口操作 |
 | `LOCK_ONE_OP` | `bounds`、`rotation` | 3 窗口额外执行一次 |
 | `LOCK_RR` | `rotation`、`bounds` | 4 固定从 0 开始 |
 | `LOCK_PARALLEL` | `handshake` 并行执行和直接写旁路 | 5 八路并行时漏一路 |
 | `LOCK_WR_PRIO` | `handshake` 写后重判、写后撤销 | 6 同锁写入时仍执行请求 |
 | `LOCK_GNT` | `operations` 每口单独执行两种操作 | 7 漏掉口 5 的 acquire 应答 |
 | `LOCK_ONCE` | `handshake` 保持和间隔一拍重发 | 8 长保持时再次 release |
-| `LOCK_CANCEL` | `acquisition`、`handshake` | 9 给撤销的等待请求应答 |
+| `LOCK_CANCEL` | `acquisition`、`handshake`、`directed` 无效请求 | 9 给撤销的等待请求应答，34 误执行无效请求口的 release |
 | `LOCK_PEND` | `a_LOCK_PEND`、`handshake` | 10 完成后提前撤掉 pend |
 | `LOCK_TAG` | `handshake` 随机排列全部标签并连续复用 | 11 标签 15 影响选择 |
 | `LOCK_REG_RD` | `registers` 同拍更新三种寄存器 | 12 读到更新后的值 |

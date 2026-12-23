@@ -4,16 +4,16 @@ from lock_model import ACQ, REL, HOLES, OVF, UNF, VALUES, Cfg, value
 
 BINS = {
     "LOCK_ENV_HOLD": "one many gap_one_change change_during_reset",
-    "LOCK_ENV_OP": "rel acq",
+    "LOCK_ENV_OP": "rel acq idle_2 idle_3 reset_invalid",
     "LOCK_OP_RESULT": "lock0 lock15",
-    "LOCK_UPDATE": "reset write candidate idle consecutive zero_rel eq_acq win_ok win_fail win_wr direct",
+    "LOCK_UPDATE": "reset write candidate idle idle_window_readback consecutive zero_rel eq_acq win_ok win_fail win_wr direct",
     "LOCK_ONE_OP": "two three nine",
     "LOCK_RR": "wrap seven_then_nine",
     "LOCK_PARALLEL": "all_eight write_and_other",
     "LOCK_WR_PRIO": "single multiple enables disables cancel_release",
     "LOCK_GNT": "",
     "LOCK_ONCE": "hold1_read hold2_read hold8plus_read gap_one_repeat_read",
-    "LOCK_CANCEL": "waiting after_execution multiple",
+    "LOCK_CANCEL": "waiting after_execution multiple idle_release_readback",
     "LOCK_PEND": "wait_grant_hold_drop drop_without_grant",
     "LOCK_TAG": "varied same_next",
     "LOCK_REG_RD": "value overflow underflow update_value update_overflow update_underflow",
@@ -32,7 +32,7 @@ BINS = {
     "LOCK_RST_MID": "drop_all reg_nonzero win_success win_fail grant_win_new_err abort_restart",
     "LOCK_RST_FIRST": "held_across cfg",
     "CFG_ENV_HOLD": "waiting response reset_drop",
-    "CFG_ENV_ADDR": "1f000 1f12c 40000 43ffc",
+    "CFG_ENV_ADDR": "1f000 1f12c 40000 43ffc idle_outside reset_outside",
     "CFG_ACK": "fixed delayed abort",
     "CFG_ONCE": "next same_next reset_held idle",
     "CFG_RDATA": "nonzero write_ack reset_ack",
@@ -67,15 +67,25 @@ def bins():
     return result
 
 
+def outside(addr):
+    return not (0x1F000 <= addr <= 0x1F12F or 0x40000 <= addr <= 0x43FFF)
+
+
 def random_events(beats):
     events = dict.fromkeys(("same_lock", "boundary", "withdraw", "post_ack_hold", "reset",
-                            "direct_with_request", "deferred_window"), 0)
+                            "direct_with_request", "deferred_window", "idle_op2", "idle_op3",
+                            "idle_outside", "idle_read", "idle_write"), 0)
     for prev, b in zip(beats, beats[1:]):
         if b.rst:
             events["reset"] += 1
             continue
         if prev.y is None:
             continue
+        for op in (2, 3):
+            events[f"idle_op{op}"] += any(p.op == op for p in b.idle_ports.values())
+        if b.cfg is None:
+            events["idle_outside"] += outside(b.idle_cfg.addr)
+            events["idle_write" if b.idle_cfg.we else "idle_read"] += 1
         events["same_lock"] += any(len(group) > 1 for group in b.candidates.values())
         events["boundary"] += any(b.locks[n] in (0, 1, 62, 63) for n in b.winners)
         events["withdraw"] += any(i not in b.ports and not (b.done >> i & 1)
@@ -155,7 +165,8 @@ class Collector:
                              if old.rst or n in old.winners), None)
                 hit("LOCK_RR.seven_then_nine", last and last.candidates.get(n) == [7]
                     and last.winners[n] == 7)
-            if i < 8 and len(b.ports) == 1 and not b.cfg and i not in a.ports and not b.done:
+            if (i < 8 and len(b.ports) == 1 and not b.cfg and not b.done
+                    and (a.rst or i not in a.ports)):
                 hit(f"LOCK_GNT.solo_{'acq' if p.op else 'rel'}{i}")
             if n in (0, 15):
                 hit(f"LOCK_OP_RESULT.lock{n}")
@@ -392,13 +403,18 @@ class Collector:
                 continue
             if b.y.gnt.bit_count() >= 2:
                 hit("LOCK_GNT_EXCL.multiple")
-                # The pin driver sets every withdrawn lane's entire word to zero.
-                hit("LOCK_GNT_EXCL.withdrawn_same_id", not b.ports and not b.rst and all(
-                    p.n != 0 for i, p in a.ports.items() if b.y.gnt >> i & 1))
+                lanes = [i for i in range(8) if b.y.gnt >> i & 1]
+                words = [(b.request_bits() >> (18 * i)) & 0x3FFFF for i in lanes]
+                ids = [(w >> 13) & 15 for w in words]
+                hit("LOCK_GNT_EXCL.withdrawn_same_id", not b.rst and len(set(ids)) == 1
+                    and all(not (w >> 17) for w in words)
+                    and all(a.ports[i].n != ids[0] for i in lanes))
             if b.rst:
                 self.last_tag.clear()
                 hit("LOCK_UPDATE.reset", any(b.locks) or any(b.first))
                 hit("LOCK_RST.both_inputs", b.ports and b.cfg)
+                hit("LOCK_ENV_OP.reset_invalid", any(p.op >= 2 for p in b.ports.values()))
+                hit("CFG_ENV_ADDR.reset_outside", b.cfg and outside(b.cfg.addr))
                 hit("LOCK_RST_MID.drop_all", b.y.gnt and not b.ports and not b.cfg)
                 for i, p in b.ports.items():
                     hit("LOCK_ENV_HOLD.change_during_reset", not a.rst and i in a.ports
@@ -408,6 +424,16 @@ class Collector:
                 continue
             if a.rst:
                 hit("LOCK_RST_FIRST.cfg", b.accept)
+            for op in (2, 3):
+                hit(f"LOCK_ENV_OP.idle_{op}", any(p.op == op for p in b.idle_ports.values()))
+            if b.cfg is None:
+                hit("CFG_ENV_ADDR.idle_outside", outside(b.idle_cfg.addr))
+                w = b.idle_cfg.window()
+                hit("LOCK_UPDATE.idle_window_readback", w and not b.idle_cfg.we
+                    and w.op == REL and w.v and w.n not in b.winners and self.readback(k, value(w.n)))
+            hit("LOCK_CANCEL.idle_release_readback", any(
+                p.op == REL and p.v and p.n not in b.winners and p.n != b.direct
+                and self.readback(k, value(p.n)) for p in b.idle_ports.values()))
             self.arbitration(k, b, a, z)
             if b.accept:
                 self.access(k, b)
