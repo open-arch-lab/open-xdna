@@ -1,0 +1,38 @@
+# ct_cfg 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_cfg
+rule_prefix: CFGM
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_T, type: int, default: 13, allowed: [13], desc: 目标模块的数量，编号见 §4.2}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: cfg_err_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问出错，与 `cfg_ack_o` 同拍。本版恒为 0}
+  - {name: cp_req_i, dir: in, width: 1, desc: 控制包处理器的访问请求}
+  - {name: cp_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cp_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cp_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cp_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 控制包处理器的访问完成，单拍脉冲}
+  - {name: cp_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cp_ack_o` 同拍}
+  - {name: cp_err_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问出错，与 `cp_ack_o` 同拍。本版恒为 0}
+  - {name: bus_req_i, dir: in, width: 1, desc: core 处理器总线的访问请求}
+  - {name: bus_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: bus_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: bus_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: bus_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 处理器总线的访问完成，单拍脉冲}
+  - {name: bus_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `bus_ack_o` 同拍}
+  - {name: t_req_o, dir: out, width: NUM_T, timing: reg, reset: 0, desc: 对各目标模块的访问请求，最多一位为 1}
+  - {name: t_we_o, dir: out, width: 1, timing: reg, reset: 0, desc: 1 为写，0 为读}
+  - {name: t_addr_o, dir: out, width: 20, timing: reg, reset: 0, desc: tile 内字节偏移，低 2 位为 0}
+  - {name: t_wdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 写数据}
+  - {name: t_ack_i, dir: in, width: NUM_T, desc: 各目标模块的应答}
+  - {name: t_rdata_i, dir: in, width: 32, array: NUM_T, desc: 各目标模块的读数据，与应答同拍}

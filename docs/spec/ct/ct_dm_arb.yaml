@@ -1,0 +1,43 @@
+# ct_dm_arb 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/ct/ct_dm_arb_pkg.sv 由本文件生成。
+module: ct_dm_arb
+rule_prefix: DMARB
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: STARVE_LIMIT, type: int, default: 16, allowed: [16], desc: 配置访问等待多少拍之后强制受理}
+  - {name: DM_ROWS, type: int, default: 512, allowed: [512], desc: 每个物理 bank 的行数}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: core_req_i, dir: in, type: oxd_dm_req_t, array: 12, desc: core 的访存请求，第 3g + c 个是 core g 的通道 c。g 依次为本 tile、东邻、北邻、南邻，通道依次为 lda、ldb、st}
+  - {name: core_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 12, timing: comb, reset: 0, desc: 对 core 的应答，编号同上。`gtag` 随 `gnt` 有效，`rtag` 随 `rvalid` 有效，`rdata` 随 `rvalid` 有效并且窄访问只有地址所在的一半有效}
+  - {name: dma_req_i, dir: in, type: oxd_bank_req_t, array: 4, desc: 各 DMA 通道的请求}
+  - {name: dma_rsp_o, dir: out, type: oxd_bank_rsp_t, array: 4, timing: comb, reset: 0, desc: 对 DMA 通道的应答。`rdata` 随 `rvalid` 有效}
+  - {name: sram_ce_o, dir: out, width: 8, timing: comb, reset: 0, desc: 各存储宏本拍访问}
+  - {name: sram_we_o, dir: out, width: 8, timing: comb_from_reg, reset: 0, desc: 1 为写，0 为读，随 `sram_ce_o` 有效}
+  - {name: sram_addr_o, dir: out, width: 9, array: 8, timing: comb_from_reg, reset: 0, desc: 行地址，随 `sram_ce_o` 有效}
+  - {name: sram_wmask_o, dir: out, width: 4, array: 8, timing: comb_from_reg, reset: 0, desc: 写使能，随 `sram_we_o` 有效}
+  - {name: sram_wdata_o, dir: out, width: 128, array: 8, timing: comb_from_reg, reset: 0, desc: 写数据，随 `sram_wmask_o` 有效}
+  - {name: sram_rdata_i, dir: in, width: 128, array: 8, desc: 各存储宏上一拍读出的数据}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: conf_o, dir: out, width: 8, timing: reg, reset: 0, desc: 上一拍至少有两个请求方需要这个物理 bank}
+
+registers:
+  - name: DATA_MEMORY
+    offset: 0x00000
+    size: 0x10000
+    access: RW
+    desc: 数据存储，每 4 B 一个字。复位不改变内容
+  - name: MEMORY_CONTROL
+    offset: 0x16010
+    access: RW
+    reset: 0
+    fields:
+      - {name: zeroisation, msb: 0, lsb: 0, desc: 写 1 开始把整个数据存储清零，清零期间读为 1，完成后读为 0。写 0 没有作用}
