@@ -1,4 +1,4 @@
-"""Build and run one module in a private directory, including the DPI bridge."""
+"""Build and run one module in a private directory, with a DPI bridge if present."""
 
 import os
 import subprocess
@@ -35,10 +35,18 @@ def report_coverage(out):
 
 def main():
     module = os.environ["MODULE"]
-    tb = Path("tb", module).resolve()
-    include = Path(os.environ["ISA_SPEC_DIR"], "model/include").resolve()
-    if not (include / "aie2/sync_stream_ops.hpp").is_file():
-        sys.exit(f"Invalid ISA_SPEC_DIR: missing {include}/aie2/sync_stream_ops.hpp")
+    tb = Path(os.environ["SIM_TB"]).resolve()
+    # Only testbenches with a DPI bridge need the golden model headers.
+    dpi = []
+    if (tb / "model.cpp").is_file():
+        include = Path(os.environ["ISA_SPEC_DIR"], "model/include").resolve()
+        if not (include / "aie2/sync_stream_ops.hpp").is_file():
+            sys.exit(f"Invalid ISA_SPEC_DIR: missing {include}/aie2/sync_stream_ops.hpp")
+        dpi = ["-CFLAGS", f"-std=c++20 -I{include}", str(tb / "model.cpp")]
+    tests = sorted(p.stem for p in tb.glob("test_*.py"))
+    if not tests:
+        sys.exit(f"No test_*.py in {tb}")
+    defines = dict(d.partition("=")[::2] for d in os.environ.get("DEFINES", "").split())
     out = Path(os.environ["OUT"], "sim").resolve()
     sys.path.insert(0, str(tb))
     waves = os.environ["WAVES"] == "1"
@@ -53,10 +61,10 @@ def main():
             build_dir=out,
             clean=True,
             parameters={"FAULT": int(os.environ["FAULT"])} if os.environ.get("FAULT") else {},
+            defines={name: value or 1 for name, value in defines.items()},
             build_args=[
                 "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
-                "-CFLAGS", f"-std=c++20 -I{include}", str(tb / "model.cpp"),
-                *(["--trace-fst"] if waves else []),
+                *dpi, *(["--trace-fst"] if waves else []),
             ],
             timescale=("1ns", "1ps"),
             waves=waves,
@@ -66,12 +74,12 @@ def main():
         print(build_log.read_text()[-4000:], file=sys.stderr)
         raise
     results = runner.test(
-        hdl_toplevel=top, test_module=f"test_{module}", build_dir=out,
+        hdl_toplevel=top, test_module=tests, build_dir=out,
         seed=seed, waves=waves,
     )
-    tests, failures = get_results(results)
-    if not tests or failures:
-        sys.exit(f"cocotb: {failures} failed out of {tests} tests")
+    count, failures = get_results(results)
+    if not count or failures:
+        sys.exit(f"cocotb: {failures} failed out of {count} tests")
     if waves and not (out / "dump.fst").stat().st_size:
         sys.exit("Empty FST trace")
     report_coverage(out)

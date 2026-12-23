@@ -14,10 +14,29 @@ WAVES ?= 0
 
 TB := tb/$(MODULE)
 OUT := build/$(MODULE)
-DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(TB)/$(MODULE).sv
+# A module with a generated package is a real design. Its simulation and formal
+# environments are independent and never share files.
+PKG := $(wildcard rtl/*/$(MODULE)_pkg.sv)
+ifneq ($(PKG),)
+# Point RTL at another file to run the same checks on a stand-in or a mutant.
+RTL ?= $(PKG:_pkg.sv=.sv)
+SIM_TB := $(TB)/sim
+FORMAL_TB := $(TB)/formal
+DESIGN_SOURCES := rtl/common/oxd_pkg.sv $(PKG) \
+    $(filter-out $(PKG),$(wildcard $(basename $(RTL))_*.sv)) $(RTL)
+SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) \
+    $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
+CHECKS := lint sim sta $(if $(wildcard $(FORMAL_TB)/*.sby),formal) docs-check spec-test
+else
+RTL := $(TB)/$(MODULE).sv
+SIM_TB := $(TB)
+FORMAL_TB := $(TB)
+DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(TB)/$(MODULE)_sva.sv $(TB)/$(MODULE)_tb.sv
-export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED WAVES FAULT
-export DESIGN_SOURCES SIM_SOURCES OUT
+CHECKS := lint sim sta docs-check spec-test
+endif
+export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED WAVES FAULT DEFINES
+export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
 .PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta formal check check-negative clean
@@ -27,13 +46,14 @@ help:
 	echo "make docs-check     Verify docs, rules and generated files without regenerating"
 	echo "make spec-test      Run generator and documentation checker regression tests"
 	echo "make check          Check docs, scripts, lint, simulation, synthesis and timing"
-	echo "make check-negative Verify six expected failures and their diagnostics"
+	echo "make check-negative Verify that injected faults fail with the right diagnostics"
 	echo "make lint           Treat Verilator warnings as errors"
 	echo "make sim            Run cocotb, bound assertions, DPI and coverage"
 	echo "make synth / sta    Map to standard cells / report paths and fail on negative slack"
-	echo "make formal         Prove exclusive grants to requesting lanes with SBY"
+	echo "make formal         Run the SBY proofs of the module"
 	echo "make clean          Remove build/"
 	echo "MODULE=$(MODULE) SEED=$(SEED) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
+	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
 
@@ -57,16 +77,19 @@ spec-test: tools-ready
 	python -B -m unittest discover -b -s scripts/tests
 
 ready: tools-ready
-	@test -f "$(TB)/$(MODULE).sv" || { echo "Unknown MODULE=$(MODULE)" >&2; exit 1; }
+	@test -f "$(RTL)" || { echo "MODULE=$(MODULE): missing $(RTL)" >&2; exit 1; }
 
 lint: ready
 	@source scripts/env.sh
-	# Public constants need no consumer in the standalone package check.
-	verilator --lint-only -Wall -Wno-UNUSEDPARAM rtl/common/oxd_pkg.sv \
+	verilator --lint-only -Wall scripts/lint.vlt rtl/common/oxd_pkg.sv \
 	    $(filter-out rtl/common/%,$(wildcard rtl/*/*_pkg.sv)) \
 	    2>&1 | tee "$(OUT)/packages.log"
+	verilator --lint-only -Wall --top-module $(MODULE) scripts/lint.vlt \
+	    $(DESIGN_SOURCES) 2>&1 | tee "$(OUT)/design.log"
+	if [[ ! -f "$(SIM_TB)/$(MODULE)_tb.sv" ]]; then exit 0; fi
 	verilator --lint-only -Wall --assert -Werror-USERFATAL --top-module $(MODULE)_tb \
-	    $(LINT_FLAGS) $(SIM_SOURCES) 2>&1 | tee "$(OUT)/lint.log"
+	    $(LINT_FLAGS) $(addprefix +define+,$(DEFINES)) scripts/lint.vlt \
+	    $(SIM_SOURCES) 2>&1 | tee "$(OUT)/lint.log"
 
 sim: ready
 	@source scripts/env.sh
@@ -87,14 +110,16 @@ sta: synth
 
 formal: ready
 	@source scripts/env.sh
-	sby -f -d "$(OUT)/formal" "$(TB)/$(MODULE).sby"
+	python -B scripts/formal.py
 
 check:
-	@$(MAKE) -C "$(CURDIR)" --no-print-directory -j4 -k lint sim sta docs-check spec-test
+	@$(MAKE) -C "$(CURDIR)" --no-print-directory -j4 -k $(CHECKS)
 
 check-negative: ready
 	@source scripts/env.sh
-	python -B "$(TB)/negative.py"
+	for script in $(sort $(wildcard $(SIM_TB)/negative.py $(FORMAL_TB)/negative.py)); do
+	    python -B "$$script"
+	done
 
 clean:
 	@if [[ -d build ]]; then rm -r -- build; fi
