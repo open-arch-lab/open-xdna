@@ -163,6 +163,8 @@ def sweep(kind, names, out):
 def main():
     kinds = ["sim", "formal"] if sys.argv[1] == "all" else [sys.argv[1]]
     names = sys.argv[2:] or list(MUTANTS)
+    if not names:
+        sys.exit("No faulty version listed")
     out = Path(os.environ.get("OUT", "build/ct_lock"), "mutants")
     results = {kind: sweep(kind, names, out) for kind in kinds}
     for kind in kinds:
