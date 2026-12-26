@@ -95,7 +95,7 @@
 
 ## 3. 环境假设
 
-配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 `in_i` 和 `tok_i` 遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
+配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。`in_i` 和 `tok_i` 遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 
 - **`CPKT_ENV_ACC`**：访问口的另一方按[模块配置口的规则](../conventions.md#模块配置口)应答：每次访问恰好一拍 `acc_ack_i`，最早在 `acc_req_o` 为 1 的下一拍；没有访问时 `acc_ack_i` 为 0。
 
@@ -109,7 +109,7 @@
 |---|---:|---|---|
 | `st` | 枚举 | `HDR` | 控制包的处理阶段，见 §4.2 |
 | `op`、`nw`、`addr`、`rid` | 2b、2b、20b、5b | 0 | 控制头的字段 |
-| `n` | 3b | 0 | 已经收下的数据字数，或已经完成的访问数 |
+| `n` | 3b | 0 | `st` 为 `DATA` 时是已经收下的数据字数，为 `ACC` 时是已经完成的访问数 |
 | `data[0..3]` | 各 32b | 0 | 写数据，或读回的数据 |
 | `fail` | 1b | 0 | 本包要回复出错响应 |
 | `err` | 4b | 0 | 状态寄存器 |
@@ -145,7 +145,7 @@
 
 - **`CPKT_ILLEGAL`**：控制头**不合法**，是指 `op` 为 3，或地址的低 2 位不为 0，或地址的 `[3:2]` 加 `nw` 大于 3。不合法的包不再检查长度。
 - **`CPKT_END`**：包结束而不访问寄存器时，`fail` 为 1 则转到 `RESP`，否则转到 `HDR`。
-- **`CPKT_CLEAR`**：进入 `HDR` 时，`fail` 和 `n` 清零。
+- **`CPKT_CLEAR`**：进入 `HDR` 时，`fail` 和 `n` 清零；进入 `ACC` 时，`n` 清零。
 
 ### 4.3 访问寄存器
 
@@ -229,7 +229,7 @@
 | `CPKT_RECV` | 参考模型 | 表中每一行；N 为 1 到 4；字之间有空拍 |
 | `CPKT_ILLEGAL` | 参考模型 | 三个条件各自单独成立；`[3:2]` 与 `nw` 的 16 种组合 |
 | `CPKT_END` | 参考模型 | 需要和不需要响应的包各一种 |
-| `CPKT_CLEAR` | 定向测试 | 出错的包之后紧跟一个正确的包 |
+| `CPKT_CLEAR` | 定向测试 | 出错的包之后紧跟一个正确的包；1 到 4 个字的写，第一次访问用 `addr` 和 `data[0]` |
 | `CPKT_ACC` | 参考模型 | 读、写、带响应的写；1 到 4 个字 |
 | `CPKT_ACC_NEXT` | 参考模型 | 第一次、中间一次、最后一次访问出错；`op` 为 0、1、2 |
 | `CPKT_RESP` | 参考模型 | 表中三行；读 1 到 4 个字；出错时 `op` 为 1 和 2 |
