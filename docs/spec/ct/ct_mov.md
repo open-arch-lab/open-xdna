@@ -207,7 +207,16 @@
 | 源到 `wr_o` | 组合；`mov.dk` 为 k 个推进拍 |
 | 控制字到 `mova_o` | 1 拍 |
 
-- **`MOV_COMB`**：允许的组合路径是 `src_i`、`cr_i`、`sr_i`、`zol_i`、`core_id_i`、`cntr_i`、`vx_i` 到 `wr_o`、`wrh_o`，以及 `pipe_i`、`vx_i` 到 `conflict_o`。`mova_o` 只由寄存器的值得到。
+- **`MOV_COMB`**：允许的组合路径只有下表列出的。`mova_o` 只由寄存器的值得到。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `wr_o`、`wrh_o` | `src_i`、`cr_i`、`sr_i`、`zol_i`、`core_id_i`、`cntr_i`、`vx_i` |
+| `conflict_o` | `pipe_i`、`vx_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

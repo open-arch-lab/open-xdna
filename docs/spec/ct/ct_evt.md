@@ -294,7 +294,15 @@
 | 事件源到 `evt_core_o` | 固定 1 拍 | `EVT_OUT` |
 | 错误来源到 `irq_o` | 同一拍 | `CEVT_IRQ` |
 
-允许的组合路径：`CEVT_IRQ` 列出的输入到 `irq_o`。这些输入都由寄存器得到。
+允许的组合路径只有下表列出的，其中的输入都由寄存器得到。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `irq_o` | `dma_err_i`、`lk_err_i`、`cpkt_err_i`、`core_done_i`、`core_error_halt_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

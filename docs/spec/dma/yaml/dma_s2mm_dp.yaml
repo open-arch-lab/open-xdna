@@ -17,9 +17,9 @@ ports:
   - {name: in_ready_o, dir: out, width: 1, timing: reg, reset: 0, desc: 可以接收}
   - {name: mem_req_o, dir: out, type: oxd_bank_req_t, timing: comb_from_reg, reset: 0, desc: 写存储的请求。`we` 恒为 1，`addr`、`wmask` 随 `req` 有效，`wdata` 随 `wmask` 有效}
   - {name: mem_rsp_i, dir: in, type: oxd_bank_rsp_t, desc: 存储的应答}
-  - {name: seg_done_o, dir: out, width: 1, timing: comb, reset: 0, desc: 一个段已经写入存储，单拍脉冲}
+  - {name: seg_done_o, dir: out, width: 1, timing: comb, reset: 0, from: [mem_rsp_i.wdone], desc: 一个段已经写入存储，单拍脉冲}
   - {name: seg_rec_o, dir: out, width: 2, timing: comb_from_reg, reset: 0, desc: 这个段所属的记录号，随 `seg_done_o` 有效}
   - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有占用的行槽，也没有未完成的写}
   - {name: count_o, dir: out, width: 14, timing: reg, reset: 0, desc: stream 侧当前的 BD 已经收到的字数}
-  - {name: starve_o, dir: out, width: 1, timing: comb, reset: 0, desc: 可以接收而没有数据}
-  - {name: blocked_o, dir: out, width: 1, timing: comb, reset: 0, desc: 有数据而不能接收，因为全部行槽都在等待写出}
+  - {name: starve_o, dir: out, width: 1, timing: comb, reset: 0, from: [in_i.tvalid], desc: 可以接收而没有数据}
+  - {name: blocked_o, dir: out, width: 1, timing: comb, reset: 0, from: [in_i.tvalid], desc: 有数据而不能接收，因为全部行槽都在等待写出}

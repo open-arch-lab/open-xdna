@@ -16,4 +16,4 @@ ports:
   - {name: tok_o, dir: out, type: oxd_axis32_t, timing: comb_from_reg, reset: 0, desc: 令牌包}
   - {name: tok_ready_i, dir: in, width: 1, desc: 令牌包的字被取走}
   - {name: pend_o, dir: out, width: 1, timing: reg, reset: 0, desc: 有令牌还没有发出}
-  - {name: done_o, dir: out, width: 1, timing: comb, reset: 0, desc: 令牌包的最后一个字在本拍握手}
+  - {name: done_o, dir: out, width: 1, timing: comb, reset: 0, from: [tok_ready_i], desc: 令牌包的最后一个字在本拍握手}

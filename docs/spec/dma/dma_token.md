@@ -78,7 +78,15 @@
 
 ## 6. 时序
 
-`set_i` 到 `tok_o.tvalid` 固定 1 拍。允许的组合路径：`tok_ready_i` 到 `done_o`。
+`set_i` 到 `tok_o.tvalid` 固定 1 拍。允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `done_o` | `tok_ready_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

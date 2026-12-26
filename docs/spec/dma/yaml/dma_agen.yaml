@@ -12,5 +12,5 @@ ports:
   - {name: bd_i, dir: in, type: dma_bd_t, desc: 要装入的 BD，随 `load_i` 有效}
   - {name: rec_i, dir: in, width: 2, desc: 这个 BD 的在途记录号，随 `load_i` 有效}
   - {name: run_i, dir: in, width: 1, desc: 允许送出段}
-  - {name: seg_o, dir: out, type: dma_seg_t, timing: comb, reset: 0, desc: 当前的段}
+  - {name: seg_o, dir: out, type: dma_seg_t, timing: comb, reset: 0, from: {valid: [run_i]}, desc: 当前的段}
   - {name: seg_ready_i, dir: in, width: 1, desc: 行槽可以接收一个段}

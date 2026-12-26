@@ -547,6 +547,14 @@
 
 全部输出是 `pkt_i` 的组合函数。
 
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `rd_o`、`agrd_o`、`agu_o`、`alu_o`、`mov_o`、`mova_o`、`br_o`、`sys_o`、`iev_o`、`lk_o`、`ss_o`、`ms_o`、`tm_o`、`ls_o`、`scd_o`、`mcd_o`、`vmov_o`、`vrd_o`、`t2_o` | `pkt_i` |
+
+<!-- /gen -->
+
 ## 7. 未定义行为
 
 `sys_o.err` 为 1 时，除 `sys_o.err` 以外的全部输出未定义。`ct_ctrl` 不发射这样的包，所以它们不会产生影响。

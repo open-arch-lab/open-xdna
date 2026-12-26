@@ -16,5 +16,5 @@ ports:
   - {name: sub_ready_i, dir: in, width: 1, desc: 接收 `msel_o` 的 master 口全部就绪}
   - {name: gnt_o, dir: out, width: NUM_S, timing: reg, reset: 0, desc: 正在转发哪个 slave 口的包，最多一位为 1}
   - {name: msel_o, dir: out, width: 2, timing: reg, reset: 0, desc: 正在转发的包的 msel}
-  - {name: word_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, desc: 被授权的 slave 口队首的字，没有授权时 `tvalid` 为 0}
-  - {name: adv_o, dir: out, width: 1, timing: comb, reset: 0, desc: "`word_o` 在本拍被取走"}
+  - {name: word_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, from: [head_i], desc: 被授权的 slave 口队首的字，没有授权时 `tvalid` 为 0}
+  - {name: adv_o, dir: out, width: 1, timing: comb, reset: 0, from: [head_i, sub_ready_i], desc: "`word_o` 在本拍被取走"}

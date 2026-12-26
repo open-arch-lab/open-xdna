@@ -13,7 +13,7 @@ ports:
   - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
   - {name: req_i, dir: in, width: NUM_CH, desc: 各通道的装载请求，保持到授权}
   - {name: id_i, dir: in, width: 4, array: NUM_CH, desc: 各通道要装载的 BD 编号，随 `req_i` 有效}
-  - {name: gnt_o, dir: out, width: NUM_CH, timing: comb, reset: 0, desc: 本拍受理哪个通道的请求，最多一位为 1}
+  - {name: gnt_o, dir: out, width: NUM_CH, timing: comb, reset: 0, from: [rst_n, req_i, cfg_req_i, cfg_we_i], desc: 本拍受理哪个通道的请求，最多一位为 1}
   - {name: valid_o, dir: out, width: NUM_CH, timing: reg, reset: 0, desc: 上一拍受理的装载，结果在 `bd_o` 上}
   - {name: bd_o, dir: out, type: dma_bd_t, timing: comb_from_reg, reset: 0, desc: 装载的结果，随 `valid_o` 有效}
   - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}

@@ -137,11 +137,11 @@
 | `casc_w_valid_i` | 入 | `1b` | — | — | 来自西邻的 cascade 数据有效 |
 | `casc_w_data_i` | 入 | `512b` | — | — | 来自西邻的 cascade 数据 |
 | `casc_w_ready_o` | 出 | `1b` | 寄存器的组合 | `0` | 可以接收西邻的 cascade 数据 |
-| `casc_s_valid_o` | 出 | `1b` | 组合输出 | `0` | 送往南邻的 cascade 数据有效 |
-| `casc_s_data_o` | 出 | `512b` | 组合输出 | — | 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效 |
+| `casc_s_valid_o` | 出 | `1b` | 寄存器的组合 | `0` | 送往南邻的 cascade 数据有效 |
+| `casc_s_data_o` | 出 | `512b` | 寄存器的组合 | `0` | 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效 |
 | `casc_s_ready_i` | 入 | `1b` | — | — | 南邻可以接收 |
-| `casc_e_valid_o` | 出 | `1b` | 组合输出 | `0` | 送往东邻的 cascade 数据有效 |
-| `casc_e_data_o` | 出 | `512b` | 组合输出 | — | 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效 |
+| `casc_e_valid_o` | 出 | `1b` | 寄存器的组合 | `0` | 送往东邻的 cascade 数据有效 |
+| `casc_e_data_o` | 出 | `512b` | 寄存器的组合 | `0` | 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效 |
 | `casc_e_ready_i` | 入 | `1b` | — | — | 东邻可以接收 |
 | `bus_req_o` | 出 | `1b` | 寄存器的组合 | `0` | 处理器总线的访问请求，保持到应答 |
 | `bus_we_o` | 出 | `1b` | 寄存器的组合 | `0` | 1 为写，0 为读，随 `bus_req_o` 有效 |
@@ -443,9 +443,18 @@
 | 循环回跳 | 首包和末包都 16 B 对齐时没有气泡 |
 | 改写 `ls`、`le`、`lc` | 5 拍气泡，跨行时多 1 拍 |
 
-- **`CCORE_COMB`**：从输入端口到输出端口允许的组合路径只有这些：`dm_rsp_i` 到 `dm_req_o` 的请求部分；`dm_rsp_i`、`ms_ready_i`、`casc_s_ready_i`、`casc_e_ready_i` 到 `ms_o.tvalid`。
+- **`CCORE_COMB`**：从输入端口到输出端口，允许的组合路径只有下表列出的。
 
-后一类路径经过停顿汇总和 `step`，只在 E1 级有非阻塞流写时起作用。
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `dm_req_o` 的 `req`、`we`、`wide`、`addr`、`wmask`、`wdata`、`tag` | `dm_rsp_i.gnt`、`dm_rsp_i.gtag` |
+| `ms_o` 的 `tvalid` | `dm_rsp_i.gnt`、`dm_rsp_i.gtag`、`ms_ready_i`、`casc_s_ready_i`、`casc_e_ready_i` |
+
+<!-- /gen -->
+
+到 `ms_o.tvalid` 的路径经过停顿汇总和 `step`，只在 E1 级有非阻塞流写时起作用。
 
 ## 7. 未定义行为
 

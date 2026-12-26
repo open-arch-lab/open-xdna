@@ -14,7 +14,7 @@ ports:
   - {name: r27_i, dir: in, width: 32, desc: E1 级的 `r27`}
   - {name: r31_i, dir: in, width: 32, desc: E1 级的 `r31`}
   - {name: carry_i, dir: in, width: 1, desc: "`srCarry` 的当前值"}
-  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: E1 级的结果}
-  - {name: wr31_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: "`divs` 对 `r31` 的写"}
+  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: {data: [a_i, b_i, r27_i, r31_i, carry_i]}, desc: E1 级的结果}
+  - {name: wr31_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: {data: [a_i, b_i, r27_i, r31_i, carry_i]}, desc: "`divs` 对 `r31` 的写"}
   - {name: mul_o, dir: out, type: ct_swr_t, timing: comb_from_reg, reset: 0, desc: E2 级的乘法结果}
-  - {name: carry_o, dir: out, type: ct_bitu_t, timing: comb, reset: 0, desc: 对 `srCarry` 的更新}
+  - {name: carry_o, dir: out, type: ct_bitu_t, timing: comb, reset: 0, from: {val: [a_i, b_i, r27_i, r31_i, carry_i]}, desc: 对 `srCarry` 的更新}

@@ -212,7 +212,18 @@
 | 取到字到 `stall_ss_o` 变为 0 | 1 拍 |
 | 流写进入 E1 到送出 | 同一拍 |
 
-- **`STRM_COMB`**：允许的组合路径只有这些：`ss_i` 到 `wr_o.data`；`st_i`、`cm_i`、`r28_i`、`core_id_i` 到 `ms_o` 的数据和 TLAST；`pipe_i.step`、`ms_ready_i` 到 `ms_o.tvalid`；`ms_ready_i` 到 `stall_ms_o`。
+- **`STRM_COMB`**：允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `ms_o` 的 `tdata`、`tlast` | `st_i`、`cm_i`、`r28_i`、`core_id_i` |
+| `ms_o` 的 `tvalid` | `pipe_i.step`、`ms_ready_i` |
+| `wr_o` 的 `data` | `ss_i` |
+| `stall_ms_o` | `ms_ready_i` |
+
+<!-- /gen -->
 
 `pipe_i.step` 到 `ms_o.tvalid` 的路径只在 E1 级有非阻塞写时起作用，它不影响 `stall_ms_o`，所以不违反 `PIPE_STALL_PATH`。
 

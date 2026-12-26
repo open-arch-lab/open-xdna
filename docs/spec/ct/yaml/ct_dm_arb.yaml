@@ -12,10 +12,10 @@ ports:
   - {name: clk, dir: in, width: 1, desc: 时钟}
   - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
   - {name: core_req_i, dir: in, type: oxd_dm_req_t, array: 12, desc: core 的访存请求，第 3g + c 个是 core g 的通道 c。g 依次为本 tile、东邻、北邻、南邻，通道依次为 lda、ldb、st}
-  - {name: core_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 12, timing: comb, reset: 0, desc: 对 core 的应答，编号同上。`gtag` 随 `gnt` 有效，`rtag` 随 `rvalid` 有效，`rdata` 随 `rvalid` 有效并且窄访问只有地址所在的一半有效}
+  - {name: core_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 12, timing: comb, reset: 0, from: {rdata: [sram_rdata_i]}, desc: 对 core 的应答，编号同上。`gtag` 随 `gnt` 有效，`rtag` 随 `rvalid` 有效，`rdata` 随 `rvalid` 有效并且窄访问只有地址所在的一半有效}
   - {name: dma_req_i, dir: in, type: oxd_bank_req_t, array: 4, desc: 各 DMA 通道的请求}
-  - {name: dma_rsp_o, dir: out, type: oxd_bank_rsp_t, array: 4, timing: comb, reset: 0, desc: 对 DMA 通道的应答。`rdata` 随 `rvalid` 有效}
-  - {name: sram_ce_o, dir: out, width: 8, timing: comb, reset: 0, desc: 各存储宏本拍访问}
+  - {name: dma_rsp_o, dir: out, type: oxd_bank_rsp_t, array: 4, timing: comb, reset: 0, from: {gnt: [rst_n, core_req_i, dma_req_i, cfg_req_i, cfg_we_i, cfg_addr_i], rdata: [sram_rdata_i]}, desc: 对 DMA 通道的应答。`rdata` 随 `rvalid` 有效}
+  - {name: sram_ce_o, dir: out, width: 8, timing: comb, reset: 0, from: [rst_n, core_req_i.commit, core_req_i.ctag], desc: 各存储宏本拍访问}
   - {name: sram_we_o, dir: out, width: 8, timing: comb_from_reg, reset: 0, desc: 1 为写，0 为读，随 `sram_ce_o` 有效}
   - {name: sram_addr_o, dir: out, width: 9, array: 8, timing: comb_from_reg, reset: 0, desc: 行地址，随 `sram_ce_o` 有效}
   - {name: sram_wmask_o, dir: out, width: 4, array: 8, timing: comb_from_reg, reset: 0, desc: 写使能，随 `sram_we_o` 有效}

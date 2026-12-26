@@ -186,7 +186,17 @@
 | cascade 写进入 E1 到送出 | 同一拍 |
 
 - **`CASC_RATE`**：缓冲中有数据并且没有其他停顿时，连续的 cascade 读每拍取一项；上游每拍送一项、下游每拍取一项时，接收侧没有气泡。
-- **`CASC_COMB`**：允许的组合路径只有这些：`data_i` 到两个输出口的数据；`mcd_en_i` 到输出口的 `valid`；`mcd_en_i`、`casc_s_ready_i`、`casc_e_ready_i` 到 `stall_mcd_o`。
+- **`CASC_COMB`**：允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `casc_s_valid_o`、`casc_e_valid_o` | `mcd_en_i` |
+| `casc_s_data_o`、`casc_e_data_o` | `data_i` |
+| `stall_mcd_o` | `mcd_en_i`、`casc_s_ready_i`、`casc_e_ready_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

@@ -15,8 +15,8 @@ ports:
   - {name: in_i, dir: in, type: oxd_axis32_t, desc: 来自 stream switch 的控制包}
   - {name: in_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收控制包的字}
   - {name: tok_i, dir: in, type: oxd_axis32_t, array: NUM_TOK, desc: 各 DMA 通道的令牌包}
-  - {name: tok_ready_o, dir: out, width: NUM_TOK, timing: comb, reset: 0, desc: 取走令牌包的字}
-  - {name: out_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, desc: 送往 stream switch 的响应包和令牌包}
+  - {name: tok_ready_o, dir: out, width: NUM_TOK, timing: comb, reset: 0, from: [out_ready_i], desc: 取走令牌包的字}
+  - {name: out_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, from: [tok_i], desc: 送往 stream switch 的响应包和令牌包}
   - {name: out_ready_i, dir: in, width: 1, desc: stream switch 可以接收}
   - {name: acc_req_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 寄存器访问请求，保持到应答}
   - {name: acc_we_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 1 为写，0 为读，随 `acc_req_o` 有效}

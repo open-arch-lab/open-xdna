@@ -434,7 +434,16 @@ P 自己也写 `ls`、`le` 或 `lc` 时，在它离开 E1 之后再按本规则�
 | 写 `enable` 为 1 的应答拍到启动命令 | 1 拍 |
 | 最后一个包发射到停机 | 至少 13 拍 |
 
-- **`CTRL_COMB`**：允许的组合路径只有三类：`stall_i`、`link_valid_i`、`d_pkt_i.valid`、`sys_i.err` 到 `pipe_o` 的 `step` 和 `iss`；`link_valid_i`、`link_pc_i` 到 `lr_wr_o`；除此之外没有。
+- **`CTRL_COMB`**：允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `pipe_o` 的 `step`、`iss` | `stall_i`、`link_valid_i`、`d_pkt_i.valid`、`sys_i.err` |
+| `lr_wr_o` | `link_valid_i`、`link_pc_i` |
+
+<!-- /gen -->
 
 `stall_i` 到 `step` 再到全部流水寄存器的使能是 core 中扇出最大的路径，`ct_ctrl` 内部在这条路径上只做一次多输入的或和一次与。
 

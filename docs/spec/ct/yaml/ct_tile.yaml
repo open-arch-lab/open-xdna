@@ -10,15 +10,15 @@ ports:
   - {name: nbr_i, dir: in, width: 3, desc: 南、西、北方向有邻居，第 0 位为南。静态输入}
   - {name: col_i, dir: in, width: 7, desc: 本 tile 的列号。静态输入}
   - {name: row_i, dir: in, width: 5, desc: 本 tile 的行号。静态输入}
-  - {name: dm_s_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, desc: 本 core 对南邻数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_s_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, from: {req: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], we: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wide: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], addr: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wmask: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wdata: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], tag: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag]}, desc: 本 core 对南邻数据存储的请求，依次为 lda、ldb、st 通道}
   - {name: dm_s_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 3, desc: 南邻数据存储的应答}
   - {name: lk_s_req_o, dir: out, type: oxd_lock_req_t, timing: comb_from_reg, reset: 0, desc: 本 core 对南邻锁模块的请求}
   - {name: lk_s_gnt_i, dir: in, width: 1, desc: 南邻锁模块的应答}
-  - {name: dm_w_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, desc: 本 core 对西邻数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_w_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, from: {req: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], we: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wide: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], addr: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wmask: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wdata: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], tag: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag]}, desc: 本 core 对西邻数据存储的请求，依次为 lda、ldb、st 通道}
   - {name: dm_w_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 3, desc: 西邻数据存储的应答}
   - {name: lk_w_req_o, dir: out, type: oxd_lock_req_t, timing: comb_from_reg, reset: 0, desc: 本 core 对西邻锁模块的请求}
   - {name: lk_w_gnt_i, dir: in, width: 1, desc: 西邻锁模块的应答}
-  - {name: dm_n_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, desc: 本 core 对北邻数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_n_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, from: {req: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], we: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wide: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], addr: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wmask: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wdata: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], tag: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag]}, desc: 本 core 对北邻数据存储的请求，依次为 lda、ldb、st 通道}
   - {name: dm_n_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 3, desc: 北邻数据存储的应答}
   - {name: lk_n_req_o, dir: out, type: oxd_lock_req_t, timing: comb_from_reg, reset: 0, desc: 本 core 对北邻锁模块的请求}
   - {name: lk_n_gnt_i, dir: in, width: 1, desc: 北邻锁模块的应答}
@@ -56,11 +56,11 @@ ports:
   - {name: casc_w_valid_i, dir: in, width: 1, desc: 来自西邻的 cascade 数据有效}
   - {name: casc_w_data_i, dir: in, width: 512, desc: 来自西邻的 cascade 数据}
   - {name: casc_w_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收西邻的 cascade 数据}
-  - {name: casc_s_valid_o, dir: out, width: 1, timing: comb, reset: 0, desc: 送往南邻的 cascade 数据有效}
-  - {name: casc_s_data_o, dir: out, width: 512, timing: comb, desc: 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效}
+  - {name: casc_s_valid_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 送往南邻的 cascade 数据有效}
+  - {name: casc_s_data_o, dir: out, width: 512, timing: comb_from_reg, reset: 0, desc: 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效}
   - {name: casc_s_ready_i, dir: in, width: 1, desc: 南邻可以接收}
-  - {name: casc_e_valid_o, dir: out, width: 1, timing: comb, reset: 0, desc: 送往东邻的 cascade 数据有效}
-  - {name: casc_e_data_o, dir: out, width: 512, timing: comb, desc: 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效}
+  - {name: casc_e_valid_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 送往东邻的 cascade 数据有效}
+  - {name: casc_e_data_o, dir: out, width: 512, timing: comb_from_reg, reset: 0, desc: 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效}
   - {name: casc_e_ready_i, dir: in, width: 1, desc: 东邻可以接收}
   - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
   - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}

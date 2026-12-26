@@ -221,7 +221,16 @@ BD 要求时，它在数据之前插入一个包头；BD 的最后一个字带 T
 | 分配到读请求 | 固定 1 拍，前面没有其他请求时 | `M2DP_REQ` |
 | 读回到出现在 `out_o` | 固定 2 拍，前面没有其他字时 | `M2DP_DATA`、`M2DP_OUT` |
 
-允许的组合路径：`mem_rsp_i.rvalid` 到 `seg_done_o`；`out_ready_i` 到 `strm_done_o`、`blocked_o`、`starve_o`。
+允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `seg_done_o` | `mem_rsp_i.rvalid` |
+| `strm_done_o`、`blocked_o`、`starve_o` | `out_ready_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

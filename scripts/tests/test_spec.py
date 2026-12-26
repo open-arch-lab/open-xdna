@@ -95,7 +95,7 @@ class TestSpec(unittest.TestCase):
 
     def run_cli(self, command, *args):
         Path("scripts").mkdir(exist_ok=True)
-        for script in ("gen_spec.py", "check_docs.py", "module_info.py"):
+        for script in ("gen_spec.py", "check_docs.py", "comb_paths.py", "module_info.py"):
             shutil.copy(SCRIPTS / script, "scripts")
         return subprocess.run([sys.executable, "-B", "scripts/" + command, *args],
                               capture_output=True, text=True)
@@ -202,7 +202,8 @@ class TestSpec(unittest.TestCase):
 
     def test_combinational_module(self):
         text = MODULE.read_text()
-        MODULE.write_text(text.replace("timing: reg, reset: 0", "timing: comb")
+        MD.write_text(MD.read_text() + "<!-- gen:comb -->\n<!-- /gen -->\n")
+        MODULE.write_text(text.replace("timing: reg, reset: 0", "timing: comb, from: [req]")
                           .replace("clock: clk\nreset: rst_n\n", ""))
         self.regenerate()
         self.assertIn("| 组合输出 | — | grant |", MD.read_text())
@@ -236,7 +237,7 @@ ports:
   - {name: clk, dir: in, width: 1, desc: clock}
   - {name: rst_n, dir: in, width: 1, desc: reset}
   - {name: req, dir: in, type: demo_t, array: 4, desc: request}
-  - {name: ack, dir: out, width: 5, timing: comb, desc: grant}
+  - {name: ack, dir: out, width: 5, timing: comb_from_reg, reset: 0, desc: grant}
 instances:
   - {name: u_demo, module: demo, count: 2, desc: two users}
 nets:
@@ -288,6 +289,55 @@ connect:
         ]:
             with self.subTest(message=message):
                 top.write_text(base.replace(before, after))
+                self.assert_errors(message)
+
+    def test_combinational_paths(self):
+        leaf = MODULE_TEXT.replace(
+            "width: DEMO_N, timing: reg, reset: 0,", "width: DEMO_N, timing: comb, reset: 0, from: [req.op],")
+        top = """module: top
+rule_prefix: TOP
+clock: clk
+reset: rst_n
+ports:
+  - {name: clk, dir: in, width: 1, desc: clock}
+  - {name: rst_n, dir: in, width: 1, desc: reset}
+  - {name: data, dir: in, width: 12, desc: payloads}
+  - {name: op, dir: in, width: 4, desc: operations}
+  - {name: ack, dir: out, width: 4, timing: comb, from: [op], desc: grant}
+instances:
+  - {name: u_a, module: demo, desc: first}
+  - {name: u_b, module: demo, desc: second}
+connect:
+  - {from: clk, to: ["*.clk"]}
+  - {from: rst_n, to: ["*.rst_n"]}
+  - {from: "data[<i*3+2>:<i*3>]", to: ["u_a.req[<i>].data", "u_b.req[<i>].data"], for: "i=0..3"}
+  - {from: "op[<i>]", to: ["u_a.req[<i>].op"], for: "i=0..3"}
+  - {from: "u_a.ack[<i>]", to: ["u_b.req[<i>].op"], for: "i=0..3"}
+  - {from: u_b.ack, to: [ack]}
+"""
+        path = BLOCK / "yaml" / "top.yaml"
+        (BLOCK / "README.md").write_text("[spec](demo.md) [yaml](yaml/demo.yaml) [t](top.md) [y](yaml/top.yaml)\n")
+        marker = "<!-- gen:{} -->\n<!-- /gen -->\n"
+        (BLOCK / "top.md").write_text(
+            "# Top\n\n" + "".join(map(marker.format, ("ports", "instances", "connect", "comb"))))
+        MD.write_text(MD.read_text().replace("## 8.", marker.format("comb") + "\n## 8."))
+        MODULE.write_text(leaf)
+        path.write_text(top)
+        self.regenerate()
+        self.assertEqual(check_docs.check(), [])
+        self.assertIn("| `ack` | `req.op` |", MD.read_text())
+        self.assertIn("| `ack` | `op` |", (BLOCK / "top.md").read_text())
+        for before, after, message in [
+            ("timing: comb, from: [op],", "timing: comb, from: [data],", "ack depends on op in the same cycle"),
+            ("timing: comb, from: [op],", "timing: comb_from_reg, reset: 0,", "ack depends on op in the same cycle"),
+            ("timing: comb, from: [op],", "timing: comb,", "if and only if its timing is comb"),
+            ("from: [op],", "from: [other],", "'other' is not an input"),
+            ('["u_a.req[<i>].op"], for: "i=0..3"}',
+             '["u_a.req[<i>].op"], for: "i=0..2"}\n  - {from: "u_b.ack[3]", to: ["u_a.req[3].op"]}',
+             "combinational loop through u_a.ack, u_a.req, u_b.ack"),
+        ]:
+            with self.subTest(message=message):
+                path.write_text(top.replace(before, after))
                 self.assert_errors(message)
 
     def test_module_location(self):

@@ -210,7 +210,16 @@
 | 最后一次应答到响应包头出现在 `out_o` | 2 拍，出口空闲时 | `CPKT_ACC_NEXT`、`CPKT_ARB` |
 | 出口前后两个包之间 | 至少 1 拍空闲 | `CPKT_LOCK`、`CPKT_ARB` |
 
-允许的组合路径：`tok_i` 到 `out_o`，`out_ready_i` 到 `tok_ready_o`。其他输入到输出没有组合路径。
+允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `tok_ready_o` | `out_ready_i` |
+| `out_o` | `tok_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

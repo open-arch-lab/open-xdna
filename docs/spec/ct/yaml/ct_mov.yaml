@@ -18,6 +18,6 @@ ports:
   - {name: cntr_i, dir: in, width: 64, desc: tile 定时器}
   - {name: vx_i, dir: in, type: ct_swr_t, array: 2, desc: E2 级向量运算产生的标量结果（tier2），第 1 个是高半}
   - {name: mova_o, dir: out, type: ct_swr_t, timing: comb_from_reg, reset: 0, desc: E1 级 `mova` 的写}
-  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: "`mv`、`lng` 槽的写"}
-  - {name: wrh_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: "`mv` 槽一次写一对寄存器时的高半"}
-  - {name: conflict_o, dir: out, width: 1, timing: comb, reset: 0, desc: "`mv`、`lng` 槽有写被丢弃，只供 trace 使用"}
+  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: [src_i, cr_i, sr_i, zol_i, core_id_i, cntr_i, vx_i], desc: "`mv`、`lng` 槽的写"}
+  - {name: wrh_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: [src_i, cr_i, sr_i, zol_i, core_id_i, cntr_i, vx_i], desc: "`mv` 槽一次写一对寄存器时的高半"}
+  - {name: conflict_o, dir: out, width: 1, timing: comb, reset: 0, from: [pipe_i, vx_i], desc: "`mv`、`lng` 槽有写被丢弃，只供 trace 使用"}

@@ -29,7 +29,7 @@ ports:
   - {name: cfg_rdata_o, dir: out, width: 32, array: 4, timing: reg, reset: 0, desc: 读数据，次序同 `cfg_req_i`}
   - {name: timer_o, dir: out, width: 64, timing: reg, reset: 0, desc: tile 定时器}
   - {name: evt_core_o, dir: out, width: 16, timing: reg, reset: 0, desc: 送往 tile 外的 core 事件}
-  - {name: irq_o, dir: out, width: 1, timing: comb, reset: 0, desc: 中断，电平}
+  - {name: irq_o, dir: out, width: 1, timing: comb, reset: 0, from: [dma_err_i, lk_err_i, cpkt_err_i, core_done_i, core_error_halt_i], desc: 中断，电平}
 
 instances:
   - {name: u_evt_c, module: oxd_evt, desc: core 模块的事件块，它的定时器是 tile 定时器}

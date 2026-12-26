@@ -26,10 +26,10 @@ ports:
   - {name: idle_i, dir: in, width: 5, desc: 各单元没有未了结的对外事务，依次为 `ct_lsu`、`ct_lockq`、`ct_stream_if`、`ct_casc_if`、`ct_pbus`}
   - {name: link_valid_i, dir: in, width: 1, desc: "`link_pc_i` 有效"}
   - {name: link_pc_i, dir: in, width: 20, desc: "`jl` 要写入 `lr` 的地址"}
-  - {name: pipe_o, dir: out, type: ct_pipe_t, timing: comb, reset: 0, desc: 流水线推进信号}
+  - {name: pipe_o, dir: out, type: ct_pipe_t, timing: comb, reset: 0, from: {step: [stall_i, link_valid_i, d_pkt_i.valid, sys_i.err], iss: [stall_i, link_valid_i, d_pkt_i.valid, sys_i.err]}, desc: 流水线推进信号}
   - {name: fcmd_o, dir: out, type: ct_fcmd_t, timing: reg, reset: 0, desc: 取指命令}
   - {name: zol_o, dir: out, type: ct_zol_t, timing: reg, reset: 1, desc: "`ls`、`le`、`lc` 的当前值"}
-  - {name: lr_wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, desc: E4 级 `jl` 对 `lr` 的写}
+  - {name: lr_wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: [link_valid_i, link_pc_i], desc: E4 级 `jl` 对 `lr` 的写}
   - {name: core_rst_n_o, dir: out, width: 1, timing: reg, reset: 0, desc: core 各单元的复位}
   - {name: quiesce_o, dir: out, width: 1, timing: reg, reset: 1, desc: core 软复位等待期，各单元停止产生新的对外事务}
   - {name: long_wait_o, dir: out, width: 1, timing: reg, reset: 0, desc: 长等待标志}

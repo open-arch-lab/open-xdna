@@ -311,7 +311,16 @@
 | 初次请求没有得到授权 | 至少停顿 1 拍，以后每失败一次多 1 拍 |
 | 写操作完成到 `st_pend_o` 变为 0 | 1 拍 |
 
-- **`LSU_COMB`**：允许的组合路径只有这些：`dm_rsp_i` 的 `gnt`、`gtag` 到 `stall_o` 和 `dm_req_o` 的请求部分；`long_wait_i`、`cv4_i`、`cv6_i` 到 `dm_req_o` 的请求部分。`commit` 和 `ctag` 由寄存器直接驱动。没有从 `pipe_i` 到任何输出的组合路径。
+- **`LSU_COMB`**：允许的组合路径只有下表列出的。`commit` 和 `ctag` 由寄存器直接驱动。没有从 `pipe_i` 到任何输出的组合路径。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `dm_req_o` 的 `req`、`we`、`wide`、`addr`、`wmask`、`wdata`、`tag` | `dm_rsp_i.gnt`、`dm_rsp_i.gtag`、`long_wait_i`、`cv4_i`、`cv6_i` |
+| `stall_o` | `dm_rsp_i.gnt`、`dm_rsp_i.gtag` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

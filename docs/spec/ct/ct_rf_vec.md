@@ -198,7 +198,16 @@
 | `vmov` 到不接受旁路的 E1 级读者 | 相隔 2 个包 |
 | `vmov` 到接受旁路的读者 | 相隔 1 个包 |
 
-- **`RFV_COMB`**：允许的组合路径只有这些：`wr_i` 到 `op_o.mva`、`op_o.mvb`；`pipe_i`、`wr_i` 到 `wb_conflict_o`。
+- **`RFV_COMB`**：允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `op_o` 的 `mva`、`mvb` | `wr_i` |
+| `wb_conflict_o` | `pipe_i`、`wr_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

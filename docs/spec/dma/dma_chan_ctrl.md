@@ -133,9 +133,9 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | `rst_req_i` | 入 | `1b` | — | — | 请求通道软复位，单拍脉冲 |
 | `tq_valid_i` | 入 | `1b` | — | — | 任务队列非空 |
 | `tq_task_i` | 入 | `dma_task_t` | — | — | 队首的任务，随 `tq_valid_i` 有效 |
-| `tq_pop_o` | 出 | `1b` | 寄存器的组合 | `0` | 取出队首的任务 |
-| `bd_req_o` | 出 | `1b` | 寄存器的组合 | `0` | BD 装载请求 |
-| `bd_id_o` | 出 | `4b` | 寄存器的组合 | `0` | 要装载的 BD 编号，随 `bd_req_o` 有效 |
+| `tq_pop_o` | 出 | `1b` | 组合输出 | `0` | 取出队首的任务 |
+| `bd_req_o` | 出 | `1b` | 组合输出 | `0` | BD 装载请求 |
+| `bd_id_o` | 出 | `4b` | 组合输出 | `0` | 要装载的 BD 编号，随 `bd_req_o` 有效 |
 | `bd_gnt_i` | 入 | `1b` | — | — | 装载请求在本拍受理 |
 | `bd_valid_i` | 入 | `1b` | — | — | 装载的结果有效 |
 | `bd_i` | 入 | `dma_bd_t` | — | — | 装载的结果，随 `bd_valid_i` 有效 |
@@ -158,7 +158,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | `flush_o` | 出 | `1b` | 组合输出 | `0` | 软复位进行中，数据通路丢弃全部内容 |
 | `close_o` | 出 | `1b` | 寄存器的组合 | `0` | 因错误中止并且没有在途的 BD，数据通路结束没有发完的包 |
 | `dp_idle_i` | 入 | `1b` | — | — | 数据通路没有未了结的事 |
-| `st_o` | 出 | `dma_st_t` | 寄存器的组合 | `0` | 状态 |
+| `st_o` | 出 | `dma_st_t` | 组合输出 | `0` | 状态 |
 | `evt_start_o` | 出 | `1b` | 寄存器输出 | `0` | 任务从队列取出，单拍脉冲 |
 | `evt_bd_o` | 出 | `1b` | 寄存器输出 | `0` | 一个 BD 完成，单拍脉冲 |
 | `evt_task_o` | 出 | `1b` | 寄存器输出 | `0` | 一个任务完成，单拍脉冲 |
@@ -320,7 +320,18 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | 存储侧完成到 release 请求 | 同一拍 | `CHCT_REL` |
 | release 应答到下一个 acquire 请求 | 2 拍 | `CHCT_LKACK` |
 
-允许的组合路径：`tq_valid_i`、`tq_task_i`、`ctl_i` 到 `tq_pop_o`、`bd_req_o`、`bd_id_o`；`bd_i.bad` 到 `load_o`；`rst_req_i` 到 `flush_o`；`tok_pend_i`、`tq_valid_i`、`dp_idle_i` 到 `st_o`。
+允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `tq_pop_o`、`bd_req_o`、`bd_id_o` | `tq_valid_i`、`tq_task_i`、`ctl_i` |
+| `load_o` | `bd_i.bad` |
+| `flush_o` | `rst_req_i` |
+| `st_o` | `tok_pend_i`、`tq_valid_i`、`dp_idle_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

@@ -106,7 +106,17 @@ master 口 m **接收** (a, k)，是指 `mcfg_i[m].en` 为 1、`mcfg_i[m].pkt` �
 
 ## 6. 时序
 
-全部输出都是输入的组合。允许的组合路径：`circ_adv_o` 依赖 `head_valid_i`、`scfg_i`、`mcfg_i`、`m_ready_i`；`sub_o` 只依赖 `mcfg_i`；`arb_ready_o` 依赖 `mcfg_i`、`m_ready_i`、`msel_i`。
+全部输出都是输入的组合，各自依赖的输入见下表。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `circ_adv_o` | `head_valid_i`、`scfg_i`、`mcfg_i`、`m_ready_i` |
+| `sub_o` | `mcfg_i` |
+| `arb_ready_o` | `mcfg_i`、`m_ready_i`、`msel_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

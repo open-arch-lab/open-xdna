@@ -171,7 +171,15 @@
 | 配置写受理到应答 | 固定 1 拍 | `BDST_WRITE` |
 | 配置读受理到应答 | 1 到 `NUM_CH` + 1 拍 | `BDST_READ` |
 
-允许的组合路径：`rst_n`、`req_i`、`cfg_req_i`、`cfg_we_i` 到 `gnt_o`。
+允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `gnt_o` | `rst_n`、`req_i`、`cfg_req_i`、`cfg_we_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

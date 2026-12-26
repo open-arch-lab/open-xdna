@@ -158,7 +158,16 @@
 | 分配到可以收字 | 固定 1 拍 | `S2DP_READY` |
 | 收满到写请求 | 固定 1 拍，前面没有其他槽时 | `S2DP_REQ` |
 
-允许的组合路径：`mem_rsp_i.wdone` 到 `seg_done_o`；`in_i.tvalid` 到 `starve_o`、`blocked_o`。
+允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `seg_done_o` | `mem_rsp_i.wdone` |
+| `starve_o`、`blocked_o` | `in_i.tvalid` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

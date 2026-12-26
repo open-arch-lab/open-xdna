@@ -131,11 +131,11 @@
 | `casc_w_valid_i` | 入 | `1b` | — | — | 来自西邻的 cascade 数据有效 |
 | `casc_w_data_i` | 入 | `512b` | — | — | 来自西邻的 cascade 数据 |
 | `casc_w_ready_o` | 出 | `1b` | 寄存器的组合 | `0` | 可以接收西邻的 cascade 数据 |
-| `casc_s_valid_o` | 出 | `1b` | 组合输出 | `0` | 送往南邻的 cascade 数据有效 |
-| `casc_s_data_o` | 出 | `512b` | 组合输出 | — | 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效 |
+| `casc_s_valid_o` | 出 | `1b` | 寄存器的组合 | `0` | 送往南邻的 cascade 数据有效 |
+| `casc_s_data_o` | 出 | `512b` | 寄存器的组合 | `0` | 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效 |
 | `casc_s_ready_i` | 入 | `1b` | — | — | 南邻可以接收 |
-| `casc_e_valid_o` | 出 | `1b` | 组合输出 | `0` | 送往东邻的 cascade 数据有效 |
-| `casc_e_data_o` | 出 | `512b` | 组合输出 | — | 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效 |
+| `casc_e_valid_o` | 出 | `1b` | 寄存器的组合 | `0` | 送往东邻的 cascade 数据有效 |
+| `casc_e_data_o` | 出 | `512b` | 寄存器的组合 | `0` | 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效 |
 | `casc_e_ready_i` | 入 | `1b` | — | — | 东邻可以接收 |
 | `cfg_req_i` | 入 | `1b` | — | — | 配置访问请求 |
 | `cfg_we_i` | 入 | `1b` | — | — | 1 为写，0 为读 |
@@ -378,7 +378,15 @@
 | 本 core 的 stream 写到相邻 tile 的 core 可以读 | 最少 7 拍，电路交换 | 本 tile 4 拍，邻居 3 拍 |
 | 访问邻居的数据存储 | 与访问本地相同 | `DMARB_GNT`、`DMARB_RD` |
 
-- **`TILE_COMB`**：从输入端口到输出端口允许的组合路径只有 `dm_s_rsp_i`、`dm_w_rsp_i`、`dm_n_rsp_i` 的 `gnt`、`gtag` 到三组 `dm_*_req_o` 的请求部分。
+- **`TILE_COMB`**：从输入端口到输出端口，允许的组合路径只有下表列出的。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `dm_s_req_o`、`dm_w_req_o`、`dm_n_req_o` 的 `req`、`we`、`wide`、`addr`、`wmask`、`wdata`、`tag` | `dm_s_rsp_i.gnt`、`dm_s_rsp_i.gtag`、`dm_w_rsp_i.gnt`、`dm_w_rsp_i.gtag`、`dm_n_rsp_i.gnt`、`dm_n_rsp_i.gtag` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

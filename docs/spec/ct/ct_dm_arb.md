@@ -209,7 +209,17 @@ DMA 的请求也可以在任何一拍撤销或改变。
 | DMA 受理到读数据、到写完成 | 固定 2 拍、固定 1 拍 | `DMARB_RD`、`DMARB_WDONE` |
 | 配置访问受理到应答 | 3 到 `STARVE_LIMIT` + 3 拍，清零期间另计 | `DMARB_CFG_BOUND` |
 
-- **`DMARB_COMB`**：允许的组合路径只有这些：`core_req_i`、`dma_req_i` 和配置口到 `dma_rsp_o.gnt`；`core_req_i` 的 `commit`、`ctag` 到 `sram_ce_o` 和 `dma_rsp_o.gnt`；`rst_n` 到 `sram_ce_o` 和 `dma_rsp_o.gnt`；`sram_rdata_i` 到两种应答的 `rdata`。`core_rsp_o` 的 `gnt`、`gtag`、`rvalid`、`rtag` 由寄存器直接驱动。
+- **`DMARB_COMB`**：允许的组合路径只有下表列出的。`core_rsp_o` 的 `gnt`、`gtag`、`rvalid`、`rtag` 由寄存器直接驱动。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `core_rsp_o`、`dma_rsp_o` 的 `rdata` | `sram_rdata_i` |
+| `dma_rsp_o` 的 `gnt` | `rst_n`、`core_req_i`、`dma_req_i`、`cfg_req_i`、`cfg_we_i`、`cfg_addr_i` |
+| `sram_ce_o` | `rst_n`、`core_req_i.commit`、`core_req_i.ctag` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

@@ -6,6 +6,6 @@ ports:
   - {name: win_i, dir: in, width: 256, desc: "相邻的两个 16 B 块，`[127:0]` 是地址较低的一块"}
   - {name: vld_i, dir: in, width: 2, desc: "两块各自有效，第 0 位对应 `win_i[127:0]`"}
   - {name: ofs_i, dir: in, width: 3, desc: 包的起点在第 0 块内的位置，单位 2 B}
-  - {name: ok_o, dir: out, width: 1, timing: comb, desc: 包已经完整}
-  - {name: len_o, dir: out, width: 5, timing: comb, desc: 包长，单位字节，随 `ok_o` 有效}
-  - {name: pkt_o, dir: out, width: 128, timing: comb, desc: 包的内容，低位在前，超过包长的位为 0，随 `ok_o` 有效}
+  - {name: ok_o, dir: out, width: 1, timing: comb, from: [win_i, vld_i, ofs_i], desc: 包已经完整}
+  - {name: len_o, dir: out, width: 5, timing: comb, from: [win_i, vld_i, ofs_i], desc: 包长，单位字节，随 `ok_o` 有效}
+  - {name: pkt_o, dir: out, width: 128, timing: comb, from: [win_i, vld_i, ofs_i], desc: 包的内容，低位在前，超过包长的位为 0，随 `ok_o` 有效}

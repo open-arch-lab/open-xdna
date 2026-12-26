@@ -162,7 +162,17 @@
 | 包头出现在队首到请求 | 同一拍 | `SSP_REQ` |
 | 包头到第一个字离开 | 1 拍，仲裁器空闲并且接收方就绪时 | 授权由寄存器给出 |
 
-允许的组合路径：`cfg_i.en` 到 `in_ready_o`；`cfg_i` 到 `head_o`；`cfg_i`、`slot_i`、`sub_i`、`gnt_i` 到 `req_o` 和 `msel_o`。`in_i`、`arb_adv_i`、`circ_adv_i` 到任何输出都没有组合路径。
+允许的组合路径只有下表列出的，`in_i`、`arb_adv_i`、`circ_adv_i` 到任何输出都没有组合路径。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `in_ready_o` | `cfg_i.en` |
+| `head_o` | `cfg_i` |
+| `req_o`、`msel_o` | `cfg_i`、`slot_i`、`sub_i`、`gnt_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

@@ -129,7 +129,17 @@
 | `MEMORY_CONTROL` 访问受理到应答 | 固定 1 拍 | `PM_ZERO_REG` |
 | 清零 | 固定 `PM_DEPTH` 拍 | `PM_ZERO` |
 
-- **`PM_COMB`**：允许的组合路径只有三类：取指口和配置口的输入到 `sram_*_o`，`sram_rdata_i` 到 `pm_rdata_o`，`rst_n` 到 `sram_ce_o`。其他输出由寄存器直接驱动。
+- **`PM_COMB`**：允许的组合路径只有下表列出的。其他输出由寄存器直接驱动。
+
+<!-- gen:comb -->
+
+| 输出 | 同一拍可以依赖的输入 |
+| --- | --- |
+| `pm_rdata_o` | `sram_rdata_i` |
+| `sram_ce_o` | `rst_n`、`pm_req_i`、`pm_addr_i`、`cfg_req_i`、`cfg_we_i`、`cfg_addr_i`、`cfg_wdata_i` |
+| `sram_we_o`、`sram_addr_o`、`sram_wmask_o`、`sram_wdata_o` | `pm_req_i`、`pm_addr_i`、`cfg_req_i`、`cfg_we_i`、`cfg_addr_i`、`cfg_wdata_i` |
+
+<!-- /gen -->
 
 ## 7. 未定义行为
 

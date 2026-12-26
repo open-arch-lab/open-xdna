@@ -11,6 +11,7 @@ from pathlib import Path
 
 import yaml
 
+import comb_paths
 from module_info import evaluate, supported
 
 SPEC = Path("docs/spec")
@@ -223,7 +224,7 @@ class Validator:
                 self.error(data, str(exc), "require")
         inputs = set()
         clocked = "clock" in data or "reset" in data  # a reset alone is an error below
-        for port in self.items(data, "ports", "dir desc", "array type width timing reset"):
+        for port in self.items(data, "ports", "dir desc", "array type width timing reset from"):
             self.signal(port, types, params)
             if port["dir"] == "in":
                 inputs.add(port["name"])
@@ -240,6 +241,7 @@ class Validator:
                 continue  # a memory macro has no reset
             if str(data.get(key)) not in inputs:
                 self.error(data, f"{key} must name an input port", key)
+        comb_paths.check_ports(data, types, self.error)
         self.registers(data)
 
 
@@ -279,7 +281,11 @@ def load_specs(errors):
     names = {data["module"]: data for data in modules.values()}
     for path, data in modules.items():
         if "instances" in data:
-            Netlist(path, data, types, names, errors).check()
+            before = len(errors)
+            net = Netlist(path, data, types, names, errors)
+            net.check()
+            if len(errors) == before:
+                comb_paths.check_netlist(net, expand, net.error)
     return packages, types, modules
 
 
@@ -577,8 +583,28 @@ def blocks(data, types):
         "types": type_tables(types, data["ports"]),
         "ports": table("信号 方向 类型或位宽 输出方式 复位值 说明", ports),
         "registers": register_tables(data.get("registers", [])),
+        "comb": comb_table(data),
         **netlist_tables(data),
     }
+
+
+def comb_table(data):
+    """One row for all outputs, or fields of outputs, that depend on the same inputs."""
+    rows = {}
+    for port in data["ports"]:
+        lists = port.get("from", {})
+        if not isinstance(lists, dict):
+            lists = {"": lists}
+        fields = {}
+        for field, sources in lists.items():
+            fields.setdefault(tuple(sources), []).append(field)
+        for sources, names in fields.items():
+            rows.setdefault((sources, tuple(filter(None, names))), []).append(port["name"])
+    if not rows:
+        return ""
+    return table("输出 同一拍可以依赖的输入", [
+        (" 的 ".join("、".join(map(code, names)) for names in (outputs, fields) if names),
+         "、".join(map(code, sources))) for (sources, fields), outputs in rows.items()])
 
 
 def netlist_tables(data):
@@ -633,7 +659,7 @@ def render_doc(path, data, types, errors):
     if start is not None:
         errors.append(f"{path}:{start}: missing /gen")
     for key in sorted(tables.keys() - seen):
-        if not (tables[key] if key == "types" else data.get(key)):
+        if not (tables[key] if key in ("types", "comb") else data.get(key)):
             continue
         errors.append(f"{path}:1: missing gen:{key} block")
     return "".join(parts)

@@ -21,12 +21,12 @@ ports:
   - {name: seg_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 有空闲的行槽}
   - {name: mem_req_o, dir: out, type: oxd_bank_req_t, timing: comb_from_reg, reset: 0, desc: 读存储的请求。`we`、`wmask`、`wdata` 恒为 0，`addr` 随 `req` 有效}
   - {name: mem_rsp_i, dir: in, type: oxd_bank_rsp_t, desc: 存储的应答}
-  - {name: seg_done_o, dir: out, width: 1, timing: comb, reset: 0, desc: 一个段已经读回，单拍脉冲}
+  - {name: seg_done_o, dir: out, width: 1, timing: comb, reset: 0, from: [mem_rsp_i.rvalid], desc: 一个段已经读回，单拍脉冲}
   - {name: seg_rec_o, dir: out, width: 2, timing: comb_from_reg, reset: 0, desc: 这个段所属的记录号，随 `seg_done_o` 有效}
   - {name: out_o, dir: out, type: oxd_axis32_t, timing: reg, reset: 0, desc: 送往 stream switch 的字}
   - {name: out_ready_i, dir: in, width: 1, desc: stream switch 可以接收}
-  - {name: strm_done_o, dir: out, width: 1, timing: comb, reset: 0, desc: 一个 BD 的最后一个字在本拍握手}
+  - {name: strm_done_o, dir: out, width: 1, timing: comb, reset: 0, from: [out_ready_i], desc: 一个 BD 的最后一个字在本拍握手}
   - {name: strm_rec_o, dir: out, width: 2, timing: comb_from_reg, reset: 0, desc: 这个 BD 的记录号，随 `strm_done_o` 有效}
   - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有占用的行槽、未完成的读、未发出的字和未结束的包}
-  - {name: blocked_o, dir: out, width: 1, timing: comb, reset: 0, desc: 有字而没有被接收}
-  - {name: starve_o, dir: out, width: 1, timing: comb, reset: 0, desc: 可以送出下一个字，但它还没有读回}
+  - {name: blocked_o, dir: out, width: 1, timing: comb, reset: 0, from: [out_ready_i], desc: 有字而没有被接收}
+  - {name: starve_o, dir: out, width: 1, timing: comb, reset: 0, from: [out_ready_i], desc: 可以送出下一个字，但它还没有读回}

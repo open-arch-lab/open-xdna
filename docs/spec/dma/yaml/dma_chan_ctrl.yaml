@@ -15,13 +15,13 @@ ports:
   - {name: rst_req_i, dir: in, width: 1, desc: 请求通道软复位，单拍脉冲}
   - {name: tq_valid_i, dir: in, width: 1, desc: 任务队列非空}
   - {name: tq_task_i, dir: in, type: dma_task_t, desc: 队首的任务，随 `tq_valid_i` 有效}
-  - {name: tq_pop_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 取出队首的任务}
-  - {name: bd_req_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: BD 装载请求}
-  - {name: bd_id_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 要装载的 BD 编号，随 `bd_req_o` 有效}
+  - {name: tq_pop_o, dir: out, width: 1, timing: comb, reset: 0, from: [tq_valid_i, tq_task_i, ctl_i], desc: 取出队首的任务}
+  - {name: bd_req_o, dir: out, width: 1, timing: comb, reset: 0, from: [tq_valid_i, tq_task_i, ctl_i], desc: BD 装载请求}
+  - {name: bd_id_o, dir: out, width: 4, timing: comb, reset: 0, from: [tq_valid_i, tq_task_i, ctl_i], desc: 要装载的 BD 编号，随 `bd_req_o` 有效}
   - {name: bd_gnt_i, dir: in, width: 1, desc: 装载请求在本拍受理}
   - {name: bd_valid_i, dir: in, width: 1, desc: 装载的结果有效}
   - {name: bd_i, dir: in, type: dma_bd_t, desc: 装载的结果，随 `bd_valid_i` 有效}
-  - {name: load_o, dir: out, width: 1, timing: comb, reset: 0, desc: 把 `bd_i` 装入地址生成器和数据通路}
+  - {name: load_o, dir: out, width: 1, timing: comb, reset: 0, from: [bd_i.bad], desc: 把 `bd_i` 装入地址生成器和数据通路}
   - {name: load_rec_o, dir: out, width: 2, timing: comb_from_reg, reset: 0, desc: 这个 BD 的在途记录号，随 `load_o` 有效}
   - {name: run_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 允许地址生成器送出段}
   - {name: seg_i, dir: in, type: dma_seg_t, desc: 地址生成器当前的段}
@@ -37,10 +37,10 @@ ports:
   - {name: tok_cid_o, dir: out, width: 8, timing: reg, reset: 0, desc: 令牌使用的 `controller_id`}
   - {name: tok_pend_i, dir: in, width: 1, desc: 有令牌还没有发出}
   - {name: tok_done_i, dir: in, width: 1, desc: 令牌包的最后一个字在本拍握手}
-  - {name: flush_o, dir: out, width: 1, timing: comb, reset: 0, desc: 软复位进行中，数据通路丢弃全部内容}
+  - {name: flush_o, dir: out, width: 1, timing: comb, reset: 0, from: [rst_req_i], desc: 软复位进行中，数据通路丢弃全部内容}
   - {name: close_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 因错误中止并且没有在途的 BD，数据通路结束没有发完的包}
   - {name: dp_idle_i, dir: in, width: 1, desc: 数据通路没有未了结的事}
-  - {name: st_o, dir: out, type: dma_st_t, timing: comb_from_reg, reset: 0, desc: 状态}
+  - {name: st_o, dir: out, type: dma_st_t, timing: comb, reset: 0, from: [tok_pend_i, tq_valid_i, dp_idle_i], desc: 状态}
   - {name: evt_start_o, dir: out, width: 1, timing: reg, reset: 0, desc: 任务从队列取出，单拍脉冲}
   - {name: evt_bd_o, dir: out, width: 1, timing: reg, reset: 0, desc: 一个 BD 完成，单拍脉冲}
   - {name: evt_task_o, dir: out, width: 1, timing: reg, reset: 0, desc: 一个任务完成，单拍脉冲}
