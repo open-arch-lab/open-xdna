@@ -1,23 +1,7 @@
-"""Edit the real RTL so that each version breaks one rule, then run the checks on it.
+"""Faulty versions of ct_lock, see scripts/mutate.py for the format and the usage."""
 
-usage: python -B tb/ct_lock/mutants.py {all,sim,formal} [name ...]
+from mutate import main
 
-A version counts as detected only if a check reports a behavior that differs from
-the spec. Build errors, tool errors and timeouts do not count. With "all" every
-version has to be detected by at least one of the two environments, and the ones
-that only one of them detects are listed. Every edit has to match the RTL exactly
-once, so a change of the RTL shows which entries need work.
-"""
-
-import os
-import re
-import subprocess
-import sys
-import time
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
-
-RTL = Path("rtl/ct/ct_lock.sv")
 CAND = "cand[i] && op[i].id == 4'(n)"
 EXEC = "value_wr ? '0 : winner;"
 GNT = "gnt_q       <= executed[NUM_PORTS-1:0];"
@@ -105,75 +89,12 @@ MUTANTS = {
         (PORT_VALID, "(lk_req_i[i].req || lk_req_i[i].val == 7'sd3) && !done_q[i];")]),
 }
 
-DETECTED = {
-    "sim": re.compile(r"(?:AssertionError: scoreboard|SVA) ((?:[A-Z]+_[A-Z0-9_]+ ?)+)"),
-    # Environment rules are checked on generated inputs and say nothing about the RTL.
-    "formal": re.compile(r"Assert failed in [^:]+: (?:\S+\.)?((?!\w+_ENV_)(?:[A-Z]+_[A-Z0-9_]+|expected_ports))\b"),
-}
-
 # Proof tasks in the order of their run time. Later groups run only if the
 # earlier ones pass, so most versions need the first group only.
 STAGES = {
-    "sim": [{}],
     "formal": [{"LOCK_TASKS": tasks} for tasks in (
         "local short deep", "stream window", "tags rel0 rel7")],
 }
 
-
-def run(kind, out, name):
-    rule, edits = MUTANTS[name]
-    text = RTL.read_text()
-    for old, new in edits:
-        if text.count(old) != 1:
-            return name, rule, "STALE", f"edit matches {text.count(old)} times: {old[:60]}"
-        text = text.replace(old, new)
-    work = out / name
-    work.mkdir(parents=True, exist_ok=True)
-    source = work / "ct_lock.sv"
-    source.write_text(text)
-    for stage, extra in enumerate(STAGES[kind]):
-        log = work / f"run{stage}.log"
-        with log.open("w") as stream:
-            code = subprocess.run(
-                ["make", kind, "MODULE=ct_lock", f"RTL={source}", f"OUT={work}/out{stage}", "SEEDS=1"],
-                env={**os.environ, **extra}, stdout=stream, stderr=subprocess.STDOUT).returncode
-        found = [m.strip() for m in DETECTED[kind].findall(log.read_text()) if "ERROR" not in m]
-        if code:
-            break
-    if code and found:
-        return name, rule, "detected", " ".join(dict.fromkeys(found))
-    return name, rule, "MISSED" if not code else "INVALID", str(log)
-
-
-def sweep(kind, names, out):
-    start = time.monotonic()
-    detected = set()
-    broken = []
-    with ThreadPoolExecutor(int(os.environ.get("JOBS", "3"))) as pool:
-        for name, rule, status, detail in pool.map(lambda name: run(kind, out / kind, name), names):
-            print(f"{status:9} {rule:18} {name:32} {detail}", flush=True)
-            if status == "detected":
-                detected.add(name)
-            elif status != "MISSED":
-                broken.append(name)
-    print(f"{kind}: detected {len(detected)}/{len(names)} in {time.monotonic() - start:.0f}s", flush=True)
-    return detected, broken
-
-
-def main():
-    kinds = ["sim", "formal"] if sys.argv[1] == "all" else [sys.argv[1]]
-    names = sys.argv[2:] or list(MUTANTS)
-    if not names:
-        sys.exit("No faulty version listed")
-    out = Path(os.environ.get("OUT", "build/ct_lock"), "mutants")
-    results = {kind: sweep(kind, names, out) for kind in kinds}
-    for kind in kinds:
-        print(f"Not detected by {kind}: {', '.join(n for n in names if n not in results[kind][0]) or 'none'}")
-    broken = sorted({n for _, bad in results.values() for n in bad})
-    missed = [n for n in names if not any(n in found for found, _ in results.values())]
-    if broken or missed:
-        sys.exit(f"Not usable: {', '.join(broken) or 'none'}. Not detected at all: {', '.join(missed) or 'none'}")
-
-
 if __name__ == "__main__":
-    main()
+    main(MUTANTS, STAGES)

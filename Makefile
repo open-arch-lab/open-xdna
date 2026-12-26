@@ -13,6 +13,7 @@ SEED ?= 1234
 SEEDS ?= 1
 PARAMS ?=
 WAVES ?= 0
+MUTANTS ?= all
 
 TB := tb/$(MODULE)
 # Every parameter set has its own output directory, for example WIDTH13_DEPTH4.
@@ -60,6 +61,7 @@ help:
 	echo "make clean          Remove build/"
 	echo "MODULE=$(MODULE) SEED=$(SEED) SEEDS=$(SEEDS) (seeds to simulate) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
 	echo "PARAMS='$(PARAMS)' (NAME=value, one parameter set, default values if empty)"
+	echo "MUTANTS='$(MUTANTS)' ({all,sim,formal} and names of faulty versions, all of them if empty)"
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
@@ -142,7 +144,7 @@ check-negative: ready
 
 mutants: ready
 	@source scripts/env.sh
-	python -B "$(TB)/mutants.py" all
+	PYTHONPATH=scripts python -B "$(TB)/mutants.py" $(MUTANTS)
 
 clean:
 	@if [[ -d build ]]; then rm -r -- build; fi
