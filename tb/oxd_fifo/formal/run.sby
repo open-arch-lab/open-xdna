@@ -1,0 +1,56 @@
+[tasks]
+control
+data0
+data1
+data2
+cover
+
+[options]
+--pycode-begin--
+if task == "cover":
+    output("mode cover")
+    output("depth 40")
+    output("timeout 60")
+else:
+    output("mode prove")
+    output("timeout 90")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task == "cover":
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "control":
+    output("read_slang --top oxd_fifo -DFIFO_CONTROL_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task == "data0":
+    output("read_slang --top oxd_fifo -DFIFO_DATA_TASK -DFIFO_PART0 @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task == "data1":
+    output("read_slang --top oxd_fifo -DFIFO_DATA_TASK -DFIFO_PART1 @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task == "data2":
+    output("read_slang --top oxd_fifo -DFIFO_DATA_TASK -DFIFO_PART2 @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top oxd_fifo -DFIFO_COVER_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top oxd_fifo
+--pycode-begin--
+if task == "cover":
+    # No cover point reads the output data, so the storage can be left out
+    output("delete -output w:out_data_o")
+    output("opt_clean -purge")
+    output("select -assert-any c:contract.fifo_cover_*")
+    output("chformal -assert -coverenable")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/oxd_fifo/formal/checks.sv

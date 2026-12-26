@@ -108,7 +108,6 @@ module oxd_rr_arb_checks #(
 
     always @(posedge clk) begin
 `ifndef COVER_ONLY
-`ifndef FAIR_ONLY
         if (defined) begin
             RR_ANY: assert (any_o == expected_any);
             RR_PICK_ONEHOT: assert ((gnt_o & (gnt_o - 1'b1)) == '0);
@@ -118,7 +117,6 @@ module oxd_rr_arb_checks #(
             RR_PTR: assert (gnt_o == pick_for_ptr(observed_ptr_q, req_i));
             RR_PICK_IDX: if (any_o)
                 assert (idx_o < N_VALUE && grant_has_idx(gnt_o, idx_o));
-`endif
 `endif
         end
 `endif

@@ -7,13 +7,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-def _config(module, rule, macro, depth, mode, params="", no_env=False):
+def _config(module, rule, macro, depth, mode, params="", no_env=False, extra_defines=None):
     here = Path(f"tb/{module}/formal")
     defines = []
     if no_env:
         defines.append("-DNO_ENV_ASSUME")
     if macro:
         defines.append(f"-D{macro}")
+    if extra_defines:
+        defines.extend(f"-D{name}" for name in extra_defines)
     flags = " ".join(defines)
     parameter_flags = " ".join(f"-G {item}" for item in params.split())
     target = f"c:*{rule}"
@@ -63,7 +65,7 @@ def _run(config, path, timeout=55):
     return result, log.read_text(), status.read_text().split()[0] if status.is_file() else "ERROR"
 
 
-def run_faults(module, mutants, out, jobs=4):
+def run_faults(module, mutants, out, jobs=4, extra_defines=None):
     """Run the clean stand-in first, then each macro/rule mutation in parallel."""
     soft, hard = resource.getrlimit(resource.RLIMIT_AS)
     limit = 1792 * 1024**2
@@ -71,7 +73,7 @@ def run_faults(module, mutants, out, jobs=4):
         resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     root = Path(out)
     good_path = root / "clean"
-    good, _, good_status = _run(_config(module, None, None, 22, "prove"), good_path)
+    good, _, good_status = _run(_config(module, None, None, 22, "prove", extra_defines=extra_defines), good_path)
     if good.returncode or good_status != "PASS":
         print("FAIL clean stand-in")
         return False
@@ -93,7 +95,7 @@ def run_faults(module, mutants, out, jobs=4):
         if params:
             path = root / f"{fault}_{params.replace(' ', '_').replace('=', '')}"
         result, text, status = _run(
-            _config(module, rule, macro, 21, "bmc", params, no_env), path
+            _config(module, rule, macro, 21, "bmc", params, no_env, extra_defines), path
         )
         found = re.search(
             r"Assert failed in [^:]+: (?:[^\s:]+\.)*" +
