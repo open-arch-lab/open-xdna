@@ -37,7 +37,7 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 3. **类型**：接口用 `rtl/common/` 下 `oxd_pkg` 中的 packed struct 定义（Verilator 友好），不强制用 SV `interface`。
 4. **参数**：位宽、端口数、FIFO 深度、边界寄存级数都是参数，默认值取各节给出的规格值。
 5. **时钟与复位**：单时钟域 `clk`，同步低有效复位 `rst_n`。
-6. **时序**：跨 tile 的组合路径（相邻存储仲裁、锁仲裁）是时序收敛的主要风险。存储口和锁口的请求、授权、提交位都从寄存器发出，没有同拍应答模式；但“邻 tile 的授权寄存器 → 本核停顿汇总与请求选择 → 另一个邻 tile 的仲裁 → 授权寄存器”仍跨两个 tile 边界，是时序预算的重点。理由见 [ct-uarch.md](ct-uarch.md) §4.4。
+6. **时序**：跨 tile 的组合路径（相邻存储仲裁、锁仲裁）是时序收敛的主要风险。授权、提交位和锁口的请求都从寄存器发出，没有同拍应答模式；存储口的请求还取决于本拍收到的授权，所以“邻 tile 的授权寄存器 → 本核停顿汇总与请求选择 → 另一个邻 tile 的仲裁 → 授权寄存器”这条组合路径跨两个 tile 边界，是时序预算的重点。理由见 [ct-uarch.md](ct-uarch.md) §4.4。
 
 ---
 
@@ -65,7 +65,7 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 **数据与时延**：
 
 - 每个端口 32 bit，带 TLAST；端口与 FIFO 的数据字宽为 33 bit（32 数据 + 1 TLAST），不含奇偶位。
-- 默认时延与深度：外部口、本地 slave 口 2 拍、4 深；本地 master 口 1 拍、2 深；穿越开关 3–4 拍、6–8 深（不含包仲裁）。深度和时延由参数 `SS_PORT_DEPTH`、`SS_PORT_LAT` 给出。
+- 时延与深度：参考硬件的规格是外部口、本地 slave 口 2 拍、4 深，本地 master 口 1 拍、2 深，穿越开关 3–4 拍、6–8 深（不含包仲裁）。Open-XDNA 的时延与此相同，每个端口缓冲多 1 项，即 5 深和 3 深，穿越开关 8–10 深，理由见 [ss-uarch.md](ss-uarch.md) §6.2。
 
 **交换方式**：
 
@@ -84,7 +84,7 @@ CT 的外部接口分 8 类：stream（4 个方向加 tile 内本地端点）、
 - 复位后所有端口和 slot 禁用。
 - 示例：arbiter 2、MSel 0 和 3、drop header 的 master 配置字为 `0xC00000CA`；对应 slave 配置为 `0xC0000000`；ID `0x15`、mask `0x1F`、MSel 3、arbiter 2 的 slot 为 `0x151F0132`。
 
-**包头格式**（包头奇校验位按格式生成和检查）：
+**包头格式**（发出包头的一方填写奇校验位；stream switch 转发时不检查，只有控制包处理器检查，见 §6.1）：
 
 ```text
  31      30:28   27:21        20:16       15    14:12       11:5     4:0
@@ -98,7 +98,7 @@ parity = 奇校验
 
 **core 直连口**：1 入 1 出，各 32 bit，core 侧没有额外的链路 FIFO（core 内已登记的流读结果槽不计入路径容量）。阻塞读写在空/满时停顿 core；非阻塞变体把成败写进 `srSS0` / `srMS0`。实测两 tile 间连续非阻塞写，接收端不读时前 18 次成功（在 8845HS 上实测）。
 
-**背压**：每一跳都是 valid/ready 式握手，没有丢包。
+**背压**：每一跳都是 valid/ready 式握手，下游不就绪时上游等待，不会因此丢字。没有去处的包由 slave 口整包丢弃，见 §1.3。
 
 ### 1.2 信号定义
 
@@ -120,10 +120,10 @@ stream switch 本体放在 `rtl/noc/`（模块名 `noc_ss`，内部结构见 [ss
 
 | 信号 | 方向 | 宽度 | 说明 |
 |---|---|---|---|
-| `ss_n_o[NUM_N_OUT]` | out | `NUM_N_OUT=6` × 流 | 送北邻 |
-| `ss_n_i[NUM_N_IN]` | in | `NUM_N_IN=4` × 流 | 来自北邻 |
-| `ss_s_o[NUM_S_OUT]` | out | `NUM_S_OUT=4` × 流 | 送南邻 |
-| `ss_s_i[NUM_S_IN]` | in | `NUM_S_IN=6` × 流 | 来自南邻 |
+| `ss_n_o[6]` | out | 6 × 流 | 送北邻 |
+| `ss_n_i[4]` | in | 4 × 流 | 来自北邻 |
+| `ss_s_o[4]` | out | 4 × 流 | 送南邻 |
+| `ss_s_i[6]` | in | 6 × 流 | 来自南邻 |
 | `ss_e_o[4]` / `ss_e_i[4]` | out / in | 4 × 流 | 东邻 |
 | `ss_w_o[4]` / `ss_w_i[4]` | out / in | 4 × 流 | 西邻 |
 
@@ -146,7 +146,7 @@ stream switch 本体放在 `rtl/noc/`（模块名 `noc_ss`，内部结构见 [ss
 - 流水线内部不传奇偶位：片内短距离连线上奇偶校验收益很小，为简化不实现；对软件无影响，包头奇校验位仍按格式处理。
 - FIFO 深度和端口时延做成参数，默认值与 8845HS 实测延迟对齐，同时可用于 NoC 实验。
 - 配置沿用 MM 寄存器 `0x3F000` 起的偏移和位域（实现子集），mlir-aie 生成的 CDO 与控制包无需修改。
-- deterministic merge：tier2 实现，行为见 [ss-uarch.md](ss-uarch.md) §2.7；mlir-aie 的普通路由不写这些寄存器，tier1 相关寄存器读 0。
+- deterministic merge：本版不实现，计划放在 tier2，行为见 [ss-uarch.md](ss-uarch.md) §2.7；mlir-aie 的普通路由不写这些寄存器，tier1 相关寄存器读 0。
 - stream switch 的异常配置（slot 重叠、包头不命中、无订阅、arbiter 号 6/7、drop header 的边界）按 [ss-uarch.md](ss-uarch.md) §2.1、§2.4、§6.5 的规定：slot 按 0→3 取第一个命中；未命中、无订阅、arbiter 号 6/7 的包整包丢弃。
 
 ---
@@ -241,7 +241,7 @@ Open-XDNA 的每个访问通道合并为一个 256-bit 端口加 `wide` 位，�
 
 - `CASC_W` 默认 512，是 ISA 契约宽度，**不随 tier2 向量位宽缩小**。tier1 固定 512 bit、不做串行化；只有后端布线确实需要时才加参数 `CASC_PHY_W`（如 128）做多拍串行，对 core 仍呈现 512-bit 语义。
 - 入口二选一、出口二选一的选择器在 CT 内部，受 `ACCUMULATOR_CONTROL` 控制；未选中的出口 `valid=0`，未选中的入口 `ready=0`。
-- 两项缓冲全部在接收侧 FIFO，深度 `CASC_FIFO_DEPTH`（默认 2），发送侧不额外存值。接收侧 ready 按本拍进出之后的计数预先算好再寄存（计数 < 2，方法同 [ss-uarch.md](ss-uarch.md) §6.2），所以不需要 skid 项，单跳容量正好是 2，与实测一致。接收核是否在运行、`crSCDEn` 是什么值都不影响 FIFO 接收（容量仍为 2）；`ACCUMULATOR_CONTROL` 未选中的入口 ready = 0（容量 0）。
+- 两项缓冲全部在接收侧 FIFO，深度 `CASC_FIFO_DEPTH`（默认 2），发送侧不额外存值。接收侧 ready 由寄存器给出，等于本拍开始时的项数小于 2；缓冲已满时，本拍取走一项，下一拍 ready 才变为 1。不需要 skid 项，单跳容量正好是 2，与实测一致。接收核是否在运行、`crSCDEn` 是什么值都不影响 FIFO 接收（容量仍为 2）；`ACCUMULATOR_CONTROL` 未选中的入口 ready = 0（容量 0）。
 
 #### 实现取舍
 
@@ -553,7 +553,7 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 | `core_error_halt_o` | out | `CORE_STATUS.error_halt` |
 | `core_stall_o` | out | 上一拍 core 处于任一停顿（调试用） |
 
-**实现子集**（tier1）：数据/程序存储、DMA、锁、stream switch 配置、`CORE_CONTROL/STATUS`、`ACCUMULATOR_CONTROL`、`CORE_PROCESSOR_BUS`、`CORE_PC/LR/LS/LE/LC/CR/SR` 读、`MEMORY_CONTROL`。未实现的偏移（包括 `TILE_CONTROL`）读 0、写忽略，`cfg_err_o=0`，避免 mlir-aie 产生的无关写导致报错。
+**实现子集**（tier1）：数据/程序存储、DMA、锁、stream switch 配置、`CORE_CONTROL/STATUS`、`ACCUMULATOR_CONTROL`、`CORE_PROCESSOR_BUS`、`CORE_PC/SP/LR/LS/LE/LC/CR/SR` 读、`MEMORY_CONTROL`。未实现的偏移（包括 `TILE_CONTROL`）读 0、写忽略，`cfg_err_o=0`，避免 mlir-aie 产生的无关写导致报错。
 
 **实现取舍**：
 
