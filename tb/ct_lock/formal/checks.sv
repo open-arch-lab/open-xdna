@@ -79,17 +79,17 @@ module ct_lock_checks import oxd_pkg::*; (
     always @(posedge clk) begin
         replied <= (replied | lk_gnt_o) & req_q;
         if (defined) begin
-            LOCK_RST: assert (live_q || !outputs);
+            LOCK_RST: assert (live_q || outputs == '0);
             LOCK_PEND: assert (lk_pend_o == req_q);
             LOCK_CANCEL: assert ((lk_gnt_o & ~req_q) == 0);
-            LOCK_ONE_OP: assert (!duplicate_id &&
+            LOCK_ONE_OP: assert (duplicate_id == '0 &&
                 !(polling_q && cfg_ack_o && cfg_rdata_o[0] && |window_clash));
-            LOCK_GNT_EXCL: assert (!duplicate_id);
-            LOCK_ACQ_NEG64: assert (!(lk_gnt_o & neg64_q) &&
-                (!minus64_q || (cfg_ack_o && !cfg_rdata_o)));
+            LOCK_GNT_EXCL: assert (duplicate_id == '0);
+            LOCK_ACQ_NEG64: assert ((lk_gnt_o & neg64_q) == '0 &&
+                (!minus64_q || (cfg_ack_o && cfg_rdata_o == '0)));
             CFG_RDATA: assert ((cfg_ack_o && !wr_q) || cfg_rdata_o == 0);
             CFG_ACK: assert (polling_q || cfg_ack_o == (cfg_hold_q && live_q));
-            LOCK_ONCE: assert (!(lk_gnt_o & replied & req_q));
+            LOCK_ONCE: assert ((lk_gnt_o & replied & req_q) == '0);
         end
     end
 
@@ -123,7 +123,7 @@ module ct_lock_checks import oxd_pkg::*; (
             LOCK_REL_BOUND: assert (lk_gnt_o[`LANE]);
 `else
         if (defined && |release_due)
-            LOCK_REL_BOUND: assert (!(release_due & ~lk_gnt_o));
+            LOCK_REL_BOUND: assert ((release_due & ~lk_gnt_o) == '0);
 `endif
         if (defined && polling_q && wait_win[7])
             LOCK_WIN_BOUND: assert (cfg_ack_o);
@@ -167,7 +167,7 @@ module ct_lock_checks import oxd_pkg::*; (
         for (int p = 0; p < 9; p++) begin
             total[p] = {2'b0, value[id[p]]} + {delta[p][6], delta[p]};
             can_run[p] = available[p] && (!acq[p] ||
-                (delta[p][6] ? $signed(total[p]) >= 0 : value[id[p]] == delta[p]));
+                (delta[p][6] ? $signed(total[p]) >= 0 : {1'b0, value[id[p]]} == delta[p]));
         end
     end
 
@@ -183,11 +183,11 @@ module ct_lock_checks import oxd_pkg::*; (
             logic [3:0] head, tail, pick;
             head = 15;
             tail = 15;
-            written[n] = direct && index == n;
+            written[n] = direct && index == 4'(n);
             // Search the two ordered ranges separately. Lower indices replace
             // higher ones, then the range starting at first wins over wrap.
             for (int p = 8; p >= 0; p--) begin
-                candidates[n][p] = can_run[p] && id[p] == n;
+                candidates[n][p] = can_run[p] && id[p] == 4'(n);
                 if (candidates[n][p]) begin
                     if (p >= first[n]) head = 4'(p);
                     else tail = 4'(p);
