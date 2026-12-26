@@ -12,6 +12,9 @@ the spec. Build errors, tool errors and timeouts do not count. With "all" every
 version has to be detected by at least one of the two environments, and the ones
 that only one of them detects are listed. Every edit has to match the RTL exactly
 once, so a change of the RTL shows which entries need work.
+
+skip names versions that one environment cannot reach in any reasonable time, with the
+reason: {"formal": {name: reason}}. The other environment has to detect them.
 """
 
 import os
@@ -36,6 +39,9 @@ def run(module, kind, stages, out, name, rule, edits, params=""):
         if text.count(old) != 1:
             return name, rule, "STALE", f"edit matches {text.count(old)} times: {old[:60]}"
         text = text.replace(old, new)
+    if kind == "formal":
+        # Cover points do not judge the design, and most of the time would go into them.
+        stages = [{**extra, "COVER": "0"} for extra in stages]
     work = out / name
     work.mkdir(parents=True, exist_ok=True)
     source = work / f"{module}.sv"
@@ -52,13 +58,18 @@ def run(module, kind, stages, out, name, rule, edits, params=""):
             break
     if code and found:
         return name, rule, "detected", " ".join(dict.fromkeys(found))
+    if code and "DONE (TIMEOUT" in log.read_text():
+        return name, rule, "TIMEOUT", str(log)
     return name, rule, "MISSED" if not code else "INVALID", str(log)
 
 
-def sweep(module, kind, mutants, stages, out):
+def sweep(module, kind, mutants, stages, out, skip):
     start = time.monotonic()
     detected = set()
     broken = []
+    for name in sorted(set(skip) & set(mutants)):
+        print(f"{'skipped':9} {mutants[name][0]:18} {name:32} {skip[name]}", flush=True)
+    mutants = {name: entry for name, entry in mutants.items() if name not in skip}
     with ThreadPoolExecutor(int(os.environ.get("JOBS", "3"))) as pool:
         jobs = [pool.submit(run, module, kind, stages, out / kind, name, *entry)
                 for name, entry in mutants.items()]
@@ -73,9 +84,13 @@ def sweep(module, kind, mutants, stages, out):
     return detected, broken
 
 
-def main(mutants, stages=None):
+def main(mutants, stages=None, skip=None):
     """Run the table. stages gives the environment variables of successive runs:
     later ones run only if the earlier ones pass."""
+    skip = skip or {}
+    unknown = {name for reasons in skip.values() for name in reasons} - set(mutants)
+    if unknown:
+        sys.exit(f"skip names unknown versions: {', '.join(sorted(unknown))}")
     module = os.environ["MODULE"]
     kinds = ["sim", "formal"] if sys.argv[1] == "all" else [sys.argv[1]]
     names = sys.argv[2:] or list(mutants)
@@ -83,10 +98,13 @@ def main(mutants, stages=None):
         sys.exit("No faulty version listed")
     chosen = {name: mutants[name] for name in names}
     out = Path(os.environ["OUT"], "mutants")
-    results = {kind: sweep(module, kind, chosen, (stages or {}).get(kind, [{}]), out) for kind in kinds}
+    results = {kind: sweep(module, kind, chosen, (stages or {}).get(kind, [{}]), out,
+                           skip.get(kind, {})) for kind in kinds}
     for kind in kinds:
         print(f"Not detected by {kind}: {', '.join(n for n in names if n not in results[kind][0]) or 'none'}")
     broken = sorted({n for _, bad in results.values() for n in bad})
-    missed = [n for n in names if not any(n in found for found, _ in results.values())]
+    # A version that every selected environment skips is not judged in this run.
+    missed = [n for n in names if not any(n in found for found, _ in results.values())
+              and not all(n in skip.get(kind, {}) for kind in kinds)]
     if broken or missed:
         sys.exit(f"Not usable: {', '.join(broken) or 'none'}. Not detected at all: {', '.join(missed) or 'none'}")
