@@ -30,7 +30,8 @@ RTL ?= rtl/$(BLOCK)/$(MODULE).sv
 SIM_TB := $(TB)/sim
 FORMAL_TB := $(TB)/formal
 DESIGN_SOURCES := $(shell MODULE=$(MODULE) python3 -B scripts/module_info.py sources $(RTL))
-SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) \
+# Shared assertion modules are compiled with every module and act only where they are bound.
+SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) $(wildcard tb/lib/sim/*.sv) \
     $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
 CHECKS := lint sim sta struct formal docs-check spec-test
 else
