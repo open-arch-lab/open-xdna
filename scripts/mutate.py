@@ -39,6 +39,9 @@ def run(module, kind, stages, out, name, rule, edits, params=""):
         if text.count(old) != 1:
             return name, rule, "STALE", f"edit matches {text.count(old)} times: {old[:60]}"
         text = text.replace(old, new)
+    if kind == "formal":
+        # Cover points do not judge the design, and most of the time would go into them.
+        stages = [{**extra, "COVER": "0"} for extra in stages]
     work = out / name
     work.mkdir(parents=True, exist_ok=True)
     source = work / f"{module}.sv"
