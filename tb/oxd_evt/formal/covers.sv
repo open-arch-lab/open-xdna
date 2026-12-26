@@ -64,7 +64,6 @@ module oxd_evt_covers #(
     logic [4:0] status_n_bit;
     logic [4:0] status_m_bit;
     logic [11:0] status_n_addr;
-    logic [11:0] status_m_addr;
 
     logic [7:0] timer_rst_evt_q;
     logic timer_control_pending_q;
@@ -94,7 +93,6 @@ module oxd_evt_covers #(
     assign status_n_bit = n_q[4:0];
     assign status_m_bit = n_q[4:0] + 5'd1;
     assign status_n_addr = A_STATUS_BASE + (({5'b0, n_q} >> 5) << 2);
-    assign status_m_addr = A_STATUS_BASE + ((({5'b0, n_q} + 12'd1) >> 5) << 2);
 
     oxd_formal_reset_history rh(.clk(clk), .rst_n(rst_n), .defined_o(defined));
     oxd_cfg_port_checks #(.FIXED_ACK(1'b1), .CHECK_RULES(1'b0), .DECODE_BITS(12),
@@ -175,7 +173,7 @@ module oxd_evt_covers #(
             EVT_STATUS_SAME: cover (status_same_q && status_read_n_q && cfg_ack_o &&
                 cfg_rdata_o[status_n_bit] && !status_clear_event_after_q);
             EVT_STATUS_MULTI: cover (status_multi_q && status_read_n_q && cfg_ack_o &&
-                !cfg_rdata_o[status_n_bit] && !cfg_rdata_o[status_m_bit]);
+                status_n_bit != 5'd31 && !cfg_rdata_o[status_n_bit] && !cfg_rdata_o[status_m_bit]);
             EVT_STATUS_ZERO: cover (status_zero_q && status_read_n_q && cfg_ack_o &&
                 cfg_rdata_o[status_n_bit]);
             EVT_STATUS_RD_SETTING: cover (status_rd_setting_next_q && status_read_n_q && cfg_ack_o &&
