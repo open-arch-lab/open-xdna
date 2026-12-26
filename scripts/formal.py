@@ -10,13 +10,19 @@ These placeholders are replaced before SBY reads the file:
 Other paths in [files] are relative to the repository root.
 
 TASKS selects tasks by name. Without it SBY runs the tasks in the group "default", or
-all of them if there is no such group.
+all of them if there is no such group. COVER=0 leaves out the tasks in cover mode, which
+say nothing about a faulty design.
+
+Every task has its own SBY process. With several tasks in one process, SBY does not free
+the job slot of a task that ran into its time limit. The other tasks then wait until
+they reach their own limits, and SBY never exits.
 
 With "lint" nothing is proven. Verilator reads the sources of every task with the same
 top, macros and parameters. SBY itself does not warn about widths or undriven signals,
 so a cover point can look at the wrong bits and still be reached.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -48,6 +54,20 @@ def prepare(root):
         config.write_text(text)
         configs.append(config)
     return configs
+
+
+def task_names(config, tasks):
+    """Return the tasks to run. A file without tasks has one without a name."""
+    def dump(option):
+        return subprocess.run(["sby", option, str(config)], check=True,
+                              stdout=subprocess.PIPE, text=True).stdout
+    names = tasks or dump("--dumpdefaults").split() or dump("--dumptasks").split()
+    if not names:
+        return [None]
+    if os.environ.get("COVER") == "0":
+        info = json.loads(dump("--dumptaskinfo"))
+        names = [name for name in names if info.get(name, {}).get("mode") != "cover"]
+    return names
 
 
 def lint_task(work):
@@ -100,12 +120,24 @@ def prove(root, jobs, tasks):
     configs = prepare(root)
     if not configs:
         sys.exit(f"No .sby file in {os.environ['FORMAL_TB']}")
-    failed = []
-    for config in configs:
-        result = subprocess.run(["sby", "-f", "-j", str(jobs), "--prefix",
-                                 str(root / config.stem), str(config), *tasks])
-        if result.returncode:
-            failed.append(config.name)
+
+    def run(item):
+        config, name = item
+        # A directory of its own also gives the task its own status database, which SBY
+        # deletes at the start of a run.
+        work_dir = root / "_".join(filter(None, (config.stem, name)))
+        result = subprocess.run(
+            ["sby", "-f", "-d", str(work_dir), str(config), *([name] if name else [])],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        print(result.stdout, end="", flush=True)
+        return result.returncode
+
+    work = [(config, name) for config in configs for name in task_names(config, tasks)]
+    if not work:
+        sys.exit("COVER=0 leaves no task")
+    with ThreadPoolExecutor(jobs) as pool:
+        codes = list(pool.map(run, work))
+    failed = [name or config.stem for (config, name), code in zip(work, codes) if code]
     if failed:
         sys.exit(f"Formal failed: {', '.join(failed)}")
 

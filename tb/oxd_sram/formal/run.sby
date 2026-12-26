@@ -11,12 +11,10 @@ for bit in range(128):
 if task == "cover":
     output("mode cover")
     output("depth 12")
-    # Cover waits behind the eight default proofs, so include the queue time.
-    output("timeout 1800")
+    output("timeout 300")
 else:
     output("mode prove")
-    # The timeout includes queued tasks when all 128 bit proofs run together.
-    output("timeout 1800")
+    output("timeout 300")
 --pycode-end--
 
 [engines]
