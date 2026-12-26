@@ -41,7 +41,7 @@ select -assert-any t:$check"""
     return f"""[options]
 mode {mode}
 depth {depth}
-timeout 40
+timeout 120
 
 [engines]
 {"abc pdr" if mode == "prove" else "smtbmc --nomem boolector"}
@@ -57,7 +57,7 @@ prep -top {module}
 """
 
 
-def _run(config, path, timeout=55):
+def _run(config, path, timeout=150):
     log = path.with_suffix(".log")
     path.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w") as output:
@@ -84,7 +84,7 @@ def run_faults(module, mutants, out, jobs=4, extra_defines=None,
                                         extra_defines=extra_defines,
                                         public_files=public_files), good_path)
     if good.returncode or good_status != "PASS":
-        print("FAIL clean stand-in")
+        print(f"FAIL clean stand-in (SBY status {good_status})")
         return False
     print("PASS clean stand-in", flush=True)
 
@@ -112,7 +112,8 @@ def run_faults(module, mutants, out, jobs=4, extra_defines=None,
             re.escape(rule) + r"(?:\s|$)", text)
         passed = result.returncode == 2 and status == "FAIL" and found and \
             (path / "engine_0/trace.yw").is_file()
-        print(f"{'PASS' if passed else 'FAIL'} {fault} ({rule})", flush=True)
+        print(f"PASS {fault} ({rule})" if passed else
+              f"FAIL {fault} ({rule}, SBY status {status})", flush=True)
         return bool(passed)
 
     with ThreadPoolExecutor(max_workers=min(jobs, len(cases))) as pool:

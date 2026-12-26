@@ -56,7 +56,7 @@ help:
 	echo "make check-configs  Run lint, sim, sta, struct and formal on every supported parameter set"
 	echo "make check-negative Verify that injected faults fail with the right diagnostics"
 	echo "make mutants        Check that each faulty version of the RTL is detected"
-	echo "make lint           Treat Verilator warnings as errors"
+	echo "make lint           Treat Verilator warnings as errors, also in the formal checkers"
 	echo "make sim            Run cocotb, bound assertions, DPI and coverage"
 	echo "make synth / sta    Map to standard cells / report paths and fail on negative slack"
 	echo "make struct         Check in the netlist that outputs come from registers"
@@ -99,6 +99,7 @@ lint: ready
 	    2>&1 | tee "$(OUT)/packages.log"
 	verilator --lint-only -Wall --top-module $(MODULE) $(addprefix -G,$(PARAMS)) scripts/lint.vlt \
 	    $(DESIGN_SOURCES) 2>&1 | tee "$(OUT)/design.log"
+	python -B scripts/formal.py lint 2>&1 | tee "$(OUT)/formal_lint.log"
 	if [[ ! -f "$(SIM_TB)/$(MODULE)_tb.sv" ]]; then exit 0; fi
 	verilator --lint-only -Wall --assert -Werror-USERFATAL --top-module $(MODULE)_tb \
 	    $(LINT_FLAGS) $(addprefix -G,$(PARAMS)) $(addprefix +define+,$(DEFINES)) scripts/lint.vlt \

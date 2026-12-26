@@ -113,7 +113,7 @@ module oxd_fifo_checks #(
                 FIFO_HOLD_VALID: assert (out_valid_o);
             if (hold_clr_q)
                 FIFO_HOLD_CLR: assert (!out_valid_o);
-            if (rate_q >= LAT + 1 && rst_n && !clr_i &&
+            if (rate_q >= 7'(LAT + 1) && rst_n && !clr_i &&
                 in_valid_i && out_ready_i)
                 FIFO_RATE: assert (in_ready_o && out_valid_o);
 `endif
@@ -204,10 +204,10 @@ module oxd_fifo_checks #(
         // §8 hold/clear: clear is asserted while the head is valid and not removed.
         fifo_cover_hold_clear: cover (defined && rst_n && clr_i && out_valid_o && !out_ready_i);
         // §8 full data: two consecutive full requests carry different data bits.
-        fifo_cover_full_data: cover (defined && full_prev && req_prev && count_o == DEPTH &&
+        fifo_cover_full_data: cover (defined && full_prev && req_prev && count_o == DEPTH_VALUE &&
             in_valid_i && in_data_i[0] != cover_data_prev);
         // §8 full cancel: a full request is withdrawn while the FIFO remains full.
-        fifo_cover_full_cancel: cover (defined && full_prev && req_prev && count_o == DEPTH && !in_valid_i);
+        fifo_cover_full_cancel: cover (defined && full_prev && req_prev && count_o == DEPTH_VALUE && !in_valid_i);
         // §8 ready after pop: the previous full cycle removed one item.
         fifo_cover_ready_pop: cover (defined && full_prev && pop_prev && in_ready_o);
         // §8 ready after reset: reset was asserted in the previous cycle and ready is low now.
@@ -219,17 +219,17 @@ module oxd_fifo_checks #(
         end
         // §8 full continuous: filling from empty writes every cycle through the full cycle.
         fifo_cover_full_continuous: cover (defined && full_mode_q && !gap_q && write_prev &&
-            count_o == DEPTH && count_prev == DEPTH-1);
+            count_o == DEPTH_VALUE && count_prev == DEPTH_VALUE - 1'b1);
         // §8 full interval: filling from empty has an intervening cycle without a write.
         fifo_cover_full_interval: cover (defined && full_mode_q && gap_q && write_prev &&
-            count_o == DEPTH && count_prev == DEPTH-1);
+            count_o == DEPTH_VALUE && count_prev == DEPTH_VALUE - 1'b1);
         // §8 rate: the sustained input window reaches 32 cycles.
         fifo_cover_rate: cover (defined && rate_q >= 32);
         // §8 valid transitions and a head held for at least three cycles.
         fifo_cover_valid_rise: cover (defined && count_prev == 0 && count_o != 0 && rst_n && !clr_i);
         fifo_cover_valid_fall: cover (defined && pop_prev && count_prev != 0 && count_o == 0);
         fifo_cover_hold: cover (defined && hold_run_q >= 3);
-        full_prev <= (count_o == DEPTH);
+        full_prev <= (count_o == DEPTH_VALUE);
         req_prev <= in_valid_i;
         count_prev <= count_o;
         write_prev2 <= write_prev;
@@ -241,7 +241,7 @@ module oxd_fifo_checks #(
             gap_q <= 1'b0;
             hold_run_q <= '0;
         end else begin
-            if (push && write_total_q == DEPTH-1) write_total_q <= '0;
+            if (push && write_total_q == DEPTH_VALUE - 1'b1) write_total_q <= '0;
             else if (push) write_total_q <= write_total_q + 1'b1;
             if (write_prev && !push) gap_q <= 1'b1;
             if (out_valid_o && !out_ready_i) hold_run_q <= hold_run_q == 7 ? hold_run_q : hold_run_q + 1'b1;
@@ -255,7 +255,7 @@ module oxd_fifo_checks #(
     end
     // §8 update: the four request combinations at 0, 1, DEPTH-1 and DEPTH items.
     for (genvar k = 0; k <= DEPTH; k++) begin : gen_req
-        if (k <= 1 || k >= DEPTH-1) begin
+        if (k <= 1 || k >= DEPTH-1) begin : gen_edge
             always_ff @(posedge clk) begin
                 fifo_cover_req_v0r0: cover (defined && rst_n && count_o == CNT_W'(k) && !in_valid_i && !out_ready_i);
                 fifo_cover_req_v0r1: cover (defined && rst_n && count_o == CNT_W'(k) && !in_valid_i && out_ready_i);
@@ -267,7 +267,7 @@ module oxd_fifo_checks #(
     // §8 data: full and drained after a number of writes with every remainder by DEPTH.
     for (genvar v = 0; v < DEPTH; v++) begin : gen_residue
         always_ff @(posedge clk) begin
-            fifo_cover_full_at: cover (defined && count_o == DEPTH && write_total_q == v);
+            fifo_cover_full_at: cover (defined && count_o == DEPTH_VALUE && write_total_q == v);
             fifo_cover_empty_at: cover (defined && pop_prev && count_prev == 1 && count_o == 0 && write_total_q == v);
         end
     end
