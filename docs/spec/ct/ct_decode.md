@@ -456,12 +456,12 @@
 | 各槽 | 空操作 | [指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#45-空操作) |
 
 - **`DEC_TIER2`**：手册定义的其他指令属于 tier2，包括向量运算、重排、格式转换、矩阵和累加器运算、稀疏和压缩加载。`TIER2` 为 0 时，含有这些指令的包 `sys_o.err` 为 1，`t2_o` 的有效位全为 0。
-- **`DEC_RESERVED`**：不属于任何指令的编码使 `sys_o.err` 为 1。寄存器字段取了不存在的编号（例如 `x12`、`cm9`、`cr` 编号 12）的编码，不算这条指令的编码，但可能属于另一条指令，例如 `vldb.unpack` 的目的字段为 12 到 15 时，编码属于 `paddb`。手册标为无关的位取任何值都不影响识别。
+- **`DEC_RESERVED`**：不属于任何指令的编码使 `sys_o.err` 为 1。各槽只有[指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#45-空操作)给出的常量是空操作，所以 `mv`、`vec` 槽全为 0 和 `nop` 槽为 1 都属于这种编码。寄存器字段取了不存在的编号（例如 `x12`、`cm9`、`cr` 编号 12）的编码，不算这条指令的编码，但可能属于另一条指令，例如 `vldb.unpack` 的目的字段为 12 到 15 时，编码属于 `paddb`。手册标为无关的位取任何值都不影响识别。
 - **`DEC_ERR_ALL`**：只要一个槽有错误，整个包就算错误。
 
 ### 4.4 控制字的内容
 
-下面各表规定没有错误的包的控制字。字段的含义见 §2.2 的类型表。表中的“—”表示这个字段可以是任何值。
+下面各表规定没有错误的包的控制字。字段的含义见 §2.2 的类型表。表中的“—”表示这个字段可以是任何值。指令没有用到的字段也可以是任何值，例如立即数寻址时的 `m`，`sp` 相对寻址时的 `p` 和 `m`，寄存器寻址时的 `imm`，没有第二个操作数的运算的 `use_imm`。
 
 - **`DEC_SREG`**：标量寄存器的 7 位和 6 位编码按[指令集手册 §2.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#221-跨标量寄存器类多路复用编码表mldascl-与-mmvsclsrcdst)转换成类型 `ct_sreg_t`。`cr`、`sr` 的编号按[指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表)。专用寄存器的编号是编码中的 4 位 `enc4`。
 - **`DEC_RD`**：`rd_o` 的各个读地址按下表填写，没有列出的指令不使用。
@@ -477,7 +477,7 @@
 | `sb` | `st.s8`、`st.s16` 的 `mRv` |
 
 - **`DEC_AGU`**：每个访存槽的寻址字段按[指令集手册 §5.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/04_memory_and_agu_isa.md#511-三套通用-agu-子字段逐-bit-编码总表)和[指令集手册 §5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/04_memory_and_agu_isa.md#52-指针运算)译码，填写 `agu_o` 和 `agrd_o`。`imm` 是换算成字节的偏移：普通立即数是符号扩展后的字段乘以手册给出的步长；`sp` 相对寻址是手册给出的实际负偏移。三维模式的 `m` 为 0 到 3。`lda.tm`、`st.tm`、`vlda.128` 的地址就是指针，按 `CT_AG_IDX_IMM`、`imm` = 0 处理。`agrd_o[i].p`、`.m` 与 `agu_o[i].p`、`.m` 相同。
-- **`DEC_ALU`**：`alu_o.op` 与指令一一对应，见类型 `ct_alu_op_e`。`add` 立即数和 `movx` 立即数的 `use_imm` 为 1，`imm` 是符号扩展后的立即数。`movx` 立即数为 `CT_ALU_MOVI`，`movx` 到 `cr` 为 `CT_ALU_MOVA`。`jnzd` 为 `CT_ALU_JNZD`，目的是 `mRx`。
+- **`DEC_ALU`**：`alu_o.op` 与指令一一对应，见类型 `ct_alu_op_e`。`add` 立即数和 `movx` 立即数的 `use_imm` 为 1，`imm` 是符号扩展后的立即数。`movx` 立即数为 `CT_ALU_MOVI`，`movx` 到 `cr` 为 `CT_ALU_MOVA`。`jnzd` 为 `CT_ALU_JNZD`，目的是 `mRx`。`divs` 的目的是 `d0`，它对 `r31` 的写由 `op` 表示，不另外给出。
 - **`DEC_MOV`**：`mov_o` 按下表填写，`dst` 是指令的目的寄存器。
 
 | 指令 | `op` | `src` | `dly` | `imm` |
