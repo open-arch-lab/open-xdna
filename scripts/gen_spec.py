@@ -469,31 +469,39 @@ class Netlist:
                     continue
                 for source, refs in copies:
                     self.connect(link, source, refs, mark, read)
-        opened = set()
+        opened = {}
         for item in data.get("open", []):
             try:
-                kind, owner, port, *_ = self.resolve(item["port"])
-                opened.add((kind, owner, port["name"]))
+                mark(data, opened, *self.resolve(item["port"]), False)
             except (ValueError, KeyError, TypeError) as exc:
                 self.error(data, f"invalid open entry: {exc}")
 
         def full(table, key, port, params):
             return table.get(key, 0) == (1 << self.width(port, params)) - 1
 
+        def read_once(obj, name, key, port, params):
+            """Every bit is either used or listed as open."""
+            here, there = used.get(key, 0), opened.get(key, 0)
+            rest = (1 << self.width(port, params)) - 1 & ~(here | there)
+            for bits, text in ((rest, "must be used or listed as open"), (here & there, "is used and listed as open")):
+                if bits:
+                    low, high = (bits & -bits).bit_length() - 1, bits.bit_length() - 1
+                    self.error(obj, f"{name} {text} (bits {high}:{low} of the packed value)")
+
         for owner, (module, params) in self.instances.items():
             for port in module["ports"]:
                 key = "instance", owner, port["name"]
                 if port["dir"] == "in" and not full(driven, key, port, params):
                     self.error(data, f"input {owner}.{port['name']} is not fully driven")
-                if port["dir"] == "out" and (key in used) == (key in opened):
-                    self.error(data, f"output {owner}.{port['name']} must be used or listed as open")
+                if port["dir"] == "out":
+                    read_once(data, f"output {owner}.{port['name']}", key, port, params)
         params = {p["name"]: p["default"] for p in data.get("parameters", [])}
         for port in data["ports"]:
             key = "port", "", port["name"]
             if port["dir"] == "out" and not full(driven, key, port, params):
                 self.error(port, f"output {port['name']} is not fully driven")
-            if port["dir"] == "in" and key not in used and key not in opened:
-                self.error(port, f"input {port['name']} is not used")
+            if port["dir"] == "in":
+                read_once(port, f"input {port['name']}", key, port, params)
         for name, net in self.nets.items():
             if ("net", name, name) not in used:
                 self.error(net, f"net {name} is not used")

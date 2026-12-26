@@ -152,7 +152,7 @@
 | `u_lock.lk_gnt_o[3:0]` | `lk_gnt_o` |  |
 | `u_dma.lk_req_o[c]` | `u_lock.lk_req_i[c+4]` | c = 0 到 3 |
 | `u_lock.lk_gnt_o[7:4]` | `u_dma.lk_gnt_i` |  |
-| `u_lock.lk_pend_o[7:4]` | `u_dma.lk_pend_i` | 第 0 到 3 位没有使用方，core 的锁队列不需要 |
+| `u_lock.lk_pend_o[7:4]` | `u_dma.lk_pend_i` |  |
 | `s2mm_i` | `u_dma.s2mm_i` |  |
 | `u_dma.s2mm_ready_o` | `s2mm_ready_o` |  |
 | `u_dma.mm2s_o` | `mm2s_o` |  |
@@ -175,6 +175,14 @@
 | `u_dma.err_o` | `dma_err_o` |  |
 | `u_arb.conf_o` | `conf_o` |  |
 | `u_lock.lk_err_o` | `lk_err_o` |  |
+
+<!-- /gen -->
+
+<!-- gen:open -->
+
+| 端口 | 原因 |
+| --- | --- |
+| `u_lock.lk_pend_o[3:0]` | core 的锁队列不需要 |
 
 <!-- /gen -->
 

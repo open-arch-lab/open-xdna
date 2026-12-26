@@ -280,6 +280,7 @@ connect:
             ('from: "req[2]"', 'from: "req[2].op"', "has 1 bits but u_demo[1].req[1] has 4"),
             ('  - {from: "0", to: ["u_demo[1].req[0].op"]}\n', "", "u_demo[1].req is not fully driven"),
             ('"u_demo[0].ack", "u_demo[1].ack"', '"u_demo[0].ack"', "u_demo[1].ack must be used"),
+            ('"u_demo[1].ack"]', '"u_demo[1].ack[2:0]"]', "u_demo[1].ack must be used or listed as open (bits 3:3"),
             ("from: any", "from: other", "unknown instance or port"),
             ('from: "req[2]"', 'from: "req[4]"', "index out of range"),
             ('from: "u_demo[0].ack"', 'from: "u_demo[0].req"', "is not a source"),
@@ -287,9 +288,17 @@ connect:
             ("count: 2,", "count: 2, params: {DEMO_N: 5},", "unsupported parameters of demo"),
             ("count: 2,", "count: 2, params: {OTHER: 5},", "unsupported parameters of demo"),
         ]:
-            with self.subTest(message=message):
+            with self.subTest(before=before, after=after):
                 top.write_text(base.replace(before, after))
                 self.assert_errors(message)
+        spare = 'open:\n  - {port: "u_demo[1].ack[3]", desc: spare}\n'
+        top.write_text(base + spare)
+        self.assert_errors("u_demo[1].ack is used and listed as open (bits 3:3")
+        (BLOCK / "top.md").write_text("# Top\n\n" + blocks + "<!-- gen:open -->\n<!-- /gen -->\n")
+        top.write_text(base.replace('"u_demo[1].ack"]', '"u_demo[1].ack[2:0]"]') + spare)
+        self.regenerate()
+        self.assertEqual(check_docs.check(), [])
+        self.assertIn("| `u_demo[1].ack[3]` | spare |", (BLOCK / "top.md").read_text())
 
     def test_combinational_paths(self):
         leaf = MODULE_TEXT.replace(
@@ -327,17 +336,17 @@ connect:
         self.assertEqual(check_docs.check(), [])
         self.assertIn("| `ack` | `req.op` |", MD.read_text())
         self.assertIn("| `ack` | `op` |", (BLOCK / "top.md").read_text())
-        for before, after, message in [
+        for before, after, message, *more in [
             ("timing: comb, from: [op],", "timing: comb, from: [data],", "ack depends on op in the same cycle"),
             ("timing: comb, from: [op],", "timing: comb_from_reg, reset: 0,", "ack depends on op in the same cycle"),
             ("timing: comb, from: [op],", "timing: comb,", "if and only if its timing is comb"),
             ("from: [op],", "from: [other],", "'other' is not an input"),
             ('["u_a.req[<i>].op"], for: "i=0..3"}',
              '["u_a.req[<i>].op"], for: "i=0..2"}\n  - {from: "u_b.ack[3]", to: ["u_a.req[3].op"]}',
-             "combinational loop through u_a.ack, u_a.req, u_b.ack"),
+             "combinational loop through u_a.ack, u_a.req, u_b.ack", 'open:\n  - {port: "op[3]", desc: spare}\n'),
         ]:
             with self.subTest(message=message):
-                path.write_text(top.replace(before, after))
+                path.write_text(top.replace(before, after) + "".join(more))
                 self.assert_errors(message)
 
     def test_module_location(self):

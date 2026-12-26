@@ -55,7 +55,7 @@ connect:
   - {from: "u_lock.lk_gnt_o[3:0]", to: ["lk_gnt_o"]}
   - {from: "u_dma.lk_req_o[<c>]", to: ["u_lock.lk_req_i[<c+4>]"], for: "c=0..3"}
   - {from: "u_lock.lk_gnt_o[7:4]", to: ["u_dma.lk_gnt_i"]}
-  - {from: "u_lock.lk_pend_o[7:4]", to: ["u_dma.lk_pend_i"], desc: 第 0 到 3 位没有使用方，core 的锁队列不需要}
+  - {from: "u_lock.lk_pend_o[7:4]", to: ["u_dma.lk_pend_i"]}
   - {from: "s2mm_i", to: ["u_dma.s2mm_i"]}
   - {from: "u_dma.s2mm_ready_o", to: ["s2mm_ready_o"]}
   - {from: "u_dma.mm2s_o", to: ["mm2s_o"]}
@@ -78,3 +78,6 @@ connect:
   - {from: "u_dma.err_o", to: ["dma_err_o"]}
   - {from: "u_arb.conf_o", to: ["conf_o"]}
   - {from: "u_lock.lk_err_o", to: ["lk_err_o"]}
+
+open:
+  - {port: "u_lock.lk_pend_o[3:0]", desc: core 的锁队列不需要}
