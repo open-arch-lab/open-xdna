@@ -27,7 +27,7 @@ module stream import oxd_pkg::*; (
 
     always @(posedge clk) begin
         tick <= tick + 1'b1;
-        if (!tick) begin
+        if (tick == 0) begin
             id <= id_i;
             operand <= operand_i;
             base <= initial_i;
