@@ -89,7 +89,8 @@ def main():
         sys.exit(f"No test_*.py in {tb}")
     defines = dict(d.partition("=")[::2] for d in os.environ.get("DEFINES", "").split())
     out = Path(os.environ["OUT"], "sim").resolve()
-    sys.path.insert(0, str(tb))
+    # Helpers shared by the testbenches of all modules, then those of the module.
+    sys.path[:0] = [str(tb), str(Path("tb/lib/sim").resolve())]
     waves = os.environ["WAVES"] == "1"
     seed = int(os.environ["SEED"], 0)
     os.environ.pop("COCOTB_RANDOM_SEED", None)
