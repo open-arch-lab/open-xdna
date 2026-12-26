@@ -41,7 +41,7 @@ DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(TB)/$(MODULE)_sva.sv $(TB)/$(MODULE)_tb.sv
 CHECKS := lint sim sta docs-check spec-test
 endif
-export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES PARAMS
+export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES PARAMS TASKS
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
@@ -65,6 +65,7 @@ help:
 	echo "PARAMS='$(PARAMS)' (NAME=value, one parameter set, default values if empty)"
 	echo "MUTANTS='$(MUTANTS)' ({all,sim,formal} and names of faulty versions, all of them if empty)"
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
+	echo "TASKS='$(TASKS)' (tasks of make formal, the default ones if empty)"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
 

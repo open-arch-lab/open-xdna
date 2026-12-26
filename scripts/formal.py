@@ -6,6 +6,9 @@ These placeholders are replaced before SBY reads the file:
   @DEFINES@  -D options built from DEFINES
   @PARAMS@   -G options built from PARAMS, for read_slang with an explicit --top
 Other paths in [files] are relative to the repository root.
+
+TASKS selects tasks by name. Without it SBY runs the tasks in the group "default", or
+all of them if there is no such group.
 """
 
 import os
@@ -23,6 +26,7 @@ def main():
         "@PARAMS@": " ".join(f"-G {p}" for p in os.environ.get("PARAMS", "").split()),
     }
     jobs = os.environ.get("FORMAL_JOBS", "4")
+    tasks = os.environ.get("TASKS", "").split()
     root = Path(os.environ["OUT"], "formal")
     root.mkdir(parents=True, exist_ok=True)
     scripts = sorted(Path(os.environ["FORMAL_TB"]).glob("*.sby"))
@@ -33,10 +37,10 @@ def main():
         text = script.read_text()
         for name, value in values.items():
             text = text.replace(name, value)
-        # Without a job name SBY reads the configuration from standard input.
+        config = root / script.name
+        config.write_text(text)
         result = subprocess.run(
-            ["sby", "-f", "-j", jobs, "--prefix", str(root / script.stem)],
-            input=text, text=True)
+            ["sby", "-f", "-j", jobs, "--prefix", str(root / script.stem), str(config), *tasks])
         if result.returncode:
             failed.append(script.name)
     if failed:
