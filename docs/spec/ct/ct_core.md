@@ -410,13 +410,14 @@
 
 - **`CCORE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。
 - **`CCORE_ENV_STRAP`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍起保持不变。`nbr_i` 为 0 的方向，`dm_rsp_i`、`lk_gnt_i`、cascade 的 `valid` 和 `ready` 输入都恒为 0。
+- **`CCORE_ENV_PROG`**：程序遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)，并且转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）。
 - 各对外接口分别遵守 `LSU_ENV_GNT`、`LSU_ENV_RD`、`LKQ_ENV_GNT`、`STRM_ENV_READY`、`CASC_ENV_READY`、`CASC_ENV_DIR`、`PBUS_ENV_ACK`，以及 [`HS_` 规则](../conventions.md#validready-握手)。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 三个配置口各自独立遵守。`cfg_req_i` 最多有一位为 1。
 
 ## 4. 行为
 
 - **`CCORE_NET`**：实例、参数和连线与 §2.4、§2.5 完全相同，除此之外没有别的逻辑。
-- **`CCORE_ISA`**：遵守发射约束的程序，执行之后的寄存器、存储、锁和流的内容，与指令集手册规定的结果相同。`TIER2` 为 0 时，只对[译码 spec](ct_decode.md) 列出的 tier1 指令成立。
+- **`CCORE_ISA`**：遵守 `CCORE_ENV_PROG` 的程序，执行之后的寄存器、存储、锁和流的内容，与指令集手册规定的结果相同。`TIER2` 为 0 时，只对[译码 spec](ct_decode.md) 列出的 tier1 指令成立。
 - **`CCORE_TIMING_FREE`**：访存、锁、流、cascade 和处理器总线的应答快慢，以及取指的气泡，都不改变程序中任何一条指令读到的寄存器值。它们只能通过下面三种途径影响结果：阻塞操作等待外部数据；非阻塞流操作是否成功；读定时器。
 - **`CCORE_CYCLES`**：从启动命令到停机的拍数，等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍只来自[流水线约定](pipeline.md#5-停顿)规定的停顿、前端气泡、`jl` 的等待，以及改写 `ls`、`le`、`lc` 之后的重新取指。
 - **`CCORE_LOOP_FREE`**：内部没有组合环。由 `PIPE_STALL_PATH` 和各单元列出的组合路径推出。
@@ -431,7 +432,7 @@
 
 `rst_n` 复位整个 core，包括程序存储的控制逻辑、cascade 缓冲和 core 寄存器，不改变程序存储的内容。`CORE_CONTROL.reset` 只复位由 `core_rst_n_o` 驱动的单元，过程见 [`ct_ctrl`](ct_ctrl.md#42-启动暂停和软复位)。
 
-- **`CCORE_RST`**：`rst_n` 的复位拍的下一拍，端口表中的全部输出等于复位值，并且一直保持到软件写 `CORE_CONTROL` 或对方发起传输为止。
+- **`CCORE_RST`**：`rst_n` 的复位拍的下一拍，端口表中的全部输出等于复位值。此后没有配置访问、对方也没有发起传输时，只有两位会改变：复位结束后的第 2 拍起，`casc_n_ready_o` 为 1，因为缓冲为空并且默认选中北邻；`cevt_o.disabled` 为 1，因为 core 没有运行。写明“随 X 有效”的输出，只在 X 为 1 时比较。
 
 ## 6. 时序
 
@@ -458,7 +459,7 @@
 
 ## 7. 未定义行为
 
-- 违反发射约束时，按流水线约定处理。
+- 违反 `CCORE_ENV_PROG` 时，后果由[流水线约定](pipeline.md#9-未定义行为)、[`ct_ctrl`](ct_ctrl.md#7-未定义行为)和[`ct_ifetch`](ct_ifetch.md#7-未定义行为)规定：受影响的寄存器和存储内容、之后发射哪些包未定义，软复位不受影响。
 - 违反 `CCORE_ENV_RST`、`CCORE_ENV_STRAP` 时，从下一拍起到下一次符合要求的复位为止，全部输出和状态未定义。
 - 违反某个对外接口的环境假设时，后果由相应单元的 spec 规定，并可能通过 `step` 影响整个 core。
 - 上电之后，到第一个复位拍为止，全部输出和状态未定义。
@@ -471,11 +472,12 @@
 |---|---|---|
 | `CCORE_ENV_RST` | 激励约束 | 恰好 4 拍、更多拍 |
 | `CCORE_ENV_STRAP` | 激励约束 | `nbr_i` 的 8 种取值 |
+| `CCORE_ENV_PROG` | 激励约束 | 转移包紧接在循环末包之后；循环末包紧接在最后一个延迟槽之后 |
 | `CCORE_NET` | 连线检查 | 每一条连线 |
-| `CCORE_ISA` | 参考模型 | 每条 tier1 指令的定向程序；遵守发射约束的随机程序；编译器生成的程序。逐个写回与指令集参考模型比较 |
+| `CCORE_ISA` | 参考模型 | 每条 tier1 指令的定向程序；遵守 `CCORE_ENV_PROG` 的随机程序；编译器生成的程序。逐个写回与指令集参考模型比较 |
 | `CCORE_TIMING_FREE` | 参考模型 | 同一个程序在外部立即应答、随机推迟、长时间推迟下各运行一次，写回序列相同 |
 | `CCORE_CYCLES` | 参考模型 | 没有停顿的程序；每种停顿原因单独出现的程序；循环嵌套和函数调用 |
 | `CCORE_LOOP_FREE` | 综合检查 | 综合和静态时序分析没有报告组合环 |
 | `CCORE_SOFT_RST` | 参考模型 | 随机程序在随机时刻软复位，外部各接口的事务逐笔核对；复位之后重新运行 |
-| `CCORE_RST` | 断言 | 运行中、停机后复位 |
+| `CCORE_RST` | 断言 | 运行中、停机后复位；复位之后几十拍没有配置访问和外部传输 |
 | `CCORE_COMB` | 综合检查 | 静态时序分析中只有列出的组合路径 |
