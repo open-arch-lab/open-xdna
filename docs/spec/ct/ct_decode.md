@@ -461,7 +461,7 @@
 
 ### 4.4 控制字的内容
 
-下面各表规定没有错误的包的控制字。字段的含义见 §2.2 的类型表。
+下面各表规定没有错误的包的控制字。字段的含义见 §2.2 的类型表。表中的“—”表示这个字段可以是任何值。
 
 - **`DEC_SREG`**：标量寄存器的 7 位和 6 位编码按[指令集手册 §2.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#221-跨标量寄存器类多路复用编码表mldascl-与-mmvsclsrcdst)转换成类型 `ct_sreg_t`。`cr`、`sr` 的编号按[指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表)。专用寄存器的编号是编码中的 4 位 `enc4`。
 - **`DEC_RD`**：`rd_o` 的各个读地址按下表填写，没有列出的指令不使用。
@@ -478,16 +478,16 @@
 
 - **`DEC_AGU`**：每个访存槽的寻址字段按[指令集手册 §5.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/04_memory_and_agu_isa.md#511-三套通用-agu-子字段逐-bit-编码总表)和[指令集手册 §5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/04_memory_and_agu_isa.md#52-指针运算)译码，填写 `agu_o` 和 `agrd_o`。`imm` 是换算成字节的偏移：普通立即数是符号扩展后的字段乘以手册给出的步长；`sp` 相对寻址是手册给出的实际负偏移。三维模式的 `m` 为 0 到 3。`lda.tm`、`st.tm`、`vlda.128` 的地址就是指针，按 `CT_AG_IDX_IMM`、`imm` = 0 处理。`agrd_o[i].p`、`.m` 与 `agu_o[i].p`、`.m` 相同。
 - **`DEC_ALU`**：`alu_o.op` 与指令一一对应，见类型 `ct_alu_op_e`。`add` 立即数和 `movx` 立即数的 `use_imm` 为 1，`imm` 是符号扩展后的立即数。`movx` 立即数为 `CT_ALU_MOVI`，`movx` 到 `cr` 为 `CT_ALU_MOVA`。`jnzd` 为 `CT_ALU_JNZD`，目的是 `mRx`。
-- **`DEC_MOV`**：`mov_o` 按下表填写。
+- **`DEC_MOV`**：`mov_o` 按下表填写，`dst` 是指令的目的寄存器。
 
-| 指令 | `op` | `dly` | `imm` |
-|---|---|---|---|
-| `mov` 寄存器 | `CT_MOV_REG` | 0 | — |
-| `mov.dk` | `CT_MOV_REG` | k | — |
-| `mov` 立即数 | `CT_MOV_IMM` | — | 10 位立即数符号扩展 |
-| `movxm` | `CT_MOV_IMM` | — | 32 位立即数 |
-| `add.nc` | `CT_MOV_ADD` | — | 6 位立即数符号扩展 |
-| `mov` 读 `cntr` | `CT_MOV_CNTR` | — | — |
+| 指令 | `op` | `src` | `dly` | `imm` |
+|---|---|---|---|---|
+| `mov` 寄存器 | `CT_MOV_REG` | 源寄存器 | 0 | — |
+| `mov.dk` | `CT_MOV_REG` | 源寄存器 | k | — |
+| `mov` 立即数 | `CT_MOV_IMM` | — | — | 10 位立即数符号扩展 |
+| `movxm` | `CT_MOV_IMM` | — | — | 32 位立即数 |
+| `add.nc` | `CT_MOV_ADD` | `r` 寄存器 `s0` | — | 6 位立即数符号扩展 |
+| `mov` 读 `cntr` | `CT_MOV_CNTR` | — | — | — |
 
 - **`DEC_MOVA`**：`mova` 的 `imm` 是 11 位有符号立即数，目的按[指令集手册 §4.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#432-跨槽传送指令对比表)可以是 `r`、`p`、`m`、`dj`、`dn`、`dc` 和 `lc`。
 - **`DEC_BR`**：`br_o` 按下表填写。
