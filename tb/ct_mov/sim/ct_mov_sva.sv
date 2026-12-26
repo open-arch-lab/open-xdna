@@ -19,10 +19,11 @@ module ct_mov_sva import ct_pkg::*; (
     logic [8:0][31:0] hits;
     logic [5:0][31:0] errors;
     logic defined_q;
-    logic [6:0] valid_q;
+    logic [7:1] valid_q;
     ct_mov_ctl_t stage_ctl [1:7];
     logic [3:0] expected_stage;
     logic expected_valid;
+    logic [3:0] writer_count;
     logic cntr_stall_q;
     logic [63:0] cntr_q;
     ct_swr_t wr_q, wrh_q, mova_q;
@@ -60,6 +61,8 @@ module ct_mov_sva import ct_pkg::*; (
                                      (!vx_i[1].we || vx_i[1].dst.cls == CT_RC_R));
     wire env_pair_ok = !vx_i[1].we || vx_i[0].we;
     wire env_slot_ok = !vx_i[0].we || !e2_dly1;
+    wire env_vx_ok = env_empty_ok && env_stage_ok && env_dst_ok &&
+                     env_pair_ok && env_slot_ok;
     wire env_opnd_ok = prev_step_q ||
         (src_i == src_q && cr_i == cr_q && sr_i == sr_q && zol_i == zol_q);
     wire env_opnd_fire = defined_q && rst_n && prev_rst_q && !prev_step_q;
@@ -97,7 +100,9 @@ module ct_mov_sva import ct_pkg::*; (
     always_comb begin
         expected_valid = 1'b0;
         expected_stage = 0;
+        writer_count = 4'(vx_i[0].we);
         for (int k = 1; k < 8; k++) begin
+            writer_count += 4'(has_write(k));
             if (has_write(k) && !expected_valid) begin
                 expected_valid = 1'b1;
                 expected_stage = 4'(k);
@@ -130,8 +135,7 @@ module ct_mov_sva import ct_pkg::*; (
             if (!env_dst_ok) errors[2] <= errors[2] + 1;
             if (!env_pair_ok) errors[3] <= errors[3] + 1;
             if (!env_slot_ok) errors[4] <= errors[4] + 1;
-            if (!env_empty_ok || !env_stage_ok || !env_dst_ok ||
-                !env_pair_ok || !env_slot_ok)
+            if (!env_vx_ok)
                 env_poison_q <= 1'b1;
         end
         if (env_opnd_fire && !env_opnd_ok) begin
@@ -197,16 +201,17 @@ module ct_mov_sva import ct_pkg::*; (
         else begin $display("SVA ERROR PIPE_ENV_OPND");
             errors[5] <= errors[5] + 1; end
 
-    a_MOV_CONFLICT_STEP: assert property (@(posedge clk)
-        enabled("MOV_CONFLICT") && behavior_fire && conflict_o |-> pipe_i.step)
+    // Both directions, except in a cycle that violates MOV_ENV_VX.
+    a_MOV_CONFLICT_REPORTED: assert property (@(posedge clk)
+        enabled("MOV_CONFLICT") && behavior_fire && env_vx_ok &&
+        pipe_i.step && writer_count > 1 |-> conflict_o)
         else begin $display("SVA MOV_CONFLICT"); $fatal(1, "SVA MOV_CONFLICT"); end
-    a_MOV_CONFLICT_NO_STEP: assert property (@(posedge clk)
-        enabled("MOV_CONFLICT") && behavior_fire && !pipe_i.step |-> !conflict_o)
+    a_MOV_CONFLICT_REAL: assert property (@(posedge clk)
+        enabled("MOV_CONFLICT") && behavior_fire && env_vx_ok && conflict_o
+        |-> (pipe_i.step && writer_count > 1))
         else begin $display("SVA MOV_CONFLICT"); $fatal(1, "SVA MOV_CONFLICT"); end
     a_MOV_RST: assert property (@(posedge clk)
-        enabled("MOV_RST") && behavior_fire && env_empty_ok &&
-        env_stage_ok && env_dst_ok && env_pair_ok && env_slot_ok &&
-        env_opnd_ok && reset_prev && rst_n |->
+        enabled("MOV_RST") && behavior_fire && env_vx_ok && env_opnd_ok && reset_prev && rst_n |->
         (!mova_o.we && !wr_o.we && !wrh_o.we))
         else begin $display("SVA MOV_RST"); $fatal(1, "SVA MOV_RST"); end
     a_MOV_STAGE: assert property (@(posedge clk)
