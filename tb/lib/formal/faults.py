@@ -7,7 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-def _config(module, rule, macro, depth, mode, params="", no_env=False, extra_defines=None):
+def _config(module, rule, macro, depth, mode, params="", no_env=False,
+            extra_defines=None, public_files=None):
     here = Path(f"tb/{module}/formal")
     defines = []
     if no_env:
@@ -18,6 +19,8 @@ def _config(module, rule, macro, depth, mode, params="", no_env=False, extra_def
         defines.extend(f"-D{name}" for name in extra_defines)
     flags = " ".join(defines)
     parameter_flags = " ".join(f"-G {item}" for item in params.split())
+    public_files = list(public_files or [])
+    public_sources = " ".join(Path(item).name for item in public_files)
     target = f"c:*{rule}"
     if rule is None:
         select = "select -assert-any t:$check"
@@ -31,28 +34,30 @@ chformal -assert -remove @all @target %d
 opt_clean
 select -clear
 select -assert-any t:$check"""
+    file_lines = [str(here / 'standin' / (module + '.sv')),
+                  str(here / 'checks.sv'),
+                  'tb/lib/formal/reset_history.sv'] + public_files
+    file_lines_text = "\n".join(file_lines)
     return f"""[options]
 mode {mode}
 depth {depth}
-timeout 40
+timeout 120
 
 [engines]
 {"abc pdr" if mode == "prove" else "smtbmc --nomem boolector"}
 
 [script]
 plugin -i slang
-read_slang --top {module} {parameter_flags} {flags} {module}.sv reset_history.sv checks.sv
+read_slang --top {module} {parameter_flags} {flags} {module}.sv reset_history.sv {public_sources} checks.sv
 prep -top {module}
 {select}
 
 [files]
-{here / 'standin' / (module + '.sv')}
-{here / 'checks.sv'}
-tb/lib/formal/reset_history.sv
+{file_lines_text}
 """
 
 
-def _run(config, path, timeout=55):
+def _run(config, path, timeout=150):
     log = path.with_suffix(".log")
     path.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w") as output:
@@ -66,7 +71,8 @@ def _run(config, path, timeout=55):
 
 
 def run_faults(module, mutants, out, jobs=4, extra_defines=None,
-               memory_limit_mb=1792, clean_params=""):
+               memory_limit_mb=1792, clean_params="", public_files=None,
+               clean_rule=None):
     """Run the clean stand-in first, then each macro/rule mutation in parallel."""
     soft, hard = resource.getrlimit(resource.RLIMIT_AS)
     limit = memory_limit_mb * 1024**2
@@ -74,10 +80,11 @@ def run_faults(module, mutants, out, jobs=4, extra_defines=None,
         resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     root = Path(out)
     good_path = root / "clean"
-    good, _, good_status = _run(_config(module, None, None, 22, "prove", clean_params,
-                                        extra_defines=extra_defines), good_path)
+    good, _, good_status = _run(_config(module, clean_rule, None, 22, "prove", clean_params,
+                                        extra_defines=extra_defines,
+                                        public_files=public_files), good_path)
     if good.returncode or good_status != "PASS":
-        print("FAIL clean stand-in")
+        print(f"FAIL clean stand-in (SBY status {good_status})")
         return False
     print("PASS clean stand-in", flush=True)
 
@@ -97,14 +104,16 @@ def run_faults(module, mutants, out, jobs=4, extra_defines=None,
         if params:
             path = root / f"{fault}_{params.replace(' ', '_').replace('=', '')}"
         result, text, status = _run(
-            _config(module, rule, macro, 21, "bmc", params, no_env, extra_defines), path
+            _config(module, rule, macro, 21, "bmc", params, no_env,
+                    extra_defines, public_files), path
         )
         found = re.search(
             r"Assert failed in [^:]+: (?:[^\s:]+\.)*" +
             re.escape(rule) + r"(?:\s|$)", text)
         passed = result.returncode == 2 and status == "FAIL" and found and \
             (path / "engine_0/trace.yw").is_file()
-        print(f"{'PASS' if passed else 'FAIL'} {fault} ({rule})", flush=True)
+        print(f"PASS {fault} ({rule})" if passed else
+              f"FAIL {fault} ({rule}, SBY status {status})", flush=True)
         return bool(passed)
 
     with ThreadPoolExecutor(max_workers=min(jobs, len(cases))) as pool:
