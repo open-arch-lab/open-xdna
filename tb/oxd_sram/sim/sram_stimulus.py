@@ -58,6 +58,8 @@ def random_trace(seed, depth, addr_w, width, mask_w, cycles=5000):
         we = int(write and not read)
         if write and read:
             we = int(rng.random() < 0.5)
+        if not ce:
+            we = rng.randrange(2)
         addr = rng.randrange(min(depth, 8)) if rng.random() < 0.80 else rng.randrange(depth)
         trace.append(_beat(ce=ce, we=we, addr=addr,
                            wmask=rng.randrange(1 << mask_w), wdata=rng.getrandbits(width)))

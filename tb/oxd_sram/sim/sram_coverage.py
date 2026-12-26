@@ -36,7 +36,7 @@ def build(records, depth, addr_w, mask_w, width):
                 continue
             if index and records[index - 1]["inputs"]["ce_i"] and records[index - 1]["inputs"]["we_i"] and records[index - 1]["inputs"]["addr_i"] == inp["addr_i"]:
                 cover.hit("SRAM_RD.write_then_read")
-            if expected[1] != mask_all:
+            if expected[1] not in (0, mask_all):
                 cover.hit("SRAM_RD.partial_row")
             if index and records[index - 1]["inputs"]["ce_i"] and not records[index - 1]["inputs"]["we_i"] and records[index - 1]["inputs"]["addr_i"] != inp["addr_i"]:
                 cover.hit("SRAM_RD.continuous_different")
