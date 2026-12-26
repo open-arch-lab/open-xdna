@@ -4,6 +4,7 @@ These placeholders are replaced before SBY reads the file:
   @FILES@    design files, one per line, for the [files] section
   @SOURCES@  the same files by base name, for a read command in [script]
   @DEFINES@  -D options built from DEFINES
+  @PARAMS@   -G options built from PARAMS, for read_slang with an explicit --top
 Other paths in [files] are relative to the repository root.
 """
 
@@ -19,6 +20,7 @@ def main():
         "@FILES@": "\n".join(design),
         "@SOURCES@": " ".join(Path(src).name for src in design),
         "@DEFINES@": " ".join(f"-D{d}" for d in os.environ.get("DEFINES", "").split()),
+        "@PARAMS@": " ".join(f"-G {p}" for p in os.environ.get("PARAMS", "").split()),
     }
     jobs = os.environ.get("FORMAL_JOBS", "4")
     root = Path(os.environ["OUT"], "formal")

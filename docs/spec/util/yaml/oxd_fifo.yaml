@@ -10,6 +10,8 @@ parameters:
   - {name: LAT, type: int, default: 1, allowed: [1, 2], desc: 写入到出现在队首的最少拍数，必须小于 `DEPTH`}
   - {name: CNT_W, type: int, default: 5, allowed: [5], desc: "`count_o` 的位宽，要能表示 `DEPTH`"}
 
+require: [LAT < DEPTH]
+
 ports:
   - {name: clk, dir: in, width: 1, desc: 时钟}
   - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}

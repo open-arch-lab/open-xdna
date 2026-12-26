@@ -1,6 +1,8 @@
 set lib $::env(LIBERTY)
 set top $::env(MODULE)
-yosys read_slang --top $top {*}$::env(DESIGN_SOURCES)
+set params {}
+foreach p $::env(PARAMS) { lappend params -G $p }
+yosys read_slang --top $top {*}$params {*}$::env(DESIGN_SOURCES)
 yosys synth -top $top -noabc
 yosys dfflibmap -liberty $lib
 # Buffer and size the logic for most of the clock period, in ps. The rest is left

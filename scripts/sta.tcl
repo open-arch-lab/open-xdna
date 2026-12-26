@@ -5,12 +5,24 @@ if {![string is double -strict $period] || $period <= 0} {
 read_liberty $::env(LIBERTY)
 read_verilog "$::env(OUT)/mapped.v"
 link_design $::env(MODULE)
-create_clock -name clk -period $period [get_ports clk]
+# A module without registers is timed against a clock that no port carries.
+if {[llength [get_ports -quiet clk]]} {
+    create_clock -name clk -period $period [get_ports clk]
+} else {
+    create_clock -name clk -period $period
+}
 # Interface budgets in ns, shared by all modules: inputs arrive and outputs settle
 # within io_budget after the clock edge. Ideal clock, no extracted parasitics.
 set io_budget 0.50
 set_input_delay -clock clk $io_budget [all_inputs -no_clock]
 set_output_delay -clock clk -max [expr {$period - $io_budget}] [all_outputs]
+# Outputs that depend on inputs in the same cycle may use the cycle up to the budget
+# of the receiver. The module that contains the whole path checks its real length.
+foreach name $::env(COMB_OUTPUTS) {
+    set bits [concat [get_ports -quiet $name] [get_ports -quiet "$name\[*\]"]]
+    if {![llength $bits]} { error "No output port $name" }
+    set_output_delay -clock clk -max $io_budget $bits
+}
 set_output_delay -clock clk -min 0.00 [all_outputs]
 check_setup -verbose
 puts "Clock period $period ns"

@@ -12,6 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 import check_docs
 import gen_spec
+import module_info
 
 SPEC = Path("docs/spec")
 BLOCK = SPEC / "ct"
@@ -94,7 +95,7 @@ class TestSpec(unittest.TestCase):
 
     def run_cli(self, command, *args):
         Path("scripts").mkdir(exist_ok=True)
-        for script in ("gen_spec.py", "check_docs.py"):
+        for script in ("gen_spec.py", "check_docs.py", "module_info.py"):
             shutil.copy(SCRIPTS / script, "scripts")
         return subprocess.run([sys.executable, "-B", "scripts/" + command, *args],
                               capture_output=True, text=True)
@@ -150,6 +151,10 @@ class TestSpec(unittest.TestCase):
             (MODULE, "0x14", "0x2C", "address overlap"),
             (MODULE, "default: 4", "default: 2", "default in allowed"),
             (MODULE, "clock: clk", "clock: clk\nclock: clk", "duplicate key"),
+            (MODULE, "clock: clk", "clock: clk\nrequire: [DEMO_N < 4]", "default parameters violate"),
+            (MODULE, "clock: clk", "clock: clk\nrequire: [OTHER < 4]", "unsupported restriction"),
+            (MODULE, "clock: clk", "clock: clk\nrequire: [0 < DEMO_N < 9]", "unsupported restriction"),
+            (MODULE, "clock: clk", "clock: clk\nrequire: DEMO_N", "must be a list"),
             (COMMON, "type: op_e", "type: demo_t", "cyclic type"),
             (COMMON, "type: op_e", "type: bad", "unknown type"),
             (COMMON, "value: 0", "value: 2", "out-of-range"),
@@ -159,6 +164,41 @@ class TestSpec(unittest.TestCase):
                 path.write_text(original.replace(before, after))
                 self.assert_errors(message)
                 path.write_text(original)
+
+    def test_parameter_sets(self):
+        params = [{"name": n, "default": d, "allowed": a}
+                  for n, d, a in (("W", 8, [1, 8]), ("DEPTH", 2, [2, 4]), ("AW", 1, [1, 2]), ("K", 3, [3]))]
+        sets = module_info.configs({"parameters": params, "require": ["(1 << AW) == DEPTH"]})
+        self.assertEqual(sets, [{"W": 8, "DEPTH": 2, "AW": 1}, {"W": 8, "DEPTH": 4, "AW": 2},
+                                {"W": 1, "DEPTH": 2, "AW": 1}, {"W": 1, "DEPTH": 4, "AW": 2}])
+        self.assertEqual(module_info.configs({}), [{}])
+        original = MODULE.read_text()
+        MODULE.write_text(original.replace("clock: clk", "clock: clk\nrequire: [DEMO_N < 8]"))
+        self.assertIn("if (!(DEMO_N < 8))", self.run_cli("gen_spec.py", "--stub", "demo").stdout)
+        MODULE.write_text(original)
+
+    def test_design_sources(self):
+        for name, text in {
+            "rtl/common/oxd_pkg.sv": "package oxd_pkg; endpackage",
+            "rtl/ct/ct_pkg.sv": "package ct_pkg; import oxd_pkg::*; endpackage",
+            "rtl/dma/dma_pkg.sv": "package dma_pkg; endpackage",
+            "rtl/util/leaf.sv": "module leaf; endmodule",
+            "rtl/util/mid.sv": "module mid; leaf #(.W(1)) u_leaf (); endmodule",
+            "rtl/util/unused.sv": "module unused; endmodule",
+            "rtl/ct/demo.sv": "module demo import ct_pkg::*; (); // unused u_x ();\n"
+                              "mid u_mid [3:0] (); leaf u_leaf (); endmodule",
+            "build/x/demo.sv": "module demo; demo_core u_core (); endmodule",
+            "build/x/demo_core.sv": "module demo_core; leaf u_leaf (); endmodule",
+        }.items():
+            Path(name).parent.mkdir(parents=True, exist_ok=True)
+            Path(name).write_text(text)
+        packages = ["rtl/common/oxd_pkg.sv", "rtl/ct/ct_pkg.sv", "rtl/ct/demo_pkg.sv"]
+        for rtl, design in (
+            ("rtl/ct/demo.sv", ["rtl/util/leaf.sv", "rtl/util/mid.sv", "rtl/ct/demo.sv"]),
+            ("build/x/demo.sv", ["rtl/util/leaf.sv", "build/x/demo_core.sv", "build/x/demo.sv"]),
+        ):
+            found = [str(p) for p in module_info.sources("demo", Path(rtl))]
+            self.assertEqual(found, packages + design)
 
     def test_combinational_module(self):
         text = MODULE.read_text()
@@ -243,6 +283,8 @@ connect:
             ('from: "req[2]"', 'from: "req[4]"', "index out of range"),
             ('from: "u_demo[0].ack"', 'from: "u_demo[0].req"', "is not a source"),
             ("module: demo,", "module: gone,", "unknown module 'gone'"),
+            ("count: 2,", "count: 2, params: {DEMO_N: 5},", "unsupported parameters of demo"),
+            ("count: 2,", "count: 2, params: {OTHER: 5},", "unsupported parameters of demo"),
         ]:
             with self.subTest(message=message):
                 top.write_text(base.replace(before, after))

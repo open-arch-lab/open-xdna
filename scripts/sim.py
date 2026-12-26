@@ -81,6 +81,9 @@ def main():
         if not (include / "aie2/sync_stream_ops.hpp").is_file():
             sys.exit(f"Invalid ISA_SPEC_DIR: missing {include}/aie2/sync_stream_ops.hpp")
         dpi = ["-CFLAGS", f"-std=c++20 -I{include}", str(tb / "model.cpp")]
+    params = dict(p.split("=") for p in os.environ.get("PARAMS", "").split())
+    if os.environ.get("FAULT"):
+        params["FAULT"] = os.environ["FAULT"]
     tests = sorted(p.stem for p in tb.glob("test_*.py"))
     if not tests:
         sys.exit(f"No test_*.py in {tb}")
@@ -102,7 +105,7 @@ def main():
             hdl_toplevel=top,
             build_dir=out,
             clean=True,
-            parameters={"FAULT": int(os.environ["FAULT"])} if os.environ.get("FAULT") else {},
+            parameters={name: int(value, 0) for name, value in params.items()},
             defines={name: int(value or "1", 0) for name, value in defines.items()},
             build_args=[
                 "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",

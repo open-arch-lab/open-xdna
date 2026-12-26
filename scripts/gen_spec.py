@@ -11,6 +11,8 @@ from pathlib import Path
 
 import yaml
 
+from module_info import evaluate, supported
+
 SPEC = Path("docs/spec")
 COMMON = SPEC / "yaml" / "common.yaml"
 TIMING = {"reg": "寄存器输出", "comb_from_reg": "寄存器的组合", "comb": "组合输出"}
@@ -193,7 +195,7 @@ class Validator:
 
     def module(self, data, types):
         self.keys(data, "module rule_prefix ports",
-                  "clock reset parameters registers instances nets connect open")
+                  "clock reset parameters require registers instances nets connect open")
         name = data.get("module")
         if not identifier(name) or name != self.path.stem:
             self.error(data, "module must match the YAML filename", "module")
@@ -209,6 +211,16 @@ class Validator:
                     or not all(type(v) is int for v in allowed)
                     or type(param["default"]) is not int or param["default"] not in allowed):
                 self.error(param, "expected an int parameter with default in allowed")
+        defaults = {p["name"]: p["default"] for p in data.get("parameters", [])}
+        if not isinstance(data.get("require", []), list):
+            self.error(data, "require must be a list", "require")
+            data["require"] = []
+        for restriction in data.get("require", []):
+            try:
+                if not evaluate(restriction, defaults):
+                    self.error(data, f"the default parameters violate '{restriction}'", "require")
+            except (SyntaxError, TypeError, ValueError, AttributeError) as exc:
+                self.error(data, str(exc), "require")
         inputs = set()
         clocked = "clock" in data or "reset" in data  # a reset alone is an error below
         for port in self.items(data, "ports", "dir desc", "array type width timing reset"):
@@ -413,6 +425,8 @@ class Netlist:
                 continue
             params = {p["name"]: p["default"] for p in module.get("parameters", [])}
             params |= item.get("params", {})
+            if len(params) > len(module.get("parameters", [])) or not supported(module, params):
+                self.error(item, f"unsupported parameters of {item['module']}: {params}")
             for i in range(item.get("count", 1)):
                 self.instances[item["name"] + (f"[{i}]" if "count" in item else "")] = module, params
         for net in self.validator.items(data, "nets", "desc uses", "array type width"):
@@ -692,6 +706,9 @@ def stub(data, packages, types):
         allowed = ", ".join(map(str, p["allowed"]))
         checks.extend([f"    if ({invalid}) begin : gen_invalid_{name.lower()}",
                        f'        $fatal(1, "{name} must be one of {allowed}");', "    end"])
+    for i, restriction in enumerate(data.get("require", [])):
+        checks.extend([f"    if (!({restriction})) begin : gen_invalid_set_{i}",
+                       f'        $fatal(1, "parameters must satisfy {restriction}");', "    end"])
     for p in data["ports"]:
         direction = "input" if p["dir"] == "in" else "output"
         ports.append(f"    {direction} {sv_type(p, p.get('array'))} {p['name']}")

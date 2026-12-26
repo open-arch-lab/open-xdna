@@ -9,6 +9,8 @@ parameters:
   - {name: WIDTH, type: int, default: 128, allowed: [128], desc: 每行位宽}
   - {name: MASK_W, type: int, default: 4, allowed: [4], desc: "写使能位数，每位管 `WIDTH` / `MASK_W` 位"}
 
+require: [(1 << ADDR_W) == DEPTH]
+
 ports:
   - {name: clk, dir: in, width: 1, desc: 时钟}
   - {name: ce_i, dir: in, width: 1, desc: 本拍访问}
