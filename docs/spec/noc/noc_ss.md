@@ -270,7 +270,7 @@
 | `NSS_ENV_EDGE` | 激励约束 | 每个方向各缺一次邻居 |
 | `NSS_ENV_FIFO` | 激励约束 | 电路交换的路径经过 FIFO |
 | `NSS_ENV_CONFIG` | 激励约束 | 路径排空之后改写配置，再传输 |
-| `NSS_CIRC` | 参考模型 | 每个 slave 口到每个 master 口；广播到 2 个、全部 master 口；经过 FIFO 的路径 |
+| `NSS_CIRC` | 参考模型 | 每个 slave 口到每个 master 口，slave 口 4 到 master 口 4 除外（FIFO 只接到自己，没有字能进入）；广播到 2 个、全部 master 口；经过 FIFO 的路径 |
 | `NSS_PKT` | 参考模型 | 6 个仲裁器同时转发；多个来源共用一个仲裁器；包广播，其中一部分出口丢掉包头；没有去处的包夹在正常的包之间 |
 | `NSS_BCAST` | 参考模型 | 其中一个接收方长时间反压 |
 | `NSS_CAP` | 定向测试 | 出口不就绪时连续写入，数出能写入的字数 |
