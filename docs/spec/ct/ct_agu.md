@@ -50,7 +50,7 @@
 | `dch_we` | `[66]` | 写 `dc` 的第 k + 4 个 |
 | `p_idx` | `[65:63]` | `p` 的编号，随 `p_we` 有效 |
 | `m_idx` | `[62:60]` | k，随 `dc_we` 或 `dch_we` 有效 |
-| `ptr` | `[59:40]` | `p` 或 `sp` 的新值 |
+| `ptr` | `[59:40]` | `p` 或 `sp` 的新值，随 `p_we` 或 `sp_we` 有效 |
 | `dc` | `[39:20]` | `dck` 的新值，随 `dc_we` 有效 |
 | `dch` | `[19:0]` | `dc` 的第 k + 4 个的新值，随 `dch_we` 有效 |
 
@@ -90,7 +90,7 @@
 | `pipe_i` | 入 | `ct_pipe_t` | — | — | 流水线推进信号 |
 | `ctl_i` | 入 | `ct_agu_ctl_t` | — | — | D 级的控制字 |
 | `op_i` | 入 | `ct_agop_t` | — | — | 操作数，E1 级的值 |
-| `addr_o` | 出 | `20b` | 组合输出 | `0` | E1 级的有效地址 |
+| `addr_o` | 出 | `20b` | 组合输出 | — | E1 级的有效地址，没有地址的模式下未定义，见 `AGU_MODE` |
 | `wr_o` | 出 | `ct_agwr_t` | 组合输出 | `0` | E1 级对指针和计数器的写 |
 
 <!-- /gen -->
@@ -107,7 +107,7 @@
 
 | `mode` | `addr_o` | 写回 |
 |---|---|---|
-| `CT_AG_NONE` | 任意 | 无 |
+| `CT_AG_NONE`，或者 E1 级是空包 | 未定义 | 无 |
 | `CT_AG_IDX_DJ` | `p` + `dj` | 无 |
 | `CT_AG_IDX_IMM` | `p` + `imm` | 无 |
 | `CT_AG_POST_M` | `p` | `ptr` = `p` + `m`，写 `p` |
@@ -115,7 +115,7 @@
 | `CT_AG_2D` | `p` | 按 `AGU_STEP` 写 `p` 和 `dc` |
 | `CT_AG_3D` | `p` | 按 `AGU_STEP` 写 `p`、`dc` 和 `dch` |
 | `CT_AG_SP_OFF` | `sp` + `imm` | 无 |
-| `CT_AG_SP_INC` | 任意 | `ptr` = `sp` + `imm`，写 `sp` |
+| `CT_AG_SP_INC` | 未定义 | `ptr` = `sp` + `imm`，写 `sp` |
 
 - **`AGU_STEP`**：二维和三维步进按下表更新，比较都是无符号比较。
 

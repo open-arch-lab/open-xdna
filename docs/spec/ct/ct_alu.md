@@ -152,7 +152,7 @@
 | `EQ`、`NE`、`GE`、`LT`、`GEU`、`LTU` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中对应的式子，结果为 0 或 1 |
 | `LSHL`、`ASHL` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中的双向移位 |
 | `CLB`、`CLZ`、`EXT` 类、`EQZ`、`NEZ`、`ABS`、`SELEQZ`、`SELNEZ` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 中对应的行为 |
-| `DIVS` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 的除法步进得到的部分余数 |
+| `DIVS` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 的除法步进得到的部分余数。手册中的 `s0`、`s1`、`r31` 依次为 `a`、`b`、`r31_i` |
 | `JNZD` | `a` − 1 |
 | `MOVI` | `b` |
 | `MOVA` | `a` |

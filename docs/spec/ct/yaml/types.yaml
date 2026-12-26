@@ -146,7 +146,7 @@ types:
       - {name: dch_we, width: 1, desc: "写 `dc` 的第 k + 4 个"}
       - {name: p_idx, width: 3, desc: "`p` 的编号，随 `p_we` 有效"}
       - {name: m_idx, width: 3, desc: "k，随 `dc_we` 或 `dch_we` 有效"}
-      - {name: ptr, width: 20, desc: "`p` 或 `sp` 的新值"}
+      - {name: ptr, width: 20, desc: "`p` 或 `sp` 的新值，随 `p_we` 或 `sp_we` 有效"}
       - {name: dc, width: 20, desc: "`dck` 的新值，随 `dc_we` 有效"}
       - {name: dch, width: 20, desc: "`dc` 的第 k + 4 个的新值，随 `dch_we` 有效"}
   - name: ct_agm_e

@@ -10,5 +10,5 @@ ports:
   - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
   - {name: ctl_i, dir: in, type: ct_agu_ctl_t, desc: D 级的控制字}
   - {name: op_i, dir: in, type: ct_agop_t, desc: 操作数，E1 级的值}
-  - {name: addr_o, dir: out, width: 20, timing: comb, reset: 0, desc: E1 级的有效地址}
+  - {name: addr_o, dir: out, width: 20, timing: comb, desc: E1 级的有效地址，没有地址的模式下未定义，见 `AGU_MODE`}
   - {name: wr_o, dir: out, type: ct_agwr_t, timing: comb, reset: 0, desc: E1 级对指针和计数器的写}

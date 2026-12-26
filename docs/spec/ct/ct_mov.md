@@ -157,7 +157,7 @@
 
 `pipe_i` 和 D 级控制字遵守[流水线约定 §8](pipeline.md#8-单元测试的环境假设)。 `src_i` 是 E1 级的包的源操作数。
 
-- **`MOV_ENV_VX`**：`vx_i[j].we` 为 1 时 `stg` 为 2，目的是 `r` 寄存器。`vx_i[1].we` 为 1 时 `vx_i[0].we` 也为 1。`TIER2` 为 0 的 core 中两者恒为 0。
+- **`MOV_ENV_VX`**：`vx_i[j].we` 为 1 时 `stg` 为 2，目的是 `r` 寄存器。`vx_i[1].we` 为 1 时 `vx_i[0].we` 也为 1。`vx_i[0].we` 为 1 的拍，E2 级没有 `dly` 为 1 的 `mov`，因为两者都占 `mv` 槽，不会在同一个包里。`TIER2` 为 0 的 core 中两者恒为 0。
 
 ## 4. 行为
 
@@ -186,7 +186,7 @@
 
 - **`MOV_STAGE`**：`dly` 为 k 的 `CT_MOV_REG` 在 E(k+1) 级写回，其他运算在 E1 级写回。写回时目的寄存器为 `dst`，`stg` 为所在的级。
 - **`MOV_PAIR`**：`CT_MOV_CNTR` 在 `wr_o` 上写 `dst`，同时在 `wrh_o` 上写编号加 1 的寄存器。
-- **`MOV_CNTR`**：`cntr_i` 在推进拍采样。包停在 E1 时，结果取它离开 E1 的那一拍的定时器值。
+- **`MOV_CNTR`**：`cntr_i` 在推进拍采样。包停在 E1 时，停顿期间 `wr_o` 和 `wrh_o` 的数据每拍等于当拍的 `cntr_i`，写入寄存器的是它离开 E1 的那一拍的值。
 - **`MOV_PORT`**：每拍各级要写回的指令中，只有级号最小的一条出现在 `wr_o` 和 `wrh_o` 上，其余丢弃。参加比较的有 E1 到 E7 级的 `mv`、`lng` 槽指令和 `vx_i`；`vx_i` 胜出时，`vx_i[0]` 送到 `wr_o`，`vx_i[1]` 送到 `wrh_o`。胜者只写一个寄存器时 `wrh_o.we` 为 0。
 - **`MOV_CONFLICT`**：`conflict_o` 为 1，当且仅当本拍是推进拍，并且有指令因为 `MOV_PORT` 被丢弃。
 
