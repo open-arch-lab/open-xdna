@@ -1,6 +1,7 @@
 // Common checker for a tile configuration port.
 // FIXED_ACK selects one-cycle responses. With FIXED_ACK=0 this checker does
 // not impose a latest-response bound. The using module proves that bound.
+// CHECK_RULES enables the CFG_ACK, CFG_RDATA and CFG_ONCE assertions.
 // DECODE_BITS selects the offset bits. The base is the arbitrary high address
 // value from the first access and is held until the next reset.
 // ADDR_FIRST and ADDR_LAST hold the inclusive aligned ranges in those bits.
@@ -8,6 +9,7 @@
 /* verilator lint_off DECLFILENAME */
 module oxd_cfg_port_checks #(
     parameter bit FIXED_ACK = 1'b1,
+    parameter bit CHECK_RULES = 1'b1,
     parameter int DECODE_BITS = 20,
     parameter int NUM_RANGE = 1,
     parameter int ADDR_FIRST [0:NUM_RANGE-1] = '{default: 0},
@@ -24,12 +26,11 @@ module oxd_cfg_port_checks #(
     input logic [31:0] cfg_rdata_o,
     output logic accepted_o
 );
-    localparam int BASE_BITS = (DECODE_BITS < 20) ? (20 - DECODE_BITS) : 1;
     logic busy_q, read_q, ack_q;
     logic held_we_q;
     logic [19:0] held_addr_q;
     logic [31:0] held_wdata_q;
-    logic [BASE_BITS-1:0] base_q;
+    logic [19:0] base_q;
     logic base_valid_q;
     logic addr_low_ok;
     logic base_ok;
@@ -78,11 +79,13 @@ module oxd_cfg_port_checks #(
                     {cfg_we_i, cfg_addr_i, cfg_wdata_i} ==
                     {held_we_q, held_addr_q, held_wdata_q});
 `endif
-            CFG_ACK: assert (FIXED_ACK ? cfg_ack_o == busy_q :
-                (!cfg_ack_o || busy_q));
-            CFG_RDATA: assert ((cfg_ack_o && busy_q && read_q) ||
-                cfg_rdata_o == 32'b0);
-            CFG_ONCE: assert (!ack_q || !cfg_ack_o);
+            if (CHECK_RULES) begin
+                CFG_ACK: assert (FIXED_ACK ? cfg_ack_o == busy_q :
+                    (!cfg_ack_o || busy_q));
+                CFG_RDATA: assert ((cfg_ack_o && busy_q && read_q) ||
+                    cfg_rdata_o == 32'b0);
+                CFG_ONCE: assert (!ack_q || !cfg_ack_o);
+            end
         end
 
         ack_q <= cfg_ack_o;
