@@ -101,6 +101,8 @@
 
 地址范围是 `0x1D200` 到 `0x1DFFF`。译码只使用地址的低 12 位。
 
+只供 finish-on-TLAST 和乱序模式使用的位没有实现，按 [`CFG_RAZ_WI`](../conventions.md#模块配置口) 处理：S2MM 状态寄存器的 `[10]`、`[12]`、`[13]`，`DMA_S2MM_FOT_COUNT_FIFO_POP_c` 的 `[30]`、`[29:24]`、`[17:0]`。这两种模式的实现范围见 [ct-intf.md](../../arch/ct-intf.md) §5.2。
+
 ## 3. 环境假设
 
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。其他输入没有假设。
