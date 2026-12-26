@@ -65,15 +65,17 @@ def _run(config, path, timeout=55):
     return result, log.read_text(), status.read_text().split()[0] if status.is_file() else "ERROR"
 
 
-def run_faults(module, mutants, out, jobs=4, extra_defines=None):
+def run_faults(module, mutants, out, jobs=4, extra_defines=None,
+               memory_limit_mb=1792, clean_params=""):
     """Run the clean stand-in first, then each macro/rule mutation in parallel."""
     soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-    limit = 1792 * 1024**2
+    limit = memory_limit_mb * 1024**2
     if soft == resource.RLIM_INFINITY or soft > limit:
         resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     root = Path(out)
     good_path = root / "clean"
-    good, _, good_status = _run(_config(module, None, None, 22, "prove", extra_defines=extra_defines), good_path)
+    good, _, good_status = _run(_config(module, None, None, 22, "prove", clean_params,
+                                        extra_defines=extra_defines), good_path)
     if good.returncode or good_status != "PASS":
         print("FAIL clean stand-in")
         return False
