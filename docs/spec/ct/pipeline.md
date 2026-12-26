@@ -29,7 +29,7 @@
 
 ## 3. 结果什么时候可见
 
-各类指令在哪一级读操作数、在哪一级写结果，见[指令集手册 §3.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)。实现的读写级必须与它一致，例外由各模块的 spec 写明。
+各类指令在哪一级读操作数、在哪一级写结果，见[指令集手册 §3.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)。实现的读写级必须与它一致，例外由各模块的 spec 写明。
 
 - **`PIPE_WB`**：寄存器堆、控制和状态寄存器、`ls`、`le`、`lc` 只在推进拍更新。第 t 拍是推进拍时，处在写回级的结果从第 t + 1 拍起可以读到。`step` 为 0 的拍，处在写回级的结果继续保持在原处，不写入。
 - **`PIPE_RBW`**：第 t 拍读出的操作数包含第 t − 1 拍及以前的全部写入，不包含第 t 拍正在写入的值。所以同一个包内，后面的槽读不到前面的槽写入的值。
@@ -75,7 +75,7 @@ core 内的单元由 `ct_ctrl` 给出的 core 复位信号控制，tile 复位�
 
 ## 9. 未定义行为
 
-违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险) 的发射约束时，只有 `PIPE_YOUNGEST` 和各模块 spec 明确写出的结果有定义，其余受影响的寄存器和存储内容未定义。这时流水线仍然按 `PIPE_STEP` 推进，不得死锁。
+违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险) 的发射约束时，只有 `PIPE_YOUNGEST` 和各模块 spec 明确写出的结果有定义，其余受影响的寄存器和存储内容未定义。这时流水线仍然按 `PIPE_STEP` 推进，不得死锁。
 
 同一个包内有两个槽写同一个寄存器时，这个寄存器的新值未定义。
 

@@ -148,11 +148,11 @@
 
 | `op` | 结果 |
 |---|---|
-| `ADD`、`SUB`、`ADC`、`SBC`、`AND`、`OR`、`XOR` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中对应的式子 |
-| `EQ`、`NE`、`GE`、`LT`、`GEU`、`LTU` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中对应的式子，结果为 0 或 1 |
-| `LSHL`、`ASHL` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中的双向移位 |
-| `CLB`、`CLZ`、`EXT` 类、`EQZ`、`NEZ`、`ABS`、`SELEQZ`、`SELNEZ` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 中对应的行为 |
-| `DIVS` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 的除法步进得到的部分余数。手册中的 `s0`、`s1`、`r31` 依次为 `a`、`b`、`r31_i` |
+| `ADD`、`SUB`、`ADC`、`SBC`、`AND`、`OR`、`XOR` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中对应的式子 |
+| `EQ`、`NE`、`GE`、`LT`、`GEU`、`LTU` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中对应的式子，结果为 0 或 1 |
+| `LSHL`、`ASHL` | [指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表) 中的双向移位 |
+| `CLB`、`CLZ`、`EXT` 类、`EQZ`、`NEZ`、`ABS`、`SELEQZ`、`SELNEZ` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 中对应的行为 |
+| `DIVS` | [指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码) 的除法步进得到的部分余数。手册中的 `s0`、`s1`、`r31` 依次为 `a`、`b`、`r31_i` |
 | `JNZD` | `a` − 1 |
 | `MOVI` | `b` |
 | `MOVA` | `a` |
@@ -160,7 +160,7 @@
 - **`ALU_DIVS`**：`op` 为 `CT_ALU_DIVS` 时，`wr31_o` 同时写 `r31`，值是除法步进得到的新 `r31`，`stg` 为 1。其他运算 `wr31_o.we` 为 0。
 - **`ALU_DIVS31`**：`divs` 的目的是 `r31` 时，`wr_o` 和 `wr31_o` 的数据都等于新余数与新 `r31` 的按位或。手册不保证这种用法的结果，这里采用手册记录的实测值。
 - **`ALU_MUL`**：`op` 为 `CT_ALU_MUL` 的包在 E2 级时，`mul_o.we` 为 1，`stg` 为 2，数据是两个 32 位有符号数乘积的低 32 位，操作数取自它在 E1 级时。其他拍 `mul_o.we` 为 0。
-- **`ALU_CARRY`**：E1 级的运算为 `ADD`、`SUB`、`ADC`、`SBC`、`ABS`、`JNZD` 时，`carry_o.we` 为 1，`carry_o.val` 按[指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表)、[指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码)和[指令集手册 §4.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)。其他运算 `carry_o.we` 为 0。
+- **`ALU_CARRY`**：E1 级的运算为 `ADD`、`SUB`、`ADC`、`SBC`、`ABS`、`JNZD` 时，`carry_o.we` 为 1，`carry_o.val` 按[指令集手册 §4.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#412-助记符变体op30-编码与标志位影响表)、[指令集手册 §4.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#422-编码变体与确定性伪代码)和[指令集手册 §4.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)。其他运算 `carry_o.we` 为 0。
 - **`ALU_IDLE`**：E1 级是空包或 `op` 为 `CT_ALU_NOP` 时，`wr_o.we`、`wr31_o.we`、`carry_o.we` 都为 0。
 
 写使能不受 `step` 控制：停顿期间它们一直为 1，由接收方按 `PIPE_WB` 只在推进拍写入。

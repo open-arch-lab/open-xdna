@@ -127,7 +127,7 @@
 | 三维 | `dc` ≥ `dn`，`dch` < `dnh` | `p` + `djh` | 0 | `dch` + 1 |
 | 三维 | `dc` ≥ `dn`，`dch` ≥ `dnh` | `p` + `m` | 0 | 0 |
 
-合法程序保证 `dc` 不大于 `dn`，这时上表与[指令集手册 §5.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/04_memory_and_agu_isa.md#512-1d--2d--3d-硬件-agu-确定性伪代码)的伪代码相同。`dc` 大于 `dn` 时手册不保证结果，这里采用手册记录的实测规则。
+合法程序保证 `dc` 不大于 `dn`，这时上表与[指令集手册 §5.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#512-1d--2d--3d-硬件-agu-确定性伪代码)的伪代码相同。`dc` 大于 `dn` 时手册不保证结果，这里采用手册记录的实测规则。
 
 - **`AGU_WR_IDX`**：`wr_o.p_idx` 和 `wr_o.m_idx` 等于控制字中的 `p` 和 `m`。`AGU_STEP` 中“不写”的寄存器，写使能为 0。
 

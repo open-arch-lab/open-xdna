@@ -155,7 +155,7 @@
 
 ## 7. 未定义行为
 
-- 存储与 release 之间不满足[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)时，本模块仍按 `LKQ_READY` 执行，不属于未定义行为。但是程序可能自锁：老的存储还没有到访问级，而流水线已经因为它后面的 acquire 停住。
+- 存储与 release 之间不满足[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)时，本模块仍按 `LKQ_READY` 执行，不属于未定义行为。但是程序可能自锁：老的存储还没有到访问级，而流水线已经因为它后面的 acquire 停住。
 - 违反 §3 的任何一条环境假设时，从下一拍起到下一个复位拍为止，全部输出和状态未定义。
 - 上电之后，到第一个复位拍为止，全部输出和状态未定义。
 

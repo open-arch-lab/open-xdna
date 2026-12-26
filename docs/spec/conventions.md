@@ -43,9 +43,9 @@
 
 ## 引用指令集
 
-指令的编码和运算以 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/README.md) 为准，spec 只引用章节，不抄写编码表和运算公式。约定如下：
+指令的编码和运算以 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 为准，spec 只引用章节，不抄写编码表和运算公式。约定如下：
 
-- 引用固定到提交 `5dcf514`。升级版本时，全部 spec 一起修改，`make docs-check` 检查各处的版本是否一致。
+- 引用固定到提交 `310c841`。升级版本时，全部 spec 一起修改，`make docs-check` 检查各处的版本是否一致。
 - 指令集手册标为“未定义”、本项目的 spec 又没有给出结果的情形，就是未定义行为。手册标为“架构不保证，8845HS 实测如下”的情形，除非 spec 写明采用，也是未定义行为。
 - spec 与手册对同一件事的描述不同，并且 spec 没有说明理由时，以手册为准，并修正 spec。
 

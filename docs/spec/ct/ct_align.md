@@ -37,7 +37,7 @@
 
 记 `s` = 16 × `ofs_i`，即包的最低位在 `win_i` 中的位置。
 
-- **`ALIGN_LEN`**：包长由 `win_i[s+3:s]` 按[指令集手册 §3.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#321-包长前缀编码lsb-prefix-tree)的前缀表决定，取值为 2、4、6、8、10、12、14、16 之一。这 4 位的每一种取值都对应一种长度，没有非法前缀。
+- **`ALIGN_LEN`**：包长由 `win_i[s+3:s]` 按[指令集手册 §3.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#321-包长前缀编码lsb-prefix-tree)的前缀表决定，取值为 2、4、6、8、10、12、14、16 之一。这 4 位的每一种取值都对应一种长度，没有非法前缀。
 - **`ALIGN_OK`**：`ok_o` 为 1，当且仅当 `vld_i[0]` 为 1，并且包完全落在第 0 块内或 `vld_i[1]` 也为 1。包完全落在第 0 块内是指 2 × `ofs_i` 加包长不超过 16。
 - **`ALIGN_PKT`**：`ok_o` 为 1 时，`pkt_o` 的低 8 × 包长位等于 `win_i` 从第 `s` 位开始的同样多位，其余位为 0，`len_o` 等于包长。
 - **`ALIGN_INVALID`**：无效的块的内容不影响 `ok_o`。包完全落在第 0 块内时，第 1 块的内容和有效位不影响任何输出。

@@ -8,7 +8,7 @@
 
 读图提示：两组寄存器都用触发器实现，值直接广播给使用它们的单元。右侧每个状态寄存器前面都有一个选择：软件写入，或执行单元的更新。
 
-`ct_csr` 保存 [指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表) 列出的 12 个控制寄存器 `cr*` 和 10 个状态寄存器 `sr*`。
+`ct_csr` 保存 [指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表) 列出的 12 个控制寄存器 `cr*` 和 10 个状态寄存器 `sr*`。
 
 - 控制寄存器只由指令写。
 - 状态寄存器由执行单元更新，也可以由指令写。
@@ -149,7 +149,7 @@
 
 ## 4. 行为
 
-- **`CSR_WR`**：`wr_i` 中写控制或状态寄存器的写入，在推进拍结束时把目的寄存器改为数据的低位，位宽按[指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表)。类别不是 `CT_RC_CR`、`CT_RC_SR` 的写入忽略。
+- **`CSR_WR`**：`wr_i` 中写控制或状态寄存器的写入，在推进拍结束时把目的寄存器改为数据的低位，位宽按[指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表)。类别不是 `CT_RC_CR`、`CT_RC_SR` 的写入忽略。
 - **`CSR_CONFLICT`**：两个写口同一拍写同一个寄存器时，`stg` 小的生效。
 - **`CSR_UPD`**：推进拍结束时，`carry_i`、`ms0_i`、`ss0_i` 中 `we` 为 1 的更新写入 `srCarry`、`srMS0`、`srSS0`。`srSS0` 的第 1 位为 `ok`，第 0 位为 `last`。
 - **`CSR_UPD_CONFLICT`**：`wr_i` 和上一条的更新在同一拍写同一个状态寄存器时，级号小的生效。更新的级号分别为 1、3、8。

@@ -109,7 +109,7 @@
 
 ### 4.2 包序列
 
-- **`IF_SEQ`**：每交出一个起始地址为 `npc`、长度为 `len` 的包，状态按下表更新，自上而下取第一个成立的行。交出的包的 `bits` 是程序存储中从 `npc` 开始的 `len` 个字节，`len` 按[指令集手册 §3.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#321-包长前缀编码lsb-prefix-tree)由内容决定。
+- **`IF_SEQ`**：每交出一个起始地址为 `npc`、长度为 `len` 的包，状态按下表更新，自上而下取第一个成立的行。交出的包的 `bits` 是程序存储中从 `npc` 开始的 `len` 个字节，`len` 按[指令集手册 §3.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#321-包长前缀编码lsb-prefix-tree)由内容决定。
 
 | 条件 | 新的 `npc` | 新的 `rem` | 新的 `lcf` |
 |---|---|---|---|

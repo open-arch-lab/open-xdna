@@ -8,7 +8,7 @@
 
 读图提示：从左到右是取指、译码、寄存器堆和执行单元，下方一排是对外接口单元。`ct_ctrl` 在上方，向全部单元广播推进信号，并收集停顿和空闲；这两类连线到达每个单元，图中没有逐条画出。标量寄存器堆与接口单元之间的读写口也没有画出。全部连线见 §2.5。
 
-`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的一个或门。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
+`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的一个或门。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
 
 `ct_core` 包含程序存储宏，不包含数据存储和锁，它们在 `ct_mem` 中。
 
@@ -410,7 +410,7 @@
 
 - **`CCORE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。
 - **`CCORE_ENV_STRAP`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍起保持不变。`nbr_i` 为 0 的方向，`dm_rsp_i`、`lk_gnt_i`、cascade 的 `valid` 和 `ready` 输入都恒为 0。
-- **`CCORE_ENV_PROG`**：程序遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)，并且转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）。
+- **`CCORE_ENV_PROG`**：程序遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)，并且转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）。
 - 各对外接口分别遵守 `LSU_ENV_GNT`、`LSU_ENV_RD`、`LKQ_ENV_GNT`、`STRM_ENV_READY`、`CASC_ENV_READY`、`CASC_ENV_DIR`、`PBUS_ENV_ACK`，以及 [`HS_` 规则](../conventions.md#validready-握手)。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 三个配置口各自独立遵守。`cfg_req_i` 最多有一位为 1。
 
@@ -425,7 +425,7 @@
 
 对程序的下列要求来自事务的顺序执行，违反时可能自锁，但不影响软复位：
 
-1. 存储与 `rel` 之间、锁指令与流或 cascade 指令之间，遵守[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。
+1. 存储与 `rel` 之间、锁指令与流或 cascade 指令之间，遵守[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。
 2. 非阻塞流读的同一个包和之后 5 个包内，cascade 读的同一个包和之后 3 个包内，阻塞流读的同一个包内，不放这样的阻塞流写或 cascade 写：它的接收方要等这个读先完成。
 
 ## 5. 复位与异常

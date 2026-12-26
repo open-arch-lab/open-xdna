@@ -8,7 +8,7 @@
 
 读图提示：三个寄存器堆 `x`、`q`、`cm` 按 256 位切片写入。右侧写口按组裁决，下方是 `vmov` 的通路和 `mv` 槽向量旁路。
 
-`ct_rf_vec` 保存向量寄存器 `x`、掩码寄存器 `q` 和累加器 `cm`，给出各级的操作数，接收各单元的写回，并完成 `vmov`。寄存器的别名视图（`w`、`y`、`bm`、`am`）都表示成若干个 256 位切片，见类型 `ct_vsel_t` 和[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#23-向量与掩码寄存器)、[§2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/01_registers_and_types.md#24-累加器寄存器)。
+`ct_rf_vec` 保存向量寄存器 `x`、掩码寄存器 `q` 和累加器 `cm`，给出各级的操作数，接收各单元的写回，并完成 `vmov`。寄存器的别名视图（`w`、`y`、`bm`、`am`）都表示成若干个 256 位切片，见类型 `ct_vsel_t` 和[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)、[§2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#24-累加器寄存器)。
 
 写回冲突按“后发射的胜”处理，规则与标量寄存器堆相同。`mv` 槽的结果可以经旁路提前一拍给同一槽的下一条指令使用。
 
@@ -133,7 +133,7 @@
 | 8 | `lda` 槽转换（tier2） | `cm` | E7、E9 |
 | — | `vmov` | `x`、`q`、`cm` | E2 |
 
-写口和 `vmov` 的写入分成下面五组，对应[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的写回组：
+写口和 `vmov` 的写入分成下面五组，对应[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的写回组：
 
 | 组 | 目的寄存器堆 | 写入者 |
 |---|---|---|
@@ -231,7 +231,7 @@
 | `RFV_GROUP` | 参考模型 | 向量 A、向量 M、累加器 M 三组各自冲突，目的相同、部分重叠和不同；向量 M 与累加器 M 同拍写入，两者都保留 |
 | `RFV_CROSS` | 参考模型 | `st` 槽转换与 `ldb` 加载写同一个 `w`；`vmov` 与加载写同一个 `x` 的一半；`vmov` 与加载写同一个 `q` |
 | `RFV_WB_CONFLICT` | 断言 | 停顿拍上有冲突；没有重叠 |
-| `RFV_VMOV` | 参考模型 | [指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)列出的每一种源和目的 |
+| `RFV_VMOV` | 参考模型 | [指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)列出的每一种源和目的 |
 | `RFV_BYP` | 参考模型 | 相隔 1 个包的 `vmov`：`x` 到 `x`、`wl` 到 `wl`、`wh`、`cm`、`q`；只有一半重叠；停顿期间；整个被丢弃的写入；只有一个切片被丢弃的写入 |
 | `RFV_RST` | 参考模型 | 复位前后寄存器内容相同；`vmov` 在 E1 级时复位 |
 | `RFV_COMB` | 综合检查 | 静态时序分析中只有列出的组合路径 |

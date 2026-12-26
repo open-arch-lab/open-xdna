@@ -214,7 +214,7 @@
 
 全部级一起推进，所以同一拍处在申请级的几个操作，会在同一拍进入访问级。它们称为**一批**。一批中的先后规定为：级号大的在前；级号相同时，lda 通道在前，其次 ldb，最后 st。
 
-- **`LSU_DROP`**：一批中有几个写操作时，只保留级号最小的一个，其余丢弃，不访问存储，也不停顿。读操作不受影响。丢弃从进入申请级的第一拍起生效，被丢弃的写从这一拍起不再算作没有完成的操作。这种情形只在违反[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)时出现。
+- **`LSU_DROP`**：一批中有几个写操作时，只保留级号最小的一个，其余丢弃，不访问存储，也不停顿。读操作不受影响。丢弃从进入申请级的第一拍起生效，被丢弃的写从这一拍起不再算作没有完成的操作。这种情形只在违反[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)时出现。
 
 ### 4.2 地址
 
@@ -243,7 +243,7 @@
 - **`LSU_ONE_REQ`**：每条通道每拍最多向一个方向发出一个请求。这是 `LSU_DROP`、`LSU_RETRY` 和 `LSU_FIRST` 的推论。
 - **`LSU_STALL`**：第 t 拍 `stall_o[d]` 为 1，当且仅当有一个方向为 d、处在访问级的操作，在第 t 拍之前没有完成，第 t 拍也没有完成。
 
-同一批内的比较只涉及本 core 的请求。它保证两条指令访问同一地址时，结果符合[指令集手册](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)规定的先后。申请级的操作总是在访问级的操作全部完成之后才请求，所以不同批之间也不会颠倒。
+同一批内的比较只涉及本 core 的请求。它保证两条指令访问同一地址时，结果符合[指令集手册](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)规定的先后。申请级的操作总是在访问级的操作全部完成之后才请求，所以不同批之间也不会颠倒。
 
 - **`LSU_VISIBLE`**：由 `LSU_ORDER` 和 `LSU_FIRST` 推出，存储之后第 n 个包起的加载读到新值，之前的读到旧值：E5 级写的存储 n 为 1，`CT_LS_CV6` 存储 n 为 2，子字存储 n 为 6。
 
