@@ -14,6 +14,7 @@ CASES = [
     ("timing", "sta", "PERIOD=0.10", r"Timing violation \(max\) -"),
     ("warning", "lint", "LINT_FLAGS=-DBAD_LINT", r"%Warning-UNUSEDSIGNAL: .*stray_grant"),
     ("dpi", "sim", "FAULT=3", r"DPI acquire mismatch: ok=0 count=7"),
+    ("loop", "synth", "RTL=tb/smoke/smoke_loop.sv", r"ERROR: Found \d+ problems in 'check -assert'"),
 ]
 
 
