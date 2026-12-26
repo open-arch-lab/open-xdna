@@ -179,7 +179,7 @@
 ### 4.4 `vmov`
 
 - **`RFV_VMOV`**：`vmov` 在 E1 级读源，在 E2 级写目的，`stg` 为 2。源和目的的切片数相同时逐片复制；源是 `q` 时，低 128 位为 `q`，高 128 位为 0；目的是 `q` 时取源的低 128 位。
-- **`RFV_BYP`**：第 t 拍有写入到 `x` 的结果带旁路标志（`wr_i[j].byp` 为 1，或 E2 级的 `vmov` 的 `byp_dst` 为 1），并且这次写入没有因为 `RFV_GROUP`、`RFV_CROSS` 被丢弃时，第 t 拍 E1 级接受旁路的读者读到的是这次写入的值，按切片替换。接受旁路的读者是 `byp_src` 为 1 的 `vmov`，以及 `mva_byp`、`mvb_byp` 为 1 时的 `mva`、`mvb`。其他读者读到旧值。
+- **`RFV_BYP`**：第 t 拍有写入到 `x` 的结果带旁路标志（`wr_i[j].byp` 为 1，或 E2 级的 `vmov` 的 `byp_dst` 为 1）时，按切片旁路：这次写入选中的一个切片，如果没有因为 `RFV_GROUP`、`RFV_CROSS` 被丢弃，第 t 拍 E1 级接受旁路的读者从这个切片读到的是写入的值；被丢弃的切片和没有选中的切片读到旧值。接受旁路的读者是 `byp_src` 为 1 的 `vmov`，以及 `mva_byp`、`mvb_byp` 为 1 时的 `mva`、`mvb`。其他读者读到旧值。
 
 判断旁路时不看 `step`：停顿期间写入一直停在写回级，旁路给出的值也一直不变。
 
@@ -222,6 +222,6 @@
 | `RFV_CROSS` | 参考模型 | `lda` 与 `ldb` 写同一个 `w`；`vmov` 与加载写同一个 `x` 的一半 |
 | `RFV_WB_CONFLICT` | 断言 | 停顿拍上有冲突；没有重叠 |
 | `RFV_VMOV` | 参考模型 | [指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)列出的每一种源和目的 |
-| `RFV_BYP` | 参考模型 | 相隔 1 个包的 `vmov`：`x` 到 `x`、`wl` 到 `wl`、`wh`、`cm`、`q`；只有一半重叠；停顿期间；被丢弃的写入不旁路 |
+| `RFV_BYP` | 参考模型 | 相隔 1 个包的 `vmov`：`x` 到 `x`、`wl` 到 `wl`、`wh`、`cm`、`q`；只有一半重叠；停顿期间；整个被丢弃的写入；只有一个切片被丢弃的写入 |
 | `RFV_RST` | 参考模型 | 复位前后寄存器内容相同；`vmov` 在 E1 级时复位 |
 | `RFV_COMB` | 综合检查 | 静态时序分析中只有列出的组合路径 |

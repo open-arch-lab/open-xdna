@@ -145,7 +145,7 @@
 
 ### 4.4 错误和事件
 
-- **`DCFG_ERR`**：`err_o[c]` 等于 `ovf[c]` 或 `inv_q[c]`。
+- **`DCFG_ERR`**：`err_o[c]` 等于 `ovf[c]` 或 `inv_q[c]`。状态寄存器的 `[11]` 直接取 `st_i[c].bd_inv`，比 `err_o[c]` 早一拍变为 1。
 - **`DCFG_EVT_ERR`**：第 t 拍 `st_i[c].bd_inv` 为 1 而 `inv_q[c]` 为 0，或 `ovf[c]` 按 `DCFG_OVF` 由 0 变为 1 时，第 t + 1 拍的 `evt_err_o[c]` 为 1，否则为 0。
 - **`DCFG_EVT`**：第 t + 1 拍的 `evt_strm_o[c]`、`evt_mem_o[c]`、`evt_lock_o[c]`、`evt_tok_o[c]` 依次等于第 t 拍的 `strm_stall_i[c]`、`mem_stall_i[c]`、`st_i[c].lk_acq` 或 `st_i[c].lk_rel`、`st_i[c].tok`。
 

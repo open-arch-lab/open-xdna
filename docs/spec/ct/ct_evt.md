@@ -230,12 +230,12 @@
 | `u_evt_c.evt_o[25]` | `evt_core_o[7]` |  |
 | `u_evt_c.evt_o[28]` | `evt_core_o[8]` |  |
 | `u_evt_c.evt_o[29]` | `evt_core_o[9]` |  |
-| `u_evt_c.evt_o[35]` | `evt_core_o[10]` |  |
-| `u_evt_c.evt_o[36]` | `evt_core_o[11]` |  |
-| `u_evt_c.evt_o[37]` | `evt_core_o[12]` |  |
-| `u_evt_c.evt_o[38]` | `evt_core_o[13]` |  |
-| `u_evt_c.evt_o[39]` | `evt_core_o[14]` |  |
-| `u_evt_c.evt_o[44]` | `evt_core_o[15]` |  |
+| `u_evt_c.evt_o[40]` | `evt_core_o[10]` |  |
+| `u_evt_c.evt_o[41]` | `evt_core_o[11]` |  |
+| `u_evt_c.evt_o[42]` | `evt_core_o[12]` |  |
+| `u_evt_c.evt_o[43]` | `evt_core_o[13]` |  |
+| `u_evt_c.evt_o[44]` | `evt_core_o[14]` |  |
+| `u_evt_c.evt_o[45]` | `evt_core_o[15]` |  |
 | `irq` | `irq_o` |  |
 | `cfg_req_i[0]` | `u_evt_c.cfg_req_i` |  |
 | `u_evt_c.cfg_ack_o` | `cfg_ack_o[0]` |  |
@@ -278,8 +278,8 @@
 | 位 | 事件编号 | 位 | 事件编号 |
 |---|---|---|---|
 | 0–3 | 33、34、68、69 | 8、9 | 28、29 |
-| 4 | 23 | 10–14 | 35、36、37、38、39 |
-| 5–7 | 26、24、25 | 15 | 44 |
+| 4 | 23 | 10、11 | 40、41 |
+| 5–7 | 26、24、25 | 12–15 | 42、43、44、45 |
 
 - **`CEVT_TIMER`**：`timer_o` 是 core 模块事件块的定时器。memory 模块的定时器独立计数，两者从同一次复位开始，没有软件清零时相等。
 

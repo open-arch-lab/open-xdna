@@ -87,7 +87,7 @@
 
 | 偏移 | 名称 | 访问 | 复位值 | 字段 | 说明 |
 | --- | --- | --- | --- | --- | --- |
-| `0x3FF30` | `CONTROL_PACKET_HANDLER_STATUS` | RW1C | — | `tlast_error` `[3]` 包的长度与控制头不符，或路由头自身带 TLAST<br>`slverr` `[2]` 控制头不合法，或访问返回错误<br>`second_header_parity` `[1]` 控制头奇校验错<br>`first_header_parity` `[0]` 路由头奇校验错 | 控制包处理器的错误状态 |
+| `0x3FF30` | `CONTROL_PACKET_HANDLER_STATUS` | RW1C | `0` | `tlast_error` `[3]` 包的长度与控制头不符，或路由头自身带 TLAST<br>`slverr` `[2]` 控制头不合法，或访问返回错误<br>`second_header_parity` `[1]` 控制头奇校验错<br>`first_header_parity` `[0]` 路由头奇校验错 | 控制包处理器的错误状态 |
 
 <!-- /gen -->
 

@@ -186,7 +186,7 @@ DMA 的请求也可以在任何一拍撤销或改变。
 
 - **`DMARB_ONE`**：每个物理 bank 每拍最多执行一次访问。由 `DMARB_PICK`、`DMARB_FORCE` 和 `DMARB_ZERO` 推出。
 - **`DMARB_FULL_RATE`**：同一个请求方每拍发出请求并且没有竞争时，每拍都获得授权。由 `DMARB_PICK` 推出。
-- **`DMARB_FAIR`**：一个请求一直保持，它在获得授权之前，查找位置最多越过其他每个请求方一次。由 `DMARB_PICK` 和 `DMARB_PTR` 推出。首胜者的授权作废时位置不变，但 [`ct_lsu`](ct_lsu.md#43-请求提交和完成) 对同一个操作最多作废一次，所以等待有上限。
+- **`DMARB_FAIR`**：一个请求一直保持，它在获得授权之前，查找位置最多越过其他每个请求方一次。由 `DMARB_PICK` 和 `DMARB_PTR` 推出。首胜者的授权作废时位置不变，不算越过；[`ct_lsu`](ct_lsu.md#43-请求提交和完成) 对同一个操作最多作废一次，所以等待有上限。
 - **`DMARB_CFG_BOUND`**：没有清零时，第 t 拍受理的数据存储访问最迟在第 t + `STARVE_LIMIT` + 3 拍应答。由 `DMARB_FORCE` 和 `DMARB_CFG` 推出。
 - **`DMARB_ORDER`**：对同一个物理 bank 的访问，按授权的先后执行。由 `DMARB_ACC` 推出。
 

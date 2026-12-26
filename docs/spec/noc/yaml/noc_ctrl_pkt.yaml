@@ -39,6 +39,7 @@ registers:
   - name: CONTROL_PACKET_HANDLER_STATUS
     offset: 0x3FF30
     access: RW1C
+    reset: 0
     fields:
       - {name: tlast_error, msb: 3, lsb: 3, desc: 包的长度与控制头不符，或路由头自身带 TLAST}
       - {name: slverr, msb: 2, lsb: 2, desc: 控制头不合法，或访问返回错误}

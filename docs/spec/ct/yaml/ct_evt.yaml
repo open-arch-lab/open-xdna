@@ -105,12 +105,12 @@ connect:
   - {from: "u_evt_c.evt_o[25]", to: ["evt_core_o[7]"]}
   - {from: "u_evt_c.evt_o[28]", to: ["evt_core_o[8]"]}
   - {from: "u_evt_c.evt_o[29]", to: ["evt_core_o[9]"]}
-  - {from: "u_evt_c.evt_o[35]", to: ["evt_core_o[10]"]}
-  - {from: "u_evt_c.evt_o[36]", to: ["evt_core_o[11]"]}
-  - {from: "u_evt_c.evt_o[37]", to: ["evt_core_o[12]"]}
-  - {from: "u_evt_c.evt_o[38]", to: ["evt_core_o[13]"]}
-  - {from: "u_evt_c.evt_o[39]", to: ["evt_core_o[14]"]}
-  - {from: "u_evt_c.evt_o[44]", to: ["evt_core_o[15]"]}
+  - {from: "u_evt_c.evt_o[40]", to: ["evt_core_o[10]"]}
+  - {from: "u_evt_c.evt_o[41]", to: ["evt_core_o[11]"]}
+  - {from: "u_evt_c.evt_o[42]", to: ["evt_core_o[12]"]}
+  - {from: "u_evt_c.evt_o[43]", to: ["evt_core_o[13]"]}
+  - {from: "u_evt_c.evt_o[44]", to: ["evt_core_o[14]"]}
+  - {from: "u_evt_c.evt_o[45]", to: ["evt_core_o[15]"]}
   - {from: "irq", to: ["irq_o"]}
   - {from: "cfg_req_i[0]", to: ["u_evt_c.cfg_req_i"]}
   - {from: "u_evt_c.cfg_ack_o", to: ["cfg_ack_o[0]"]}

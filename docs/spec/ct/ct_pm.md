@@ -93,7 +93,7 @@
 
 ### 4.2 取指
 
-- **`PM_FETCH`**：取指在第 t 拍使用存储宏时，第 t + 1 拍 `pm_rvalid_o` 为 1，`pm_rdata_o` 是第 `pm_addr_i` 行的内容。其他拍 `pm_rvalid_o` 为 0。
+- **`PM_FETCH`**：取指在第 t 拍使用存储宏时，第 t + 1 拍 `pm_rvalid_o` 为 1，`pm_rdata_o` 是第 t 拍的 `pm_addr_i` 所选的行的内容。其他拍 `pm_rvalid_o` 为 0。
 
 ### 4.3 配置访问程序存储
 
