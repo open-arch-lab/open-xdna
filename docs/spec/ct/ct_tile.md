@@ -335,7 +335,7 @@
 
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 地址可以是任意值。全部 stream 和 cascade 输入遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 
-- **`TILE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。同一列的 tile 同时复位。
+- **`TILE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。通过共享存储、锁、stream 或 cascade 有往来的 tile 一起复位：各自可以在不同的拍开始和结束，但至少有连续 4 拍全部处于复位；从第一个结束复位，到最后一个结束复位，它们之间没有往来。
 - **`TILE_ENV_STATIC`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍起保持不变。
 - **`TILE_ENV_EDGE`**：没有邻居的方向，全部输入恒为 0。
 - **`TILE_ENV_DM`**：发给邻居的请求，应答遵守 [`LSU_ENV_GNT` 和 `LSU_ENV_RD`](ct_lsu.md#3-环境假设) 以及 [`ct_lock`](ct_lock.md) 的应答规则；来自邻居的请求遵守 [`MEM_ENV_CORE`](ct_mem.md#3-环境假设)。对接的一方也是 `ct_tile` 时自然成立。
@@ -368,7 +368,7 @@
 
 `rst_n` 复位整个 tile，两种存储的内容不变。复位的下一拍，全部 `valid`、`ready`、请求和应答输出为 0，`irq_o` 为 0。
 
-有 stream 或 cascade 数据在途时，只复位一个 tile 会使对端留下没有结尾的数据，所以同一个分区的 tile 必须一起复位。
+只复位有往来的一部分 tile，会使没有复位的 tile 留下没有结尾的数据，或者一直等待不会返回的应答，所以同一个分区的 tile 按 `TILE_ENV_RST` 一起复位。复位开始得较晚的 tile，在自己开始复位之前可能已经看到对方撤销了请求或应答，这段时间它的输出和状态未定义。
 
 ## 6. 时序
 
@@ -400,7 +400,7 @@
 
 | 规则 | 检查方式 | 必须覆盖的情形 |
 |---|---|---|
-| `TILE_ENV_RST` | 激励约束 | 恰好 4 拍、更多拍 |
+| `TILE_ENV_RST` | 激励约束 | 恰好 4 拍、更多拍；两个相邻 tile 在不同的拍开始和结束复位 |
 | `TILE_ENV_STATIC` | 激励约束 | `nbr_i` 的 8 种取值 |
 | `TILE_ENV_EDGE` | 激励约束 | 四个方向各缺一次 |
 | `TILE_ENV_DM` | 激励约束 | 邻居为 `ct_tile`、为随机延迟的模型 |
