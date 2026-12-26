@@ -1,6 +1,6 @@
 # `ct_tile`：Compute Tile
 
-> 状态：草案 ｜ 架构文档：[CT 微架构 §1](../../arch/ct-uarch.md#1-顶层框图与模块划分)、[CT 外部接口](../../arch/ct-intf.md)
+> 状态：已冻结 ｜ 架构文档：[CT 微架构 §1](../../arch/ct-uarch.md#1-顶层框图与模块划分)、[CT 外部接口](../../arch/ct-intf.md)
 
 ## 1. 功能概述
 

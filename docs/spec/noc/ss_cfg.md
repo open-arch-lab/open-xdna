@@ -1,6 +1,6 @@
 # `ss_cfg`：stream switch 的配置寄存器
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §5](../../arch/ss-uarch.md#5-配置寄存器)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §5](../../arch/ss-uarch.md#5-配置寄存器)
 
 ## 1. 功能概述
 

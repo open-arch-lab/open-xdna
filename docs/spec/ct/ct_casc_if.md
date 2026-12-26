@@ -1,6 +1,6 @@
 # `ct_casc_if`：cascade 接口
 
-> 状态：草案 ｜ 架构文档：[CT 微架构 §4.2.4、§4.2.5](../../arch/ct-uarch.md)、[CT 接口 §2.2](../../arch/ct-intf.md)
+> 状态：已冻结 ｜ 架构文档：[CT 微架构 §4.2.4、§4.2.5](../../arch/ct-uarch.md)、[CT 接口 §2.2](../../arch/ct-intf.md)
 
 ## 1. 功能概述
 

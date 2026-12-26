@@ -1,6 +1,6 @@
 # `ss_evt`：端口事件
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §2.6](../../arch/ss-uarch.md#26-配置与事件-ss_cfgss_evt)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §2.6](../../arch/ss-uarch.md#26-配置与事件-ss_cfgss_evt)
 
 ## 1. 功能概述
 

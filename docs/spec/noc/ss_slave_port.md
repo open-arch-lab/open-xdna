@@ -1,6 +1,6 @@
 # `ss_slave_port`：stream switch 的 slave 口
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §2.1](../../arch/ss-uarch.md#21-slave-口-ss_slave_port)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §2.1](../../arch/ss-uarch.md#21-slave-口-ss_slave_port)
 
 ## 1. 功能概述
 

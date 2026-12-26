@@ -6,6 +6,6 @@
 
 | 模块 spec | YAML | 状态 | 内容 |
 |---|---|---|---|
-| [oxd_sram.md](oxd_sram.md) | [oxd_sram.yaml](yaml/oxd_sram.yaml) | 草案 | 单端口 SRAM 宏的封装 |
-| [oxd_evt.md](oxd_evt.md) | [oxd_evt.yaml](yaml/oxd_evt.yaml) | 草案 | 事件状态、64 位定时器和软件事件 |
-| [oxd_perf.md](oxd_perf.md) | [oxd_perf.yaml](yaml/oxd_perf.yaml) | 草案 | 按事件启停的性能计数器 |
+| [oxd_sram.md](oxd_sram.md) | [oxd_sram.yaml](yaml/oxd_sram.yaml) | 已冻结 | 单端口 SRAM 宏的封装 |
+| [oxd_evt.md](oxd_evt.md) | [oxd_evt.yaml](yaml/oxd_evt.yaml) | 已冻结 | 事件状态、64 位定时器和软件事件 |
+| [oxd_perf.md](oxd_perf.md) | [oxd_perf.yaml](yaml/oxd_perf.yaml) | 已冻结 | 按事件启停的性能计数器 |

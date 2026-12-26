@@ -1,6 +1,6 @@
 # `ss_arb`：包仲裁器
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §2.3](../../arch/ss-uarch.md#23-包仲裁器-ss_arb-6)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §2.3](../../arch/ss-uarch.md#23-包仲裁器-ss_arb-6)
 
 ## 1. 功能概述
 

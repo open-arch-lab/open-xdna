@@ -1,6 +1,6 @@
 # `ss_join`：接收方汇合
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §2.2](../../arch/ss-uarch.md#22-电路选择网络)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §2.2](../../arch/ss-uarch.md#22-电路选择网络)
 
 ## 1. 功能概述
 

@@ -1,6 +1,6 @@
 # `dma_agen`：地址生成
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构 §2.4](../../arch/dma-uarch.md#24-地址生成-dma_agen)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构 §2.4](../../arch/dma-uarch.md#24-地址生成-dma_agen)
 
 ## 1. 功能概述
 

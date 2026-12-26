@@ -6,6 +6,6 @@
 
 | 模块 spec | YAML | 状态 | 内容 |
 |---|---|---|---|
-| [oxd_fifo.md](oxd_fifo.md) | [oxd_fifo.yaml](yaml/oxd_fifo.yaml) | 草案 | 两侧握手信号都由寄存器驱动的 FIFO |
-| [oxd_rr_arb.md](oxd_rr_arb.md) | [oxd_rr_arb.yaml](yaml/oxd_rr_arb.yaml) | 草案 | 轮转仲裁器，由使用方决定何时越过胜者 |
-| [oxd_starve.md](oxd_starve.md) | [oxd_starve.yaml](yaml/oxd_starve.yaml) | 草案 | 饥饿计数器，给最低优先级的请求方一个等待上限 |
+| [oxd_fifo.md](oxd_fifo.md) | [oxd_fifo.yaml](yaml/oxd_fifo.yaml) | 已冻结 | 两侧握手信号都由寄存器驱动的 FIFO |
+| [oxd_rr_arb.md](oxd_rr_arb.md) | [oxd_rr_arb.yaml](yaml/oxd_rr_arb.yaml) | 已冻结 | 轮转仲裁器，由使用方决定何时越过胜者 |
+| [oxd_starve.md](oxd_starve.md) | [oxd_starve.yaml](yaml/oxd_starve.yaml) | 已冻结 | 饥饿计数器，给最低优先级的请求方一个等待上限 |

@@ -1,6 +1,6 @@
 # `ss_master_port`：stream switch 的 master 口
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §2.4](../../arch/ss-uarch.md#24-master-口-ss_master_port)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §2.4](../../arch/ss-uarch.md#24-master-口-ss_master_port)
 
 ## 1. 功能概述
 
