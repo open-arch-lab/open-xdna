@@ -21,7 +21,7 @@ ports:
   - {name: sp_i, dir: in, width: 20, desc: "`sp` 的当前值，只供配置读取"}
   - {name: cr_i, dir: in, type: ct_cr_t, desc: 控制寄存器的当前值，只供配置读取}
   - {name: sr_i, dir: in, type: ct_sr_t, desc: 状态寄存器的当前值，只供配置读取}
-  - {name: wr_i, dir: in, type: ct_swr_t, array: 3, desc: E1 级对标量寄存器的写，依次来自 `ct_alu`、`mova`、`mv`/`lng` 槽。本模块只取写 `ls`、`le`、`lc` 的}
+  - {name: wr_i, dir: in, type: ct_swr_t, array: 3, desc: 对标量寄存器的写，依次来自 `ct_alu`、`mova`、`mv`/`lng` 槽。本模块只取写 `ls`、`le`、`lc` 的，它们都属于 E1 级的包}
   - {name: stall_i, dir: in, type: ct_stall_t, desc: 停顿原因}
   - {name: idle_i, dir: in, width: 5, desc: 各单元没有未了结的对外事务，依次为 `ct_lsu`、`ct_lockq`、`ct_stream_if`、`ct_casc_if`、`ct_pbus`}
   - {name: link_valid_i, dir: in, width: 1, desc: "`link_pc_i` 有效"}

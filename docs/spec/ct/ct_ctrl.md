@@ -234,7 +234,7 @@
 | `sp_i` | 入 | `20b` | — | — | `sp` 的当前值，只供配置读取 |
 | `cr_i` | 入 | `ct_cr_t` | — | — | 控制寄存器的当前值，只供配置读取 |
 | `sr_i` | 入 | `ct_sr_t` | — | — | 状态寄存器的当前值，只供配置读取 |
-| `wr_i` | 入 | `ct_swr_t` × `3` | — | — | E1 级对标量寄存器的写，依次来自 `ct_alu`、`mova`、`mv`/`lng` 槽。本模块只取写 `ls`、`le`、`lc` 的 |
+| `wr_i` | 入 | `ct_swr_t` × `3` | — | — | 对标量寄存器的写，依次来自 `ct_alu`、`mova`、`mv`/`lng` 槽。本模块只取写 `ls`、`le`、`lc` 的，它们都属于 E1 级的包 |
 | `stall_i` | 入 | `ct_stall_t` | — | — | 停顿原因 |
 | `idle_i` | 入 | `5b` | — | — | 各单元没有未了结的对外事务，依次为 `ct_lsu`、`ct_lockq`、`ct_stream_if`、`ct_casc_if`、`ct_pbus` |
 | `link_valid_i` | 入 | `1b` | — | — | `link_pc_i` 有效 |
@@ -287,7 +287,7 @@
 
 - **`CTRL_ENV_FETCH`**：`d_pkt_i`、`link_valid_i` 和 `link_pc_i` 是 [`ct_ifetch`](ct_ifetch.md) 在收到 `fcmd_o` 和 `pipe_o.iss` 之后给出的值。单元测试中测试平台按 `ct_ifetch` 的规则产生它们，延迟可以任意变化。
 - **`CTRL_ENV_DEC`**：`br_i`、`sys_i` 和 `iev_i` 是 [`ct_decode`](ct_decode.md) 对 `d_pkt_i.bits` 的译码结果。
-- **`CTRL_ENV_OPND`**：`a_i`、`bp_i`、`lr_i` 和 `wr_i` 属于 E1 级的包，遵守 [`PIPE_OPND_HOLD`](pipeline.md#3-结果什么时候可见)。
+- **`CTRL_ENV_OPND`**：`a_i`、`bp_i`、`lr_i` 和 `wr_i` 中对 `ls`、`le`、`lc` 的写属于 E1 级的包，遵守 [`PIPE_OPND_HOLD`](pipeline.md#3-结果什么时候可见)。
 - **`CTRL_ENV_STALL`**：`stall_i` 不组合依赖本模块的输出。每个停顿原因最终都会消失，除非它等待的外部事件一直不发生。
 - **`CTRL_ENV_IDLE`**：`idle_i` 的每一位遵守 [`PIPE_IDLE`](pipeline.md#6-排空) 和 [`PIPE_QUIESCE`](pipeline.md#7-复位和软复位)。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
