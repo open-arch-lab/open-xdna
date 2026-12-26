@@ -20,6 +20,8 @@ module oxd_sram_cover #(
     logic [MASK_W-1:0] wr_mask_prev_q;
     logic rd_prev_written_q;
 
+    // Any row, the same in every cycle.
+    always_ff @(posedge clk) row <= row;
     assign row_b = row ^ {{(ADDR_W-1){1'b0}}, 1'b1};
 
     always_ff @(posedge clk) begin
@@ -50,7 +52,7 @@ module oxd_sram_cover #(
         cover_wr_mask_15: cover (ce_i && we_i && wmask_i == 4'd15);
 
         cover_wr_first_row: cover (ce_i && we_i && addr_i == '0 && wmask_i != '0);
-        cover_wr_last_row: cover (ce_i && we_i && addr_i == DEPTH - 1 && wmask_i != '0);
+        cover_wr_last_row: cover (ce_i && we_i && addr_i == ADDR_W'(DEPTH - 1) && wmask_i != '0);
         cover_wr_same_row: cover (wr_prev_q && ce_i && we_i &&
             wr_addr_prev_q == addr_i && wr_mask_prev_q != '0 &&
             wmask_i != '0 && wr_mask_prev_q != wmask_i);

@@ -318,7 +318,7 @@ def generate(tests, *, cover=False, check=True):
         (!check_ack || (cfg_ack_o && cfg_rdata_o == data)) &&
         (!check_err || lk_err_o == err);
     always @(posedge clk) begin
-        if (!tick) begin
+        if (tick == 0) begin
             choice <= seed[{width - 1}:0] < {len(tests)} ? seed[{width - 1}:0] : 0;
             tags <= seed[39:8];
             upper <= seed[55:40];
