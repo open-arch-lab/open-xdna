@@ -55,5 +55,8 @@ MUTANTS = {
     "write_without_ce_1024": ("SRAM_IDLE", [macro(32, "ce_in", "ce_i", "ce_i || (we_i && m == 2)")], P1024),
 }
 
+# The default tasks prove 8 of the 128 bits. one_bit_never_written needs the task of its bit.
+STAGES = {"formal": [{}, {"TASKS": "bit105"}]}
+
 if __name__ == "__main__":
-    main(MUTANTS)
+    main(MUTANTS, STAGES)
