@@ -199,7 +199,7 @@ module oxd_rr_arb_checks #(
             any_o && adv_i && req_i == wait_req_q);
         if (N <= 5)
             rr_cover_fair_done: cover (defined && rst_n && &req_i && adv_i &&
-                |gnt_o && fair_seq_count_q == N - 1 &&
+                |gnt_o && fair_seq_count_q == 7'(N - 1) &&
                 !(|(fair_seq_seen_q & gnt_o)));
         if (!rst_n) begin
             fair_seq_seen_q <= '0;
