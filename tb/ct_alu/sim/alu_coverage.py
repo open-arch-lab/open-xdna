@@ -132,7 +132,8 @@ def build(records):
                                  (control["op"] != OPS.index("movi") and
                                   control["op"] != OPS.index("add") and
                                   control["use"])),
-                      issue and op == "divs" and control["cls"] != 0,
+                      issue and control["op"] == OPS.index("divs") and
+                      control["cls"] != 0,
                       issue and control["cls"] > 9)
         if any(violations):
             bad = True

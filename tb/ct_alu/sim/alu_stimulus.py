@@ -183,6 +183,10 @@ def _divs(t):
               (0xB5B0B7AB, 0x609C581D, 0x22222222, 0x5311BC59, 0))
     t.package(pack_ctl("divs", 0, 31),
               (0x9329DC0C, 0x2ADC3184, 0x33333333, 0x02D6B894, 0))
+    t.chain([(pack_ctl("divs", 0, 4),
+              _operands(t, 0x12345678, 7, 1800)),
+             (pack_ctl("add", 7, 10),
+              _operands(t, 0x89ABCDEF, 11, 1801))])
 
 
 def _stall_package(t, control, operands, stalls):
@@ -294,6 +298,9 @@ def directed():
     _destinations(t)
     _divs(t)
     _mul_carry_and_pipeline(t)
+    t.add(rst_n=0)
+    t.beats[-1]["pipe_i"] = pack_pipe(True, True, 0)
+    t.beats[-1]["ctl_i"] = pack_ctl("add")
     return t.beats
 
 

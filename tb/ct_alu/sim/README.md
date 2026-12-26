@@ -2,8 +2,8 @@
 
 The environment has a cycle reference model, directed and constrained-random stimulus, a
 named coverage registry, a pin-level cocotb scoreboard, and a clean synthesizable stand-in.
-`ct_alu_sva.sv` binds the `ALU_IDLE` assertion and the `PIPE_ENV_STEP` and `PIPE_ENV_CTL`
-environment monitors to the DUT.
+`ct_alu_sva.sv` binds the `ALU_IDLE` assertion and the `PIPE_ENV_STEP`, `PIPE_ENV_CTL`, and
+`PIPE_ENV_OPND` environment monitors to the DUT.
 
 Run the checks with
 
@@ -23,7 +23,9 @@ simulation. `alu_model.py` checks `ALU_RESULT`, `ALU_DIVS`, `ALU_DIVS31`, `ALU_M
 `carry_o`. `PIPE_EMPTY` is covered by the write-enable comparisons in `wr_o`, `wr31_o`,
 and `carry_o`. `PIPE_RST` is covered by all four output comparisons after reset.
 
-`ct_alu_sva.sv` checks the `ALU_IDLE` output rule and monitors all pipeline assumptions.
+`ct_alu_sva.sv` checks the `ALU_IDLE` output rule and monitors the pipeline, control-word,
+and operand-hold assumptions separately. `PIPE_ENV_OPND` checks all five operands while an
+E1 package is present, including each beat after a stall and the advancing beat.
 `negative.py` compiles the stand-in fault bank and checks 32 independent mutations with
 rule-specific diagnostics. Operation faults 1-16, 31, and 32 are diagnosed as
 `ALU_RESULT`. Carry faults 17-21 are diagnosed as `ALU_CARRY`. Division faults 22-24 are

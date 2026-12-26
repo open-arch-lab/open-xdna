@@ -11,7 +11,7 @@ from alu_coverage import build as build_coverage
 from alu_model import AluModel
 from alu_stimulus import directed, illegal, random_trace
 
-ASSERTIONS = ("ALU_IDLE", "PIPE_ENV_STEP", "PIPE_ENV_CTL")
+ASSERTIONS = ("ALU_IDLE", "PIPE_ENV_STEP", "PIPE_ENV_CTL", "PIPE_ENV_OPND")
 
 
 OUTPUT_RULES = {
@@ -57,7 +57,8 @@ async def test_ct_alu(dut):
         before_errors = counters(dut.env_errors, ASSERTIONS[1:])
         await bench.run(group, f"illegal group {group_index}")
         after_errors = counters(dut.env_errors, ASSERTIONS[1:])
-        expected_name = "PIPE_ENV_STEP" if group_index <= 6 else "PIPE_ENV_CTL"
+        expected_name = ("PIPE_ENV_STEP" if group_index <= 1 else
+                         "PIPE_ENV_OPND" if group_index <= 6 else "PIPE_ENV_CTL")
         expected = dict(before_errors)
         expected[expected_name] += 1
         assert after_errors == expected, (

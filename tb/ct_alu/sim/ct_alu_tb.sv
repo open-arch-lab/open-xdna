@@ -12,8 +12,8 @@ module ct_alu_tb import ct_pkg::*; (
     output logic [45:0] wr31_o,
     output logic [45:0] mul_o,
     output logic [1:0] carry_o,
-    output logic [95:0] assertion_hits,
-    output logic [63:0] env_errors
+    output logic [127:0] assertion_hits,
+    output logic [95:0] env_errors
 );
     ct_pipe_t pipe_i;
     ct_alu_ctl_t ctl_i;

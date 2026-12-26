@@ -14,8 +14,8 @@ module ct_alu_sva import ct_pkg::*; (
     input ct_swr_t mul_o,
     input ct_bitu_t carry_o
 );
-    logic [2:0][31:0] hits;
-    logic [1:0][31:0] errors;
+    logic [3:0][31:0] hits;
+    logic [2:0][31:0] errors;
     logic defined_q;
     logic env_bad_q;
     logic e1_valid_q;
@@ -30,16 +30,18 @@ module ct_alu_sva import ct_pkg::*; (
     logic operands_changed;
     logic step_violation;
     logic ctl_violation;
+    logic opnd_violation;
     logic fire_idle;
     logic fire_step;
     logic fire_ctl;
+    logic fire_opnd;
 
     assign operands_changed = stall_q &&
         ((a_i != stall_a_q) || (b_i != stall_b_q) ||
          (r27_i != stall_r27_q) || (r31_i != stall_r31_q) ||
          (carry_i != stall_carry_q));
     assign step_violation = pipe_i.iss && !pipe_i.step ||
-        pipe_i.iss && pipe_i.seq != seq_q || operands_changed;
+        pipe_i.iss && pipe_i.seq != seq_q;
     assign ctl_violation = pipe_i.iss &&
         ((ctl_i.op == CT_ALU_MOVI && !ctl_i.use_imm) ||
          (ctl_i.op != CT_ALU_MOVI && ctl_i.op != CT_ALU_ADD && ctl_i.use_imm) ||
@@ -49,6 +51,8 @@ module ct_alu_sva import ct_pkg::*; (
         (!e1_valid_q || e1_ctl_q.op == CT_ALU_NOP);
     assign fire_step = defined_q && rst_n;
     assign fire_ctl = defined_q && rst_n && pipe_i.iss;
+    assign opnd_violation = operands_changed;
+    assign fire_opnd = defined_q && rst_n && e1_valid_q && stall_q;
 
     initial begin
         hits = '0;
@@ -72,10 +76,14 @@ module ct_alu_sva import ct_pkg::*; (
             hits[1] <= hits[1] + 1'b1;
         if (fire_ctl)
             hits[2] <= hits[2] + 1'b1;
+        if (fire_opnd)
+            hits[3] <= hits[3] + 1'b1;
         if (fire_step && step_violation && !env_bad_q)
             errors[0] <= errors[0] + 1'b1;
         if (fire_ctl && ctl_violation && !env_bad_q)
             errors[1] <= errors[1] + 1'b1;
+        if (fire_opnd && opnd_violation && !env_bad_q)
+            errors[2] <= errors[2] + 1'b1;
         if (!rst_n) begin
             defined_q <= 1'b1;
             env_bad_q <= 1'b0;
@@ -87,7 +95,7 @@ module ct_alu_sva import ct_pkg::*; (
             defined_q <= defined_q;
         end
         else begin
-            if (step_violation || ctl_violation)
+            if (step_violation || ctl_violation || opnd_violation)
                 env_bad_q <= 1'b1;
             if (pipe_i.step) begin
                 stall_q <= 1'b0;
@@ -122,6 +130,9 @@ module ct_alu_sva import ct_pkg::*; (
 
     a_PIPE_ENV_CTL: assert property (@(posedge clk) fire_ctl |-> !ctl_violation)
         else $display("SVA ERROR PIPE_ENV_CTL control assumption violated");
+
+    a_PIPE_ENV_OPND: assert property (@(posedge clk) fire_opnd |-> !opnd_violation)
+        else $display("SVA ERROR PIPE_ENV_OPND operand assumption violated");
 endmodule
 
 bind ct_alu ct_alu_sva pin_checks (.*);
