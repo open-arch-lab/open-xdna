@@ -129,7 +129,7 @@
 
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
 
-- **`DMARB_ENV_CORE`**：`core_req_i[i]` 的 `wide` 为 1 时 `addr` 的最低位为 0。第 t 拍 `req` 为 1 时，如果第 t + 1 拍 `commit` 为 1，则 `ctag` 等于第 t 拍的 `tag`；第 t 拍 `req` 为 0 时，第 t + 1 拍 `commit` 为 0。请求可以在任何一拍撤销或改变。
+- **`DMARB_ENV_CORE`**：`core_req_i[i]` 的 `wide` 为 1 时 `addr` 的最低位为 0。第 t 拍 `req` 为 0 时，第 t + 1 拍 `commit` 为 0；第 t 拍 `req` 为 1 时，第 t + 1 拍的 `commit` 可以是 0 或 1，`commit` 为 1 时 `ctag` 有确定的值，但不要求等于第 t 拍的 `tag`，两者不同时按 `DMARB_ACC` 作废。[`ct_lsu`](ct_lsu.md#43-请求提交和完成) 给出的 `ctag` 总是等于第 t 拍的 `tag`。请求可以在任何一拍撤销或改变。
 - **`DMARB_ENV_SRAM`**：`sram_rdata_i[k]` 遵守 [`SRAM_RD`](../common/oxd_sram.md#4-行为)。
 
 DMA 的请求也可以在任何一拍撤销或改变。
@@ -223,11 +223,11 @@ DMA 的请求也可以在任何一拍撤销或改变。
 
 | 规则 | 检查方式 | 必须覆盖的情形 |
 |---|---|---|
-| `DMARB_ENV_CORE` | 激励约束 | 提交、不提交、撤销、每拍换一个请求 |
+| `DMARB_ENV_CORE` | 激励约束 | 提交、不提交、提交时标签不同、撤销、每拍换一个请求 |
 | `DMARB_ENV_SRAM` | 激励约束 | 存储模型的内容随机 |
 | `DMARB_PICK` | 参考模型 | 每个请求方各当一次首胜者；首胜者为宽、为窄；补位者有和没有；宽请求被窄的首胜者挡住；配置访问占到空闲的物理 bank |
 | `DMARB_FORCE` | 参考模型 | 恰好到上限；强制的一拍另一个物理 bank 有窄请求、只有宽请求；几个逻辑 bank 同时繁忙 |
-| `DMARB_PTR` | 参考模型 | 首胜者执行、作废、没有首胜者；首胜者作废而补位者执行；编号 15 之后回到 0 |
+| `DMARB_PTR` | 参考模型 | 首胜者执行、因 `commit` 为 0 作废、因 `ctag` 不相等作废、没有首胜者；首胜者作废而补位者执行；编号 15 之后回到 0 |
 | `DMARB_GNT` | 参考模型 | 每个 core 请求方 |
 | `DMARB_DMA_GNT` | 参考模型 | 每个 DMA 通道连续受理、间断受理 |
 | `DMARB_ACC` | 参考模型 | 宽和窄的读写；窄访问落在奇数和偶数 bank；`commit` 为 0；`ctag` 不相等 |
