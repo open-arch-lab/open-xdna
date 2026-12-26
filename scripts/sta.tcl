@@ -2,7 +2,7 @@ set period $::env(PERIOD)
 if {![string is double -strict $period] || $period <= 0} {
     error "PERIOD must be positive (ns)"
 }
-read_liberty $::env(LIBERTY)
+foreach file [concat $::env(LIBERTY) $::env(SRAM_LIBERTY)] { read_liberty $file }
 read_verilog "$::env(OUT)/mapped.v"
 link_design $::env(MODULE)
 # A module without registers is timed against a clock that no port carries.

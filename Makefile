@@ -8,6 +8,8 @@ MODULE ?= smoke
 OXD_TOOLS ?= $(HOME)/.local/share/open-xdna-tools
 ISA_SPEC_DIR ?= ../docs/aie2-isa-spec
 LIBERTY ?= /usr/local/share/yosys/liberty/nangate45/NangateOpenCellLibrary_typical.lib
+# Every SRAM macro is a file rtl/common/<name>.sv with the model and a Liberty file.
+SRAM_LIBERTY := $(patsubst rtl/common/%.sv,$(OXD_TOOLS)/downloads/%.lib,$(wildcard rtl/common/fakeram45_*.sv))
 PERIOD ?= 2.5
 SEED ?= 1234
 SEEDS ?= 1
@@ -39,7 +41,7 @@ DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(TB)/$(MODULE)_sva.sv $(TB)/$(MODULE)_tb.sv
 CHECKS := lint sim sta docs-check spec-test
 endif
-export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES PARAMS
+export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES PARAMS
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
