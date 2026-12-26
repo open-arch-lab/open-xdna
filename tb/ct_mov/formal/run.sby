@@ -1,0 +1,47 @@
+[tasks]
+prove
+cover_env
+cover_src
+cover_val
+cover_stage
+cover_pair
+cover_cntr
+cover_port
+cover_conflict
+cover_mova
+cover_rst
+
+[options]
+--pycode-begin--
+if task is None or task == "prove":
+    output("mode prove")
+    output("timeout 120")
+else:
+    output("mode cover")
+    output("depth 20")
+    output("timeout 120")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task is None or task == "prove":
+    output("abc pdr")
+else:
+    output("smtbmc --nomem boolector")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task is None or task == "prove":
+    output("read_slang --top ct_mov @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    group = task.removeprefix("cover_").upper()
+    output(f"read_slang --top ct_mov -DCT_MOV_COVER -DCT_MOV_COVER_{group} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_mov
+
+[files]
+@FILES@
+tb/ct_mov/formal/checks.sv
+tb/lib/formal/reset_history.sv
