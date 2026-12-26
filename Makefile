@@ -139,6 +139,11 @@ check-configs: tools-ready
 
 check-negative: ready
 	@source scripts/env.sh
+	# Only the stand-in and the script that selects a fault may know about faults.
+	if grep -rnE 'FAULT|BUG_' $(SIM_TB) $(FORMAL_TB) --include='*.py' --include='*.sv' --include='*.sby' \
+	    | grep -vE '/standin/|/negative\.py:|^tb/smoke/'; then
+	    echo "MODULE=$(MODULE): test code must not refer to injected faults" >&2; exit 1
+	fi
 	# Both environments of a real module must bring their own negative cases.
 	for script in $(sort $(SIM_TB)/negative.py $(FORMAL_TB)/negative.py); do
 	    python -B "$$script"

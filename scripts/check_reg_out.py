@@ -47,12 +47,18 @@ def dimension(value, parameters, label):
     return result
 
 
-def read_design(module, out, liberty):
+def macro_names(files):
+    """Cells of the SRAM Liberty files. Their outputs come from registers in the macro."""
+    return {name for file in files
+            for name in re.findall(r'^\s*cell\s*\(\s*"?(\w+)', Path(file).read_text(), re.M)}
+
+
+def read_design(module, out, liberty, srams=()):
     # Elaborate Liberty functions, including the IQ/IQN relation, using Yosys.
     # Flatten aliases, but do not optimize gates, perform techmap or sweep input
     # paths. Primitive names below are Yosys IR, independent of cell names.
     mapped = out / "mapped.v"
-    for filename in (mapped, liberty):
+    for filename in (mapped, liberty, *srams):
         if not filename.is_file():
             raise ValueError(f"missing file {filename}")
     if not re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", module):
@@ -61,6 +67,7 @@ def read_design(module, out, liberty):
         dest = Path(tmp) / "net.json"
         commands = [
             f'read_liberty -ignore_miss_func "{liberty}"',
+            *(f'read_liberty -lib "{file}"' for file in srams),
             f'read_verilog "{mapped}"',
             f'hierarchy -check -top {module}',
             'flatten -noscopeinfo',
@@ -73,7 +80,7 @@ def read_design(module, out, liberty):
         return json.loads(dest.read_text())["modules"][module]
 
 
-def combinational_fanin(spec, net, params, rule):
+def combinational_fanin(spec, net, params, macros=frozenset()):
     """Check same-cycle input leaves of each comb output against its from list."""
     inputs = {p["name"]: p for p in spec["ports"] if p["dir"] == "in"}
     spec_path = next(Path("docs/spec").glob(f"*/yaml/{spec['module']}.yaml"), None)
@@ -127,7 +134,7 @@ def combinational_fanin(spec, net, params, rule):
         upper = kind.upper()
         if any(tag in upper for tag in ("LATCH", "DLATCH")):
             raise ValueError(f"latch driver {kind} at net {bit}")
-        if "DFF" in upper or upper in ("$_SDFF_P_", "$_SDFF_N_"):
+        if "DFF" in upper or kind in macros:
             return set()
         visiting.add(bit)
         result = set()
@@ -165,7 +172,7 @@ def combinational_fanin(spec, net, params, rule):
     return None
 
 
-def bit_checker(net):
+def bit_checker(net, macros=frozenset()):
     drivers = defaultdict(list)
     for name, port in net["ports"].items():
         if port["direction"] == "input":
@@ -193,7 +200,7 @@ def bit_checker(net):
         if len(drivers[bit]) != 1:
             raise ValueError(f"net {bit} has {len(drivers[bit])} drivers")
         kind, inputs = drivers[bit][0]
-        if kind in ("$_DFF_P_", "$_DFF_N_"):
+        if kind in ("$_DFF_P_", "$_DFF_N_") or kind in macros:
             return None
         if kind.startswith("input "):
             raise ValueError(f"combinational path from {kind}")
@@ -223,8 +230,8 @@ def bit_checker(net):
     return trace
 
 
-def check(spec, net, rule):
-    trace = bit_checker(net)
+def check(spec, net, rule, macros=frozenset()):
+    trace = bit_checker(net, macros)
     values = parameter_values(spec)
     expected = {p["name"]: p for p in spec["ports"]}
     count = 0
@@ -269,7 +276,7 @@ def check(spec, net, rule):
                 errors.append(f"{label} {exc}")
     if not count:
         errors.append("no output bits checked")
-    comb_error = combinational_fanin(spec, net, values, rule)
+    comb_error = combinational_fanin(spec, net, values, macros)
     if comb_error:
         errors.append(comb_error)
     if errors:
@@ -288,8 +295,9 @@ def main():
         rule = spec["rule_prefix"] + "_REG_OUT"
         if spec["module"] != module:
             raise ValueError("module name mismatch")
-        net = read_design(module, Path(os.environ["OUT"]), Path(os.environ["LIBERTY"]))
-        check(spec, net, rule)
+        srams = [Path(file) for file in os.environ.get("SRAM_LIBERTY", "").split()]
+        net = read_design(module, Path(os.environ["OUT"]), Path(os.environ["LIBERTY"]), srams)
+        check(spec, net, rule, macro_names(srams))
     except (OSError, KeyError, ValueError, yaml.YAMLError, subprocess.TimeoutExpired) as exc:
         sys.exit(f"{rule} {exc}")
 
