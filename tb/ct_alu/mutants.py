@@ -45,6 +45,19 @@ E2_VALID = "mul_valid_q <= mul_e1;"
 E2_LOAD = "if (pipe_i.step && mul_e1) begin"
 MUL_DST = "mul_dst_q <= dst_q;"
 PRODUCT = "mul_q     <= mul_a * mul_b;"
+MUL_OPERANDS = "    logic [31:0] mul_a, mul_b;\n"
+# The two cross products of the 16-bit halves, aligned with bit 16 of the product, and the
+# upper half of the product of the low halves. With a single 1 in one operand no two of
+# them have a 1 in the same place, so an addition without its carries is still right.
+CROSS = (MUL_OPERANDS, MUL_OPERANDS + """    logic [15:0] cross_a, cross_b, low;
+    logic [8:0]  cross_sum;
+    logic [15:0] top_sum;
+    assign cross_a   = 16'(mul_a[31:16] * mul_b[15:0]);
+    assign cross_b   = 16'(mul_a[15:0] * mul_b[31:16]);
+    assign low       = 16'((32'(mul_a[15:0]) * 32'(mul_b[15:0])) >> 16);
+    assign cross_sum = {1'b0, cross_a[7:0]} + {1'b0, cross_b[7:0]};
+    assign top_sum   = {1'b0, low[14:0]} + {1'b0, 15'(cross_a + cross_b)};
+""")
 MUL_STG = "assign mul_o.stg  = mul_valid_q ? 4'd2 : 4'd0;"
 STALL = (OPERANDS, OPERANDS + "    logic [1:0] stall_q;\n    always_ff @(posedge clk)\n"
                               "        if (!rst_n || pipe_i.step) stall_q <= '0;\n"
@@ -131,10 +144,22 @@ MUTANTS = {
     # Multiplication
     "mul_ignores_sign_of_b": ("ALU_MUL", [(PRODUCT, "mul_q     <= mul_a * {1'b0, mul_b[30:0]};")]),
     "mul_of_small_negatives_wrong": ("ALU_MUL", [(PRODUCT, "mul_q     <= mul_a * mul_b ^ {31'b0, mul_a[31:16] == '1 && mul_b[31:16] == '1};")]),
+    "mul_loses_carry_of_cross_products": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b - {7'b0, cross_sum[8], 24'b0};")]),
+    "mul_loses_rare_carry_of_cross_products": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b - {7'b0, cross_sum[8] && (&cross_sum[7:4]), 24'b0};")]),
+    "mul_loses_carry_into_bit_31": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b ^ {top_sum[15], 31'b0};")]),
+    "mul_of_largest_by_largest_wrong": ("ALU_MUL", [(PRODUCT, "mul_q     <= mul_a * mul_b ^ {mul_a == 32'h7fffffff && mul_b == mul_a, 31'b0};")]),
     "second_mul_in_a_row_lost": ("ALU_MUL", [(E2_VALID, "mul_valid_q <= mul_e1 && !mul_valid_q;")]),
     "mul_destination_class_lost": ("ALU_MUL", [(MUL_DST, "mul_dst_q <= '{cls: CT_RC_R, idx: dst_q.idx};")]),
     "stage_of_mul_is_1": ("ALU_MUL", [(MUL_STG, "assign mul_o.stg  = mul_valid_q ? 4'd1 : 4'd0;")]),
 }
 
+# A 32 x 32 product is out of reach of the solvers. The formal environment proves it for
+# operands with a single 1 and for the low bits, and these versions are right there.
+PRODUCT_LIMIT = "wrong only in the high bits, with several ones in both operands"
+SKIP = {"formal": dict.fromkeys((
+    "mul_loses_carry_of_cross_products", "mul_loses_rare_carry_of_cross_products",
+    "mul_loses_carry_into_bit_31", "mul_of_largest_by_largest_wrong",
+), PRODUCT_LIMIT)}
+
 if __name__ == "__main__":
-    main(MUTANTS)
+    main(MUTANTS, skip=SKIP)
