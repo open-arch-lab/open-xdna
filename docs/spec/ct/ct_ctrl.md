@@ -307,7 +307,7 @@
 | `done_cnt` | — | 无 | `done` 之后还可以发射的包数 |
 | `halted` | 1b | 0 | 已经停机 |
 
-另外，本模块跟踪 E1 到 E4 每一级的包：是否为空包、起始地址、包长、控制转移和事件。`phase`、`enable`、`reset` 和 `pbus` 寄存器只由 tile 复位清除，其余状态在 `phase` 为 RESET 时也保持复位值。
+另外，本模块跟踪 E1 到 E4 每一级的包：是否为空包、起始地址、包长、控制转移和事件。`phase`、`enable`、`reset` 和 `pbus` 寄存器只由 tile 复位清除，上表的其余状态和各级的包在 `phase` 为 RESET 时也保持复位值。§4.7 的 `long_wait_o`、`cevt_o`、`core_stall_o` 和配置口的应答不属于这些状态，RESET 和 QUIESCE 期间照常更新，例如 `cevt_o.disabled` 为 1。
 
 `lc` 的复位值是 1：`le` 和 `ls` 复位后都是 0，等于起始地址，`lc` 为 1 才不会让第一个包被当成循环末包而反复执行。
 
