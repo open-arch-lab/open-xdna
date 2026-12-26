@@ -64,13 +64,17 @@ module ct_alu import ct_pkg::*; (
     function automatic [5:0] leading_count(input logic [31:0] value,
                                              input logic target);
         integer index;
+        logic finished;
         begin
             leading_count = 0;
+            finished = 1'b0;
             for (index = 31; index >= 0; index = index - 1) begin
-                if (value[index] == target)
-                    leading_count = leading_count + 1;
-                else
-                    index = -1;
+                if (!finished) begin
+                    if (value[index] == target)
+                        leading_count = leading_count + 1;
+                    else
+                        finished = 1'b1;
+                end
             end
         end
     endfunction
