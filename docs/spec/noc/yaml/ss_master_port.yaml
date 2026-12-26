@@ -9,6 +9,8 @@ parameters:
   - {name: DEPTH, type: int, default: 5, allowed: [3, 5], desc: 输出缓冲的容量，单位为字}
   - {name: LAT, type: int, default: 2, allowed: [1, 2], desc: 输出缓冲从写入到出现在队首的最少拍数}
 
+require: [(DEPTH == 5) == (LAT == 2)]
+
 ports:
   - {name: clk, dir: in, width: 1, desc: 时钟}
   - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
