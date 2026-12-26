@@ -1,0 +1,58 @@
+"""Pin-level clocked benchmark driver shared by simulation environments."""
+from cocotb.handle import Immediate
+from cocotb.triggers import Timer
+
+
+class Bench:
+    """Drive inputs and compare each defined output before every clock edge."""
+    def __init__(self, dut, model, drive, output_rules, clock="clk"):
+        self.dut = dut
+        self.model = model
+        self.drive = drive
+        self.output_rules = output_rules
+        self.clock = clock
+        self.started = False
+        self.records = []
+        self.compared = 0
+        self.skipped = 0
+        self.output_compared = {name: 0 for name in output_rules}
+
+    async def run(self, inputs, label="run", after_edge=None):
+        d = self.dut
+        if not self.started:
+            getattr(d, self.clock).value = Immediate(0)
+            self.started = True
+        for index, values in enumerate(inputs):
+            getattr(d, self.clock).value = 0
+            self.drive(d, values)
+            await Timer(1, unit="ns")
+            expected = self.model.comb(values)
+            actual = {name: int(getattr(d, name).value) for name in self.output_rules}
+            compared_names = []
+            for name, rules in self.output_rules.items():
+                value = expected.get(name)
+                if value is None:
+                    self.skipped += 1
+                    continue
+                compared_names.append(name)
+                if actual[name] != value:
+                    raise AssertionError(
+                        f"scoreboard {rules} at {label} t={index}: "
+                        f"expected {name}={value}, got {actual[name]}")
+                self.compared += 1
+                self.output_compared[name] += 1
+            record = {"inputs": dict(values), "expected": dict(expected),
+                      "actual": actual, "compared": bool(compared_names),
+                      "compared_names": compared_names,
+                      "label": label, "index": index}
+            self.records.append(record)
+            getattr(d, self.clock).value = 1
+            await Timer(1, unit="ns")
+            if after_edge is not None:
+                await after_edge(values, record)
+            self.model.step(values)
+
+    def assert_all_outputs_compared(self):
+        missing = [name for name, count in self.output_compared.items() if not count]
+        if missing:
+            raise AssertionError(f"no defined samples for outputs {missing}")
