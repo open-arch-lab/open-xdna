@@ -12,7 +12,23 @@ module oxd_evt_tb #(
     input logic [19:0] cfg_addr_i,
     input logic [31:0] cfg_wdata_i,
     output logic cfg_ack_o,
-    output logic [31:0] cfg_rdata_o
+    output logic [31:0] cfg_rdata_o,
+    output logic [31:0] sva_low_hits,
+    output logic [31:0] sva_high_hits,
+    output logic [31:0] sva_increment_hits,
+    output logic [31:0] sva_reset_hits,
+    output logic [31:0] sva_low_errors,
+    output logic [31:0] sva_high_errors,
+    output logic [31:0] sva_increment_errors,
+    output logic [31:0] sva_reset_errors
 );
     oxd_evt #(.NUM_EVT(NUM_EVT), .USER_BASE(USER_BASE)) dut (.*);
+    assign sva_low_hits = dut.pin_checks.low_hits;
+    assign sva_high_hits = dut.pin_checks.high_hits;
+    assign sva_increment_hits = dut.pin_checks.increment_hits;
+    assign sva_reset_hits = dut.pin_checks.reset_hits;
+    assign sva_low_errors = dut.pin_checks.low_errors;
+    assign sva_high_errors = dut.pin_checks.high_errors;
+    assign sva_increment_errors = dut.pin_checks.increment_errors;
+    assign sva_reset_errors = dut.pin_checks.reset_errors;
 endmodule

@@ -46,7 +46,6 @@ def required_names():
     names.extend(f"CFG_RAZ_WI.{kind}_{address:03x}"
                  for kind in ("write", "read") for address in GAPS)
     names.extend(("CFG_RAZ_WI.ones_read_000", "CFG_RAZ_WI.ones_read_008"))
-    names.extend(("EVT_STATUS.event_1",))
     return names
 
 

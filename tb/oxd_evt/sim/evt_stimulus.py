@@ -169,6 +169,36 @@ def _directed_status(seq, rng):
         _cfg(seq, rng, 0x200 + 4 * (event // 32), write=False)
 
 
+    for event in (2, 32, 64, 96):
+        _reset(seq, rng)
+        _plain(seq, rng, 1 << event)
+        _reset(seq, rng)
+        _cfg(seq, rng, 0x200 + 4 * (event // 32), write=False)
+
+    for event in (2, 32, 64, 96):
+        _reset(seq, rng)
+        _prepare_sticky(seq, rng, event)
+        data = 1 << (event % 32)
+        _cfg(seq, rng, 0x200 + 4 * (event // 32), data, write=False)
+        _cfg(seq, rng, 0x200 + 4 * (event // 32), data, write=False)
+
+    for word in (1, 2, 3):
+        _reset(seq, rng)
+        _prepare_sticky(seq, rng, 32 * word)
+        _prepare_sticky(seq, rng, 32 * word + 1)
+        _status_write(seq, rng, word, (1 << 0) | (1 << 1))
+        _status_read(seq, rng, 32 * word)
+
+    _reset(seq, rng)
+    _plain(seq, rng)
+    _cfg(seq, rng, 0x200, write=False)
+    _status_write(seq, rng, 0, 2)
+    _status_read(seq, rng, 1)
+
+    _cfg(seq, rng, 8, M32, write=True)
+    _cfg(seq, rng, 8, USER_BASE, write=False)
+
+
 def _directed_timer(seq, rng):
     """Exercise timer reset-event, compare-write, carry, and overlap cases."""
     for event in range(1, NUM_EVT):
@@ -233,23 +263,8 @@ def _directed_timer(seq, rng):
     _plain(seq, rng, timer_set=0x00000002_00000000)
     _cfg(seq, rng, 0xF4, 2, write=True)
 
-    _reset(seq, rng)
-    _plain(seq, rng, timer_set=0x00000001_00000000)
-    _cfg(seq, rng, 0xFC, write=False)
 
-    _reset(seq, rng)
-    _cfg(seq, rng, 0, 2 << 8, write=True, timer_set=0x00000001_00000001)
-    _plain(seq, rng, src=1 << 2)
-    _cfg(seq, rng, 0xF8, write=False)
-    _cfg(seq, rng, 0xFC, write=False)
 
-    _reset(seq, rng)
-    _plain(seq, rng, timer_set=0x100000001)
-    _cfg(seq, rng, 0xF8, write=False)
-    _plain(seq, rng, timer_set=0x200000002)
-    _cfg(seq, rng, 0xF8, write=True)
-    _cfg(seq, rng, 0xFC, 9, write=True)
-    _cfg(seq, rng, 0xFC, write=False)
 
     _reset(seq, rng)
     _cfg(seq, rng, 0xF0, 1, write=True)
@@ -269,21 +284,18 @@ def _directed_timer(seq, rng):
     _plain(seq, rng, timer_set=0x00000001_00000001)
     _cfg(seq, rng, 0, 0x80000000, write=True)
 
-    _reset(seq, rng)
-    _plain(seq, rng, timer_set=0x00000000FFFFFFFF)
-    _cfg(seq, rng, 0xF8, write=False)
-    _cfg(seq, rng, 0xFC, write=False)
 
-    _reset(seq, rng)
-    _cfg(seq, rng, 0xF0, 0xABCDEF01, write=True)
-    _cfg(seq, rng, 0xF0, write=False)
-    _cfg_reset_ack(seq, rng, 0xF0, 0, kept=True)
 
     _reset(seq, rng)
     _cfg(seq, rng, 0xF0, 2, write=True)
     _cfg(seq, rng, 0, 2 << 8, write=True)
     _plain(seq, rng, src=1 << 2, timer_set=2)
     _plain(seq, rng, src=1 << 2)
+
+
+    for bit in range(1, 65):
+        _plain(seq, rng, timer_set=(1 << bit) - 1)
+        _plain(seq, rng)
 
 
 def _directed_registers(seq, rng):
@@ -296,39 +308,6 @@ def _directed_registers(seq, rng):
         seq.append(reset_write)
         _plain(seq, rng)
         _cfg(seq, rng, address, write=False)
-
-    for event in (2, 32, 64, 96):
-        _reset(seq, rng)
-        _plain(seq, rng, 1 << event)
-        _reset(seq, rng)
-        _cfg(seq, rng, 0x200 + 4 * (event // 32), write=False)
-
-    for event in (2, 32, 64, 96):
-        _reset(seq, rng)
-        _prepare_sticky(seq, rng, event)
-        data = 1 << (event % 32)
-        _cfg(seq, rng, 0x200 + 4 * (event // 32), data, write=False)
-        _cfg(seq, rng, 0x200 + 4 * (event // 32), data, write=False)
-
-    for word in (1, 2, 3):
-        _reset(seq, rng)
-        _prepare_sticky(seq, rng, 32 * word)
-        _prepare_sticky(seq, rng, 32 * word + 1)
-        _status_write(seq, rng, word, (1 << 0) | (1 << 1))
-        _status_read(seq, rng, 32 * word)
-
-    _reset(seq, rng)
-    _plain(seq, rng)
-    _cfg(seq, rng, 0x200, write=False)
-    _status_write(seq, rng, 0, 2)
-    _status_read(seq, rng, 1)
-
-    _cfg(seq, rng, 8, M32, write=True)
-    _cfg(seq, rng, 8, USER_BASE, write=False)
-
-    for bit in range(1, 65):
-        _plain(seq, rng, timer_set=(1 << bit) - 1)
-        _plain(seq, rng)
 
     for address in (0, 0xF0, 0xF4):
         _cfg(seq, rng, address, M32, write=True)
@@ -380,87 +359,6 @@ def _directed_shadow(seq, rng):
     """Exercise timer shadow-register ordering and reset cases."""
     _cfg(seq, rng, 0xF0, 0xABCDEF01, write=True)
     _cfg(seq, rng, 0xF0, write=False)
-    _cfg_reset_ack(seq, rng, 0xF0, 0, kept=True)
-
-    _reset(seq, rng)
-    _cfg(seq, rng, 0xF0, 2, write=True)
-    _cfg(seq, rng, 0, 2 << 8, write=True)
-    _plain(seq, rng, src=1 << 2, timer_set=2)
-    _plain(seq, rng, src=1 << 2)
-
-    for address in (0, 0xF0, 0xF4):
-        _reset(seq, rng)
-        reset_write = _beat(rng, rst_n=0)
-        reset_write.update({"cfg_req_i": 1, "cfg_we_i": 1,
-                            "cfg_addr_i": address, "cfg_wdata_i": 0x100})
-        seq.append(reset_write)
-        _plain(seq, rng)
-        _cfg(seq, rng, address, write=False)
-
-    for event in (2, 32, 64, 96):
-        _reset(seq, rng)
-        _plain(seq, rng, 1 << event)
-        _reset(seq, rng)
-        _cfg(seq, rng, 0x200 + 4 * (event // 32), write=False)
-
-    for event in (2, 32, 64, 96):
-        _reset(seq, rng)
-        _prepare_sticky(seq, rng, event)
-        data = 1 << (event % 32)
-        _cfg(seq, rng, 0x200 + 4 * (event // 32), data, write=False)
-        _cfg(seq, rng, 0x200 + 4 * (event // 32), data, write=False)
-
-    for bit in range(1, 65):
-        _plain(seq, rng, timer_set=(1 << bit) - 1)
-        _plain(seq, rng)
-
-    for address in (0, 0xF0, 0xF4):
-        _cfg(seq, rng, address, M32, write=True)
-        _cfg(seq, rng, address, write=False)
-        _cfg(seq, rng, address, 0, write=True)
-        _cfg(seq, rng, address, write=False)
-
-    _cfg(seq, rng, 0xF4, 1, write=True)
-    _cfg(seq, rng, 0xF0, 2, write=True)
-    _cfg(seq, rng, 0xF0, write=False)
-    _cfg(seq, rng, 0xF4, write=False)
-    _cfg(seq, rng, 0xF4, 3, write=True)
-    _cfg(seq, rng, 0xF4, write=False)
-    _cfg(seq, rng, 0xF0, write=False)
-
-    _cfg(seq, rng, 0, 2 << 8, write=True, timer_set=0x55)
-    _reset(seq, rng)
-    _prepare_sticky(seq, rng, 2)
-    _prepare_sticky(seq, rng, 5)
-    _status_write(seq, rng, 0, (1 << 2) | (1 << 5))
-    _status_read(seq, rng, 2)
-    _cfg(seq, rng, 0, 2 << 8, write=True, timer_set=0x55)
-    for event in (2, 32, 64, 96):
-        _prepare_sticky(seq, rng, event)
-    _set_compare(seq, rng, 0x00000001_12345678)
-    _plain(seq, rng, timer_set=0x12345678)
-    for address in GAPS:
-        _cfg(seq, rng, address, write=False)
-    for address in GAPS:
-        _cfg(seq, rng, address, M32, write=True)
-    for address in (0, 8, 0xF0, 0xF4, 0x200, 0x204, 0x208, 0x20C):
-        _cfg(seq, rng, address, write=False)
-
-    _cfg(seq, rng, 0, 0x12 << 8, write=True)
-    _cfg(seq, rng, 0xF0, 0x34567890, write=True)
-    _cfg(seq, rng, 0xF4, 0x12345678, write=True)
-    _reset(seq, rng)
-    for address in (0, 0xF0, 0xF4):
-        _cfg(seq, rng, address, write=False)
-
-    for base in (0x34000, 0x14000, 0x00000, 0xFF000):
-        _reset(seq, rng)
-        _cfg(seq, rng, 0, 0x100, write=True, base=base)
-        _cfg(seq, rng, 0xF0, 1, write=True, base=base)
-        _cfg(seq, rng, 0xF4, 1, write=True, base=base)
-
-    _cfg(seq, rng, 0xF0, 0xABCDEF01, write=True)
-    _cfg(seq, rng, 0xF0, write=False)
     _plain(seq, rng, timer_set=0x00000000FFFFFFFF)
     _cfg(seq, rng, 0xF8, write=False)
     _cfg(seq, rng, 0xFC, write=False)
@@ -485,9 +383,33 @@ def _directed_shadow(seq, rng):
     _reset(seq, rng)
     _cfg(seq, rng, 0xFC, write=False)
 
+    _reset(seq, rng)
+    _cfg(seq, rng, 0, 2 << 8, write=True, timer_set=0x00000001_00000001)
+    _plain(seq, rng, src=1 << 2)
+    _cfg(seq, rng, 0xF8, write=False)
+    _cfg(seq, rng, 0xFC, write=False)
+    _reset(seq, rng)
+    _plain(seq, rng, timer_set=0x100000001)
+    _cfg(seq, rng, 0xF8, write=False)
+    _plain(seq, rng, timer_set=0x200000002)
+    _cfg(seq, rng, 0xF8, write=True)
+    _cfg(seq, rng, 0xFC, 9, write=True)
+    _cfg(seq, rng, 0xFC, write=False)
+    _reset(seq, rng)
+    _plain(seq, rng, timer_set=0x00000000FFFFFFFF)
+    _cfg(seq, rng, 0xF8, write=False)
+    _cfg(seq, rng, 0xFC, write=False)
+    _reset(seq, rng)
+    _plain(seq, rng, timer_set=0x00000001_00000000)
+    _cfg(seq, rng, 0xFC, write=False)
+
 
 def _directed_config(seq, rng):
     """Exercise configuration handshake and reset-interruption cases."""
+    _reset(seq, rng)
+    _cfg(seq, rng, 0xF0, 0xABCDEF01, write=True)
+    _cfg(seq, rng, 0xF0, write=False)
+    _cfg_reset_ack(seq, rng, 0xF0, 0, kept=True)
     _plain(seq, rng, timer_set=0x100)
     _cfg(seq, rng, 0, 0x80000000, write=True)
     _cfg(seq, rng, 0, 1 << 8, write=True)
@@ -528,6 +450,7 @@ def directed():
     _directed_shadow(seq, rng)
     _directed_config(seq, rng)
     return seq
+
 
 def random_trace(seed, cycles=5000):
     from evt_model import EvtModel

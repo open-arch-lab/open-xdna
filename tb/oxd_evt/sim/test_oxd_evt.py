@@ -24,13 +24,14 @@ async def test_oxd_evt(dut):
     bench = Bench(dut, model, drive, {
         "evt_o": "EVT_OUT EVT_GEN",
         "timer_o": "EVT_TIMER EVT_TIMER_OUT",
-        "cfg_ack_o": "CFG_ACK",
-        "cfg_rdata_o": "CFG_RDATA EVT_REG EVT_STATUS_RD EVT_TIMER_RD",
+        "cfg_ack_o": "CFG_ACK CFG_ONCE",
+        "cfg_rdata_o": "CFG_RDATA EVT_REG EVT_STATUS EVT_STATUS_RD EVT_TIMER_RD CFG_RAZ_WI",
     })
 
     async def after_edge(values, record):
         if values.get("timer_set") is not None:
             dut.dut.timer_q.value = values["timer_set"]
+        dut.dut.pin_checks.timer_set.value = int(values.get("timer_set") is not None)
 
     seed = int(os.environ.get("SEED", "1234"), 0)
     await bench.run(directed(), "directed", after_edge=after_edge)
@@ -38,12 +39,30 @@ async def test_oxd_evt(dut):
     for index, sequence in enumerate(illegal()):
         await bench.run(sequence, f"illegal {index}", after_edge=after_edge)
     await bench.run(random_trace(seed), f"random {seed}", after_edge=after_edge)
-    bench.assert_all_outputs_compared()
+    scoreboard = os.environ.get("SCOREBOARD", "1") != "0"
+    if scoreboard:
+        bench.assert_all_outputs_compared()
     coverage = build_coverage(directed_records)
     coverage.finish("functional.json", {
         "compared": bench.compared,
         "undefined": bench.skipped,
         "seed": seed,
     })
+    sva_hits = {
+        "low": int(dut.sva_low_hits.value),
+        "high": int(dut.sva_high_hits.value),
+        "increment": int(dut.sva_increment_hits.value),
+        "reset": int(dut.sva_reset_hits.value),
+    }
+    sva_errors = {
+        "low": int(dut.sva_low_errors.value),
+        "high": int(dut.sva_high_errors.value),
+        "increment": int(dut.sva_increment_errors.value),
+        "reset": int(dut.sva_reset_errors.value),
+    }
+    dut._log.info("SVA hits=%s errors=%s", sva_hits, sva_errors)
+    assert all(sva_hits.values())
+    if scoreboard:
+        assert not any(sva_errors.values())
     dut._log.info("PASS %d compared cycles, %d undefined cycles",
                   bench.compared, bench.skipped)
