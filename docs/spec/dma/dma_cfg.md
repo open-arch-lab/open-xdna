@@ -1,6 +1,6 @@
 # `dma_cfg`：DMA 通道寄存器
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构 §2.9](../../arch/dma-uarch.md#29-寄存器状态与事件-dma_cfg)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构 §2.9](../../arch/dma-uarch.md#29-寄存器状态与事件-dma_cfg)
 
 ## 1. 功能概述
 

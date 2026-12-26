@@ -1,6 +1,6 @@
 # `noc_ss`：stream switch
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构](../../arch/ss-uarch.md)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构](../../arch/ss-uarch.md)
 
 ## 1. 功能概述
 

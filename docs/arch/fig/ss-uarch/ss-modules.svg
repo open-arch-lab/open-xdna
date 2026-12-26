@@ -13,9 +13,7 @@
 <path d="M316,201 L946,201" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
 <line x1="736" y1="207" x2="744" y2="195" stroke="#24292F" stroke-width="1"/>
 <path d="M400,201 L400,290" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M400,348 L400,400" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M400,374 L500,374 L500,418 L616,418" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M340,418 L245,418 L245,350" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M400,348 L400,418 L616,418" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M340,313 L270,313" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M215,296 L215,218" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M558,201 L558,340 L770,340" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
@@ -59,11 +57,7 @@
 <rect x="348" y="298" width="120" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="344" y="294" width="120" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="340" y="290" width="120" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="340" y="400" width="120" height="36" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
-<line x1="340" y1="409" x2="460" y2="409" stroke="#9673A6" stroke-width="0.75"/>
-<line x1="340" y1="427" x2="460" y2="427" stroke="#9673A6" stroke-width="0.75"/>
 <circle cx="400" cy="201" r="2.5" fill="#24292F"/>
-<circle cx="400" cy="374" r="2.5" fill="#24292F"/>
 <circle cx="558" cy="201" r="2.5" fill="#24292F"/>
 <polygon points="770,300 808,317.6 808,362.4 770,380" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
 <rect x="616" y="390" width="90" height="50" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
@@ -85,8 +79,7 @@
 <rect x="560" y="534" width="130" height="44" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="560" y="598" width="130" height="44" rx="4" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="40" y="716" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="40" y="738" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
-<rect x="40" y="760" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="738" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <rect x="290.8" y="716" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="290.8" y="738" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="290.8" y="760" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
@@ -114,11 +107,9 @@
 <text x="215" y="337" font-size="10" fill="#24292F" text-anchor="middle">HEAD·FWD·DROP</text>
 <text x="400" y="310" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">slot 比较 ×4</text>
 <text x="400" y="327" font-size="11" fill="#24292F" text-anchor="middle">ID · mask</text>
-<text x="400" y="422" font-size="11" fill="#24292F" text-anchor="middle">arbiter · msel</text>
 <text x="740" y="192" font-size="11" fill="#24292F" text-anchor="middle">33b</text>
 <text x="660" y="192" font-size="11" fill="#24292F" text-anchor="middle">电路模式</text>
 <text x="558" y="411" font-size="11" fill="#57606A" text-anchor="middle">req · msel</text>
-<text x="300" y="411" font-size="11" fill="#57606A" text-anchor="middle">保持</text>
 <text x="305" y="307" font-size="11" fill="#57606A" text-anchor="middle">命中</text>
 <text x="222" y="262" font-size="11" fill="#57606A">出队</text>
 <text x="680" y="331" font-size="11" fill="#24292F" text-anchor="middle">33b</text>
@@ -146,8 +137,7 @@
 <text x="40" y="683" font-size="13" font-weight="700" fill="#24292F">图例</text>
 <text x="40" y="703" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
 <text x="74" y="728" font-size="12" fill="#24292F">控制</text>
-<text x="74" y="750" font-size="12" fill="#24292F">寄存器</text>
-<text x="74" y="772" font-size="12" fill="#24292F">端口缓冲</text>
+<text x="74" y="750" font-size="12" fill="#24292F">端口缓冲</text>
 <text x="324.8" y="728" font-size="12" fill="#24292F">仲裁 / 配置</text>
 <text x="324.8" y="750" font-size="12" fill="#24292F">事件</text>
 <text x="324.8" y="772" font-size="12" fill="#24292F">相邻 tile 或本地端点</text>
@@ -158,7 +148,7 @@
 <text x="622" y="794" font-size="12" fill="#24292F">配置</text>
 <text x="622" y="816" font-size="12" fill="#24292F">端口监视</text>
 <text x="1016.8" y="703" font-size="12" font-weight="700" fill="#57606A">图元</text>
-<text x="1058.8" y="728" font-size="12" fill="#24292F">缓冲（虚线格 = SS_SKID 项）</text>
+<text x="1058.8" y="728" font-size="12" fill="#24292F">缓冲（虚线格 = 多出的一项）</text>
 <text x="1058.8" y="750" font-size="12" fill="#24292F">选择器</text>
 <text x="1058.8" y="772" font-size="12" fill="#24292F">寄存一拍</text>
 <text x="1032.8" y="793" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">&amp;</text>

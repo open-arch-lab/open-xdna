@@ -1,6 +1,6 @@
 # `dma_chan_ctrl`：DMA 通道控制
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构 §2.3](../../arch/dma-uarch.md#23-通道控制-dma_chan_ctrl)、[§2.7](../../arch/dma-uarch.md#27-锁请求口)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构 §2.3](../../arch/dma-uarch.md#23-通道控制-dma_chan_ctrl)、[§2.7](../../arch/dma-uarch.md#27-锁请求口)
 
 ## 1. 功能概述
 

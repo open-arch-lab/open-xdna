@@ -1,6 +1,6 @@
 # `dma_s2mm_dp`：S2MM 数据通路
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构 §2.5](../../arch/dma-uarch.md#25-行槽与-stream-侧数据通路)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构 §2.5](../../arch/dma-uarch.md#25-行槽与-stream-侧数据通路)
 
 ## 1. 功能概述
 

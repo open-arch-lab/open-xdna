@@ -1,6 +1,6 @@
 # `dma_engine`：DMA 引擎
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构](../../arch/dma-uarch.md)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构](../../arch/dma-uarch.md)
 
 ## 1. 功能概述
 

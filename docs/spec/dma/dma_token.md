@@ -1,6 +1,6 @@
 # `dma_token`：任务完成令牌
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构 §2.8](../../arch/dma-uarch.md#28-令牌与计数-dma_token)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构 §2.8](../../arch/dma-uarch.md#28-令牌与计数-dma_token)
 
 ## 1. 功能概述
 

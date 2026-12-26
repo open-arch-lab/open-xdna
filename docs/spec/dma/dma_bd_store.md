@@ -1,6 +1,6 @@
 # `dma_bd_store`：BD 的存储和装载
 
-> 状态：草案 ｜ 架构文档：[DMA 微架构 §2.1](../../arch/dma-uarch.md#21-bd-存储-dma_bd_store)
+> 状态：已冻结 ｜ 架构文档：[DMA 微架构 §2.1](../../arch/dma-uarch.md#21-bd-存储-dma_bd_store)
 
 ## 1. 功能概述
 
