@@ -78,7 +78,7 @@ MUTANTS = {
     "3d_carry_uses_m": ("AGU_STEP", [(CARRY_STEP, "step = op_i.m;")]),
     "3d_end_uses_high_dj": ("AGU_STEP", [(END, "else\n                    step = step_3d ? op_i.djh : op_i.m;")]),
     "dch_written_in_every_3d_step": ("AGU_STEP", [(DCH_WE, "assign wr_o.dch_we = step_3d;")]),
-    "dch_written_by_2d": ("AGU_STEP", [(DCH_WE, "assign wr_o.dch_we = wr_o.dc_we && !inner_run;")]),
+    "dch_written_by_2d": ("AGU_STEP", [(DCH_WE, "assign wr_o.dch_we = (step_2d || step_3d) && !inner_run;")]),
     "dch_not_cleared_at_end": ("AGU_STEP", [(DCH_WE, "assign wr_o.dch_we = step_3d && !inner_run && outer_run;")]),
     "dc_kept_above_limit": ("AGU_STEP", [(DC, "inner_run ? op_i.dc + 20'd1 : op_i.dc == op_i.dn ? '0 : op_i.dc;")]),
     "dch_kept_above_limit": ("AGU_STEP", [(DCH, "outer_run ? op_i.dch + 20'd1 : op_i.dch == op_i.dnh ? '0 : op_i.dch;")]),
@@ -87,7 +87,7 @@ MUTANTS = {
     "pointer_7_written_as_6": ("AGU_WR_IDX", [(P_IDX, "assign wr_o.p_idx = p_idx_q == 3'd7 ? 3'd6 : p_idx_q;")]),
     "3d_writes_pointer_m": ("AGU_WR_IDX", [(P_IDX, "assign wr_o.p_idx = step_3d ? m_idx_q : p_idx_q;")]),
     "modifier_top_bit_lost": ("AGU_WR_IDX", [(M_IDX, "assign wr_o.m_idx = {1'b0, m_idx_q[1:0]};")]),
-    "modifier_of_dch_adds_4": ("AGU_WR_IDX", [(M_IDX, "assign wr_o.m_idx = wr_o.dch_we ? m_idx_q + 3'd4 : m_idx_q;")]),
+    "modifier_of_dch_adds_4": ("AGU_WR_IDX", [(M_IDX, "assign wr_o.m_idx = (step_3d && !inner_run) ? m_idx_q + 3'd4 : m_idx_q;")]),
 }
 
 if __name__ == "__main__":
