@@ -1,0 +1,52 @@
+[tasks]
+--pycode-begin--
+import os
+tasks = ["result", "divs", "carry", "mul_ctl", "mul_a", "mul_b", "mul_low4"]
+for name in tasks:
+    output(name)
+--pycode-end--
+
+[options]
+--pycode-begin--
+if task:
+    output("mode prove")
+    output("timeout 120")
+--pycode-end--
+
+[engines]
+abc pdr
+
+[script]
+plugin -i slang
+read_slang --top ct_alu @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv
+prep -top ct_alu
+select -set all t:$check
+--pycode-begin--
+targets = {
+    "result": ["ALU_RESULT_WE", "ALU_RESULT_DST", "ALU_RESULT_STG",
+        "ALU_RESULT_DATA_ADD", "ALU_RESULT_DATA_CMP", "ALU_RESULT_DATA_SHIFT",
+        "ALU_RESULT_DATA_LOGIC", "ALU_RESULT_DATA_CLB",
+        ],
+    "divs": ["ALU_RESULT_DATA_DIVS", "ALU_DIVS_WE", "ALU_DIVS_DST", "ALU_DIVS_DATA", "ALU_DIVS31"],
+    "carry": ["ALU_CARRY_WE", "ALU_CARRY_VAL", "ALU_IDLE", "ALU_RST_WE"],
+    "mul_ctl": ["ALU_MUL_WE", "ALU_MUL_DST", "ALU_MUL_STG"],
+    "mul_a": ["ALU_MUL_DATA_A_ONEHOT"],
+    "mul_b": ["ALU_MUL_DATA_B_ONEHOT"],
+    "mul_low4": ["ALU_MUL_DATA_LOW4"],
+}
+if task:
+    rules = targets[task]
+    output("select -set target " + " ".join("c:*" + rule for rule in rules))
+    for rule in rules:
+        output("select -assert-any c:*" + rule)
+    output("select -assert-any @target")
+    output("chformal -assert -remove @all @target %d")
+    output("opt_clean")
+    output("select -clear")
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_alu/formal/checks.sv
+tb/lib/formal/reset_history.sv
