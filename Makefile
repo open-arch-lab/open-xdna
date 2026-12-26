@@ -67,6 +67,7 @@ help:
 	echo "MUTANTS='$(MUTANTS)' ({all,sim,formal} and names of faulty versions, all of them if empty)"
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
 	echo "TASKS='$(TASKS)' (tasks of make formal, the default ones if empty)"
+	echo "COVER=0 leaves out the cover tasks of make formal"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
 

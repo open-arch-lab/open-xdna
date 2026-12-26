@@ -1,0 +1,55 @@
+[tasks]
+--pycode-begin--
+params = "@PARAMS@"
+ncount = 2 if "-G NUM_CNT=2" in params else 4
+output("port: default")
+for n in range(ncount):
+    output(f"cnt{n}: default")
+output("cover0: default")
+output(f"cover{ncount - 1}: default")
+--pycode-end--
+
+[options]
+--pycode-begin--
+if task and task.startswith("cover"):
+    output("mode cover")
+    output("depth 40")
+    output("timeout 90")
+else:
+    output("mode prove")
+    output("timeout 180")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task and task.startswith("cover"):
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "port":
+    output("read_slang --top oxd_perf -DPERF_PORT_TASK @PARAMS@ @DEFINES@ @SOURCES@ cfg_port.sv reset_history.sv checks.sv")
+elif task and task.startswith("cover"):
+    idx = int(task[5:])
+    output(f"read_slang --top oxd_perf -DPERF_COVER_TASK -DPERF_COUNTER_TASK -DPERF_INDEX={idx} -DPERF_PORT_TASK -DPERF_COVER_PORT_TASK @PARAMS@ @DEFINES@ @SOURCES@ cfg_port.sv reset_history.sv checks.sv")
+else:
+    idx = int(task[3:]) if task and task.startswith("cnt") else 0
+    output(f"read_slang --top oxd_perf -DPERF_COUNTER_TASK -DPERF_INDEX={idx} @PARAMS@ @DEFINES@ @SOURCES@ cfg_port.sv reset_history.sv checks.sv")
+--pycode-end--
+prep -top oxd_perf
+--pycode-begin--
+if task and task.startswith("cover"):
+    output("select -assert-any c:contract.*")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/cfg_port.sv
+tb/lib/formal/reset_history.sv
+tb/oxd_perf/formal/checks.sv
