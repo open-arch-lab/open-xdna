@@ -4,4 +4,4 @@
 
 | 文件 | 状态 | 内容 |
 |---|---|---|
-| [rtl-design-verification-flow.md](rtl-design-verification-flow.md) | 试行，只用于 `ct_lock` | RTL 设计与验证工作流：文档分层、模块 spec 的要求、角色分工、开发流程、四级验证与合入条件 |
+| [rtl-design-verification-flow.md](rtl-design-verification-flow.md) | 试行，`ct_lock` 已按它完成，其余模块正在按它进行 | RTL 设计与验证工作流：文档分层、模块 spec 的要求、角色分工、开发流程、四级验证与合入条件 |
