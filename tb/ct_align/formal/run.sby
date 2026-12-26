@@ -1,0 +1,57 @@
+[tasks]
+prove
+--pycode-begin--
+for offset in range(8):
+    output(f"cover_ok{offset}")
+output("cover_pkt")
+output("cover_invalid")
+--pycode-end--
+
+[options]
+--pycode-begin--
+if task and task.startswith("cover"):
+    output("mode cover")
+    output("depth 4")
+    output("timeout 120")
+else:
+    output("mode prove")
+    output("timeout 60")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task and task.startswith("cover"):
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task and task.startswith("cover_ok"):
+    offset = int(task[len("cover_ok"):])
+    extras = f"-DCT_ALIGN_COVER_OK -DCT_ALIGN_COVER_OFFSET={offset}"
+    if offset == 0:
+        extras += " -DCT_ALIGN_COVER_END"
+    if offset == 1:
+        extras += " -DCT_ALIGN_COVER_OVER"
+    output(f"read_slang --top ct_align {extras} @PARAMS@ @DEFINES@ @SOURCES@ checks.sv")
+elif task == "cover_pkt":
+    output("read_slang --top ct_align -DCT_ALIGN_COVER_PKT @PARAMS@ @DEFINES@ @SOURCES@ checks.sv")
+elif task == "cover_invalid":
+    output("read_slang --top ct_align -DCT_ALIGN_COVER_INVALID @PARAMS@ @DEFINES@ @SOURCES@ checks.sv")
+else:
+    output("read_slang --top ct_align @PARAMS@ @DEFINES@ @SOURCES@ checks.sv")
+--pycode-end--
+prep -top ct_align
+--pycode-begin--
+if task and task.startswith("cover"):
+    output("select -assert-any c:contract.*")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_align/formal/checks.sv
