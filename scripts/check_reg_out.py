@@ -13,6 +13,38 @@ from tempfile import TemporaryDirectory
 import yaml
 
 
+def parameter_values(spec):
+    """Return integer parameter values from YAML defaults and PARAMS."""
+    values = {p["name"]: p["default"] for p in spec.get("parameters", [])}
+    for item in os.environ.get("PARAMS", "").split():
+        if "=" not in item:
+            raise ValueError(f"invalid PARAMS item {item!r}")
+        name, text = item.split("=", 1)
+        if name not in values or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name):
+            raise ValueError(f"unknown parameter {name!r}")
+        try:
+            values[name] = int(text, 0)
+        except ValueError as exc:
+            raise ValueError(f"parameter {name!r} is not an integer") from exc
+    if not all(isinstance(value, int) and not isinstance(value, bool)
+               for value in values.values()):
+        raise ValueError("width parameters must have integer defaults")
+    return values
+
+
+def dimension(value, parameters, label):
+    """Resolve an integer dimension or a single parameter name."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        result = value
+    elif isinstance(value, str) and value in parameters:
+        result = parameters[value]
+    else:
+        raise ValueError(f"invalid {label} {value!r}")
+    if result <= 0:
+        raise ValueError(f"{label} must be positive, got {result}")
+    return result
+
+
 def read_design(module, out, liberty):
     # Elaborate Liberty functions, including the IQ/IQN relation, using Yosys.
     # Flatten aliases, but do not optimize gates, perform techmap or sweep input
@@ -99,6 +131,7 @@ def bit_checker(net):
 
 def check(spec, net, rule):
     trace = bit_checker(net)
+    values = parameter_values(spec)
     expected = {p["name"]: p for p in spec["ports"]}
     count = 0
     errors = []
@@ -112,10 +145,14 @@ def check(spec, net, rule):
         if actual["direction"] != direction:
             errors.append(f"{name}[0] expected {direction}")
             continue
-        width, array = port.get("width"), port.get("array", 1)
         size = len(actual["bits"])
-        if isinstance(width, int) and isinstance(array, int) and width * array != size:
-            errors.append(f"{name}[{min(size, width * array)}] width {size}, expected {width * array}")
+        # A type port has no scalar-width contract in the YAML. Keep its
+        # historical behavior and skip width checking entirely.
+        if "type" not in port:
+            width = dimension(port.get("width"), values, f"{name} width")
+            array = dimension(port.get("array", 1), values, f"{name} array")
+            if width * array != size:
+                errors.append(f"{name}[{min(size, width * array)}] width {size}, expected {width * array}")
         if direction != "output":
             continue
         for i, bit in enumerate(actual["bits"]):
