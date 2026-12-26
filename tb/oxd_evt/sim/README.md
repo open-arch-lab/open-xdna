@@ -3,7 +3,14 @@
 `evt_model.py` is the cycle model for events, sticky status, the timer, and
 configuration reads and writes. It marks every output undefined before the
 first reset and after an environment violation until the next reset. The
-`timer_set` hook initializes the stand-in and model after a clock edge.
+`timer_set` hook writes the DUT and reference model after a clock edge.
+The testbench uses this hook to write the DUT's `timer_q` register directly.
+This pre-setting is needed because counting from reset cannot reach a carry out
+of bit 31 or a 64-bit wraparound in a practical simulation. Both directed and
+random traces use it to reach the low 32-bit carry, 64-bit wraparound, timer
+matches with the compare value, and reads with a nonzero high 32-bit timer.
+A DUT file that does not contain a register named `timer_q` causes the test to
+report an error.
 
 `evt_stimulus.py` supplies directed, illegal, and at least 5000-cycle random
 traces. `evt_coverage.py` records the required directed cases and writes
