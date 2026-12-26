@@ -7,30 +7,39 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-def _config(module, rule, macro, depth, mode):
+def _config(module, rule, macro, depth, mode, params="", no_env=False):
     here = Path(f"tb/{module}/formal")
     defines = []
-    if rule is None or rule in ("STARVE_COUNT", "STARVE_FORCE"):
+    if no_env:
         defines.append("-DNO_ENV_ASSUME")
     if macro:
         defines.append(f"-D{macro}")
     flags = " ".join(defines)
-    target = f"contract.{rule}"
-    select = "select -assert-any t:$check" if rule is None else (
-        f"select -assert-count 1 c:{target}\n"
-        f"chformal -assert -remove t:$check c:{target} %d\nopt_clean"
-    )
+    parameter_flags = " ".join(f"-G {item}" for item in params.split())
+    target = f"c:*{rule}"
+    if rule is None:
+        select = "select -assert-any t:$check"
+    else:
+        select = f"""select -clear
+select -set all t:$check
+select -set target {target}
+select -assert-any @target
+select -none
+chformal -assert -remove @all @target %d
+opt_clean
+select -clear
+select -assert-any t:$check"""
     return f"""[options]
 mode {mode}
 depth {depth}
 timeout 40
 
 [engines]
-smtbmc --nomem boolector
+{"abc pdr" if mode == "prove" else "smtbmc --nomem boolector"}
 
 [script]
 plugin -i slang
-read_slang --top {module} {flags} {module}.sv reset_history.sv checks.sv
+read_slang --top {module} {parameter_flags} {flags} {module}.sv reset_history.sv checks.sv
 prep -top {module}
 {select}
 
@@ -68,18 +77,33 @@ def run_faults(module, mutants, out, jobs=4):
         return False
     print("PASS clean stand-in", flush=True)
 
+    cases = []
+    for fault, spec in mutants.items():
+        if isinstance(spec, tuple):
+            spec = [spec]
+        for item in spec:
+            rule, macro, *options = item
+            params = options[0] if options else ""
+            no_env = options[1] if len(options) > 1 else False
+            cases.append((fault, rule, macro, params, no_env))
+
     def mutation(item):
-        fault, (rule, macro) = item
+        fault, rule, macro, params, no_env = item
         path = root / fault
-        result, text, status = _run(_config(module, rule, macro, 21, "bmc"), path)
-        target = f"contract.{rule}"
-        found = re.search(r"Assert failed in [^:]+: " + re.escape(target) + r"(?:\s|$)", text)
+        if params:
+            path = root / f"{fault}_{params.replace(' ', '_').replace('=', '')}"
+        result, text, status = _run(
+            _config(module, rule, macro, 21, "bmc", params, no_env), path
+        )
+        found = re.search(
+            r"Assert failed in [^:]+: (?:[^\s:]+\.)*" +
+            re.escape(rule) + r"(?:\s|$)", text)
         passed = result.returncode == 2 and status == "FAIL" and found and \
             (path / "engine_0/trace.yw").is_file()
         print(f"{'PASS' if passed else 'FAIL'} {fault} ({rule})", flush=True)
         return bool(passed)
 
-    with ThreadPoolExecutor(max_workers=min(jobs, len(mutants))) as pool:
-        results = list(pool.map(mutation, mutants.items()))
+    with ThreadPoolExecutor(max_workers=min(jobs, len(cases))) as pool:
+        results = list(pool.map(mutation, cases))
     print(f"Counterexamples {sum(results)}/{len(results)}", flush=True)
     return all(results)

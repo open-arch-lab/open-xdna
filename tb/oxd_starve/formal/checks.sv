@@ -54,9 +54,6 @@ module oxd_starve_checks #(
 `ifdef MONITOR_ENV
         if (rst_n)
             STARVE_ENV_SERVED: assert (!served_i || wait_i);
-`elsif BUG_STARVE_ENV
-        if (rst_n)
-            STARVE_ENV_SERVED: assert (!served_i || wait_i);
 `elsif NO_ENV_ASSUME
         // The behavior proof intentionally leaves all environment inputs free.
 `else
