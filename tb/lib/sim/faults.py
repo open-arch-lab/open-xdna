@@ -29,15 +29,19 @@ def _rules_from_line(line):
     return re.findall(r"\b[A-Z][A-Z0-9]*_[A-Z][A-Z0-9_]*\b", marker.group(1))
 
 
-def _run(binary, work, module, fault, seed):
+def _run(binary, work, module, fault, seed, scoreboard=True, sva_rule=None, params=""):
     work.mkdir(parents=True, exist_ok=True)
     log = work / "run.log"
     try:
+        plusargs = [f"+fault={fault}"]
+        if sva_rule:
+            plusargs.append(f"+sva={sva_rule}")
         result = get_runner("verilator").test(
             hdl_toplevel=f"{module}_tb", hdl_toplevel_lang="verilog",
             test_module=f"test_{module}", build_dir=binary, test_dir=work,
-            seed=seed, plusargs=[f"+fault={fault}"], log_file=log,
-            extra_env={"SEED": str(seed)},
+            seed=seed, plusargs=plusargs, log_file=log,
+            extra_env={"SEED": str(seed), "SCOREBOARD": "1" if scoreboard else "0",
+                       "PARAMS": params},
         )
         count, failures = get_results(result)
         failed = count > 0 and failures > 0
@@ -46,21 +50,27 @@ def _run(binary, work, module, fault, seed):
     return failed, count, log.read_text().splitlines() if log.is_file() else []
 
 
-def run_one(binary, work, module, fault, expected, seed=3491):
-    failed, _, lines = _run(binary, work, module, fault, seed)
+def run_one(binary, work, module, fault, expected, seed=3491, scoreboard=True, params=""):
+    failed, _, lines = _run(binary, work, module, fault, seed, scoreboard,
+                             expected if not scoreboard else None, params)
     rules = [rule for line in lines for rule in _rules_from_line(line)]
     return failed and expected in rules, rules
 
 
-def run_baseline(binary, out, module, seed=3491):
-    failed, count, _ = _run(binary, out / "baseline", module, 0, seed)
+def run_baseline(binary, out, module, seed=3491, params=""):
+    failed, count, _ = _run(binary, out / "baseline", module, 0, seed,
+                             params=params)
     return count > 0 and not failed
 
 
-def run_cases(binary, out, module, cases, seed=3491):
+def run_cases(binary, out, module, cases, seed=3491, params=""):
     def invoke(item):
         fault, expected = item
+        if isinstance(expected, (tuple, list)):
+            expected, scoreboard = expected
+        else:
+            scoreboard = True
         return fault, run_one(binary, out / f"fault{fault}", module,
-                              fault, expected, seed)[0]
+                              fault, expected, seed, scoreboard, params)[0]
     with ThreadPoolExecutor(max_workers=min(4, len(cases))) as pool:
         return dict(pool.map(invoke, cases.items()))

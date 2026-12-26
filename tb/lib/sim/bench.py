@@ -1,4 +1,5 @@
 """Pin-level clocked benchmark driver shared by simulation environments."""
+import os
 from cocotb.handle import Immediate
 from cocotb.triggers import Timer
 
@@ -16,6 +17,7 @@ class Bench:
         self.compared = 0
         self.skipped = 0
         self.output_compared = {name: 0 for name in output_rules}
+        self.scoreboard = os.environ.get("SCOREBOARD", "1") != "0"
 
     async def run(self, inputs, label="run", after_edge=None):
         d = self.dut
@@ -35,12 +37,13 @@ class Bench:
                     self.skipped += 1
                     continue
                 compared_names.append(name)
-                if actual[name] != value:
+                if self.scoreboard and actual[name] != value:
                     raise AssertionError(
                         f"scoreboard {rules} at {label} t={index}: "
                         f"expected {name}={value}, got {actual[name]}")
-                self.compared += 1
-                self.output_compared[name] += 1
+                if self.scoreboard:
+                    self.compared += 1
+                    self.output_compared[name] += 1
             record = {"inputs": dict(values), "expected": dict(expected),
                       "actual": actual, "compared": bool(compared_names),
                       "compared_names": compared_names,
