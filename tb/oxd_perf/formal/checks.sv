@@ -602,7 +602,7 @@ module oxd_perf_checks #(
                     {cfg_we_i, cfg_addr_i, cfg_wdata_i} !=
                     {cover_prev_we_q, cover_prev_addr_q, cover_prev_wdata_q})
                     CFG_ONCE_NEW_NEXT: cover (1'b1);
-        if (defined && rst_n && accepted_o && cover_once_reset_pending_q)
+                if (defined && rst_n && accepted_o && cover_once_reset_pending_q)
                     CFG_ONCE_RESET_NEXT: cover (1'b1);
                 if (defined && cover_idle_after_ack_q && cover_idle_q >= 3'd2 && accepted_o)
                     CFG_ONCE_IDLE_GAP: cover (1'b1);
