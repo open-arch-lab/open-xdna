@@ -413,12 +413,12 @@ CT 经 stream 产生或消费的字按兼容程度分三类：
 | `DMA_S2MM_{0,1}_START_QUEUE` | `0x1DE04`、`0x1DE0C` | 只写。`enable_token_issue`[31]、`repeat_count`[23:16]、`start_bd_id`[3:0] |
 | `DMA_MM2S_{0,1}_CTRL` | `0x1DE10`、`0x1DE18` | `controller_id`[15:8]、`compression_enable`[4]、`reset`[1]，无 FoT 和乱序字段 |
 | `DMA_MM2S_{0,1}_START_QUEUE` | `0x1DE14`、`0x1DE1C` | 同 S2MM 的 START_QUEUE |
-| `DMA_{S2MM,MM2S}_STATUS_{0,1}` | S2MM `0x1DF00`、`0x1DF04`；MM2S `0x1DF10`、`0x1DF14` | `cur_bd`[27:24]、`task_queue_size`[22:20]、`channel_running`[19]、`task_queue_overflow`[18]（写 1 清）、`error_bd_invalid`[11]、`stalled_lock_rel/acq`[3:2]、`status`[1:0]；S2MM 另有 `error_bd_unavailable`[10]、`error_fot_length_exceeded`[12]、`error_fot_bds_per_task`[13]；bit 5：S2MM 为 TCT 或 FoT 计数 FIFO 阻塞，MM2S 为 TCT 阻塞；bit 4：S2MM 为 stream 饥饿，MM2S 为 stream 反压 |
-| `DMA_S2MM_CURRENT_WRITE_COUNT_{0,1}`、`FOT_COUNT_FIFO_POP_{0,1}` | `0x1DF18`–`0x1DF24` | 当前写计数 `[13:0]`；FIFO pop：`[31]` valid、`[30]` 任务内最后一项、`[29:24]` BD 号、`[17:0]` 本次写入的字数，valid = 0 时其余位无意义 |
+| `DMA_{S2MM,MM2S}_STATUS_{0,1}` | S2MM `0x1DF00`、`0x1DF04`；MM2S `0x1DF10`、`0x1DF14` | `cur_bd`[27:24]、`task_queue_size`[22:20]、`channel_running`[19]、`task_queue_overflow`[18]（写 1 清）、`error_bd_invalid`[11]、`stalled_lock_rel/acq`[3:2]、`status`[1:0]；S2MM 另有 `error_bd_unavailable`[10]、`error_fot_length_exceeded`[12]、`error_fot_bds_per_task`[13]，只用于 FoT 和乱序模式，tier1 中读 0；bit 5：S2MM 为 TCT 或 FoT 计数 FIFO 阻塞，MM2S 为 TCT 阻塞；bit 4：S2MM 为 stream 饥饿，MM2S 为 stream 反压 |
+| `DMA_S2MM_CURRENT_WRITE_COUNT_{0,1}`、`FOT_COUNT_FIFO_POP_{0,1}` | `0x1DF18`–`0x1DF24` | 当前写计数 `[13:0]`；FIFO pop：`[31]` valid、`[30]` 任务内最后一项、`[29:24]` BD 号、`[17:0]` 本次写入的字数，valid = 0 时其余位无意义。tier1 中 FIFO pop 读 0 |
 
 通道规则：
 
-1. `fot_mode`：`00` 关闭，`01` 无计数，`10` 计数随任务完成令牌给出，`11` 计数通过寄存器读取。
+1. `fot_mode`：`00` 关闭，`01` 无计数，`10` 计数随任务完成令牌给出，`11` 计数通过寄存器读取。后三种在 tier2 实现，tier1 中的处理见 §5.2。
 2. `repeat_count` 写“执行次数 − 1”，0 对应执行 1 次，255 对应 256 次。
 3. 乱序模式（tier2）下 S2MM 忽略 `start_bd_id` 和 BD 的 `use_next_bd`，每个包用一个 BD，收完 `repeat_count + 1` 个包后不再取包头，最后一个 BD 完成时任务完成（[dma-uarch.md](dma-uarch.md) §3.5）；在每个包的包头字（使能后及每个 TLAST 之后的第一个字）取 BD 号，位置为包头 `[10:5]`（Open-XDNA 私有扩展，MM2S 侧的填法见 §3.3）；因此乱序模式要求到 S2MM 的路由保留包头。S2MM 取走包头一次并锁存，再按其中的编号装载 BD；包头不计入长度，也不写进存储。获得该 BD 的锁之前不消费负载。包头自身带 TLAST 的包没有数据，丢弃它，不装载 BD，也不计入包数。BD 号超出范围时置 `error_bd_unavailable`，BD 无效时置 `error_bd_invalid`，两者都把这个包丢弃到 TLAST，然后停止该通道。
 4. 任务队列深 4。队列已满（已有 4 个任务）时写 `START_QUEUE`：该写入丢弃，置 `task_queue_overflow`，配置写照常应答。
@@ -445,7 +445,7 @@ CT 经 stream 产生或消费的字按兼容程度分三类：
   - 同一通道内，一个 BD 的 acquire 在所有更早 BD 的 release 完成之后才发出。
 - 地址生成：`d0_wrap`、`d1_wrap` 非零时是该维的计数上限，计到上限回绕并推进上一维；为 0 时该维不回绕，地址生成只由 `buffer_length` 终止。`buffer_length` 是整个 BD 的字数，不是某一维的边界。
 - BD 结束条件：普通模式只看长度，TLAST 不影响 BD 边界。FoT 和乱序模式（tier2）见到负载的 TLAST 正常结束，与长度同拍到达也算正常；长度先到而包还没见到 TLAST 时，置 `error_fot_length_exceeded`，丢弃到 TLAST 后停止通道，不进入下一个 BD。计数记录实际收到的字数。
-- FoT 计数 FIFO：深度为参数 DEPTH（默认 8）。
+- FoT 计数 FIFO（tier2）：深度为参数 DEPTH（默认 8）。
   - `fot_mode = 10`：计数随令牌包发出（§3.3），要求 `enable_token_issue = 1`；该组合不成立时，取出任务时即按配置错误拒绝（置 `error_bd_invalid` 并停止通道），不取包头、不装载 BD。一个任务最多 DEPTH 个 BD，装载第 DEPTH + 1 个时置 `error_fot_bds_per_task` 并停止通道。任务开始时先清空 FIFO 中没有读走的旧计数。
   - `fot_mode = 11`：计数留在 FIFO 中，只由 `FOT_COUNT_FIFO_POP` 读出弹出。FIFO 满时 BD 的完成等待软件读走一项，置阻塞状态（状态寄存器 bit 5），不算错误，每个任务的 BD 数没有限制。`10` 模式的任务独占 FIFO 期间读这个寄存器得到 valid = 0，不弹出；FIFO 为空时也得到 valid = 0。独占的起止和中止时的处理见 [dma-uarch.md](dma-uarch.md) §3.5。
 
@@ -488,7 +488,7 @@ CT 经 stream 产生或消费的字按兼容程度分三类：
 **core 控制/状态**：
 
 - `CORE_CONTROL`（`0x32000`）：`enable`[0]、`reset`[1]。
-- `CORE_STATUS`（`0x32004`）：`enable`[0]、`reset`[1]、`memory_stall_S/W/N/E`[2..5]、`lock_stall_S/W/N/E`[6..9]、`stream_stall_SS0`[10]、`stream_stall_MS0`[12]、`cascade_stall_SCD/MCD`[14,15]、`debug_halt`[16]、`ecc_error_stall`[17]、`ecc_scrubbing_stall`[18]、`error_halt`[19]、`core_done`[20]、`processor_bus_stall`[21]。
+- `CORE_STATUS`（`0x32004`）：`enable`[0]、`reset`[1]、`memory_stall_S/W/N/E`[2..5]、`lock_stall_S/W/N/E`[6..9]、`stream_stall_SS0`[10]、`stream_stall_MS0`[12]、`cascade_stall_SCD/MCD`[14,15]、`debug_halt`[16]、`ecc_error_stall`[17]、`ecc_scrubbing_stall`[18]、`error_halt`[19]、`core_done`[20]、`processor_bus_stall`[21]。调试和 ECC 不实现，所以 `[16]`–`[18]` 恒为 0。
 - core 执行 `done` 后停止并置 `core_done`（在 8845HS 上实测 trace 可见 `DISABLED` 转换）。`done` 之后紧跟的第 1–4 个包中的存储写入仍然生效，第 5 个包起不再生效（用 NOP 填充对照时全部生效）。这只说明存储写入的可见性。Open-XDNA 的规定（与 [ct-uarch.md](ct-uarch.md) §4.2 相同）：`done` 发射后再放行 4 个包，第 5 个包起不发射，所以第 5 个包起既没有寄存器写回，也没有存储写入；已发射的包全部完成（含 E7、E11 的写回）后置 `core_done`。
 - 存储 zeroization：每块存储一个 `MEMORY_CONTROL` 寄存器位，写 1 开始，硬件完成后清 0。数据存储的在 `0x16010`，由 `ct_dm_arb` 实现；程序存储的在 `0x36070`，由 `ct_pm` 实现。两者都是每拍写一行 0，期间不受理其他访问。
 - `TILE_CONTROL`：tier1 不实现隔离，按“其他偏移”处理：读 0（即复位值 0，不隔离）、写忽略；分区之间的隔离由 CP 固件不跨分区配置路由来保证。
@@ -580,7 +580,7 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 | 信号 | 方向 | 位宽 | tier1 | 说明 |
 |---|---|---:|---|---|
-| `evt_core_o` | out | 16 | 实现 | core 事件脉冲：4 个 `event` 指令、4 种停顿、运行与没有运行、流读写、cascade 读写、锁的 acquire 与 release，共 16 种 |
+| `evt_core_o` | out | 16 | 实现 | core 事件：4 个 `event` 指令、4 种停顿、运行与没有运行、流读写、cascade 读写、锁的 acquire 与 release，共 16 种。动作有效一拍，状态逐拍有效，见 §7.4 |
 | 广播 | — | — | 以后实现 | 本版没有端口，对应的事件恒为 0 |
 | `timer_o` | out | 64 | 实现 | tile 定时器（`TIMER_LOW/HIGH`），供 `lda.tm` 读 |
 | 硬件 trace | — | — | 以后实现 | 本版没有端口，stream switch 的 `Trace0/1` 入口恒为空 |
@@ -610,7 +610,7 @@ op: 0=写, 1=读, 2=带响应写, 3=保留；nw = 字数 − 1（最多 4 字）
 
 | 来源 | 状态位 | 怎样清除 | CT | MT | IT |
 |---|---|---|:---:|:---:|:---:|
-| DMA 各通道的错误位，含任务队列溢出 | 通道状态寄存器的 `[8]`–`[13]`、`[16]`–`[18]` 中该 tile 具有的位 | CT、MT 为通道软复位，IT 为 DMA 模块复位；`[16]`–`[18]` 也可以写 1 清零 | ✓ | ✓ | ✓ |
+| DMA 各通道的错误位，含任务队列溢出 | 通道状态寄存器的 `[8]`–`[13]`、`[16]`–`[18]` 中该 tile 具有的位；CT 在 tier1 中是 `[11]` 和 `[18]` | CT、MT 为通道软复位，IT 为 DMA 模块复位；`[16]`–`[18]` 也可以写 1 清零 | ✓ | ✓ | ✓ |
 | 锁溢出、下溢 | 锁溢出、下溢状态寄存器 | 写 1 清零 | ✓ | ✓ | ✓ |
 | 控制包错误 | 控制包处理状态寄存器，在 `SS_BASE + 0xF30`（[ss-uarch.md](ss-uarch.md) §5） | 写 1 清零 | ✓ | ✓ | ✓ |
 | core 停止 | `CORE_STATUS` 的 `core_done`、`error_halt` | core 复位 | ✓ | — | — |
