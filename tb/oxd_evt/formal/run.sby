@@ -1,0 +1,77 @@
+[tasks]
+cfg
+event
+status
+timer
+register
+cover
+
+[options]
+--pycode-begin--
+if task == "cover":
+    output("mode cover")
+    output("depth 8")
+    output("timeout 90")
+else:
+    output("mode prove")
+    output("timeout 120")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task == "cover":
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "cover":
+    output("read_slang --top oxd_evt @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv cfg_port.sv covers.sv")
+elif task in ("cfg", "event", "status", "timer", "register"):
+    output("read_slang --top oxd_evt -D%s @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv cfg_port.sv checks.sv" % (task.upper() + "_TASK"))
+else:
+    output("read_slang --top oxd_evt @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv cfg_port.sv checks.sv")
+--pycode-end--
+prep -top oxd_evt
+--pycode-begin--
+rules = {
+    "cfg": ["c:*CFG_ACK", "c:*CFG_RDATA", "c:*CFG_ONCE"],
+    "event": ["c:*EVT_OUT", "c:*EVT_GEN"],
+    "status": ["c:*EVT_STATUS_RD"],
+    "timer": ["c:*EVT_TIMER" , "c:*EVT_TIMER_RD"],
+    "register": ["c:*EVT_REG"],
+}
+if task in rules:
+    for rule in rules[task]:
+        output("select -assert-any " + rule)
+elif task == "cover":
+    cover_rules = [
+        "CFG_ACK_FIXED", "CFG_ACK_IN_RESET", "CFG_ENV_HOLD_WITHDRAWN",
+        "CFG_ENV_ADDR_FIRST", "CFG_ENV_ADDR_LAST", "CFG_ONCE_SAME",
+        "CFG_ONCE_DIFFERENT", "CFG_ONCE_RESET", "CFG_ONCE_IDLE",
+        "CFG_RDATA_NONZERO", "CFG_RDATA_WRITE", "CFG_RDATA_IN_RESET",
+        "CFG_RAZ_WI_HOLE", "EVT_OUT_RESET", "EVT_OUT_ZERO", "EVT_OUT_THREE",
+        "EVT_OUT_ONE", "EVT_OUT_TIMER", "EVT_OUT_SOURCE", "EVT_OUT_SOFTWARE_SOURCE",
+        "EVT_OUT_MULTI", "EVT_GEN_124", "EVT_GEN_125", "EVT_GEN_126", "EVT_GEN_127",
+        "EVT_GEN_NONE_0", "EVT_GEN_NONE_1", "EVT_GEN_NONE_123", "EVT_GEN_NONE_255",
+        "EVT_STATUS_SET", "EVT_STATUS_CLEAR", "EVT_STATUS_SAME", "EVT_STATUS_MULTI",
+        "EVT_STATUS_ZERO", "EVT_STATUS_ONE", "EVT_STATUS_RD_SETTING", "EVT_STATUS_RD_AFTER_CLEAR",
+        "EVT_TIMER_RESET", "EVT_TIMER_CONTROL", "EVT_TIMER_EVENT", "EVT_TIMER_COMPARE",
+        "EVT_TIMER_SAME", "EVT_TIMER_COUNT", "EVT_TIMER_RD_LOW", "EVT_TIMER_RD_HIGH_FIRST",
+        "EVT_REG_CONTROL_ONES", "EVT_REG_CONTROL_ZEROS", "EVT_REG_TRIG_LOW_ONES",
+        "EVT_REG_TRIG_LOW_ZEROS", "EVT_REG_TRIG_HIGH_ONES", "EVT_REG_TRIG_HIGH_ZEROS",
+        "CFG_RESET_BETWEEN",
+    ]
+    for rule in cover_rules:
+        output("select -assert-any c:*" + rule)
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/lib/formal/cfg_port.sv
+tb/oxd_evt/formal/checks.sv
+tb/oxd_evt/formal/covers.sv
