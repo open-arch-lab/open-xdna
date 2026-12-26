@@ -6,6 +6,9 @@ foreach p $::env(PARAMS) { lappend params -G $p }
 set srams $::env(SRAM_LIBERTY)
 foreach file $srams { lappend params --blackboxed-module [file rootname [file tail $file]] }
 yosys read_slang --top $top {*}$params {*}$::env(DESIGN_SOURCES)
+# An incomplete case statement turns into a loop of multiplexers. Mapping removes it, so check here.
+yosys proc
+yosys check -assert
 yosys synth -top $top -noabc
 yosys dfflibmap -liberty $lib
 # Buffer and size the logic for most of the clock period, in ps. The rest is left
