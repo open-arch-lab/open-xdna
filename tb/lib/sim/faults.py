@@ -7,6 +7,9 @@ from concurrent.futures import ThreadPoolExecutor
 from cocotb_tools.check_results import get_results
 from cocotb_tools.runner import get_runner
 
+# The parameter set of the make command, for callers that do not name one.
+MAKE_PARAMS = os.environ.get("PARAMS", "")
+
 
 def compile_bank(root, standin, out, module, params=""):
     out.mkdir(parents=True, exist_ok=True)
@@ -30,7 +33,7 @@ def _rules_from_line(line):
     return re.findall(r"\b[A-Z][A-Z0-9]*_[A-Z][A-Z0-9_]*\b", marker.group(1))
 
 
-def _run(binary, work, module, fault, seed, scoreboard=True, sva_rule=None, params=""):
+def _run(binary, work, module, fault, seed, scoreboard=True, sva_rule=None, params=None):
     work.mkdir(parents=True, exist_ok=True)
     log = work / "run.log"
     # The runner puts the process environment, where make exports these, above extra_env.
@@ -45,7 +48,7 @@ def _run(binary, work, module, fault, seed, scoreboard=True, sva_rule=None, para
             test_module=f"test_{module}", build_dir=binary, test_dir=work,
             seed=seed, plusargs=plusargs, log_file=log,
             extra_env={"SEED": str(seed), "SCOREBOARD": "1" if scoreboard else "0",
-                       "PARAMS": params},
+                       "PARAMS": MAKE_PARAMS if params is None else params},
         )
         count, failures = get_results(result)
         failed = count > 0 and failures > 0
@@ -54,20 +57,20 @@ def _run(binary, work, module, fault, seed, scoreboard=True, sva_rule=None, para
     return failed, count, log.read_text().splitlines() if log.is_file() else []
 
 
-def run_one(binary, work, module, fault, expected, seed=3491, scoreboard=True, params=""):
+def run_one(binary, work, module, fault, expected, seed=3491, scoreboard=True, params=None):
     failed, _, lines = _run(binary, work, module, fault, seed, scoreboard,
                              expected if not scoreboard else None, params)
     rules = [rule for line in lines for rule in _rules_from_line(line)]
     return failed and expected in rules, rules
 
 
-def run_baseline(binary, out, module, seed=3491, params=""):
+def run_baseline(binary, out, module, seed=3491, params=None):
     failed, count, _ = _run(binary, out / "baseline", module, 0, seed,
                              params=params)
     return count > 0 and not failed
 
 
-def run_cases(binary, out, module, cases, seed=3491, params=""):
+def run_cases(binary, out, module, cases, seed=3491, params=None):
     def invoke(item):
         fault, expected = item
         if isinstance(expected, (tuple, list)):
