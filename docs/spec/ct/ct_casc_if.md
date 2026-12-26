@@ -104,7 +104,7 @@
 | `vwr_o` | 出 | `ct_vwr_t` | 寄存器的组合 | `0` | E7 级 cascade 读的写回 |
 | `stall_scd_o` | 出 | `1b` | 寄存器的组合 | `0` | cascade 读没有数据 |
 | `stall_mcd_o` | 出 | `1b` | 组合输出 | `0` | cascade 写没有空间 |
-| `idle_o` | 出 | `1b` | 寄存器的组合 | `1` | 没有未了结的 cascade 事务 |
+| `idle_o` | 出 | `1b` | 寄存器的组合 | `1` | 没有未了结的 cascade 事务，条件见 `CASC_IDLE` |
 | `cfg_req_i` | 入 | `1b` | — | — | 配置访问请求 |
 | `cfg_we_i` | 入 | `1b` | — | — | 1 为写，0 为读 |
 | `cfg_addr_i` | 入 | `20b` | — | — | tile 内字节偏移 |
@@ -131,14 +131,14 @@
 - `casc_n_valid_i`、`casc_w_valid_i` 及其数据遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 - **`CASC_ENV_READY`**：`casc_s_ready_i`、`casc_e_ready_i` 不组合依赖本模块的输出。没有邻居的方向，`valid` 和 `ready` 输入恒为 0。
 - **`CASC_ENV_RST`**：`tile_rst_n` 为 0 的拍，`rst_n` 也为 0。
-- **`CASC_ENV_DIR`**：写 `ACCUMULATOR_CONTROL` 改变方向时，被换掉的方向上没有正在等待的 `valid`，E1 级没有尚未送出的 cascade 写。
-- 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
+- **`CASC_ENV_DIR`**：受理改变方向的写的那一拍，被换掉的输入方向上 `valid` 为 0，E1 级没有尚未送出的 cascade 写。
+- 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。配置口的复位是 `tile_rst_n`，core 软复位期间照常受理和应答。
 
 ## 4. 行为
 
 ### 4.1 接收
 
-- **`CASC_RX_SEL`**：`ACCUMULATOR_CONTROL.input` 为 0 时选中北邻，为 1 时选中西邻。选中的输入口在缓冲未满时 `ready` 为 1，没有选中的输入口 `ready` 为 0。未满按本拍开始时的项数判断，不计本拍取走的一项。
+- **`CASC_RX_SEL`**：`ACCUMULATOR_CONTROL.input` 为 0 时选中北邻，为 1 时选中西邻。选中的输入口在缓冲未满时 `ready` 为 1，没有选中的输入口 `ready` 为 0。未满按本拍开始时的项数判断，不计本拍取走的一项。`tile_rst_n` 的复位拍的下一拍，两个 `ready` 都为 0。
 - **`CASC_RX_PUSH`**：每次握手把一个 512 位数据放进缓冲，从下一拍起可以被读取。数据按握手的先后读出。
 
 ### 4.2 cascade 读
@@ -159,7 +159,7 @@
 - **`CASC_WR`**：E1 级的包有 cascade 写，`mcd_en_i` 为 1，并且还没有送出时，选中的输出口 `valid` 为 1，数据为 `data_i`，不论流水线是否停顿。握手之后，这个包停在 E1 期间 `valid` 为 0。其他情形两个输出口的 `valid` 都为 0。
 - **`CASC_TX_SEL`**：`ACCUMULATOR_CONTROL.output` 为 0 时选中南邻，为 1 时选中东邻。没有选中的输出口 `valid` 恒为 0。
 - **`CASC_WR_STALL`**：`stall_mcd_o` 为 1，当且仅当 `CASC_WR` 要求 `valid` 为 1，而选中的输出口 `ready` 为 0。
-- **`CASC_WR_OFF`**：`mcd_en_i` 为 0 时，cascade 写丢弃数据，不停顿。
+- **`CASC_WR_OFF`**：`mcd_en_i` 为 0 时，cascade 写丢弃数据，不停顿，从下一拍起算作已经送出。
 
 ### 4.4 寄存器
 
@@ -168,12 +168,12 @@
 ### 4.5 软复位和空闲
 
 - **`CASC_QUIESCE`**：第 t 拍 `quiesce_i` 为 1 时，从第 t + 1 拍起不再从缓冲取数据。已经取到而没有写回的数据在复位时丢弃，留在缓冲中的数据保留。E1 级的 cascade 写已经送出 `valid`，保持到握手完成。
-- **`CASC_IDLE`**：`idle_o` 为 1，当且仅当 E1 级没有尚未送出的 cascade 写，并且下面两条之一成立：E1 到 E7 没有尚未取到数据的 cascade 读，也没有 cascade 写在 E1；上一拍 `quiesce_i` 为 1。判断时，还没有采样使能的 cascade 读和 cascade 写按使能为 1 处理。
+- **`CASC_IDLE`**：`idle_o` 为 1，当且仅当 E1 级没有尚未送出的 cascade 写，并且下面两条之一成立：E1 到 E7 没有尚未取到数据的 cascade 读；上一拍 `quiesce_i` 为 1。取到数据、送出和采样使能的那一拍仍算作尚未完成，从下一拍起才算完成。采样到 0 的读，从采样的下一拍起算作完成。
 
 ## 5. 复位与异常
 
 - **`CASC_RST`**：`rst_n` 的复位拍的下一拍，E1 到 E11 为空包，停顿、写回和输出 `valid` 为 0，`idle_o` 为 1。
-- **`CASC_TILE_RST`**：`tile_rst_n` 的复位拍的下一拍，接收缓冲为空，`ACCUMULATOR_CONTROL` 为 0。只有 `rst_n` 为 0 时，两者保持不变，接收照常进行。
+- **`CASC_TILE_RST`**：`tile_rst_n` 的复位拍的下一拍，接收缓冲为空，`ACCUMULATOR_CONTROL` 为 0。只有 `rst_n` 为 0 时，两者保持不变，接收和配置访问照常进行。
 
 阵列边缘没有邻居的方向上，使能的 cascade 读或写会一直停顿。软件应当把对应的使能清 0，或者不使用这个方向。
 
@@ -213,9 +213,9 @@
 | `CASC_TX_SEL` | 断言 | 两个方向 |
 | `CASC_WR_STALL` | 参考模型 | 与其他停顿同时出现 |
 | `CASC_WR_OFF` | 参考模型 | `ready` 为 0 时 |
-| `CASC_CFG` | 参考模型 | 写之后立即读 |
+| `CASC_CFG` | 参考模型 | 写之后立即读；core 软复位期间访问 |
 | `CASC_QUIESCE` | 参考模型 | 等待数据时、写等待时开始软复位；之后重新运行读到缓冲中保留的数据 |
-| `CASC_IDLE` | 参考模型 | 排空结束；软复位等待期 |
+| `CASC_IDLE` | 参考模型 | 排空结束；软复位等待期；`mcd_en_i` 为 0 的写停在 E1 时开始软复位 |
 | `CASC_RST` | 参考模型 | 各级都有 cascade 操作时复位 |
 | `CASC_TILE_RST` | 参考模型 | 只复位 core 时继续接收；tile 复位时缓冲满 |
 | `CASC_RATE` | 断言 | 连续 16 次传输 |

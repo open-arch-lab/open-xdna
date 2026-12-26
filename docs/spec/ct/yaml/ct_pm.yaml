@@ -26,7 +26,7 @@ ports:
   - {name: sram_we_o, dir: out, width: 1, timing: comb, desc: 1 为写，0 为读，随 `sram_ce_o` 有效}
   - {name: sram_addr_o, dir: out, width: 10, timing: comb, desc: 行号，随 `sram_ce_o` 有效}
   - {name: sram_wmask_o, dir: out, width: 4, timing: comb, desc: 每 32 位一个写使能，写访问时有效}
-  - {name: sram_wdata_o, dir: out, width: 128, timing: comb, desc: 写数据，写访问时有效}
+  - {name: sram_wdata_o, dir: out, width: 128, timing: comb, desc: 写数据，写访问时有效，只有写使能为 1 的字有定义}
   - {name: sram_rdata_i, dir: in, width: 128, desc: 存储宏的读数据}
 
 registers:

@@ -25,4 +25,4 @@ ports:
   - {name: ms0_o, dir: out, type: ct_bitu_t, timing: comb_from_reg, reset: 0, desc: E3 级对 `srMS0` 的更新}
   - {name: stall_ss_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 阻塞流读没有数据}
   - {name: stall_ms_o, dir: out, width: 1, timing: comb, reset: 0, desc: 阻塞流写没有空间}
-  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的流事务}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的流事务，条件见 `STRM_IDLE`}

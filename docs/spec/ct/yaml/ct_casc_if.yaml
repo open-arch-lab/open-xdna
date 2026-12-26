@@ -33,7 +33,7 @@ ports:
   - {name: vwr_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: E7 级 cascade 读的写回}
   - {name: stall_scd_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: cascade 读没有数据}
   - {name: stall_mcd_o, dir: out, width: 1, timing: comb, reset: 0, desc: cascade 写没有空间}
-  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的 cascade 事务}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的 cascade 事务，条件见 `CASC_IDLE`}
   - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
   - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
   - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
