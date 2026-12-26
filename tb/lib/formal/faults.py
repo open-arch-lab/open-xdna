@@ -1,0 +1,113 @@
+"""Common bounded fault-regression runner for small port-only formal contracts."""
+
+import re
+import resource
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+
+def _config(module, rule, macro, depth, mode, params="", no_env=False, extra_defines=None):
+    here = Path(f"tb/{module}/formal")
+    defines = []
+    if no_env:
+        defines.append("-DNO_ENV_ASSUME")
+    if macro:
+        defines.append(f"-D{macro}")
+    if extra_defines:
+        defines.extend(f"-D{name}" for name in extra_defines)
+    flags = " ".join(defines)
+    parameter_flags = " ".join(f"-G {item}" for item in params.split())
+    target = f"c:*{rule}"
+    if rule is None:
+        select = "select -assert-any t:$check"
+    else:
+        select = f"""select -clear
+select -set all t:$check
+select -set target {target}
+select -assert-any @target
+select -none
+chformal -assert -remove @all @target %d
+opt_clean
+select -clear
+select -assert-any t:$check"""
+    return f"""[options]
+mode {mode}
+depth {depth}
+timeout 40
+
+[engines]
+{"abc pdr" if mode == "prove" else "smtbmc --nomem boolector"}
+
+[script]
+plugin -i slang
+read_slang --top {module} {parameter_flags} {flags} {module}.sv reset_history.sv checks.sv
+prep -top {module}
+{select}
+
+[files]
+{here / 'standin' / (module + '.sv')}
+{here / 'checks.sv'}
+tb/lib/formal/reset_history.sv
+"""
+
+
+def _run(config, path, timeout=55):
+    log = path.with_suffix(".log")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("w") as output:
+        result = subprocess.run(
+            ["sby", "-f", "-j", "1", "--prefix", str(path)],
+            input=config, text=True, stdout=output, stderr=subprocess.STDOUT,
+            timeout=timeout,
+        )
+    status = path / "status"
+    return result, log.read_text(), status.read_text().split()[0] if status.is_file() else "ERROR"
+
+
+def run_faults(module, mutants, out, jobs=4, extra_defines=None,
+               memory_limit_mb=1792, clean_params=""):
+    """Run the clean stand-in first, then each macro/rule mutation in parallel."""
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit = memory_limit_mb * 1024**2
+    if soft == resource.RLIM_INFINITY or soft > limit:
+        resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
+    root = Path(out)
+    good_path = root / "clean"
+    good, _, good_status = _run(_config(module, None, None, 22, "prove", clean_params,
+                                        extra_defines=extra_defines), good_path)
+    if good.returncode or good_status != "PASS":
+        print("FAIL clean stand-in")
+        return False
+    print("PASS clean stand-in", flush=True)
+
+    cases = []
+    for fault, spec in mutants.items():
+        if isinstance(spec, tuple):
+            spec = [spec]
+        for item in spec:
+            rule, macro, *options = item
+            params = options[0] if options else ""
+            no_env = options[1] if len(options) > 1 else False
+            cases.append((fault, rule, macro, params, no_env))
+
+    def mutation(item):
+        fault, rule, macro, params, no_env = item
+        path = root / fault
+        if params:
+            path = root / f"{fault}_{params.replace(' ', '_').replace('=', '')}"
+        result, text, status = _run(
+            _config(module, rule, macro, 21, "bmc", params, no_env, extra_defines), path
+        )
+        found = re.search(
+            r"Assert failed in [^:]+: (?:[^\s:]+\.)*" +
+            re.escape(rule) + r"(?:\s|$)", text)
+        passed = result.returncode == 2 and status == "FAIL" and found and \
+            (path / "engine_0/trace.yw").is_file()
+        print(f"{'PASS' if passed else 'FAIL'} {fault} ({rule})", flush=True)
+        return bool(passed)
+
+    with ThreadPoolExecutor(max_workers=min(jobs, len(cases))) as pool:
+        results = list(pool.map(mutation, cases))
+    print(f"Counterexamples {sum(results)}/{len(results)}", flush=True)
+    return all(results)

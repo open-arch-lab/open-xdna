@@ -1,0 +1,126 @@
+# ct_ctrl 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/ct/ct_ctrl_pkg.sv 由本文件生成。
+module: ct_ctrl
+rule_prefix: CTRL
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: CORE_RST_CYCLES, type: int, default: 4, allowed: [4], desc: "`core_rst_n_o` 每次至少保持为 0 的拍数"}
+  - {name: START_PC, type: int, default: 0, allowed: [0], desc: 启动后第一个包的地址}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: d_pkt_i, dir: in, type: ct_dpkt_t, desc: D 级的包}
+  - {name: br_i, dir: in, type: ct_br_ctl_t, desc: D 级包的控制转移}
+  - {name: sys_i, dir: in, type: ct_sys_ctl_t, desc: D 级包的停机、事件和译码错误}
+  - {name: iev_i, dir: in, type: ct_iev_t, desc: D 级包的指令类事件}
+  - {name: a_i, dir: in, width: 32, desc: E1 级条件转移的源操作数}
+  - {name: bp_i, dir: in, width: 20, desc: E1 级间接转移的目标}
+  - {name: lr_i, dir: in, width: 20, desc: E1 级的 `lr`}
+  - {name: sp_i, dir: in, width: 20, desc: "`sp` 的当前值，只供配置读取"}
+  - {name: cr_i, dir: in, type: ct_cr_t, desc: 控制寄存器的当前值，只供配置读取}
+  - {name: sr_i, dir: in, type: ct_sr_t, desc: 状态寄存器的当前值，只供配置读取}
+  - {name: wr_i, dir: in, type: ct_swr_t, array: 3, desc: 对标量寄存器的写，依次来自 `ct_alu`、`mova`、`mv`/`lng` 槽。本模块只取写 `ls`、`le`、`lc` 的，它们都属于 E1 级的包}
+  - {name: stall_i, dir: in, type: ct_stall_t, desc: 停顿原因}
+  - {name: idle_i, dir: in, width: 5, desc: 各单元没有未了结的对外事务，依次为 `ct_lsu`、`ct_lockq`、`ct_stream_if`、`ct_casc_if`、`ct_pbus`}
+  - {name: link_valid_i, dir: in, width: 1, desc: "`link_pc_i` 有效"}
+  - {name: link_pc_i, dir: in, width: 20, desc: "`jl` 要写入 `lr` 的地址"}
+  - {name: pipe_o, dir: out, type: ct_pipe_t, timing: comb, reset: 0, from: {step: [stall_i, link_valid_i, d_pkt_i.valid, sys_i.err], iss: [stall_i, link_valid_i, d_pkt_i.valid, sys_i.err]}, desc: 流水线推进信号}
+  - {name: fcmd_o, dir: out, type: ct_fcmd_t, timing: reg, reset: 0, desc: 取指命令}
+  - {name: zol_o, dir: out, type: ct_zol_t, timing: reg, reset: 1, desc: "`ls`、`le`、`lc` 的当前值"}
+  - {name: lr_wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: [link_valid_i, link_pc_i], desc: E4 级 `jl` 对 `lr` 的写}
+  - {name: core_rst_n_o, dir: out, width: 1, timing: reg, reset: 0, desc: core 各单元的复位}
+  - {name: quiesce_o, dir: out, width: 1, timing: reg, reset: 1, desc: core 软复位等待期，各单元停止产生新的对外事务}
+  - {name: long_wait_o, dir: out, width: 1, timing: reg, reset: 0, desc: 长等待标志}
+  - {name: pbus_en_o, dir: out, width: 1, timing: reg, reset: 0, desc: "`CORE_PROCESSOR_BUS.enable`"}
+  - {name: cevt_o, dir: out, type: ct_cevt_t, timing: reg, reset: 0, desc: 送给事件块的信号}
+  - {name: core_enable_o, dir: out, width: 1, timing: reg, reset: 0, desc: "`CORE_CONTROL.enable` 的当前值"}
+  - {name: core_done_o, dir: out, width: 1, timing: reg, reset: 0, desc: core 执行 `done` 之后已经停止}
+  - {name: core_error_halt_o, dir: out, width: 1, timing: reg, reset: 0, desc: core 因错误停止}
+  - {name: core_stall_o, dir: out, width: 1, timing: reg, reset: 0, desc: 上一拍有停顿原因}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+
+registers:
+  - name: CORE_PC
+    offset: 0x31100
+    access: RO
+    reset: 0
+    fields:
+      - {name: pc, msb: 19, lsb: 0, desc: 最近一次发射的包的地址}
+  - name: CORE_SP
+    offset: 0x31120
+    access: RO
+    reset: 0
+    fields:
+      - {name: sp, msb: 19, lsb: 0, desc: "`sp`"}
+  - name: CORE_LR
+    offset: 0x31130
+    access: RO
+    reset: 0
+    fields:
+      - {name: lr, msb: 19, lsb: 0, desc: "`lr`"}
+  - name: CORE_LS
+    offset: 0x31140
+    access: RO
+    reset: 0
+    fields:
+      - {name: ls, msb: 19, lsb: 0, desc: "`ls`"}
+  - name: CORE_LE
+    offset: 0x31150
+    access: RO
+    reset: 0
+    fields:
+      - {name: le, msb: 19, lsb: 0, desc: "`le`"}
+  - name: CORE_LC
+    offset: 0x31160
+    access: RO
+    reset: 1
+    fields:
+      - {name: lc, msb: 31, lsb: 0, desc: "`lc`"}
+  - name: CORE_CR
+    offset: 0x31170
+    access: RO
+    reset: 6144
+    fields:
+      - {name: cr, msb: 27, lsb: 0, desc: 全部控制寄存器，排列见类型 `ct_cr_t`}
+  - name: CORE_SR
+    offset: 0x31180
+    access: RO
+    reset: 0
+    fields:
+      - {name: sr, msb: 22, lsb: 0, desc: 全部状态寄存器，排列见类型 `ct_sr_t`}
+  - name: CORE_CONTROL
+    offset: 0x32000
+    access: RW
+    reset: 2
+    fields:
+      - {name: reset, msb: 1, lsb: 1, desc: core 软复位}
+      - {name: enable, msb: 0, lsb: 0, desc: 允许 core 运行}
+  - name: CORE_STATUS
+    offset: 0x32004
+    access: RO
+    reset: 2
+    fields:
+      - {name: pbus_stall, msb: 21, lsb: 21, desc: 等待处理器总线}
+      - {name: core_done, msb: 20, lsb: 20, desc: 执行 `done` 之后已经停止}
+      - {name: error_halt, msb: 19, lsb: 19, desc: 因错误停止}
+      - {name: casc_stall_mcd, msb: 15, lsb: 15, desc: 等待 cascade 输出}
+      - {name: casc_stall_scd, msb: 14, lsb: 14, desc: 等待 cascade 输入}
+      - {name: stream_stall_ms0, msb: 12, lsb: 12, desc: 等待流写}
+      - {name: stream_stall_ss0, msb: 10, lsb: 10, desc: 等待流读}
+      - {name: lock_stall, msb: 9, lsb: 6, desc: 等待锁，第 6 到 9 位依次为南、西、北、本地}
+      - {name: mem_stall, msb: 5, lsb: 2, desc: 等待数据存储，第 2 到 5 位依次为南、西、北、本地}
+      - {name: reset, msb: 1, lsb: 1, desc: core 处于复位或正在进入复位}
+      - {name: enable, msb: 0, lsb: 0, desc: core 正在运行}
+  - name: CORE_PROCESSOR_BUS
+    offset: 0x32038
+    access: RW
+    reset: 0
+    fields:
+      - {name: enable, msb: 0, lsb: 0, desc: 允许 `lda.tm`、`st.tm` 访问处理器总线}

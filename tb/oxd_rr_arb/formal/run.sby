@@ -1,0 +1,61 @@
+[tasks]
+prove
+safety
+fair
+cover
+
+[options]
+--pycode-begin--
+if task == "cover":
+    output("mode cover")
+    output("depth 8")
+    output("timeout 60")
+else:
+    output("mode prove")
+    output("timeout 90")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task in ("cover", "fair"):
+    output("smtbmc --nomem boolector" if task == "cover" else "abc pdr")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "safety":
+    output("read_slang --top oxd_rr_arb -DNO_ENV_ASSUME -DSAFETY_ONLY -DNO_FAIR @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task == "fair":
+    output("read_slang --top oxd_rr_arb @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task == "cover":
+    output("read_slang --top oxd_rr_arb -DCOVER_ONLY -DNO_FAIR @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top oxd_rr_arb -DNO_FAIR @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+
+prep -top oxd_rr_arb
+--pycode-begin--
+if task == "cover":
+    output("select -assert-any c:contract.rr_cover_*")
+    output("chformal -assert -coverenable")
+    output("chformal -cover -remove c:_witness_.check_auto_chformal_*")
+elif task == "fair":
+    output("select -clear")
+    output("select -set all t:$check")
+    output("select -set target c:*RR_FAIR")
+    output("select -assert-any @target")
+    output("select -none")
+    output("chformal -assert -remove @all @target %d")
+    output("opt_clean")
+    output("select -clear")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/oxd_rr_arb/formal/checks.sv

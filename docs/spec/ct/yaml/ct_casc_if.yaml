@@ -1,0 +1,51 @@
+# ct_casc_if 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/ct/ct_casc_if_pkg.sv 由本文件生成。
+module: ct_casc_if
+rule_prefix: CASC
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: CASC_FIFO_DEPTH, type: int, default: 2, allowed: [2], desc: 接收缓冲的容量}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: tile_rst_n, dir: in, width: 1, desc: tile 复位，同步、低有效。用于接收缓冲和寄存器}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: scd_i, dir: in, type: ct_scd_ctl_t, desc: D 级 cascade 读的控制字}
+  - {name: mcd_i, dir: in, width: 1, desc: D 级的包有 cascade 写}
+  - {name: data_i, dir: in, width: 512, desc: cascade 写的数据，E1 级的值}
+  - {name: scd_en_i, dir: in, width: 1, desc: "`crSCDEn` 的当前值"}
+  - {name: mcd_en_i, dir: in, width: 1, desc: "`crMCDEn` 的当前值"}
+  - {name: quiesce_i, dir: in, width: 1, desc: core 软复位等待期}
+  - {name: casc_n_valid_i, dir: in, width: 1, desc: 来自北邻的数据有效}
+  - {name: casc_n_data_i, dir: in, width: 512, desc: 来自北邻的数据}
+  - {name: casc_n_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收北邻的数据}
+  - {name: casc_w_valid_i, dir: in, width: 1, desc: 来自西邻的数据有效}
+  - {name: casc_w_data_i, dir: in, width: 512, desc: 来自西邻的数据}
+  - {name: casc_w_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收西邻的数据}
+  - {name: casc_s_valid_o, dir: out, width: 1, timing: comb, reset: 0, from: [mcd_en_i], desc: 送往南邻的数据有效}
+  - {name: casc_s_data_o, dir: out, width: 512, timing: comb, from: [data_i], desc: 送往南邻的数据，随 `casc_s_valid_o` 有效}
+  - {name: casc_s_ready_i, dir: in, width: 1, desc: 南邻可以接收}
+  - {name: casc_e_valid_o, dir: out, width: 1, timing: comb, reset: 0, from: [mcd_en_i], desc: 送往东邻的数据有效}
+  - {name: casc_e_data_o, dir: out, width: 512, timing: comb, from: [data_i], desc: 送往东邻的数据，随 `casc_e_valid_o` 有效}
+  - {name: casc_e_ready_i, dir: in, width: 1, desc: 东邻可以接收}
+  - {name: vwr_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: E7 级 cascade 读的写回}
+  - {name: stall_scd_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: cascade 读没有数据}
+  - {name: stall_mcd_o, dir: out, width: 1, timing: comb, reset: 0, from: [mcd_en_i, casc_s_ready_i, casc_e_ready_i], desc: cascade 写没有空间}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的 cascade 事务，条件见 `CASC_IDLE`}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+
+registers:
+  - name: ACCUMULATOR_CONTROL
+    offset: 0x36060
+    access: RW
+    reset: 0
+    fields:
+      - {name: output, msb: 1, lsb: 1, desc: 输出方向：0 为南，1 为东}
+      - {name: input, msb: 0, lsb: 0, desc: 输入方向：0 为北，1 为西}

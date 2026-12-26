@@ -1,0 +1,66 @@
+# 各模块共用的类型。生成 rtl/common/oxd_pkg.sv 和各 spec 的类型表。
+# 结构体的字段按从高位到低位的顺序排列。
+package: oxd_pkg
+types:
+  - name: oxd_lock_op_e
+    kind: enum
+    width: 2
+    desc: 锁操作
+    values:
+      - {name: OXD_LOCK_REL, value: 0, desc: release}
+      - {name: OXD_LOCK_ACQ, value: 1, desc: acquire，按 `val` 的符号区分“相等”和“大于等于”}
+  - name: oxd_lock_req_t
+    kind: struct
+    desc: 锁请求，方向为请求方到锁模块
+    fields:
+      - {name: req, width: 1, desc: 请求有效}
+      - {name: id, width: 4, desc: 模块内锁号}
+      - {name: op, type: oxd_lock_op_e, desc: 操作}
+      - {name: val, width: 7, signed: true, desc: acquire 的比较值，或 release 的增量}
+      - {name: tag, width: 4, desc: 事务标签，只用于断言和 trace}
+  - name: oxd_axis32_t
+    kind: struct
+    desc: 32 位 stream 的一个字，方向为发送方到接收方。`tready` 单独作为反方向的端口
+    fields:
+      - {name: tvalid, width: 1, desc: 字有效}
+      - {name: tlast, width: 1, desc: 包的最后一个字}
+      - {name: tdata, width: 32, desc: 数据}
+  - name: oxd_dm_req_t
+    kind: struct
+    desc: core 的一个访存通道到数据存储的请求。读写数据按 32 B 对齐的一行排列，`[127:0]` 对应地址位 `[4]` 为 0 的一半，`[255:128]` 对应为 1 的一半
+    fields:
+      - {name: req, width: 1, desc: 请求有效}
+      - {name: we, width: 1, desc: 1 为写，0 为读}
+      - {name: wide, width: 1, desc: 1 为 256 位访问，占用两个 bank；0 为 128 位及以下}
+      - {name: addr, width: 12, desc: "存储模块内的地址 `[15:4]`，单位 16 B。`wide` 为 1 时最低位为 0"}
+      - {name: wmask, width: 8, desc: 每 32 位一个写使能}
+      - {name: tag, width: 6, desc: "事务标签：高 4 位为发射序号的低 4 位，低 2 位为通道号"}
+      - {name: wdata, width: 256, desc: 写数据}
+      - {name: commit, width: 1, desc: 上一拍请求的提交位}
+      - {name: ctag, width: 6, desc: 上一拍请求的标签}
+  - name: oxd_dm_rsp_t
+    kind: struct
+    desc: 数据存储对一个访存通道的应答
+    fields:
+      - {name: gnt, width: 1, desc: 上一拍的请求获得授权}
+      - {name: gtag, width: 6, desc: 获得授权的请求的标签，随 `gnt` 有效}
+      - {name: rvalid, width: 1, desc: 读数据有效}
+      - {name: rtag, width: 6, desc: 读数据所属请求的标签，随 `rvalid` 有效}
+      - {name: rdata, width: 256, desc: 读数据，随 `rvalid` 有效。窄访问只有地址所在的一半有效}
+  - name: oxd_bank_req_t
+    kind: struct
+    desc: 不需要提交位的请求方（DMA 通道、配置访问）对数据存储的 128 位请求
+    fields:
+      - {name: req, width: 1, desc: 请求有效}
+      - {name: we, width: 1, desc: 1 为写，0 为读}
+      - {name: addr, width: 12, desc: "存储模块内的地址 `[15:4]`，单位 16 B"}
+      - {name: wmask, width: 4, desc: 每 32 位一个写使能}
+      - {name: wdata, width: 128, desc: 写数据}
+  - name: oxd_bank_rsp_t
+    kind: struct
+    desc: 数据存储对 `oxd_bank_req_t` 的应答
+    fields:
+      - {name: gnt, width: 1, desc: 本拍的请求被受理}
+      - {name: wdone, width: 1, desc: 一次写已经执行，每次受理的写恰好一拍}
+      - {name: rvalid, width: 1, desc: 读数据有效，每次受理的读恰好一拍}
+      - {name: rdata, width: 128, desc: 读数据，随 `rvalid` 有效}

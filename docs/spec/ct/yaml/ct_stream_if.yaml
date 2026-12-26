@@ -1,0 +1,28 @@
+# ct_stream_if 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_stream_if
+rule_prefix: STRM
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: tile_rst_n, dir: in, width: 1, desc: tile 复位，同步、低有效。只用于端口历史}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: ss_ctl_i, dir: in, type: ct_ss_ctl_t, desc: D 级流读的控制字}
+  - {name: ms_ctl_i, dir: in, type: ct_ms_ctl_t, desc: D 级流写的控制字}
+  - {name: st_i, dir: in, width: 32, desc: 流写的数据字，或包头中的流 ID，E1 级的值}
+  - {name: cm_i, dir: in, width: 20, desc: 控制包头中的地址，E1 级的值}
+  - {name: r28_i, dir: in, width: 1, desc: "`r28` 的最低位，E1 级的值"}
+  - {name: core_id_i, dir: in, width: 32, desc: "`CORE_ID`"}
+  - {name: quiesce_i, dir: in, width: 1, desc: core 软复位等待期}
+  - {name: ss_i, dir: in, type: oxd_axis32_t, desc: 来自 stream switch 的字}
+  - {name: ss_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 本拍取走 `ss_i` 的字}
+  - {name: ms_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, from: {tdata: [st_i, cm_i, r28_i, core_id_i], tlast: [st_i, cm_i, r28_i, core_id_i], tvalid: [pipe_i.step, ms_ready_i]}, desc: 送往 stream switch 的字}
+  - {name: ms_ready_i, dir: in, width: 1, desc: stream switch 可以接收}
+  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: {data: [ss_i]}, desc: E7 级流读的写回}
+  - {name: ss0_o, dir: out, type: ct_ssu_t, timing: comb_from_reg, reset: 0, desc: E8 级对 `srSS0` 的更新}
+  - {name: ms0_o, dir: out, type: ct_bitu_t, timing: comb_from_reg, reset: 0, desc: E3 级对 `srMS0` 的更新}
+  - {name: stall_ss_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 阻塞流读没有数据}
+  - {name: stall_ms_o, dir: out, width: 1, timing: comb, reset: 0, from: [ms_ready_i], desc: 阻塞流写没有空间}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的流事务，条件见 `STRM_IDLE`}

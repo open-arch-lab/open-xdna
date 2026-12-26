@@ -230,8 +230,9 @@
 <text x="1134" y="492" font-size="12" fill="#24292F" text-anchor="middle">1</text>
 <text x="450" y="532" font-size="11" fill="#57606A" text-anchor="middle">5 个延迟槽，按“发射的包”计数</text>
 <text x="716" y="532" font-size="11" fill="#B85450" text-anchor="middle">前端气泡：step = 0</text>
-<text x="798" y="532" font-size="11" fill="#57606A">槽5 在 t+3 切出 → t+4 起 F1 改取目标（此例 2 拍气泡，取决于前端深度）</text>
-<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) 写 ls/le/lc：离开 E1 时生效，同一沿 D 中的包照常发射，冲刷 F1–F3 后从它的后继重取</text>
+<text x="798" y="532" font-size="11" fill="#57606A">槽5 在 t+3 切出 → t+4 起 F1 改取目标</text>
+<text x="798" y="548" font-size="11" fill="#57606A">图中为有气泡的例子；目标 16 B 对齐时没有气泡</text>
+<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) 写 ls/le/lc：离开 E1 时生效，同一沿 D 中的包照常发射，随后两拍不发射，冲刷 F1–F3 后从它的后继重取</text>
 <text x="184" y="722" font-size="10" fill="#24292F" text-anchor="middle">X</text>
 <text x="264" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+16</text>
 <text x="344" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+32</text>
@@ -260,7 +261,7 @@
 <text x="784" y="751.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">末包 @le</text>
 <text x="852" y="740" font-size="10" fill="#57606A">F1：块地址 == le 且 lc_f ≠ 1 →</text>
 <text x="852" y="754" font-size="10" fill="#57606A">下一块取 ls 所在块，lc_f − 1；</text>
-<text x="852" y="768" font-size="10" fill="#57606A">块内偏移随块送对齐器，无气泡</text>
+<text x="852" y="768" font-size="10" fill="#57606A">块内偏移随块送对齐器，对齐时无气泡</text>
 <text x="40" y="822" font-size="13" font-weight="700" fill="#1F2328">图例</text>
 <text x="40" y="844" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
 <text x="560" y="844" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>

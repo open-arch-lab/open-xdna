@@ -1,0 +1,23 @@
+# ct_mov 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_mov
+rule_prefix: MOV
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: ctl_i, dir: in, type: ct_mov_ctl_t, desc: D 级 `mv`、`lng` 槽的控制字}
+  - {name: mova_i, dir: in, type: ct_mova_ctl_t, desc: D 级 `mova` 的控制字}
+  - {name: src_i, dir: in, width: 32, desc: 标量寄存器堆给出的源操作数，E1 级的值}
+  - {name: cr_i, dir: in, type: ct_cr_t, desc: 控制寄存器的当前值}
+  - {name: sr_i, dir: in, type: ct_sr_t, desc: 状态寄存器的当前值}
+  - {name: zol_i, dir: in, type: ct_zol_t, desc: "`ls`、`le`、`lc` 的当前值"}
+  - {name: core_id_i, dir: in, width: 32, desc: "`CORE_ID`"}
+  - {name: cntr_i, dir: in, width: 64, desc: tile 定时器}
+  - {name: vx_i, dir: in, type: ct_swr_t, array: 2, desc: E2 级向量运算产生的标量结果（tier2），第 1 个是高半}
+  - {name: mova_o, dir: out, type: ct_swr_t, timing: comb_from_reg, reset: 0, desc: E1 级 `mova` 的写}
+  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: [src_i, cr_i, sr_i, zol_i, core_id_i, cntr_i, vx_i], desc: "`mv`、`lng` 槽的写"}
+  - {name: wrh_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: [src_i, cr_i, sr_i, zol_i, core_id_i, cntr_i, vx_i], desc: "`mv` 槽一次写一对寄存器时的高半"}
+  - {name: conflict_o, dir: out, width: 1, timing: comb, reset: 0, from: [pipe_i, vx_i], desc: "`mv`、`lng` 槽有写被丢弃，只供 trace 使用"}

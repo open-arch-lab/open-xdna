@@ -1,0 +1,25 @@
+# ss_master_port 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ss_master_port
+rule_prefix: SMP
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_S, type: int, default: 25, allowed: [25], desc: slave 口的数量}
+  - {name: DEPTH, type: int, default: 5, allowed: [3, 5], desc: 输出缓冲的容量，单位为字}
+  - {name: LAT, type: int, default: 2, allowed: [1, 2], desc: 输出缓冲从写入到出现在队首的最少拍数}
+
+require: [(DEPTH == 5) == (LAT == 2)]
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: cfg_i, dir: in, type: noc_mcfg_t, desc: 本端口的配置}
+  - {name: circ_adv_i, dir: in, width: NUM_S, desc: 各 slave 口的电路交换字在本拍被取走}
+  - {name: head_i, dir: in, type: oxd_axis32_t, array: NUM_S, desc: 各 slave 口队首的字}
+  - {name: arb_adv_i, dir: in, width: 6, desc: 各仲裁器在本拍取走一个字}
+  - {name: arb_msel_i, dir: in, width: 2, array: 6, desc: 各仲裁器正在转发的包的 msel}
+  - {name: arb_word_i, dir: in, type: oxd_axis32_t, array: 6, desc: 各仲裁器正在转发的字}
+  - {name: buf_ready_o, dir: out, width: 1, timing: reg, reset: 0, desc: 输出缓冲可以接收}
+  - {name: out_o, dir: out, type: oxd_axis32_t, timing: comb_from_reg, reset: 0, desc: 送往下游的字。`tvalid` 为 0 时其余位无效}
+  - {name: out_ready_i, dir: in, width: 1, desc: 下游可以接收}

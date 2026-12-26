@@ -1,0 +1,18 @@
+# oxd_rr_arb 的参数和端口。spec 正文中的对应表格由本文件生成。
+module: oxd_rr_arb
+rule_prefix: RR
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: N, type: int, default: 4, allowed: [3, 4, 5, 25], desc: 请求方数量}
+  - {name: IDX_W, type: int, default: 5, allowed: [5], desc: "`idx_o` 的位宽，要能表示 `N` − 1"}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: req_i, dir: in, width: N, desc: 各请求方的请求}
+  - {name: adv_i, dir: in, width: 1, desc: 本拍的选择被采用，轮转位置越过胜者}
+  - {name: any_o, dir: out, width: 1, timing: comb, from: [req_i], desc: 本拍至少有一个请求}
+  - {name: gnt_o, dir: out, width: N, timing: comb, from: [req_i], desc: 胜者，独热。没有请求时为 0}
+  - {name: idx_o, dir: out, width: IDX_W, timing: comb, from: [req_i], desc: 胜者的编号，随 `any_o` 有效}

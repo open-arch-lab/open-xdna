@@ -1,0 +1,146 @@
+# noc_ss 的端口、实例和连线。spec 正文中的对应表格由本文件生成。
+module: noc_ss
+rule_prefix: NSS
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: core_i, dir: in, type: oxd_axis32_t, desc: 来自 core}
+  - {name: core_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收 core 的字}
+  - {name: dma_i, dir: in, type: oxd_axis32_t, array: 2, desc: 来自 MM2S 通道 0、1}
+  - {name: dma_ready_o, dir: out, width: 2, timing: comb_from_reg, reset: 0, desc: 可以接收 MM2S 通道的字}
+  - {name: ctrl_i, dir: in, type: oxd_axis32_t, desc: 来自控制包处理器}
+  - {name: ctrl_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收控制包处理器的字}
+  - {name: trace_i, dir: in, type: oxd_axis32_t, array: 2, desc: 来自 core 模块和 memory 模块的 trace}
+  - {name: trace_ready_o, dir: out, width: 2, timing: comb_from_reg, reset: 0, desc: 可以接收 trace 的字}
+  - {name: south_i, dir: in, type: oxd_axis32_t, array: 6, desc: 来自南邻}
+  - {name: south_ready_o, dir: out, width: 6, timing: comb_from_reg, reset: 0, desc: 可以接收南邻的字}
+  - {name: west_i, dir: in, type: oxd_axis32_t, array: 4, desc: 来自西邻}
+  - {name: west_ready_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 可以接收西邻的字}
+  - {name: north_i, dir: in, type: oxd_axis32_t, array: 4, desc: 来自北邻}
+  - {name: north_ready_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 可以接收北邻的字}
+  - {name: east_i, dir: in, type: oxd_axis32_t, array: 4, desc: 来自东邻}
+  - {name: east_ready_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 可以接收东邻的字}
+  - {name: core_o, dir: out, type: oxd_axis32_t, timing: comb_from_reg, reset: 0, desc: 送往 core}
+  - {name: core_ready_i, dir: in, width: 1, desc: core 可以接收}
+  - {name: dma_o, dir: out, type: oxd_axis32_t, array: 2, timing: comb_from_reg, reset: 0, desc: 送往 S2MM 通道 0、1}
+  - {name: dma_ready_i, dir: in, width: 2, desc: S2MM 通道可以接收}
+  - {name: ctrl_o, dir: out, type: oxd_axis32_t, timing: comb_from_reg, reset: 0, desc: 送往控制包处理器}
+  - {name: ctrl_ready_i, dir: in, width: 1, desc: 控制包处理器可以接收}
+  - {name: south_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 送往南邻}
+  - {name: south_ready_i, dir: in, width: 4, desc: 南邻可以接收}
+  - {name: west_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 送往西邻}
+  - {name: west_ready_i, dir: in, width: 4, desc: 西邻可以接收}
+  - {name: north_o, dir: out, type: oxd_axis32_t, array: 6, timing: comb_from_reg, reset: 0, desc: 送往北邻}
+  - {name: north_ready_i, dir: in, width: 6, desc: 北邻可以接收}
+  - {name: east_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 送往东邻}
+  - {name: east_ready_i, dir: in, width: 4, desc: 东邻可以接收}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: evt_o, dir: out, type: noc_pevt_t, array: 8, timing: reg, reset: 0, desc: 各事件选择器所选端口的事件}
+
+instances:
+  - {name: u_slv, module: ss_slave_port, count: 25, desc: slave 口，编号同 §2.4}
+  - {name: u_arb, module: ss_arb, count: 6, desc: 包仲裁器}
+  - {name: u_join, module: ss_join, desc: 全部“各接收方都就绪”的判断}
+  - {name: u_mst, module: ss_master_port, count: 5, params: {DEPTH: 3, LAT: 1}, desc: 本地 master 口，编号 0 到 4}
+  - {name: u_mstx, module: ss_master_port, count: 18, desc: 外部方向的 master 口，第 i 个的编号是 i + 5}
+  - {name: u_fifo, module: oxd_fifo, params: {WIDTH: 33, DEPTH: 16, LAT: 1}, desc: 可插入的 FIFO}
+  - {name: u_cfg, module: ss_cfg, desc: 配置寄存器}
+  - {name: u_evt, module: ss_evt, desc: 端口事件}
+
+connect:
+  - {from: "clk", to: ["*.clk"]}
+  - {from: "rst_n", to: ["*.rst_n"]}
+  - {from: "0", to: ["u_fifo.clr_i"]}
+  # slave 口的输入
+  - {from: "core_i", to: ["u_slv[0].in_i", "u_evt.s_word_i[0]"]}
+  - {from: "u_slv[0].in_ready_o", to: ["core_ready_o"]}
+  - {from: "dma_i[<i>]", to: ["u_slv[<i+1>].in_i", "u_evt.s_word_i[<i+1>]"], for: "i=0..1"}
+  - {from: "u_slv[<i+1>].in_ready_o", to: ["dma_ready_o[<i>]"], for: "i=0..1"}
+  - {from: "ctrl_i", to: ["u_slv[3].in_i", "u_evt.s_word_i[3]"]}
+  - {from: "u_slv[3].in_ready_o", to: ["ctrl_ready_o"]}
+  - {from: "u_fifo.out_valid_o", to: ["u_slv[4].in_i.tvalid", "u_evt.s_word_i[4].tvalid"]}
+  - {from: "u_fifo.out_data_o[32]", to: ["u_slv[4].in_i.tlast", "u_evt.s_word_i[4].tlast"]}
+  - {from: "u_fifo.out_data_o[31:0]", to: ["u_slv[4].in_i.tdata", "u_evt.s_word_i[4].tdata"]}
+  - {from: "u_slv[4].in_ready_o", to: ["u_fifo.out_ready_i"]}
+  - {from: "south_i[<i>]", to: ["u_slv[<i+5>].in_i", "u_evt.s_word_i[<i+5>]"], for: "i=0..5"}
+  - {from: "u_slv[<i+5>].in_ready_o", to: ["south_ready_o[<i>]"], for: "i=0..5"}
+  - {from: "west_i[<i>]", to: ["u_slv[<i+11>].in_i", "u_evt.s_word_i[<i+11>]"], for: "i=0..3"}
+  - {from: "u_slv[<i+11>].in_ready_o", to: ["west_ready_o[<i>]"], for: "i=0..3"}
+  - {from: "north_i[<i>]", to: ["u_slv[<i+15>].in_i", "u_evt.s_word_i[<i+15>]"], for: "i=0..3"}
+  - {from: "u_slv[<i+15>].in_ready_o", to: ["north_ready_o[<i>]"], for: "i=0..3"}
+  - {from: "east_i[<i>]", to: ["u_slv[<i+19>].in_i", "u_evt.s_word_i[<i+19>]"], for: "i=0..3"}
+  - {from: "u_slv[<i+19>].in_ready_o", to: ["east_ready_o[<i>]"], for: "i=0..3"}
+  - {from: "trace_i[<i>]", to: ["u_slv[<i+23>].in_i", "u_evt.s_word_i[<i+23>]"], for: "i=0..1"}
+  - {from: "u_slv[<i+23>].in_ready_o", to: ["trace_ready_o[<i>]"], for: "i=0..1"}
+  - {from: "u_slv[<s>].in_ready_o", to: ["u_evt.s_ready_i[<s>]"], for: "s=0..24"}
+  # 配置
+  - {from: "u_cfg.scfg_o[<s>]", to: ["u_slv[<s>].cfg_i"], for: "s=0..24"}
+  - {from: "u_cfg.slot_o[<s*4+3>:<s*4>]", to: ["u_slv[<s>].slot_i"], for: "s=0..24"}
+  - {from: "u_cfg.scfg_o", to: ["u_join.scfg_i"]}
+  - {from: "u_cfg.mcfg_o", to: ["u_join.mcfg_i"]}
+  - {from: "u_cfg.mcfg_o[<m>]", to: ["u_mst[<m>].cfg_i"], for: "m=0..4"}
+  - {from: "u_cfg.mcfg_o[<m+5>]", to: ["u_mstx[<m>].cfg_i"], for: "m=0..17"}
+  - {from: "u_cfg.esel_o", to: ["u_evt.sel_i"]}
+  # 开关
+  - {from: "u_slv[<s>].head_o", to: ["u_mst[<m>].head_i[<s>]"], for: "s=0..24, m=0..4"}
+  - {from: "u_slv[<s>].head_o", to: ["u_mstx[<m>].head_i[<s>]"], for: "s=0..24, m=0..17"}
+  - {from: "u_slv[<s>].head_o", to: ["u_arb[<a>].head_i[<s>]"], for: "s=0..24, a=0..5"}
+  - {from: "u_slv[<s>].head_o.tvalid", to: ["u_join.head_valid_i[<s>]"], for: "s=0..24"}
+  - {from: "u_slv[<s>].req_o[<a>]", to: ["u_arb[<a>].req_i[<s>]"], for: "s=0..24, a=0..5"}
+  - {from: "u_slv[<s>].msel_o", to: ["u_arb[<a>].msel_i[<s>]"], for: "s=0..24, a=0..5"}
+  - {from: "u_arb[<a>].gnt_o[<s>]", to: ["u_slv[<s>].gnt_i[<a>]"], for: "s=0..24, a=0..5"}
+  - {from: "u_arb[<a>].adv_o", to: ["u_slv[<s>].arb_adv_i[<a>]"], for: "s=0..24, a=0..5"}
+  - {from: "u_arb[<a>].adv_o", to: ["u_mst[<m>].arb_adv_i[<a>]"], for: "a=0..5, m=0..4"}
+  - {from: "u_arb[<a>].adv_o", to: ["u_mstx[<m>].arb_adv_i[<a>]"], for: "a=0..5, m=0..17"}
+  - {from: "u_arb[<a>].msel_o", to: ["u_mst[<m>].arb_msel_i[<a>]"], for: "a=0..5, m=0..4"}
+  - {from: "u_arb[<a>].msel_o", to: ["u_mstx[<m>].arb_msel_i[<a>]"], for: "a=0..5, m=0..17"}
+  - {from: "u_arb[<a>].word_o", to: ["u_mst[<m>].arb_word_i[<a>]"], for: "a=0..5, m=0..4"}
+  - {from: "u_arb[<a>].word_o", to: ["u_mstx[<m>].arb_word_i[<a>]"], for: "a=0..5, m=0..17"}
+  - {from: "u_arb[<a>].msel_o", to: ["u_join.msel_i[<a>]"], for: "a=0..5"}
+  - {from: "u_join.arb_ready_o[<a>]", to: ["u_arb[<a>].sub_ready_i"], for: "a=0..5"}
+  - {from: "u_join.sub_o", to: ["u_slv[<s>].sub_i"], for: "s=0..24"}
+  - {from: "u_join.circ_adv_o[<s>]", to: ["u_slv[<s>].circ_adv_i"], for: "s=0..24"}
+  - {from: "u_join.circ_adv_o", to: ["u_mst[<m>].circ_adv_i"], for: "m=0..4"}
+  - {from: "u_join.circ_adv_o", to: ["u_mstx[<m>].circ_adv_i"], for: "m=0..17"}
+  - {from: "u_mst[<m>].buf_ready_o", to: ["u_join.m_ready_i[<m>]"], for: "m=0..4"}
+  - {from: "u_mstx[<m>].buf_ready_o", to: ["u_join.m_ready_i[<m+5>]"], for: "m=0..17"}
+  # master 口的输出
+  - {from: "u_mst[0].out_o", to: ["core_o"]}
+  - {from: "core_ready_i", to: ["u_mst[0].out_ready_i", "u_evt.m_ready_i[0]"]}
+  - {from: "u_mst[<i+1>].out_o", to: ["dma_o[<i>]"], for: "i=0..1"}
+  - {from: "dma_ready_i[<i>]", to: ["u_mst[<i+1>].out_ready_i", "u_evt.m_ready_i[<i+1>]"], for: "i=0..1"}
+  - {from: "u_mst[3].out_o", to: ["ctrl_o"]}
+  - {from: "ctrl_ready_i", to: ["u_mst[3].out_ready_i", "u_evt.m_ready_i[3]"]}
+  - {from: "u_mst[4].out_o.tvalid", to: ["u_fifo.in_valid_i"]}
+  - {from: "u_mst[4].out_o.tlast", to: ["u_fifo.in_data_i[32]"]}
+  - {from: "u_mst[4].out_o.tdata", to: ["u_fifo.in_data_i[31:0]"]}
+  - {from: "u_fifo.in_ready_o", to: ["u_mst[4].out_ready_i", "u_evt.m_ready_i[4]"]}
+  - {from: "u_mstx[<i>].out_o", to: ["south_o[<i>]"], for: "i=0..3"}
+  - {from: "south_ready_i[<i>]", to: ["u_mstx[<i>].out_ready_i", "u_evt.m_ready_i[<i+5>]"], for: "i=0..3"}
+  - {from: "u_mstx[<i+4>].out_o", to: ["west_o[<i>]"], for: "i=0..3"}
+  - {from: "west_ready_i[<i>]", to: ["u_mstx[<i+4>].out_ready_i", "u_evt.m_ready_i[<i+9>]"], for: "i=0..3"}
+  - {from: "u_mstx[<i+8>].out_o", to: ["north_o[<i>]"], for: "i=0..5"}
+  - {from: "north_ready_i[<i>]", to: ["u_mstx[<i+8>].out_ready_i", "u_evt.m_ready_i[<i+13>]"], for: "i=0..5"}
+  - {from: "u_mstx[<i+14>].out_o", to: ["east_o[<i>]"], for: "i=0..3"}
+  - {from: "east_ready_i[<i>]", to: ["u_mstx[<i+14>].out_ready_i", "u_evt.m_ready_i[<i+19>]"], for: "i=0..3"}
+  - {from: "u_mst[<m>].out_o", to: ["u_evt.m_word_i[<m>]"], for: "m=0..4"}
+  - {from: "u_mstx[<m>].out_o", to: ["u_evt.m_word_i[<m+5>]"], for: "m=0..17"}
+  # 配置口和事件
+  - {from: "cfg_req_i", to: ["u_cfg.cfg_req_i"]}
+  - {from: "cfg_we_i", to: ["u_cfg.cfg_we_i"]}
+  - {from: "cfg_addr_i", to: ["u_cfg.cfg_addr_i"]}
+  - {from: "cfg_wdata_i", to: ["u_cfg.cfg_wdata_i"]}
+  - {from: "u_cfg.cfg_ack_o", to: ["cfg_ack_o"]}
+  - {from: "u_cfg.cfg_rdata_o", to: ["cfg_rdata_o"]}
+  - {from: "u_evt.evt_o", to: ["evt_o"]}
+
+open:
+  - {port: "u_fifo.count_o", desc: 没有使用方}

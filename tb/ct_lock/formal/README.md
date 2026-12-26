@@ -1,6 +1,6 @@
 # ct_lock 端口形式验证
 
-按 [ct_lock 规范](../../../docs/spec/ct/ct_lock.md)、[接口 YAML](../../../docs/spec/ct/ct_lock.yaml) 和 [共同约定](../../../docs/spec/conventions.md) 检查。检查器只读取端口。所有结论只适用于实际传给 `RTL` 的实现。
+按 [ct_lock 规范](../../../docs/spec/ct/ct_lock.md)、[接口 YAML](../../../docs/spec/ct/yaml/ct_lock.yaml) 和 [共同约定](../../../docs/spec/conventions.md) 检查。检查器只读取端口。所有结论只适用于实际传给 `RTL` 的实现。
 
 ## 运行
 

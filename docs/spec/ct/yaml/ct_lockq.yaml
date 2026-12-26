@@ -1,0 +1,26 @@
+# ct_lockq 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_lockq
+rule_prefix: LKQ
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: LOCK_Q_DEPTH, type: int, default: 8, allowed: [7, 8], desc: 队列深度，不小于 7}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: nbr_i, dir: in, width: 3, desc: 南、西、北方向有邻居，第 0 位为南。静态输入}
+  - {name: ctl_i, dir: in, type: ct_lk_ctl_t, desc: D 级的控制字}
+  - {name: a_i, dir: in, width: 6, desc: 寄存器锁号，E1 级的值}
+  - {name: b_i, dir: in, width: 7, desc: 比较值或增量，E1 级的值}
+  - {name: r26_i, dir: in, width: 1, desc: "`r26` 的最低位，E1 级的值"}
+  - {name: st_pend_i, dir: in, width: 10, desc: 第 i 位对应 E(i+2) 级的包，为 1 表示它还有存储没有写完}
+  - {name: quiesce_i, dir: in, width: 1, desc: core 软复位等待期}
+  - {name: lk_req_o, dir: out, type: oxd_lock_req_t, array: 4, timing: comb_from_reg, reset: 0, desc: 锁请求，依次发往南、西、北、本地的锁模块}
+  - {name: lk_gnt_i, dir: in, width: 4, desc: 锁应答，次序同上}
+  - {name: stall_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 等待 acquire，次序同上}
+  - {name: full_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: E1 级的锁指令没有空槽可用}
+  - {name: evt_unavail_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问了不存在的锁模块，单拍脉冲}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的锁事务}

@@ -1,0 +1,52 @@
+[tasks]
+--pycode-begin--
+default_bits = {0, 31, 32, 63, 64, 95, 96, 127}
+output("cover: default")
+for bit in range(128):
+    output(f"bit{bit}: default" if bit in default_bits else f"bit{bit}")
+--pycode-end--
+
+[options]
+--pycode-begin--
+if task == "cover":
+    output("mode cover")
+    output("depth 12")
+    # Cover waits behind the eight default proofs, so include the queue time.
+    output("timeout 1800")
+else:
+    output("mode prove")
+    # The timeout includes queued tasks when all 128 bit proofs run together.
+    output("timeout 1800")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task == "cover":
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "cover":
+    output("read_slang --top oxd_sram @PARAMS@ @DEFINES@ @SOURCES@ checks_cover.sv")
+else:
+    bit = 0 if task is None else int(task[3:])
+    output(f"read_slang --top oxd_sram -DBIT_INDEX={bit} @PARAMS@ @DEFINES@ @SOURCES@ checks.sv")
+--pycode-end--
+prep -top oxd_sram
+--pycode-begin--
+if task == "cover":
+    output("delete -output w:rdata_o")
+    output("opt_clean -purge")
+    output("select -assert-any c:cover_contract.cover_*")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/oxd_sram/formal/checks.sv
+tb/oxd_sram/formal/checks_cover.sv

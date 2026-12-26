@@ -103,15 +103,16 @@ def check_links(docs, errors):
                 if entry.suffix == ".png" and entry not in references:
                     errors.append(f"{entry}:1: unreferenced PNG")
             continue
-        if not entry.is_dir():
+        if not entry.is_dir() or entry.name == "yaml":
             continue
         index = entry / "README.md"
         if index not in docs:
             errors.append(f"{index}:1: missing README.md")
             continue
         links = {target for _, target, _ in docs[index].links}
-        for child in sorted(entry.iterdir()):
-            if child == index or child.name == "fig" or child in links:
+        # A yaml/ directory has no README of its own; the README above it lists its files.
+        for child in sorted([*entry.iterdir(), *(entry / "yaml").glob("*")]):
+            if child == index or child.name in ("fig", "yaml") or child in links:
                 continue
             if child.is_dir() and child / "README.md" in links:
                 continue
@@ -119,7 +120,9 @@ def check_links(docs, errors):
                 errors.append(f"{index}:1: missing index link to {child}")
 
 
-def definitions(doc, prefix, errors):
+def definitions(doc, prefixes, errors):
+    if isinstance(prefixes, str):
+        prefixes = {prefixes}
     result = {}
     for line, text in enumerate(doc.lines, 1):
         match = DEFINITION.match(text)
@@ -128,25 +131,23 @@ def definitions(doc, prefix, errors):
                 errors.append(f"{doc.path}:{line}: malformed rule definition")
             continue
         name = match[1]
-        if not name.startswith(prefix + "_"):
-            errors.append(f"{doc.path}:{line}: wrong rule prefix for {name}, expected {prefix}_")
+        if not any(name.startswith(prefix + "_") for prefix in prefixes):
+            errors.append(f"{doc.path}:{line}: wrong rule prefix for {name}, expected "
+                          + " or ".join(prefix + "_" for prefix in sorted(prefixes)))
         if name in result:
             errors.append(f"{doc.path}:{line}: duplicate rule {name} (first at {result[name]})")
         result[name] = line
     return result
 
 
-def check_rules(doc, data, symbols, shared, methods, errors):
-    prefix = data["rule_prefix"]
-    rules = definitions(doc, prefix, errors)
-    known = set(rules) | shared | symbols
-    for kind in ("registers", "parameters"):
-        known.update(entry["name"] for entry in data.get(kind, []))
-    pattern = re.compile(rf"(?<![a-zA-Z0-9_])(?:{prefix}|CFG)_[a-zA-Z0-9_]+")
+def check_names(doc, prefixes, known, errors):
+    pattern = re.compile(rf"(?<![a-zA-Z0-9_])(?:{'|'.join(sorted(prefixes))})_[a-zA-Z0-9_]+")
     for line, text in enumerate(doc.lines, 1):
         for name in sorted(set(pattern.findall(text)) - known):
             errors.append(f"{doc.path}:{line}: undefined rule {name}")
 
+
+def check_rows(doc, rules, shared, methods, errors):
     rows = {}
     for line, _ in doc.section("验证对应表"):
         if line not in doc.rows:
@@ -166,7 +167,39 @@ def check_rules(doc, data, symbols, shared, methods, errors):
     for name, line in rules.items():
         if name not in rows:
             errors.append(f"{doc.path}:{line}: missing verification row for {name}")
-    return rules
+
+
+def shared_definitions(doc, errors):
+    """Rules of a document that applies to several modules, such as conventions.md."""
+    prefixes = {match[1].split("_")[0] for text in doc.lines if (match := DEFINITION.match(text))}
+    return prefixes, definitions(doc, prefixes, errors)
+
+
+ISA = re.compile(r"https://github\.com/open-arch-lab/aie2-isa-spec/blob/([^/)#\s]+)/([^)#\s]+)(?:#([^)\s]+))?")
+
+
+def check_isa_links(docs, errors):
+    """All specs refer to the same revision; check targets if that manual is available."""
+    root = Path(os.environ.get("ISA_SPEC_DIR", "../docs/aie2-isa-spec"))
+    manual, pinned = {}, None
+    for path, doc in docs.items():
+        if SPEC not in path.parents:
+            continue
+        for line, text in enumerate(doc.lines, 1):
+            for revision, name, anchor in ISA.findall(text):
+                pinned = pinned or (revision, path)
+                if revision != pinned[0]:
+                    errors.append(f"{path}:{line}: ISA revision {revision} differs from {pinned[0]} in {pinned[1]}")
+                target = root / name
+                if not root.is_dir():
+                    continue
+                if not target.is_file():
+                    errors.append(f"{path}:{line}: missing ISA chapter {name}")
+                    continue
+                if target not in manual:
+                    manual[target] = Document(target).anchors
+                if anchor and unquote(anchor) not in manual[target]:
+                    errors.append(f"{path}:{line}: missing ISA anchor {name}#{unquote(anchor)}")
 
 
 def check():
@@ -175,27 +208,44 @@ def check():
     check_links(docs, errors)
     spec_errors = []
     package, types, modules = gen_spec.load_specs(spec_errors)
-    symbols = set(types)
+    known = set(types)
     if package:
         for item in types.values():
-            symbols.update(v["name"] for v in item.get("values", []))
+            known.update(v["name"] for v in item.get("values", []))
         gen_spec.generate(package, types, modules, spec_errors, check=True)
     errors.extend(spec_errors)
 
     conventions = docs.get(SPEC / "conventions.md")
     if conventions:
-        shared = set(definitions(conventions, "CFG", errors))
         methods = {match[1] for _, text in conventions.section("检查方式")
                    if (match := re.match(r"^- \*\*([^*]+)\*\*：", text))}
-        owners = {}
-        for path, data in modules.items():
-            doc = docs.get(path.with_suffix(".md"))
-            if doc:
-                rules = check_rules(doc, data, symbols, shared, methods, errors)
-                for name, line in rules.items():
-                    if name in owners:
-                        errors.append(f"{doc.path}:{line}: duplicate rule {name} in {owners[name]}")
-                    owners[name] = doc.path
+        shared, owners, owned, prefixes = {}, {}, {}, {}
+        for path, doc in docs.items():
+            data = modules.get(path.parent / "yaml" / (path.stem + ".yaml"))
+            if SPEC not in path.parents or path == SPEC / "template.md":
+                continue
+            if data:
+                own = {data["rule_prefix"]}
+                owned[path] = rules = definitions(doc, own, errors)
+                for kind in ("registers", "parameters"):
+                    known.update(entry["name"] for entry in data.get(kind, []))
+            else:
+                own, rules = shared_definitions(doc, errors)
+                shared |= rules
+            for prefix in sorted(own & prefixes.keys()):
+                errors.append(f"{path}:1: rule prefix {prefix} is already used by {prefixes[prefix]}")
+            prefixes |= dict.fromkeys(own, path)
+            for name, line in rules.items():
+                if name in owners:
+                    errors.append(f"{path}:{line}: duplicate rule {name} in {owners[name]}")
+                owners[name] = path
+        known |= owners.keys()
+        for path, doc in docs.items():
+            if SPEC in path.parents and path != SPEC / "template.md":
+                check_names(doc, prefixes, known, errors)
+        check_isa_links(docs, errors)
+        for path, rules in owned.items():
+            check_rows(docs[path], rules, shared.keys(), methods, errors)
     return errors
 
 

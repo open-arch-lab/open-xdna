@@ -1,0 +1,36 @@
+# ct_lsu 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_lsu
+rule_prefix: LSU
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: DM_RD_LAT, type: int, default: 1, allowed: [1], desc: 数据存储的读延迟：从访问的那一拍到 `rvalid` 的拍数}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: nbr_i, dir: in, width: 3, desc: 南、西、北方向有邻居，第 0 位为南。静态输入}
+  - {name: ctl_i, dir: in, type: ct_ls_ctl_t, array: 3, desc: D 级三条通道的控制字，依次为 lda、ldb、st}
+  - {name: addr_i, dir: in, width: 20, array: 3, desc: 三条通道的有效地址，E1 级的值}
+  - {name: st_i, dir: in, width: 32, desc: 标量存储的数据，E1 级的值}
+  - {name: sb_i, dir: in, width: 32, desc: 子字存储的数据，E7 级的值}
+  - {name: vs_i, dir: in, width: 256, desc: 向量存储的数据，E1 级的值}
+  - {name: vq_i, dir: in, width: 128, desc: "`q` 存储的数据，E2 级的值"}
+  - {name: cv4_i, dir: in, width: 256, desc: "`vst.pack`、`vst.conv` 的数据，E4 级的值（tier2）"}
+  - {name: cv6_i, dir: in, width: 256, desc: "`vst.srs` 的数据，E6 级的值（tier2）"}
+  - {name: long_wait_i, dir: in, width: 1, desc: 长等待标志}
+  - {name: quiesce_i, dir: in, width: 1, desc: core 软复位等待期}
+  - {name: dm_req_o, dir: out, type: oxd_dm_req_t, array: 12, timing: comb, reset: 0, from: {req: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i], we: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i], wide: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i], addr: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i], wmask: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i], wdata: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i], tag: [dm_rsp_i.gnt, dm_rsp_i.gtag, long_wait_i, cv4_i, cv6_i]}, desc: 访存请求，第 3d + c 个为方向 d 的通道 c。方向依次为南、西、北、本地，通道依次为 lda、ldb、st}
+  - {name: dm_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 12, desc: 访存应答，编号同上}
+  - {name: swr_o, dir: out, type: ct_swr_t, timing: comb_from_reg, reset: 0, desc: E7 级标量加载的写回}
+  - {name: vwra_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: E7 级 `lda` 槽向量加载的写回}
+  - {name: vwrb_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: E7 级 `ldb` 槽向量加载的写回}
+  - {name: raw_a_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: E7 级 `lda` 槽加载的原始数据，送转换单元（tier2）}
+  - {name: raw_b_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: E7 级 `ldb` 槽加载的原始数据，送转换单元（tier2）}
+  - {name: stall_o, dir: out, width: 4, timing: comb, reset: 0, from: [dm_rsp_i.gnt, dm_rsp_i.gtag], desc: 等待数据存储，第 0 到 3 位依次为南、西、北、本地}
+  - {name: st_pend_o, dir: out, width: 10, timing: comb_from_reg, reset: 0, desc: 第 i 位对应 E(i+2) 级的包，为 1 表示它还有存储没有写完}
+  - {name: evt_oor_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问了低窗口，单拍脉冲}
+  - {name: evt_unavail_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问了不存在的数据存储，单拍脉冲}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有已经提交而未了结的访存事务，条件见 `LSU_IDLE`}

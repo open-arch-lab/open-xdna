@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="664" viewBox="0 0 1120 664">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="700" height="400" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="504" width="1072" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M154,155 L250,155" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M390,155 L470,155" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M620,155 L710,155" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M850,155 L960,155" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M320,185 L320,215" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M154,243 L250,243" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M390,243 L960,243" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M780,185 L780,330 L620,330" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M505,185 L505,300" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M545,360 L545,400" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M154,427.5 L470,427.5" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M620,430 L960,430" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M456,566 L500,566" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M456,588 L500,588" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M456,610 L500,610" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M456,632 L500,632" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="24" y="125" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="215" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="395" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="250" y="125" width="140" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="470" y="125" width="150" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="470" y1="131" x2="620" y2="131" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="470" y1="179" x2="620" y2="179" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="710" y="125" width="140" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="250" y="215" width="140" height="56" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="250" y1="221" x2="390" y2="221" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="250" y1="265" x2="390" y2="265" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="470" y="300" width="150" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="470" y="400" width="150" height="60" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="960" y="125" width="136" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="400" width="136" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="215" width="136" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="558" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="580" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="602" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="624" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">noc_ctrl_pkt 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：控制包怎样变成寄存器访问，出口由谁使用。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">noc_ctrl_pkt</text>
+<text x="89" y="153" font-size="12" fill="#24292F" text-anchor="middle">stream switch</text>
+<text x="89" y="167" font-size="10" fill="#57606A" text-anchor="middle">in_i</text>
+<text x="89" y="241" font-size="12" fill="#24292F" text-anchor="middle">配置口</text>
+<text x="89" y="255" font-size="10" fill="#57606A" text-anchor="middle">0x3FF30</text>
+<text x="89" y="423" font-size="12" fill="#24292F" text-anchor="middle">dma_token ×4</text>
+<text x="89" y="437" font-size="10" fill="#57606A" text-anchor="middle">tok_i</text>
+<text x="320" y="152" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">接收与检查</text>
+<text x="320" y="169" font-size="11" fill="#24292F" text-anchor="middle">逐字</text>
+<text x="545" y="152" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">控制头 · data</text>
+<text x="545" y="169" font-size="11" fill="#24292F" text-anchor="middle">4 × 32b</text>
+<text x="780" y="152" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">逐字访问</text>
+<text x="780" y="169" font-size="11" fill="#24292F" text-anchor="middle">1 到 4 次</text>
+<text x="320" y="240" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">err</text>
+<text x="320" y="257" font-size="11" fill="#24292F" text-anchor="middle">4 种错误</text>
+<text x="545" y="327" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">拼响应包</text>
+<text x="545" y="344" font-size="11" fill="#24292F" text-anchor="middle">包头 · 读数据</text>
+<text x="545" y="427" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">按包轮转</text>
+<text x="545" y="444" font-size="11" fill="#24292F" text-anchor="middle">5 个来源</text>
+<text x="1028" y="153" font-size="12" fill="#24292F" text-anchor="middle">ct_cfg</text>
+<text x="1028" y="167" font-size="10" fill="#57606A" text-anchor="middle">acc_*</text>
+<text x="1028" y="428" font-size="12" fill="#24292F" text-anchor="middle">stream switch</text>
+<text x="1028" y="442" font-size="10" fill="#57606A" text-anchor="middle">out_o</text>
+<text x="1028" y="241" font-size="12" fill="#24292F" text-anchor="middle">ct_evt</text>
+<text x="1028" y="255" font-size="10" fill="#57606A" text-anchor="middle">错误 · 事件</text>
+<text x="327" y="204" font-size="11" fill="#57606A">置位</text>
+<text x="700" y="324" font-size="11" fill="#57606A" text-anchor="middle">全部完成</text>
+<text x="512" y="278.7" font-size="11" fill="#24292F">读数据</text>
+<text x="40" y="525" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="545" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="570" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="592" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="74" y="614" font-size="12" fill="#24292F">寄存器</text>
+<text x="74" y="636" font-size="12" fill="#24292F">仲裁与选择</text>
+<text x="456" y="545" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="510" y="570" font-size="12" fill="#24292F">stream</text>
+<text x="510" y="592" font-size="12" fill="#24292F">数据</text>
+<text x="510" y="614" font-size="12" fill="#24292F">配置访问</text>
+<text x="510" y="636" font-size="12" fill="#24292F">控制与状态</text>
+</g>
+</svg>

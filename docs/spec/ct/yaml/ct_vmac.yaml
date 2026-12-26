@@ -1,0 +1,20 @@
+# ct_vmac 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_vmac
+rule_prefix: VMAC
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: TIER2, type: int, default: 0, allowed: [0], desc: 1 表示实现 tier2 指令。本版只支持 0}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: t2_i, dir: in, type: ct_t2_t, desc: D 级送给 tier2 单元的槽内容}
+  - {name: op_i, dir: in, type: ct_vop_t, desc: 向量操作数}
+  - {name: conf_i, dir: in, width: 32, desc: "`vec` 槽的 `conf`，E1 级的值"}
+  - {name: cr_i, dir: in, type: ct_cr_t, desc: 控制寄存器的当前值}
+  - {name: vwr_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: 对累加器的写回，E5 或 E6 级}
+  - {name: flag_o, dir: out, type: ct_t2flag_t, timing: comb_from_reg, reset: 0, desc: 粘滞标志的置位}
+  - {name: stall_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 多拍运算没有完成}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="594" viewBox="0 0 1060 594">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="640" height="330" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="434" width="1012" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M154,155 L260,155" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
+<path d="M390,155 L435,155 L435,198 L480,198" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M390,270 L435,270 L435,226 L480,226" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M610,212 L690,212" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M800,212 L900,212" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M545,244 L545,300" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M610,330 L745,330 L745,244" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M545,360 L545,385 L305,385 L305,300" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M154,363 L280,363 L280,300" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M432,496 L476,496" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M432,518 L476,518" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="24" y="125" width="130" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="335" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="260" y="125" width="130" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="260" y1="131" x2="390" y2="131" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="260" y1="179" x2="390" y2="179" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="260" y="240" width="130" height="60" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="260" y1="246" x2="390" y2="246" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="260" y1="294" x2="390" y2="294" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="480" y="180" width="130" height="64" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="480" y="300" width="130" height="60" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="690" y="180" width="110" height="64" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="900" y="182" width="136" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="488" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="510" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<rect x="40" y="532" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="40" y="554" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">dma_agen 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：每拍的段怎样由 BD 的步长算出来。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">dma_agen</text>
+<text x="89" y="153" font-size="12" fill="#24292F" text-anchor="middle">dma_bd_store</text>
+<text x="89" y="167" font-size="10" fill="#57606A" text-anchor="middle">bd_i</text>
+<text x="89" y="361" font-size="12" fill="#24292F" text-anchor="middle">dma_chan_ctrl</text>
+<text x="89" y="375" font-size="10" fill="#57606A" text-anchor="middle">load · run · clr</text>
+<text x="325" y="159.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">bd · rec</text>
+<text x="325" y="267" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">k · act</text>
+<text x="325" y="284" font-size="11" fill="#24292F" text-anchor="middle">已送出的字数</text>
+<text x="545" y="209" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">第 k 个字的地址</text>
+<text x="545" y="226" font-size="11" fill="#24292F" text-anchor="middle">三维步长</text>
+<text x="545" y="327" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">段长 n</text>
+<text x="545" y="344" font-size="11" fill="#24292F" text-anchor="middle">1 到 4</text>
+<text x="745" y="216.68" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">组成段</text>
+<text x="968" y="210" font-size="12" fill="#24292F" text-anchor="middle">数据通路</text>
+<text x="968" y="224" font-size="10" fill="#57606A" text-anchor="middle">seg_o</text>
+<text x="650" y="206" font-size="11" fill="#24292F" text-anchor="middle">行 · 位置</text>
+<text x="461" y="379" font-size="11" fill="#24292F" text-anchor="middle">k + n</text>
+<text x="40" y="455" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="475" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="500" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="522" font-size="12" fill="#24292F">寄存器</text>
+<text x="74" y="544" font-size="12" fill="#24292F">地址运算</text>
+<text x="74" y="566" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="432" y="475" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="486" y="500" font-size="12" fill="#24292F">地址与 BD 字段</text>
+<text x="486" y="522" font-size="12" fill="#24292F">控制与状态</text>
+</g>
+</svg>

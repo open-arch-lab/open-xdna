@@ -1,0 +1,20 @@
+# ss_arb 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ss_arb
+rule_prefix: SARB
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_S, type: int, default: 25, allowed: [25], desc: slave 口的数量}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: req_i, dir: in, width: NUM_S, desc: 各 slave 口的请求}
+  - {name: msel_i, dir: in, width: 2, array: NUM_S, desc: 各请求的 msel，随 `req_i` 有效}
+  - {name: head_i, dir: in, type: oxd_axis32_t, array: NUM_S, desc: 各 slave 口队首的字}
+  - {name: sub_ready_i, dir: in, width: 1, desc: 接收 `msel_o` 的 master 口全部就绪}
+  - {name: gnt_o, dir: out, width: NUM_S, timing: reg, reset: 0, desc: 正在转发哪个 slave 口的包，最多一位为 1}
+  - {name: msel_o, dir: out, width: 2, timing: reg, reset: 0, desc: 正在转发的包的 msel}
+  - {name: word_o, dir: out, type: oxd_axis32_t, timing: comb, reset: 0, from: [head_i], desc: 被授权的 slave 口队首的字，没有授权时 `tvalid` 为 0}
+  - {name: adv_o, dir: out, width: 1, timing: comb, reset: 0, from: [head_i, sub_ready_i], desc: "`word_o` 在本拍被取走"}

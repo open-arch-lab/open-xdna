@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="514" viewBox="0 0 1040 514">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="210" y="84" width="620" height="294" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="398" width="992" height="100" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M170,150 L260,150" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M170,225 L260,225" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M170,303 L260,303" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M780,150 L870,150" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M780,225 L870,225" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M780,303 L870,303" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M424,460 L468,460" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M424,482 L468,482" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<!-- mod -->
+<rect x="260" y="124" width="520" height="230" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="118" width="146" height="58" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="196" width="146" height="58" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="274" width="146" height="58" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="870" y="118" width="146" height="58" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="870" y="196" width="146" height="58" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="870" y="274" width="146" height="58" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="452" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="474" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_vcvt 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：转换的数据从哪里来，结果送到哪里。</text>
+<text x="226" y="106" font-size="14" font-weight="700" fill="#24292F">ct_vcvt</text>
+<text x="520" y="236" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">运算流水线（tier2）</text>
+<text x="520" y="253" font-size="11" fill="#24292F" text-anchor="middle">加载之后：升精度 · 解包　　存储之前：降精度 · 打包</text>
+<text x="97" y="145" font-size="12" fill="#24292F" text-anchor="middle">ct_decode</text>
+<text x="97" y="159" font-size="10" fill="#57606A" text-anchor="middle">t2_i</text>
+<text x="97" y="223" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu</text>
+<text x="97" y="237" font-size="10" fill="#57606A" text-anchor="middle">raw_a · raw_b</text>
+<text x="97" y="301" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_vec</text>
+<text x="97" y="315" font-size="10" fill="#57606A" text-anchor="middle">op_i</text>
+<text x="943" y="145" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu</text>
+<text x="943" y="159" font-size="10" fill="#57606A" text-anchor="middle">cv4_o · cv6_o</text>
+<text x="943" y="223" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_vec</text>
+<text x="943" y="237" font-size="10" fill="#57606A" text-anchor="middle">vwr_a · vwr_b · vwr_u</text>
+<text x="943" y="301" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl</text>
+<text x="943" y="315" font-size="10" fill="#57606A" text-anchor="middle">stall_o</text>
+<text x="40" y="419" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="439" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="464" font-size="12" fill="#24292F">本版只固定接口</text>
+<text x="74" y="486" font-size="12" fill="#24292F">模块外部</text>
+<text x="424" y="439" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="478" y="464" font-size="12" fill="#24292F">控制与状态</text>
+<text x="478" y="486" font-size="12" fill="#24292F">数据</text>
+</g>
+</svg>

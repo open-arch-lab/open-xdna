@@ -81,12 +81,16 @@ def main():
         if not (include / "aie2/sync_stream_ops.hpp").is_file():
             sys.exit(f"Invalid ISA_SPEC_DIR: missing {include}/aie2/sync_stream_ops.hpp")
         dpi = ["-CFLAGS", f"-std=c++20 -I{include}", str(tb / "model.cpp")]
+    params = dict(p.split("=") for p in os.environ.get("PARAMS", "").split())
+    if os.environ.get("FAULT"):
+        params["FAULT"] = os.environ["FAULT"]
     tests = sorted(p.stem for p in tb.glob("test_*.py"))
     if not tests:
         sys.exit(f"No test_*.py in {tb}")
     defines = dict(d.partition("=")[::2] for d in os.environ.get("DEFINES", "").split())
     out = Path(os.environ["OUT"], "sim").resolve()
-    sys.path.insert(0, str(tb))
+    # Helpers shared by the testbenches of all modules, then those of the module.
+    sys.path[:0] = [str(tb), str(Path("tb/lib/sim").resolve())]
     waves = os.environ["WAVES"] == "1"
     seed = int(os.environ["SEED"], 0)
     os.environ.pop("COCOTB_RANDOM_SEED", None)
@@ -102,7 +106,7 @@ def main():
             hdl_toplevel=top,
             build_dir=out,
             clean=True,
-            parameters={"FAULT": int(os.environ["FAULT"])} if os.environ.get("FAULT") else {},
+            parameters={name: int(value, 0) for name, value in params.items()},
             defines={name: int(value or "1", 0) for name, value in defines.items()},
             build_args=[
                 "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",

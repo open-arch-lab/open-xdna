@@ -1,4 +1,4 @@
-// Generated from docs/spec/ct/ct_lock.yaml by scripts/gen_spec.py. Do not edit.
+// Generated from docs/spec/ct/yaml/ct_lock.yaml by scripts/gen_spec.py. Do not edit.
 package ct_lock_pkg;
     localparam int unsigned LOCKN_VALUE_OFFSET = 'h1F000;
     localparam int unsigned LOCKN_VALUE_STRIDE = 'h10;

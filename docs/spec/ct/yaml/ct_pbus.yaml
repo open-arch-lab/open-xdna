@@ -1,0 +1,25 @@
+# ct_pbus 的端口。spec 正文中的对应表格由本文件生成。
+module: ct_pbus
+rule_prefix: PBUS
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: ctl_i, dir: in, type: ct_tm_ctl_t, desc: D 级的控制字}
+  - {name: addr_a_i, dir: in, width: 20, desc: "`lda.tm` 的地址，E1 级的值"}
+  - {name: addr_s_i, dir: in, width: 20, desc: "`st.tm` 的地址，E1 级的值"}
+  - {name: data_i, dir: in, width: 32, desc: "`st.tm` 的数据，E1 级的值"}
+  - {name: en_i, dir: in, width: 1, desc: 允许访问处理器总线}
+  - {name: quiesce_i, dir: in, width: 1, desc: core 软复位等待期}
+  - {name: bus_req_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 访问请求，保持到应答}
+  - {name: bus_we_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 1 为写，0 为读，随 `bus_req_o` 有效}
+  - {name: bus_addr_o, dir: out, width: 20, timing: comb_from_reg, reset: 0, desc: tile 内字节偏移，随 `bus_req_o` 有效}
+  - {name: bus_wdata_o, dir: out, width: 32, timing: comb_from_reg, reset: 0, desc: 写数据，随 `bus_req_o` 有效，读访问时未定义}
+  - {name: bus_ack_i, dir: in, width: 1, desc: 访问完成，单拍脉冲}
+  - {name: bus_rdata_i, dir: in, width: 32, desc: 读数据，与 `bus_ack_i` 同拍}
+  - {name: wr_o, dir: out, type: ct_swr_t, timing: comb_from_reg, reset: 0, desc: E7 级 `lda.tm` 的写回}
+  - {name: stall_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 等待处理器总线}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的总线事务，条件见 `PBUS_IDLE`}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="472" viewBox="0 0 980 472">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="230" y="84" width="480" height="230" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="334" width="932" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M164,140.5 L300,140.5" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M164,205.5 L300,205.5" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M164,275 L345,275 L345,231" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M390,173 L460,173" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M598,173 L650,173" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M660,175 L800,175" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M400,396 L444,396" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
+<path d="M400,418 L444,418" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M400,440 L444,440" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<!-- mod -->
+<rect x="24" y="110" width="140" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="180" width="140" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="250" width="140" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<polygon points="300,115 390,140.52 390,205.48 300,231" fill="#FFFFFF" stroke="#24292F" stroke-width="1.5"/>
+<rect x="468" y="146" width="130" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="464" y="142" width="130" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="138" width="130" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="650" y="138" width="10" height="78" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M651.5,216 L655,209 L658.5,216" fill="none" stroke="#24292F" stroke-width="1"/>
+<rect x="800" y="145" width="150" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="388" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="410" width="26" height="15" rx="3" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<rect x="40" y="432" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="710" y="391" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="706" y="387" width="26" height="11" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="718" y="409" width="8" height="18" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
+<path d="M719.5,427 L722,420 L724.5,427" fill="none" stroke="#24292F" stroke-width="1"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ss_evt 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：一个端口的四个事件怎样得到。</text>
+<text x="246" y="106" font-size="14" font-weight="700" fill="#24292F">ss_evt</text>
+<text x="94" y="136" font-size="12" fill="#24292F" text-anchor="middle">slave 口 ×25</text>
+<text x="94" y="150" font-size="10" fill="#57606A" text-anchor="middle">上游一侧</text>
+<text x="94" y="206" font-size="12" fill="#24292F" text-anchor="middle">master 口 ×23</text>
+<text x="94" y="220" font-size="10" fill="#57606A" text-anchor="middle">下游一侧</text>
+<text x="94" y="273" font-size="12" fill="#24292F" text-anchor="middle">ss_cfg</text>
+<text x="94" y="287" font-size="10" fill="#57606A" text-anchor="middle">esel</text>
+<text x="345" y="177" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">选端口</text>
+<text x="525" y="170" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">四种情形</text>
+<text x="525" y="187" font-size="10" fill="#24292F" text-anchor="middle">空闲 传输 停顿 包尾</text>
+<text x="875" y="173" font-size="12" fill="#24292F" text-anchor="middle">tile 的事件块</text>
+<text x="875" y="187" font-size="10" fill="#57606A" text-anchor="middle">evt_o ×8</text>
+<text x="40" y="355" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="375" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="400" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="422" font-size="12" fill="#24292F">选择器</text>
+<text x="74" y="444" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="400" y="375" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="454" y="400" font-size="12" fill="#24292F">valid · ready · 包尾</text>
+<text x="454" y="422" font-size="12" fill="#24292F">配置访问</text>
+<text x="454" y="444" font-size="12" fill="#24292F">控制与状态</text>
+<text x="706" y="375" font-size="12" font-weight="700" fill="#57606A">图元</text>
+<text x="748" y="400" font-size="12" fill="#24292F">8 个选择器各一份</text>
+<text x="748" y="422" font-size="12" fill="#24292F">流水寄存器</text>
+</g>
+</svg>

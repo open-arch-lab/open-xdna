@@ -1,0 +1,98 @@
+# dma_bd_store 的参数、端口和寄存器。spec 正文中的对应表格和 rtl/dma/dma_bd_store_pkg.sv 由本文件生成。
+module: dma_bd_store
+rule_prefix: BDST
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: NUM_CH, type: int, default: 4, allowed: [4], desc: 通道数}
+  - {name: N_BD, type: int, default: 16, allowed: [16], desc: BD 的个数}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: req_i, dir: in, width: NUM_CH, desc: 各通道的装载请求，保持到授权}
+  - {name: id_i, dir: in, width: 4, array: NUM_CH, desc: 各通道要装载的 BD 编号，随 `req_i` 有效}
+  - {name: gnt_o, dir: out, width: NUM_CH, timing: comb, reset: 0, from: [rst_n, req_i, cfg_req_i, cfg_we_i], desc: 本拍受理哪个通道的请求，最多一位为 1}
+  - {name: valid_o, dir: out, width: NUM_CH, timing: reg, reset: 0, desc: 上一拍受理的装载，结果在 `bd_o` 上}
+  - {name: bd_o, dir: out, type: dma_bd_t, timing: comb_from_reg, reset: 0, desc: 装载的结果，随 `valid_o` 有效}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+
+registers:
+  - name: DMA_BDn_0
+    offset: 0x1D000
+    count: 16
+    stride: 0x20
+    access: RW
+    reset: 0
+    fields:
+      - {name: base_address, msb: 27, lsb: 14, desc: 起始地址，单位为字}
+      - {name: buffer_length, msb: 13, lsb: 0, desc: 字数}
+    desc: BD n 的第 0 个字
+  - name: DMA_BDn_1
+    offset: 0x1D004
+    count: 16
+    stride: 0x20
+    access: RW
+    reset: 0
+    fields:
+      - {name: enable_compression, msb: 31, lsb: 31, desc: 保存但不起作用}
+      - {name: enable_packet, msb: 30, lsb: 30, desc: MM2S 在数据之前发包头}
+      - {name: out_of_order_bd_id, msb: 29, lsb: 24, desc: 填入包头的乱序 BD 号}
+      - {name: packet_id, msb: 23, lsb: 19, desc: 包头的 stream ID}
+      - {name: packet_type, msb: 18, lsb: 16, desc: 包头的类型}
+    desc: BD n 的第 1 个字
+  - name: DMA_BDn_2
+    offset: 0x1D008
+    count: 16
+    stride: 0x20
+    access: RW
+    reset: 0
+    fields:
+      - {name: d1_stepsize, msb: 25, lsb: 13, desc: 第 1 维步长减 1}
+      - {name: d0_stepsize, msb: 12, lsb: 0, desc: 第 0 维步长减 1}
+    desc: BD n 的第 2 个字
+  - name: DMA_BDn_3
+    offset: 0x1D00C
+    count: 16
+    stride: 0x20
+    access: RW
+    reset: 0
+    fields:
+      - {name: d1_wrap, msb: 28, lsb: 21, desc: 第 1 维的步数，0 为不回绕}
+      - {name: d0_wrap, msb: 20, lsb: 13, desc: 第 0 维的字数，0 为不回绕}
+      - {name: d2_stepsize, msb: 12, lsb: 0, desc: 第 2 维步长减 1}
+    desc: BD n 的第 3 个字
+  - name: DMA_BDn_4
+    offset: 0x1D010
+    count: 16
+    stride: 0x20
+    access: RW
+    reset: 0
+    fields:
+      - {name: iteration_current, msb: 24, lsb: 19, desc: 当前迭代号}
+      - {name: iteration_wrap, msb: 18, lsb: 13, desc: 迭代周期减 1}
+      - {name: iteration_stepsize, msb: 12, lsb: 0, desc: 迭代步长减 1}
+    desc: BD n 的第 4 个字
+  - name: DMA_BDn_5
+    offset: 0x1D014
+    count: 16
+    stride: 0x20
+    access: RW
+    reset: 0
+    fields:
+      - {name: tlast_suppress, msb: 31, lsb: 31, desc: MM2S 的最后一个字不带 TLAST}
+      - {name: next_bd, msb: 30, lsb: 27, desc: 后继 BD 的编号}
+      - {name: use_next_bd, msb: 26, lsb: 26, desc: 有后继 BD}
+      - {name: valid_bd, msb: 25, lsb: 25, desc: BD 有效}
+      - {name: lock_rel_value, msb: 24, lsb: 18, desc: release 的增量，7 位有符号数，0 为不做 release}
+      - {name: lock_rel_id, msb: 16, lsb: 13, desc: release 的锁号}
+      - {name: lock_acq_enable, msb: 12, lsb: 12, desc: 先做 acquire}
+      - {name: lock_acq_value, msb: 11, lsb: 5, desc: acquire 的比较值，7 位有符号数}
+      - {name: lock_acq_id, msb: 3, lsb: 0, desc: acquire 的锁号}
+    desc: BD n 的第 5 个字

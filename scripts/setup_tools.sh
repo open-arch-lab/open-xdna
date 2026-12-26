@@ -49,6 +49,15 @@ if [[ ! -e "$root/oss-cad-suite/.$suite.ok" ]]; then
     unpack "$suite" "$root/oss-cad-suite"
 fi
 
+# Public 45 nm SRAM timing models. Nangate45 comes without an SRAM compiler, so area
+# and timing of the macros are estimates.
+orfs=https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts
+orfs+=/f9bdc76f68d186ba98c9f894121ea50f1a9da6e5/flow/platforms/nangate45/lib
+fetch "$orfs/fakeram45_512x64.lib" fakeram45_512x64.lib \
+    52bec9c35e3ed922459e336aa0e3f9a9e90c1caff6a6d9fff1743902e00e5dce
+fetch "$orfs/fakeram45_1024x32.lib" fakeram45_1024x32.lib \
+    713385b60a8e3b0268525b6f5b8ebfcf546f7ff4da2270c13c8b26feb9eb3418
+
 venv="$root/venv"
 req="$here/requirements.txt"
 if [[ ! -x $venv/bin/cocotb-config ]] || ! cmp -s "$req" "$venv/.requirements"; then

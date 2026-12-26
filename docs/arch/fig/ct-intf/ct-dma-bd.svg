@@ -205,7 +205,7 @@
   <text x="448" y="810" font-size="10" fill="#57606A">否：任务完成</text>
   <text x="60" y="843" font-size="12" font-weight="700" fill="#1F2328">enable_token_issue = 1 → 发 task-complete-token</text>
   <text x="60" y="860" font-size="10" fill="#24292F">普通模式下是一个 stream 字；之后通道取队列里的下一个任务</text>
-  <text x="515" y="840" font-size="10" fill="#0E8088" text-anchor="middle" font-family="DejaVu Sans Mono, monospace">tctl_o</text>
+  <text x="515" y="840" font-size="10" fill="#0E8088" text-anchor="middle">TileControl</text>
   <text x="775" y="545" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">取 BD</text>
   <text x="775" y="561" font-size="10" fill="#24292F" text-anchor="middle">cur_bd ← BD 号，读 6 个字</text>
   <text x="926" y="552" font-size="10" fill="#57606A">valid_bd = 0 → error_bd_invalid</text>

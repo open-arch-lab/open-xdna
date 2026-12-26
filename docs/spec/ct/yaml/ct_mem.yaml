@@ -1,0 +1,83 @@
+# ct_mem 的端口、实例和连线。spec 正文中的对应表格由本文件生成。
+module: ct_mem
+rule_prefix: MEM
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: col_i, dir: in, width: 7, desc: 本 tile 的列号。静态输入}
+  - {name: row_i, dir: in, width: 5, desc: 本 tile 的行号。静态输入}
+  - {name: dm_req_i, dir: in, type: oxd_dm_req_t, array: 12, desc: core 的访存请求，第 3g + c 个是 core g 的通道 c。g 依次为本 tile、东邻、北邻、南邻，通道依次为 lda、ldb、st}
+  - {name: dm_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 12, timing: comb_from_reg, reset: 0, desc: 对 core 的应答，编号同上}
+  - {name: lk_req_i, dir: in, type: oxd_lock_req_t, array: 4, desc: core 的锁请求，依次来自本 tile、东邻、北邻、南邻}
+  - {name: lk_gnt_o, dir: out, width: 4, timing: reg, reset: 0, desc: 锁应答，次序同上}
+  - {name: s2mm_i, dir: in, type: oxd_axis32_t, array: 2, desc: S2MM 通道的输入}
+  - {name: s2mm_ready_o, dir: out, width: 2, timing: reg, reset: 0, desc: S2MM 通道可以接收}
+  - {name: mm2s_o, dir: out, type: oxd_axis32_t, array: 2, timing: reg, reset: 0, desc: MM2S 通道的输出}
+  - {name: mm2s_ready_i, dir: in, width: 2, desc: MM2S 通道的下游可以接收}
+  - {name: tok_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 各 DMA 通道的令牌包}
+  - {name: tok_ready_i, dir: in, width: 4, desc: 令牌包的字被取走}
+  - {name: cfg_req_i, dir: in, width: 4, desc: 配置访问请求，依次给 `ct_dm_arb`、`ct_lock`、`dma_bd_store`、`dma_cfg`}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 4, timing: reg, reset: 0, desc: 配置访问完成，次序同 `cfg_req_i`}
+  - {name: cfg_rdata_o, dir: out, width: 32, array: 4, timing: reg, reset: 0, desc: 读数据，次序同 `cfg_req_i`}
+  - {name: dma_evt_o, dir: out, type: dma_evt_t, array: 4, timing: reg, reset: 0, desc: 各 DMA 通道的事件}
+  - {name: dma_err_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 各 DMA 通道有错误位为 1}
+  - {name: conf_o, dir: out, width: 8, timing: reg, reset: 0, desc: 各物理 bank 发生冲突}
+  - {name: lk_err_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 有锁溢出或下溢尚未清除}
+
+instances:
+  - {name: u_arb, module: ct_dm_arb, desc: 数据存储的仲裁和清零}
+  - {name: u_ram, module: oxd_sram, count: 8, params: {DEPTH: 512, ADDR_W: 9}, desc: "数据存储宏，第 2b + h 个是逻辑 bank b 的偶（h = 0）或奇（h = 1）物理 bank"}
+  - {name: u_lock, module: ct_lock, desc: 16 把锁}
+  - {name: u_dma, module: dma_engine, desc: DMA}
+
+connect:
+  - {from: "clk", to: ["*.clk"]}
+  - {from: "rst_n", to: ["*.rst_n"]}
+  - {from: "col_i", to: ["u_dma.col_i"]}
+  - {from: "row_i", to: ["u_dma.row_i"]}
+  - {from: "dm_req_i", to: ["u_arb.core_req_i"]}
+  - {from: "u_arb.core_rsp_o", to: ["dm_rsp_o"]}
+  - {from: "u_dma.mem_req_o", to: ["u_arb.dma_req_i"]}
+  - {from: "u_arb.dma_rsp_o", to: ["u_dma.mem_rsp_i"]}
+  - {from: "u_arb.sram_ce_o[<k>]", to: ["u_ram[<k>].ce_i"], for: "k=0..7"}
+  - {from: "u_arb.sram_we_o[<k>]", to: ["u_ram[<k>].we_i"], for: "k=0..7"}
+  - {from: "u_arb.sram_addr_o[<k>]", to: ["u_ram[<k>].addr_i"], for: "k=0..7"}
+  - {from: "u_arb.sram_wmask_o[<k>]", to: ["u_ram[<k>].wmask_i"], for: "k=0..7"}
+  - {from: "u_arb.sram_wdata_o[<k>]", to: ["u_ram[<k>].wdata_i"], for: "k=0..7"}
+  - {from: "u_ram[<k>].rdata_o", to: ["u_arb.sram_rdata_i[<k>]"], for: "k=0..7"}
+  - {from: "lk_req_i[<g>]", to: ["u_lock.lk_req_i[<g>]"], for: "g=0..3"}
+  - {from: "u_lock.lk_gnt_o[3:0]", to: ["lk_gnt_o"]}
+  - {from: "u_dma.lk_req_o[<c>]", to: ["u_lock.lk_req_i[<c+4>]"], for: "c=0..3"}
+  - {from: "u_lock.lk_gnt_o[7:4]", to: ["u_dma.lk_gnt_i"]}
+  - {from: "u_lock.lk_pend_o[7:4]", to: ["u_dma.lk_pend_i"]}
+  - {from: "s2mm_i", to: ["u_dma.s2mm_i"]}
+  - {from: "u_dma.s2mm_ready_o", to: ["s2mm_ready_o"]}
+  - {from: "u_dma.mm2s_o", to: ["mm2s_o"]}
+  - {from: "mm2s_ready_i", to: ["u_dma.mm2s_ready_i"]}
+  - {from: "u_dma.tok_o", to: ["tok_o"]}
+  - {from: "tok_ready_i", to: ["u_dma.tok_ready_i"]}
+  - {from: "cfg_req_i[0]", to: ["u_arb.cfg_req_i"]}
+  - {from: "cfg_req_i[1]", to: ["u_lock.cfg_req_i"]}
+  - {from: "cfg_req_i[3:2]", to: ["u_dma.cfg_req_i"]}
+  - {from: "cfg_we_i", to: ["*.cfg_we_i"]}
+  - {from: "cfg_addr_i", to: ["*.cfg_addr_i"]}
+  - {from: "cfg_wdata_i", to: ["*.cfg_wdata_i"]}
+  - {from: "u_arb.cfg_ack_o", to: ["cfg_ack_o[0]"]}
+  - {from: "u_lock.cfg_ack_o", to: ["cfg_ack_o[1]"]}
+  - {from: "u_dma.cfg_ack_o", to: ["cfg_ack_o[3:2]"]}
+  - {from: "u_arb.cfg_rdata_o", to: ["cfg_rdata_o[0]"]}
+  - {from: "u_lock.cfg_rdata_o", to: ["cfg_rdata_o[1]"]}
+  - {from: "u_dma.cfg_rdata_o", to: ["cfg_rdata_o[3:2]"]}
+  - {from: "u_dma.evt_o", to: ["dma_evt_o"]}
+  - {from: "u_dma.err_o", to: ["dma_err_o"]}
+  - {from: "u_arb.conf_o", to: ["conf_o"]}
+  - {from: "u_lock.lk_err_o", to: ["lk_err_o"]}
+
+open:
+  - {port: "u_lock.lk_pend_o[3:0]", desc: core 的锁队列不需要}

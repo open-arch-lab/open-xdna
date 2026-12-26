@@ -1,0 +1,15 @@
+# oxd_starve 的参数和端口。spec 正文中的对应表格由本文件生成。
+module: oxd_starve
+rule_prefix: STARVE
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: LIMIT, type: int, default: 16, allowed: [16], desc: 连续等待多少拍后要求提高优先级}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: wait_i, dir: in, width: 1, desc: 本拍有请求在等待}
+  - {name: served_i, dir: in, width: 1, desc: 请求在本拍得到服务}
+  - {name: force_o, dir: out, width: 1, timing: reg, reset: 0, desc: 要求本拍给予最高优先级}

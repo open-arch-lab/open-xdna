@@ -1,0 +1,44 @@
+[tasks]
+prove
+cover
+
+[options]
+--pycode-begin--
+if task == "prove":
+    output("mode prove")
+    output("timeout 25")
+else:
+    output("mode cover")
+    output("depth 22")
+    output("timeout 25")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task == "prove":
+    output("abc pdr")
+else:
+    output("smtbmc --nomem boolector")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "prove":
+    output("read_slang --top oxd_starve -DNO_ENV_ASSUME @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top oxd_starve @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top oxd_starve
+--pycode-begin--
+if task == "prove":
+    output("select -assert-any t:$check")
+else:
+    output("select -assert-any c:contract.starve_cover_*")
+    output("chformal -assert -coverenable")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/oxd_starve/formal/checks.sv

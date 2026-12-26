@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="594" viewBox="0 0 1100 594">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker><marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#B85450"/></marker></defs>
+<g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
+<!-- bg -->
+<rect x="200" y="84" width="660" height="330" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
+<rect x="24" y="434" width="1052" height="144" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<!-- wire -->
+<path d="M154,158 L260,158" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M154,205 L260,205" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M380,180 L460,180" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M620,180 L680,180" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<path d="M810,180 L930,180" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)" marker-start="url(#as)"/>
+<path d="M154,348 L460,348" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M620,338 L690,338 L690,215" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M765,215 L765,267.5 L785,267.5 L785,320" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M820,348 L930,348" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M448,496 L492,496" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M448,518 L492,518" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M448,540 L492,540" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
+<!-- mod -->
+<rect x="24" y="120" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="190" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="24" y="320" width="130" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="260" y="140" width="120" height="80" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="145" width="160" height="70" rx="0" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<line x1="466" y1="145" x2="466" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="472" y1="145" x2="472" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="614" y1="145" x2="614" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<line x1="608" y1="145" x2="608" y2="215" stroke="#0E8088" stroke-width="0.75"/>
+<rect x="680" y="145" width="130" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="460" y="320" width="160" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="710" y="320" width="110" height="56" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<line x1="710" y1="326" x2="820" y2="326" stroke="#9673A6" stroke-width="0.75"/>
+<line x1="710" y1="370" x2="820" y2="370" stroke="#9673A6" stroke-width="0.75"/>
+<rect x="930" y="150" width="146" height="60" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="930" y="320" width="146" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="488" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="40" y="510" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="40" y="532" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
+<rect x="40" y="554" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
+<!-- txt -->
+<text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">ct_lockq 框图</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：锁指令怎样排队、请求，何时让流水线停顿。</text>
+<text x="216" y="106" font-size="14" font-weight="700" fill="#24292F">ct_lockq</text>
+<text x="89" y="146" font-size="12" fill="#24292F" text-anchor="middle">ct_decode</text>
+<text x="89" y="160" font-size="10" fill="#57606A" text-anchor="middle">ctl_i</text>
+<text x="89" y="216" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
+<text x="89" y="230" font-size="10" fill="#57606A" text-anchor="middle">a · b · r26</text>
+<text x="89" y="346" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu</text>
+<text x="89" y="360" font-size="10" fill="#57606A" text-anchor="middle">st_pend_i</text>
+<text x="320" y="177" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">E1 级</text>
+<text x="320" y="194" font-size="11" fill="#24292F" text-anchor="middle">锁号 · 条件</text>
+<text x="540" y="177" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">锁事务队列</text>
+<text x="540" y="194" font-size="11" fill="#24292F" text-anchor="middle">LOCK_Q_DEPTH 条</text>
+<text x="745" y="177" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">队首执行</text>
+<text x="745" y="194" font-size="11" fill="#24292F" text-anchor="middle">请求到应答</text>
+<text x="540" y="345" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">release 的条件</text>
+<text x="540" y="362" font-size="11" fill="#24292F" text-anchor="middle">老的存储写完</text>
+<text x="765" y="345" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">成功位</text>
+<text x="765" y="362" font-size="11" fill="#24292F" text-anchor="middle">E2 到 E8</text>
+<text x="1003" y="178" font-size="12" fill="#24292F" text-anchor="middle">ct_lock</text>
+<text x="1003" y="192" font-size="10" fill="#57606A" text-anchor="middle">4 个方向</text>
+<text x="1003" y="346" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl</text>
+<text x="1003" y="360" font-size="10" fill="#57606A" text-anchor="middle">stall_o</text>
+<text x="420" y="174" font-size="11" fill="#8C6D46" text-anchor="middle">登记</text>
+<text x="772" y="245.25" font-size="11" fill="#57606A">成功</text>
+<text x="894.8" y="342" font-size="11" fill="#57606A" text-anchor="middle">没有成功</text>
+<text x="40" y="455" font-size="13" font-weight="700" fill="#24292F">图例</text>
+<text x="40" y="475" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
+<text x="74" y="500" font-size="12" fill="#24292F">模块外部</text>
+<text x="74" y="522" font-size="12" fill="#24292F">组合逻辑</text>
+<text x="74" y="544" font-size="12" fill="#24292F">先进先出队列</text>
+<text x="74" y="566" font-size="12" fill="#24292F">寄存器</text>
+<text x="448" y="475" font-size="12" font-weight="700" fill="#57606A">线型（类别 + 位宽）</text>
+<text x="502" y="500" font-size="12" fill="#24292F">控制与状态</text>
+<text x="502" y="522" font-size="12" fill="#24292F">数据</text>
+<text x="502" y="544" font-size="12" fill="#24292F">锁请求与应答</text>
+</g>
+</svg>

@@ -11,14 +11,54 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import yaml
+from comb_paths import allowed, is_static, leaves, matches
+from gen_spec import Netlist, load_specs
 
 
-def read_design(module, out, liberty):
+def parameter_values(spec):
+    """Return integer parameter values from YAML defaults and PARAMS."""
+    values = {p["name"]: p["default"] for p in spec.get("parameters", [])}
+    for item in os.environ.get("PARAMS", "").split():
+        if "=" not in item:
+            raise ValueError(f"invalid PARAMS item {item!r}")
+        name, text = item.split("=", 1)
+        if name not in values or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name):
+            raise ValueError(f"unknown parameter {name!r}")
+        try:
+            values[name] = int(text, 0)
+        except ValueError as exc:
+            raise ValueError(f"parameter {name!r} is not an integer") from exc
+    if not all(isinstance(value, int) and not isinstance(value, bool)
+               for value in values.values()):
+        raise ValueError("width parameters must have integer defaults")
+    return values
+
+
+def dimension(value, parameters, label):
+    """Resolve an integer dimension or a single parameter name."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        result = value
+    elif isinstance(value, str) and value in parameters:
+        result = parameters[value]
+    else:
+        raise ValueError(f"invalid {label} {value!r}")
+    if result <= 0:
+        raise ValueError(f"{label} must be positive, got {result}")
+    return result
+
+
+def macro_names(files):
+    """Cells of the SRAM Liberty files. Their outputs come from registers in the macro."""
+    return {name for file in files
+            for name in re.findall(r'^\s*cell\s*\(\s*"?(\w+)', Path(file).read_text(), re.M)}
+
+
+def read_design(module, out, liberty, srams=()):
     # Elaborate Liberty functions, including the IQ/IQN relation, using Yosys.
     # Flatten aliases, but do not optimize gates, perform techmap or sweep input
     # paths. Primitive names below are Yosys IR, independent of cell names.
     mapped = out / "mapped.v"
-    for filename in (mapped, liberty):
+    for filename in (mapped, liberty, *srams):
         if not filename.is_file():
             raise ValueError(f"missing file {filename}")
     if not re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", module):
@@ -27,6 +67,7 @@ def read_design(module, out, liberty):
         dest = Path(tmp) / "net.json"
         commands = [
             f'read_liberty -ignore_miss_func "{liberty}"',
+            *(f'read_liberty -lib "{file}"' for file in srams),
             f'read_verilog "{mapped}"',
             f'hierarchy -check -top {module}',
             'flatten -noscopeinfo',
@@ -39,7 +80,99 @@ def read_design(module, out, liberty):
         return json.loads(dest.read_text())["modules"][module]
 
 
-def bit_checker(net):
+def combinational_fanin(spec, net, params, macros=frozenset()):
+    """Check same-cycle input leaves of each comb output against its from list."""
+    inputs = {p["name"]: p for p in spec["ports"] if p["dir"] == "in"}
+    spec_path = next(Path("docs/spec").glob(f"*/yaml/{spec['module']}.yaml"), None)
+    if spec_path is None:
+        raise ValueError(f"missing YAML for {spec['module']}")
+    spec_errors = []
+    _, all_types, all_modules = load_specs(spec_errors)
+    if spec_errors:
+        raise ValueError(spec_errors[0])
+    spec_net = Netlist(spec_path, spec, all_types,
+                       {item["module"]: item for item in all_modules.values()}, [])
+    input_bits = {}
+    input_paths = {}
+    drivers = defaultdict(list)
+    for name, port in net["ports"].items():
+        if port["direction"] == "input":
+            for index, bit in enumerate(port["bits"]):
+                input_bits[bit] = (name, index)
+                drivers[bit].append(("input", name, index, ()))
+    for port in spec["ports"]:
+        if port["dir"] != "in":
+            continue
+        for path, lsb, width in leaves(spec_net, port, params):
+            for index in range(lsb, lsb + width):
+                input_paths[port["name"], index] = path
+    for cell in net["cells"].values():
+        pins = cell["connections"]
+        directions = cell["port_directions"]
+        cell_inputs = tuple(bit for pin in sorted(pins)
+                            if directions[pin] == "input" for bit in pins[pin])
+        for pin, bits in pins.items():
+            if directions[pin] == "output":
+                for bit in bits:
+                    drivers[bit].append((cell["type"], "", 0, cell_inputs))
+
+    visiting = set()
+
+    @cache
+    def fanin(bit):
+        if bit in ("0", "1"):
+            return set()
+        if bit in input_bits:
+            return {input_bits[bit]}
+        if bit in visiting:
+            raise ValueError(f"combinational loop at net {bit}")
+        if bit not in drivers:
+            raise ValueError(f"net {bit} has no driver")
+        if len(drivers[bit]) != 1:
+            raise ValueError(f"net {bit} has {len(drivers[bit])} drivers")
+        kind, _, _, sources = drivers[bit][0]
+        upper = kind.upper()
+        if any(tag in upper for tag in ("LATCH", "DLATCH")):
+            raise ValueError(f"latch driver {kind} at net {bit}")
+        if "DFF" in upper or kind in macros:
+            return set()
+        visiting.add(bit)
+        result = set()
+        for source in sources:
+            result |= fanin(source)
+        visiting.remove(bit)
+        return result
+
+    for port in spec["ports"]:
+        if port.get("timing") != "comb":
+            continue
+        actual = net["ports"].get(port["name"])
+        if not actual:
+            continue
+        parts = list(leaves(spec_net, port, params))
+        for path, lsb, width in parts:
+            sources = allowed(port, path)
+            for index in range(lsb, min(lsb + width, len(actual["bits"]))):
+                try:
+                    found = fanin(actual["bits"][index])
+                except ValueError as exc:
+                    raise ValueError(f"{port['name']}[{index}] {exc}") from exc
+                extra = []
+                for name, source_index in sorted(found):
+                    source = inputs.get(name)
+                    if name == "clk" or source is not None and is_static(source):
+                        continue
+                    path = input_paths.get((name, source_index), ())
+                    if not matches(sources, name, path):
+                        suffix = ".".join(path)
+                        extra.append(f"{name}{'.' + suffix if suffix else ''}[{source_index}]")
+                if extra:
+                    errors = ", ".join(extra)
+                    return f"{port['name']}[{index}] combinational path from {errors}"
+    return None
+
+
+def bit_checker(net, macros=frozenset()):
     drivers = defaultdict(list)
     for name, port in net["ports"].items():
         if port["direction"] == "input":
@@ -67,7 +200,7 @@ def bit_checker(net):
         if len(drivers[bit]) != 1:
             raise ValueError(f"net {bit} has {len(drivers[bit])} drivers")
         kind, inputs = drivers[bit][0]
-        if kind in ("$_DFF_P_", "$_DFF_N_"):
+        if kind in ("$_DFF_P_", "$_DFF_N_") or kind in macros:
             return None
         if kind.startswith("input "):
             raise ValueError(f"combinational path from {kind}")
@@ -97,8 +230,9 @@ def bit_checker(net):
     return trace
 
 
-def check(spec, net, rule):
-    trace = bit_checker(net)
+def check(spec, net, rule, macros=frozenset()):
+    trace = bit_checker(net, macros)
+    values = parameter_values(spec)
     expected = {p["name"]: p for p in spec["ports"]}
     count = 0
     errors = []
@@ -112,15 +246,21 @@ def check(spec, net, rule):
         if actual["direction"] != direction:
             errors.append(f"{name}[0] expected {direction}")
             continue
-        width, array = port.get("width"), port.get("array", 1)
         size = len(actual["bits"])
-        if isinstance(width, int) and isinstance(array, int) and width * array != size:
-            errors.append(f"{name}[{min(size, width * array)}] width {size}, expected {width * array}")
+        # A type port has no scalar-width contract in the YAML. Keep its
+        # historical behavior and skip width checking entirely.
+        if "type" not in port:
+            width = dimension(port.get("width"), values, f"{name} width")
+            array = dimension(port.get("array", 1), values, f"{name} array")
+            if width * array != size:
+                errors.append(f"{name}[{min(size, width * array)}] width {size}, expected {width * array}")
         if direction != "output":
             continue
         for i, bit in enumerate(actual["bits"]):
             label = f"{name}[{i}]"
             count += 1
+            if port.get("timing") == "comb":
+                continue
             try:
                 if port.get("timing") not in ("reg", "comb_from_reg"):
                     raise ValueError("missing or invalid timing")
@@ -136,6 +276,9 @@ def check(spec, net, rule):
                 errors.append(f"{label} {exc}")
     if not count:
         errors.append("no output bits checked")
+    comb_error = combinational_fanin(spec, net, values, macros)
+    if comb_error:
+        errors.append(comb_error)
     if errors:
         raise ValueError(("\n" + rule + " ").join(errors))
     print(f"{rule} PASS {spec['module']} ({count} output bits)")
@@ -145,15 +288,16 @@ def main():
     rule = "REG_OUT"
     try:
         module = os.environ["MODULE"]
-        files = list(Path("docs/spec").glob(f"*/{module}.yaml"))
+        files = list(Path("docs/spec").glob(f"*/yaml/{module}.yaml"))
         if len(files) != 1:
             raise ValueError(f"expected one YAML for {module}, found {len(files)}")
         spec = yaml.safe_load(files[0].read_text())
         rule = spec["rule_prefix"] + "_REG_OUT"
         if spec["module"] != module:
             raise ValueError("module name mismatch")
-        net = read_design(module, Path(os.environ["OUT"]), Path(os.environ["LIBERTY"]))
-        check(spec, net, rule)
+        srams = [Path(file) for file in os.environ.get("SRAM_LIBERTY", "").split()]
+        net = read_design(module, Path(os.environ["OUT"]), Path(os.environ["LIBERTY"]), srams)
+        check(spec, net, rule, macro_names(srams))
     except (OSError, KeyError, ValueError, yaml.YAMLError, subprocess.TimeoutExpired) as exc:
         sys.exit(f"{rule} {exc}")
 

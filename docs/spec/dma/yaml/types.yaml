@@ -1,0 +1,77 @@
+# DMA 引擎内部各模块共用的类型。生成 rtl/dma/dma_pkg.sv 和各 spec 的类型表。
+# 位宽按 Compute Tile 的寄存器定义给出。结构体的字段按从高位到低位的顺序排列。
+package: dma_pkg
+types:
+  - name: dma_ctl_t
+    kind: struct
+    desc: 一个通道的控制寄存器
+    fields:
+      - {name: fot, width: 2, desc: "`fot_mode`，只有 S2MM 通道有，MM2S 恒为 0"}
+      - {name: cid, width: 8, desc: "`controller_id`，填入令牌"}
+      - {name: comp, width: 1, desc: 压缩或解压使能}
+      - {name: ooo, width: 1, desc: "乱序模式使能，只有 S2MM 通道有，MM2S 恒为 0"}
+  - name: dma_task_t
+    kind: struct
+    desc: 一个任务
+    fields:
+      - {name: token, width: 1, desc: 任务完成时发令牌}
+      - {name: rep, width: 8, desc: 执行次数减 1}
+      - {name: bd, width: 4, desc: 起始 BD 的编号}
+  - name: dma_bd_t
+    kind: struct
+    desc: 装载到通道中的 BD。没有写明的字段与寄存器中的编码相同
+    fields:
+      - {name: bad, width: 1, desc: "BD 无效：`valid_bd` 为 0，或长度为 0"}
+      - {name: addr, width: 14, desc: "起始地址，单位为字，已经加上迭代偏移"}
+      - {name: len, width: 14, desc: 字数}
+      - {name: s0, width: 13, desc: 第 0 维步长减 1}
+      - {name: s1, width: 13, desc: 第 1 维步长减 1}
+      - {name: s2, width: 13, desc: 第 2 维步长减 1}
+      - {name: w0, width: 8, desc: 第 0 维的字数，0 为不回绕}
+      - {name: w1, width: 8, desc: 第 1 维的步数，0 为不回绕}
+      - {name: pkt, width: 1, desc: MM2S 在数据之前发包头}
+      - {name: ooo_id, width: 6, desc: 填入包头的乱序 BD 号}
+      - {name: pkt_id, width: 5, desc: 包头的 stream ID}
+      - {name: pkt_type, width: 3, desc: 包头的类型}
+      - {name: no_tlast, width: 1, desc: MM2S 的最后一个字不带 TLAST}
+      - {name: chain, width: 1, desc: 有后继 BD}
+      - {name: next, width: 4, desc: 后继 BD 的编号}
+      - {name: rel_val, width: 7, signed: true, desc: "release 的增量，0 为不做 release"}
+      - {name: rel_id, width: 4, desc: release 的锁号}
+      - {name: acq, width: 1, desc: 先做 acquire}
+      - {name: acq_val, width: 7, signed: true, desc: acquire 的比较值}
+      - {name: acq_id, width: 4, desc: acquire 的锁号}
+  - name: dma_seg_t
+    kind: struct
+    desc: 一个段，即同一行内连续的 1 到 4 个字
+    fields:
+      - {name: valid, width: 1, desc: 有一个段}
+      - {name: row, width: 12, desc: "行号，单位 16 B，随 `valid` 有效"}
+      - {name: lane, width: 2, desc: "第一个字在行内的位置，随 `valid` 有效"}
+      - {name: len, width: 3, desc: "字数，1 到 4，随 `valid` 有效"}
+      - {name: rec, width: 2, desc: "所属 BD 的在途记录号，随 `valid` 有效"}
+      - {name: first, width: 1, desc: "BD 的第一个段，随 `valid` 有效"}
+      - {name: last, width: 1, desc: "BD 的最后一个段，随 `valid` 有效"}
+  - name: dma_st_t
+    kind: struct
+    desc: 通道控制部分的状态，供状态寄存器读出
+    fields:
+      - {name: status, width: 2, desc: "0 空闲，1 在做搬数据以外的事，2 正在搬数据，3 因错误中止"}
+      - {name: lk_acq, width: 1, desc: 正在等待 acquire}
+      - {name: lk_rel, width: 1, desc: 正在等待 release 的应答}
+      - {name: tok, width: 1, desc: 令牌还没有发出，后面的任务因此等待}
+      - {name: bd_inv, width: 1, desc: 错误位：BD 或任务配置无效}
+      - {name: busy, width: 1, desc: 还有没有做完的事，不包括排队的任务}
+      - {name: cur_bd, width: 4, desc: 最近一次装载的 BD 编号}
+  - name: dma_evt_t
+    kind: struct
+    desc: 一个通道的事件
+    fields:
+      - {name: start_task, width: 1, desc: 任务从队列取出}
+      - {name: bd_done, width: 1, desc: 一个 BD 完成}
+      - {name: task_done, width: 1, desc: 一个任务完成}
+      - {name: lock_stall, width: 1, desc: 正在等待锁的应答}
+      - {name: strm_stall, width: 1, desc: "S2MM 可以接收而没有数据，MM2S 有数据而没有被接收"}
+      - {name: mem_stall, width: 1, desc: "S2MM 因行槽全部等待写出而反压，MM2S 因数据没有读回而不能送出"}
+      - {name: error, width: 1, desc: 某个错误位由 0 变为 1}
+      - {name: tok_stall, width: 1, desc: 令牌还没有发出，后面的任务因此等待}

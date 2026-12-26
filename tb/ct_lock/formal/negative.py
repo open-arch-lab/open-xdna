@@ -119,10 +119,12 @@ GATE = "AND2_X1 gate0 (.A1(a), .A2(b), .ZN(err));"
 
 
 def structural_tests():
-    valid = {"module": "probe", "rule_prefix": "PROBE", "ports": [
-        {"name": "clk", "dir": "in", "width": 1}, {"name": "d", "dir": "in", "width": 1},
-        {"name": "q", "dir": "out", "width": 2, "timing": "reg", "reset": 2},
-        {"name": "err", "dir": "out", "width": 1, "timing": "comb_from_reg", "reset": 0},
+    valid = {"module": "probe", "rule_prefix": "PROBE", "clock": "clk", "ports": [
+        {"name": "clk", "dir": "in", "width": 1, "desc": "clock"},
+        {"name": "d", "dir": "in", "width": 1, "desc": "data"},
+        {"name": "q", "dir": "out", "width": 2, "timing": "reg", "reset": 2, "desc": "registers"},
+        {"name": "err", "dir": "out", "width": 1, "timing": "comb_from_reg", "reset": 0,
+         "desc": "gate"},
     ]}
     tests = [
         ("good", FF, GATE, ""),
@@ -140,13 +142,18 @@ def structural_tests():
     script = Path("scripts/check_reg_out.py").resolve()
     for name, direct, comb, failure in tests:
         directory = OUT / ("struct_" + name)
-        spec = directory / "docs/spec/test/probe.yaml"
+        spec = directory / "docs/spec/test/yaml/probe.yaml"
         spec.parent.mkdir(parents=True, exist_ok=True)
+        # The script reads the shared types before the module.
+        common = directory / "docs/spec/yaml/common.yaml"
+        common.parent.mkdir(parents=True, exist_ok=True)
+        common.write_text(yaml.safe_dump({"package": "common", "types": []}))
         desc = deepcopy(valid)
         if name == "no_reset":
             del desc["ports"][-1]["reset"]
         if name == "missing":
-            desc["ports"].append({"name": "missing", "dir": "out", "width": 1, "timing": "reg"})
+            desc["ports"].append({"name": "missing", "dir": "out", "width": 1, "timing": "reg",
+                                  "desc": "not in the netlist"})
         spec.write_text(yaml.safe_dump(desc))
         (directory / "mapped.v").write_text(NETLIST.format(direct=direct, comb=comb))
         result = subprocess.run(["python", "-B", str(script)], cwd=directory, text=True,

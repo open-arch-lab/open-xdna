@@ -1,0 +1,229 @@
+# ct_tile 的端口、实例和连线。spec 正文中的对应表格由本文件生成。
+module: ct_tile
+rule_prefix: TILE
+clock: clk
+reset: rst_n
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: nbr_i, dir: in, width: 3, desc: 南、西、北方向有邻居，第 0 位为南。静态输入}
+  - {name: col_i, dir: in, width: 7, desc: 本 tile 的列号。静态输入}
+  - {name: row_i, dir: in, width: 5, desc: 本 tile 的行号。静态输入}
+  - {name: dm_s_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, from: {req: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], we: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wide: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], addr: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wmask: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wdata: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], tag: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag]}, desc: 本 core 对南邻数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_s_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 3, desc: 南邻数据存储的应答}
+  - {name: lk_s_req_o, dir: out, type: oxd_lock_req_t, timing: comb_from_reg, reset: 0, desc: 本 core 对南邻锁模块的请求}
+  - {name: lk_s_gnt_i, dir: in, width: 1, desc: 南邻锁模块的应答}
+  - {name: dm_w_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, from: {req: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], we: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wide: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], addr: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wmask: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wdata: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], tag: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag]}, desc: 本 core 对西邻数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_w_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 3, desc: 西邻数据存储的应答}
+  - {name: lk_w_req_o, dir: out, type: oxd_lock_req_t, timing: comb_from_reg, reset: 0, desc: 本 core 对西邻锁模块的请求}
+  - {name: lk_w_gnt_i, dir: in, width: 1, desc: 西邻锁模块的应答}
+  - {name: dm_n_req_o, dir: out, type: oxd_dm_req_t, array: 3, timing: comb, reset: 0, from: {req: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], we: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wide: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], addr: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wmask: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], wdata: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag], tag: [dm_s_rsp_i.gnt, dm_s_rsp_i.gtag, dm_w_rsp_i.gnt, dm_w_rsp_i.gtag, dm_n_rsp_i.gnt, dm_n_rsp_i.gtag]}, desc: 本 core 对北邻数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_n_rsp_i, dir: in, type: oxd_dm_rsp_t, array: 3, desc: 北邻数据存储的应答}
+  - {name: lk_n_req_o, dir: out, type: oxd_lock_req_t, timing: comb_from_reg, reset: 0, desc: 本 core 对北邻锁模块的请求}
+  - {name: lk_n_gnt_i, dir: in, width: 1, desc: 北邻锁模块的应答}
+  - {name: dm_e_req_i, dir: in, type: oxd_dm_req_t, array: 3, desc: 东邻 core 对本 tile 数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_e_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 3, timing: comb_from_reg, reset: 0, desc: 对东邻 core 的应答}
+  - {name: lk_e_req_i, dir: in, type: oxd_lock_req_t, desc: 东邻 core 对本 tile 锁模块的请求}
+  - {name: lk_e_gnt_o, dir: out, width: 1, timing: reg, reset: 0, desc: 对东邻 core 的锁应答}
+  - {name: dm_n_req_i, dir: in, type: oxd_dm_req_t, array: 3, desc: 北邻 core 对本 tile 数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_n_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 3, timing: comb_from_reg, reset: 0, desc: 对北邻 core 的应答}
+  - {name: lk_n_req_i, dir: in, type: oxd_lock_req_t, desc: 北邻 core 对本 tile 锁模块的请求}
+  - {name: lk_n_gnt_o, dir: out, width: 1, timing: reg, reset: 0, desc: 对北邻 core 的锁应答}
+  - {name: dm_s_req_i, dir: in, type: oxd_dm_req_t, array: 3, desc: 南邻 core 对本 tile 数据存储的请求，依次为 lda、ldb、st 通道}
+  - {name: dm_s_rsp_o, dir: out, type: oxd_dm_rsp_t, array: 3, timing: comb_from_reg, reset: 0, desc: 对南邻 core 的应答}
+  - {name: lk_s_req_i, dir: in, type: oxd_lock_req_t, desc: 南邻 core 对本 tile 锁模块的请求}
+  - {name: lk_s_gnt_o, dir: out, width: 1, timing: reg, reset: 0, desc: 对南邻 core 的锁应答}
+  - {name: ss_s_i, dir: in, type: oxd_axis32_t, array: 6, desc: 来自南邻的 stream}
+  - {name: ss_s_ready_o, dir: out, width: 6, timing: comb_from_reg, reset: 0, desc: 可以接收南邻的字}
+  - {name: ss_s_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 送往南邻的 stream}
+  - {name: ss_s_ready_i, dir: in, width: 4, desc: 南邻可以接收}
+  - {name: ss_w_i, dir: in, type: oxd_axis32_t, array: 4, desc: 来自西邻的 stream}
+  - {name: ss_w_ready_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 可以接收西邻的字}
+  - {name: ss_w_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 送往西邻的 stream}
+  - {name: ss_w_ready_i, dir: in, width: 4, desc: 西邻可以接收}
+  - {name: ss_n_i, dir: in, type: oxd_axis32_t, array: 4, desc: 来自北邻的 stream}
+  - {name: ss_n_ready_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 可以接收北邻的字}
+  - {name: ss_n_o, dir: out, type: oxd_axis32_t, array: 6, timing: comb_from_reg, reset: 0, desc: 送往北邻的 stream}
+  - {name: ss_n_ready_i, dir: in, width: 6, desc: 北邻可以接收}
+  - {name: ss_e_i, dir: in, type: oxd_axis32_t, array: 4, desc: 来自东邻的 stream}
+  - {name: ss_e_ready_o, dir: out, width: 4, timing: comb_from_reg, reset: 0, desc: 可以接收东邻的字}
+  - {name: ss_e_o, dir: out, type: oxd_axis32_t, array: 4, timing: comb_from_reg, reset: 0, desc: 送往东邻的 stream}
+  - {name: ss_e_ready_i, dir: in, width: 4, desc: 东邻可以接收}
+  - {name: casc_n_valid_i, dir: in, width: 1, desc: 来自北邻的 cascade 数据有效}
+  - {name: casc_n_data_i, dir: in, width: 512, desc: 来自北邻的 cascade 数据}
+  - {name: casc_n_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收北邻的 cascade 数据}
+  - {name: casc_w_valid_i, dir: in, width: 1, desc: 来自西邻的 cascade 数据有效}
+  - {name: casc_w_data_i, dir: in, width: 512, desc: 来自西邻的 cascade 数据}
+  - {name: casc_w_ready_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 可以接收西邻的 cascade 数据}
+  - {name: casc_s_valid_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 送往南邻的 cascade 数据有效}
+  - {name: casc_s_data_o, dir: out, width: 512, timing: comb_from_reg, reset: 0, desc: 送往南邻的 cascade 数据，随 `casc_s_valid_o` 有效}
+  - {name: casc_s_ready_i, dir: in, width: 1, desc: 南邻可以接收}
+  - {name: casc_e_valid_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 送往东邻的 cascade 数据有效}
+  - {name: casc_e_data_o, dir: out, width: 512, timing: comb_from_reg, reset: 0, desc: 送往东邻的 cascade 数据，随 `casc_e_valid_o` 有效}
+  - {name: casc_e_ready_i, dir: in, width: 1, desc: 东邻可以接收}
+  - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
+  - {name: cfg_we_i, dir: in, width: 1, desc: 1 为写，0 为读}
+  - {name: cfg_addr_i, dir: in, width: 20, desc: tile 内字节偏移}
+  - {name: cfg_wdata_i, dir: in, width: 32, desc: 写数据}
+  - {name: cfg_ack_o, dir: out, width: 1, timing: reg, reset: 0, desc: 配置访问完成，单拍脉冲}
+  - {name: cfg_rdata_o, dir: out, width: 32, timing: reg, reset: 0, desc: 读数据，与 `cfg_ack_o` 同拍}
+  - {name: cfg_err_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问出错，与 `cfg_ack_o` 同拍。本版恒为 0}
+  - {name: irq_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 中断，电平}
+  - {name: timer_o, dir: out, width: 64, timing: reg, reset: 0, desc: tile 定时器}
+  - {name: evt_core_o, dir: out, width: 16, timing: reg, reset: 0, desc: core 事件}
+  - {name: core_enable_o, dir: out, width: 1, timing: reg, reset: 0, desc: "`CORE_CONTROL.enable` 的当前值"}
+  - {name: core_done_o, dir: out, width: 1, timing: reg, reset: 0, desc: core 执行 `done` 之后已经停止}
+  - {name: core_error_halt_o, dir: out, width: 1, timing: reg, reset: 0, desc: core 因错误停止}
+  - {name: core_stall_o, dir: out, width: 1, timing: reg, reset: 0, desc: 上一拍有停顿原因}
+
+instances:
+  - {name: u_core, module: ct_core, desc: 处理器核}
+  - {name: u_mem, module: ct_mem, desc: 数据存储、锁和 DMA}
+  - {name: u_ss, module: noc_ss, desc: stream switch}
+  - {name: u_cp, module: noc_ctrl_pkt, desc: 控制包处理器}
+  - {name: u_cfg, module: ct_cfg, desc: 配置访问的仲裁和译码}
+  - {name: u_evt, module: ct_evt, desc: 事件、计数器、定时器和中断}
+
+connect:
+  - {from: "clk", to: ["*.clk"]}
+  - {from: "rst_n", to: ["*.rst_n"]}
+  - {from: "nbr_i", to: ["u_core.nbr_i"]}
+  - {from: "col_i", to: ["u_core.col_i", "u_mem.col_i", "u_cp.col_i"]}
+  - {from: "row_i", to: ["u_core.row_i", "u_mem.row_i", "u_cp.row_i"]}
+  # 数据存储和锁
+  - {from: "u_core.dm_req_o[2:0]", to: ["dm_s_req_o"]}
+  - {from: "dm_s_rsp_i", to: ["u_core.dm_rsp_i[2:0]"]}
+  - {from: "u_core.lk_req_o[0]", to: ["lk_s_req_o"]}
+  - {from: "lk_s_gnt_i", to: ["u_core.lk_gnt_i[0]"]}
+  - {from: "u_core.dm_req_o[5:3]", to: ["dm_w_req_o"]}
+  - {from: "dm_w_rsp_i", to: ["u_core.dm_rsp_i[5:3]"]}
+  - {from: "u_core.lk_req_o[1]", to: ["lk_w_req_o"]}
+  - {from: "lk_w_gnt_i", to: ["u_core.lk_gnt_i[1]"]}
+  - {from: "u_core.dm_req_o[8:6]", to: ["dm_n_req_o"]}
+  - {from: "dm_n_rsp_i", to: ["u_core.dm_rsp_i[8:6]"]}
+  - {from: "u_core.lk_req_o[2]", to: ["lk_n_req_o"]}
+  - {from: "lk_n_gnt_i", to: ["u_core.lk_gnt_i[2]"]}
+  - {from: "u_core.dm_req_o[11:9]", to: ["u_mem.dm_req_i[2:0]"]}
+  - {from: "u_mem.dm_rsp_o[2:0]", to: ["u_core.dm_rsp_i[11:9]"]}
+  - {from: "u_core.lk_req_o[3]", to: ["u_mem.lk_req_i[0]"]}
+  - {from: "u_mem.lk_gnt_o[0]", to: ["u_core.lk_gnt_i[3]"]}
+  - {from: "dm_e_req_i", to: ["u_mem.dm_req_i[5:3]"]}
+  - {from: "u_mem.dm_rsp_o[5:3]", to: ["dm_e_rsp_o"]}
+  - {from: "lk_e_req_i", to: ["u_mem.lk_req_i[1]"]}
+  - {from: "u_mem.lk_gnt_o[1]", to: ["lk_e_gnt_o"]}
+  - {from: "dm_n_req_i", to: ["u_mem.dm_req_i[8:6]"]}
+  - {from: "u_mem.dm_rsp_o[8:6]", to: ["dm_n_rsp_o"]}
+  - {from: "lk_n_req_i", to: ["u_mem.lk_req_i[2]"]}
+  - {from: "u_mem.lk_gnt_o[2]", to: ["lk_n_gnt_o"]}
+  - {from: "dm_s_req_i", to: ["u_mem.dm_req_i[11:9]"]}
+  - {from: "u_mem.dm_rsp_o[11:9]", to: ["dm_s_rsp_o"]}
+  - {from: "lk_s_req_i", to: ["u_mem.lk_req_i[3]"]}
+  - {from: "u_mem.lk_gnt_o[3]", to: ["lk_s_gnt_o"]}
+  # stream
+  - {from: "ss_s_i", to: ["u_ss.south_i"]}
+  - {from: "u_ss.south_ready_o", to: ["ss_s_ready_o"]}
+  - {from: "u_ss.south_o", to: ["ss_s_o"]}
+  - {from: "ss_s_ready_i", to: ["u_ss.south_ready_i"]}
+  - {from: "ss_w_i", to: ["u_ss.west_i"]}
+  - {from: "u_ss.west_ready_o", to: ["ss_w_ready_o"]}
+  - {from: "u_ss.west_o", to: ["ss_w_o"]}
+  - {from: "ss_w_ready_i", to: ["u_ss.west_ready_i"]}
+  - {from: "ss_n_i", to: ["u_ss.north_i"]}
+  - {from: "u_ss.north_ready_o", to: ["ss_n_ready_o"]}
+  - {from: "u_ss.north_o", to: ["ss_n_o"]}
+  - {from: "ss_n_ready_i", to: ["u_ss.north_ready_i"]}
+  - {from: "ss_e_i", to: ["u_ss.east_i"]}
+  - {from: "u_ss.east_ready_o", to: ["ss_e_ready_o"]}
+  - {from: "u_ss.east_o", to: ["ss_e_o"]}
+  - {from: "ss_e_ready_i", to: ["u_ss.east_ready_i"]}
+  - {from: "u_ss.core_o", to: ["u_core.ss_i"]}
+  - {from: "u_core.ss_ready_o", to: ["u_ss.core_ready_i"]}
+  - {from: "u_core.ms_o", to: ["u_ss.core_i"]}
+  - {from: "u_ss.core_ready_o", to: ["u_core.ms_ready_i"]}
+  - {from: "u_ss.dma_o", to: ["u_mem.s2mm_i"]}
+  - {from: "u_mem.s2mm_ready_o", to: ["u_ss.dma_ready_i"]}
+  - {from: "u_mem.mm2s_o", to: ["u_ss.dma_i"]}
+  - {from: "u_ss.dma_ready_o", to: ["u_mem.mm2s_ready_i"]}
+  - {from: "u_ss.ctrl_o", to: ["u_cp.in_i"]}
+  - {from: "u_cp.in_ready_o", to: ["u_ss.ctrl_ready_i"]}
+  - {from: "u_cp.out_o", to: ["u_ss.ctrl_i"]}
+  - {from: "u_ss.ctrl_ready_o", to: ["u_cp.out_ready_i"]}
+  - {from: "u_mem.tok_o", to: ["u_cp.tok_i"]}
+  - {from: "u_cp.tok_ready_o", to: ["u_mem.tok_ready_i"]}
+  - {from: "0", to: ["u_ss.trace_i"], desc: 硬件 trace 不实现}
+  # cascade
+  - {from: "casc_n_valid_i", to: ["u_core.casc_n_valid_i"]}
+  - {from: "casc_n_data_i", to: ["u_core.casc_n_data_i"]}
+  - {from: "u_core.casc_n_ready_o", to: ["casc_n_ready_o"]}
+  - {from: "casc_w_valid_i", to: ["u_core.casc_w_valid_i"]}
+  - {from: "casc_w_data_i", to: ["u_core.casc_w_data_i"]}
+  - {from: "u_core.casc_w_ready_o", to: ["casc_w_ready_o"]}
+  - {from: "u_core.casc_s_valid_o", to: ["casc_s_valid_o"]}
+  - {from: "u_core.casc_s_data_o", to: ["casc_s_data_o"]}
+  - {from: "casc_s_ready_i", to: ["u_core.casc_s_ready_i"]}
+  - {from: "u_core.casc_e_valid_o", to: ["casc_e_valid_o"]}
+  - {from: "u_core.casc_e_data_o", to: ["casc_e_data_o"]}
+  - {from: "casc_e_ready_i", to: ["u_core.casc_e_ready_i"]}
+  # 配置
+  - {from: "cfg_req_i", to: ["u_cfg.cfg_req_i"]}
+  - {from: "cfg_we_i", to: ["u_cfg.cfg_we_i"]}
+  - {from: "cfg_addr_i", to: ["u_cfg.cfg_addr_i"]}
+  - {from: "cfg_wdata_i", to: ["u_cfg.cfg_wdata_i"]}
+  - {from: "u_cfg.cfg_ack_o", to: ["cfg_ack_o"]}
+  - {from: "u_cfg.cfg_rdata_o", to: ["cfg_rdata_o"]}
+  - {from: "u_cfg.cfg_err_o", to: ["cfg_err_o"]}
+  - {from: "u_cp.acc_req_o", to: ["u_cfg.cp_req_i"]}
+  - {from: "u_cp.acc_we_o", to: ["u_cfg.cp_we_i"]}
+  - {from: "u_cp.acc_addr_o", to: ["u_cfg.cp_addr_i"]}
+  - {from: "u_cp.acc_wdata_o", to: ["u_cfg.cp_wdata_i"]}
+  - {from: "u_cfg.cp_ack_o", to: ["u_cp.acc_ack_i"]}
+  - {from: "u_cfg.cp_rdata_o", to: ["u_cp.acc_rdata_i"]}
+  - {from: "u_cfg.cp_err_o", to: ["u_cp.acc_err_i"]}
+  - {from: "u_core.bus_req_o", to: ["u_cfg.bus_req_i"]}
+  - {from: "u_core.bus_we_o", to: ["u_cfg.bus_we_i"]}
+  - {from: "u_core.bus_addr_o", to: ["u_cfg.bus_addr_i"]}
+  - {from: "u_core.bus_wdata_o", to: ["u_cfg.bus_wdata_i"]}
+  - {from: "u_cfg.bus_ack_o", to: ["u_core.bus_ack_i"]}
+  - {from: "u_cfg.bus_rdata_o", to: ["u_core.bus_rdata_i"]}
+  - {from: "u_cfg.t_we_o", to: ["u_core.cfg_we_i", "u_mem.cfg_we_i", "u_ss.cfg_we_i", "u_cp.cfg_we_i", "u_evt.cfg_we_i"]}
+  - {from: "u_cfg.t_addr_o", to: ["u_core.cfg_addr_i", "u_mem.cfg_addr_i", "u_ss.cfg_addr_i", "u_cp.cfg_addr_i", "u_evt.cfg_addr_i"]}
+  - {from: "u_cfg.t_wdata_o", to: ["u_core.cfg_wdata_i", "u_mem.cfg_wdata_i", "u_ss.cfg_wdata_i", "u_cp.cfg_wdata_i", "u_evt.cfg_wdata_i"]}
+  - {from: "u_cfg.t_req_o[3:0]", to: ["u_mem.cfg_req_i"]}
+  - {from: "u_mem.cfg_ack_o", to: ["u_cfg.t_ack_i[3:0]"]}
+  - {from: "u_mem.cfg_rdata_o", to: ["u_cfg.t_rdata_i[3:0]"]}
+  - {from: "u_cfg.t_req_o[6:4]", to: ["u_core.cfg_req_i"]}
+  - {from: "u_core.cfg_ack_o", to: ["u_cfg.t_ack_i[6:4]"]}
+  - {from: "u_core.cfg_rdata_o", to: ["u_cfg.t_rdata_i[6:4]"]}
+  - {from: "u_cfg.t_req_o[10:7]", to: ["u_evt.cfg_req_i"]}
+  - {from: "u_evt.cfg_ack_o", to: ["u_cfg.t_ack_i[10:7]"]}
+  - {from: "u_evt.cfg_rdata_o", to: ["u_cfg.t_rdata_i[10:7]"]}
+  - {from: "u_cfg.t_req_o[11]", to: ["u_ss.cfg_req_i"]}
+  - {from: "u_ss.cfg_ack_o", to: ["u_cfg.t_ack_i[11]"]}
+  - {from: "u_ss.cfg_rdata_o", to: ["u_cfg.t_rdata_i[11]"]}
+  - {from: "u_cfg.t_req_o[12]", to: ["u_cp.cfg_req_i"]}
+  - {from: "u_cp.cfg_ack_o", to: ["u_cfg.t_ack_i[12]"]}
+  - {from: "u_cp.cfg_rdata_o", to: ["u_cfg.t_rdata_i[12]"]}
+  # 事件
+  - {from: "u_core.cevt_o", to: ["u_evt.cevt_i"]}
+  - {from: "u_core.evt_oor_o", to: ["u_evt.evt_oor_i"]}
+  - {from: "u_core.evt_unavail_o", to: ["u_evt.evt_unavail_i"]}
+  - {from: "u_core.evt_lock_unavail_o", to: ["u_evt.evt_lock_unavail_i"]}
+  - {from: "u_core.core_done_o", to: ["u_evt.core_done_i", "core_done_o"]}
+  - {from: "u_core.core_error_halt_o", to: ["u_evt.core_error_halt_i", "core_error_halt_o"]}
+  - {from: "u_core.core_enable_o", to: ["core_enable_o"]}
+  - {from: "u_core.core_stall_o", to: ["core_stall_o"]}
+  - {from: "u_ss.evt_o", to: ["u_evt.pevt_i"]}
+  - {from: "u_cp.par_evt_o", to: ["u_evt.par_evt_i"]}
+  - {from: "u_cp.err_evt_o", to: ["u_evt.err_evt_i"]}
+  - {from: "u_cp.err_o", to: ["u_evt.cpkt_err_i"]}
+  - {from: "u_mem.dma_evt_o", to: ["u_evt.dma_evt_i"]}
+  - {from: "u_mem.dma_err_o", to: ["u_evt.dma_err_i"]}
+  - {from: "u_mem.conf_o", to: ["u_evt.conf_i"]}
+  - {from: "u_mem.lk_err_o", to: ["u_evt.lk_err_i"]}
+  - {from: "u_evt.timer_o", to: ["u_core.cntr_i", "timer_o"]}
+  - {from: "u_evt.evt_core_o", to: ["evt_core_o"]}
+  - {from: "u_evt.irq_o", to: ["irq_o"]}
+
+open:
+  - {port: "u_ss.trace_ready_o", desc: 硬件 trace 不实现}

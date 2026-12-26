@@ -1,0 +1,17 @@
+# ss_join 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ss_join
+rule_prefix: SJN
+
+parameters:
+  - {name: NUM_S, type: int, default: 25, allowed: [25], desc: slave 口的数量}
+  - {name: NUM_M, type: int, default: 23, allowed: [23], desc: master 口的数量}
+
+ports:
+  - {name: head_valid_i, dir: in, width: NUM_S, desc: 各 slave 口队首有字}
+  - {name: scfg_i, dir: in, type: noc_scfg_t, array: NUM_S, desc: 各 slave 口的配置}
+  - {name: mcfg_i, dir: in, type: noc_mcfg_t, array: NUM_M, desc: 各 master 口的配置}
+  - {name: m_ready_i, dir: in, width: NUM_M, desc: 各 master 口的输出缓冲可以接收}
+  - {name: msel_i, dir: in, width: 2, array: 6, desc: 各仲裁器正在转发的包的 msel}
+  - {name: circ_adv_o, dir: out, width: NUM_S, timing: comb, from: [head_valid_i, scfg_i, mcfg_i, m_ready_i], desc: 各 slave 口的电路交换字在本拍被取走}
+  - {name: sub_o, dir: out, width: 4, array: 6, timing: comb, from: [mcfg_i], desc: 第 a 个元素的第 k 位为 1 表示至少有一个 master 口接收仲裁器 a 上 msel 为 k 的包}
+  - {name: arb_ready_o, dir: out, width: 6, timing: comb, from: [mcfg_i, m_ready_i, msel_i], desc: 接收各仲裁器当前包的 master 口全部就绪}

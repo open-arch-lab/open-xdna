@@ -128,7 +128,7 @@
 <text x="558" y="460" font-size="12" fill="#24292F">AXI4-Stream</text>
 <text x="558" y="482" font-size="12" fill="#24292F">内部字 33b</text>
 <text x="898.4" y="435" font-size="12" font-weight="700" fill="#57606A">图元</text>
-<text x="940.4" y="460" font-size="12" fill="#24292F">一格一字（虚线 = SS_SKID 项）</text>
+<text x="940.4" y="460" font-size="12" fill="#24292F">一格一字（虚线 = 多出的一项）</text>
 <text x="940.4" y="482" font-size="12" fill="#24292F">电路选择</text>
 </g>
 </svg>

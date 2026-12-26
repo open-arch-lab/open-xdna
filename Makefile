@@ -8,23 +8,28 @@ MODULE ?= smoke
 OXD_TOOLS ?= $(HOME)/.local/share/open-xdna-tools
 ISA_SPEC_DIR ?= ../docs/aie2-isa-spec
 LIBERTY ?= /usr/local/share/yosys/liberty/nangate45/NangateOpenCellLibrary_typical.lib
+# Every SRAM macro is a file rtl/common/<name>.sv with the model and a Liberty file.
+SRAM_LIBERTY := $(patsubst rtl/common/%.sv,$(OXD_TOOLS)/downloads/%.lib,$(wildcard rtl/common/fakeram45_*.sv))
 PERIOD ?= 2.5
 SEED ?= 1234
 SEEDS ?= 1
+PARAMS ?=
 WAVES ?= 0
+MUTANTS ?= all
 
 TB := tb/$(MODULE)
-OUT := build/$(MODULE)
-# A module with a generated package is a real design. Its simulation and formal
-# environments are independent and never share files.
-PKG := $(wildcard rtl/*/$(MODULE)_pkg.sv)
-ifneq ($(PKG),)
+# Every parameter set has its own output directory, for example WIDTH13_DEPTH4.
+empty :=
+OUT := build/$(MODULE)$(if $(strip $(PARAMS)),/$(subst =,,$(subst $(empty) $(empty),_,$(strip $(PARAMS)))))
+# A module with a spec is a real design. Its simulation and formal environments
+# are independent and never share files.
+BLOCK := $(patsubst docs/spec/%/yaml/$(MODULE).yaml,%,$(wildcard docs/spec/*/yaml/$(MODULE).yaml))
+ifneq ($(BLOCK),)
 # Point RTL at another file to run the same checks on a stand-in or a mutant.
-RTL ?= $(PKG:_pkg.sv=.sv)
+RTL ?= rtl/$(BLOCK)/$(MODULE).sv
 SIM_TB := $(TB)/sim
 FORMAL_TB := $(TB)/formal
-DESIGN_SOURCES := rtl/common/oxd_pkg.sv $(PKG) \
-    $(filter-out %_pkg.sv,$(wildcard $(basename $(RTL))_*.sv)) $(RTL)
+DESIGN_SOURCES := $(shell MODULE=$(MODULE) python3 -B scripts/module_info.py sources $(RTL))
 SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) \
     $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
 CHECKS := lint sim sta struct formal docs-check spec-test
@@ -36,17 +41,18 @@ DESIGN_SOURCES := $(TB)/$(MODULE)_pkg.sv $(RTL)
 SIM_SOURCES := $(DESIGN_SOURCES) $(TB)/$(MODULE)_sva.sv $(TB)/$(MODULE)_tb.sv
 CHECKS := lint sim sta docs-check spec-test
 endif
-export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES
+export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVES FAULT DEFINES PARAMS TASKS
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta struct formal check check-negative mutants clean
+.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta struct formal check check-configs check-negative mutants clean
 help:
 	@echo "make tools          Install verified binaries, OpenSTA and the Python environment"
 	echo "make spec           Regenerate module tables and SystemVerilog packages"
 	echo "make docs-check     Verify docs, rules and generated files without regenerating"
 	echo "make spec-test      Run generator and documentation checker regression tests"
 	echo "make check          Check docs, scripts, lint, simulation, synthesis and timing"
+	echo "make check-configs  Run lint, sim, sta, struct and formal on every supported parameter set"
 	echo "make check-negative Verify that injected faults fail with the right diagnostics"
 	echo "make mutants        Check that each faulty version of the RTL is detected"
 	echo "make lint           Treat Verilator warnings as errors"
@@ -56,7 +62,10 @@ help:
 	echo "make formal         Run the SBY proofs of the module"
 	echo "make clean          Remove build/"
 	echo "MODULE=$(MODULE) SEED=$(SEED) SEEDS=$(SEEDS) (seeds to simulate) WAVES=$(WAVES) (1 for FST) PERIOD=$(PERIOD) ns"
+	echo "PARAMS='$(PARAMS)' (NAME=value, one parameter set, default values if empty)"
+	echo "MUTANTS='$(MUTANTS)' ({all,sim,formal} and names of faulty versions, all of them if empty)"
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
+	echo "TASKS='$(TASKS)' (tasks of make formal, the default ones if empty)"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
 
@@ -87,11 +96,11 @@ lint: ready
 	verilator --lint-only -Wall scripts/lint.vlt rtl/common/oxd_pkg.sv \
 	    $(filter-out rtl/common/%,$(wildcard rtl/*/*_pkg.sv)) \
 	    2>&1 | tee "$(OUT)/packages.log"
-	verilator --lint-only -Wall --top-module $(MODULE) scripts/lint.vlt \
+	verilator --lint-only -Wall --top-module $(MODULE) $(addprefix -G,$(PARAMS)) scripts/lint.vlt \
 	    $(DESIGN_SOURCES) 2>&1 | tee "$(OUT)/design.log"
 	if [[ ! -f "$(SIM_TB)/$(MODULE)_tb.sv" ]]; then exit 0; fi
 	verilator --lint-only -Wall --assert -Werror-USERFATAL --top-module $(MODULE)_tb \
-	    $(LINT_FLAGS) $(addprefix +define+,$(DEFINES)) scripts/lint.vlt \
+	    $(LINT_FLAGS) $(addprefix -G,$(PARAMS)) $(addprefix +define+,$(DEFINES)) scripts/lint.vlt \
 	    $(SIM_SOURCES) 2>&1 | tee "$(OUT)/lint.log"
 
 sim: ready
@@ -109,6 +118,7 @@ synth: ready
 
 sta: synth
 	@source scripts/env.sh
+	export COMB_OUTPUTS="$$(python -B scripts/module_info.py comb)"
 	sta -no_init -exit scripts/sta.tcl 2>&1 | tee "$(OUT)/sta.log"
 
 struct: synth
@@ -123,8 +133,18 @@ formal: ready
 check:
 	@$(MAKE) -C "$(CURDIR)" --no-print-directory -j4 -k $(CHECKS)
 
+check-configs: tools-ready
+	@test -f "$(RTL)" || { echo "MODULE=$(MODULE): missing $(RTL)" >&2; exit 1; }
+	source scripts/env.sh
+	python -B scripts/configs.py
+
 check-negative: ready
 	@source scripts/env.sh
+	# Only the stand-in and the script that selects a fault may know about faults.
+	if grep -rnE 'FAULT|BUG_' $(SIM_TB) $(FORMAL_TB) --include='*.py' --include='*.sv' --include='*.sby' \
+	    | grep -vE '/standin/|/negative\.py:|^tb/smoke/'; then
+	    echo "MODULE=$(MODULE): test code must not refer to injected faults" >&2; exit 1
+	fi
 	# Both environments of a real module must bring their own negative cases.
 	for script in $(sort $(SIM_TB)/negative.py $(FORMAL_TB)/negative.py); do
 	    python -B "$$script"
@@ -132,7 +152,7 @@ check-negative: ready
 
 mutants: ready
 	@source scripts/env.sh
-	python -B "$(TB)/mutants.py" all
+	PYTHONPATH=scripts python -B "$(TB)/mutants.py" $(MUTANTS)
 
 clean:
 	@if [[ -d build ]]; then rm -r -- build; fi

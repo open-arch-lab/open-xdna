@@ -4,15 +4,24 @@
 import argparse
 import difflib
 import os
+import itertools
 import re
 import sys
 from pathlib import Path
 
 import yaml
 
+import comb_paths
+from module_info import evaluate, supported
+
 SPEC = Path("docs/spec")
-COMMON = SPEC / "common.yaml"
-TIMING = {"reg": "寄存器输出", "comb_from_reg": "寄存器的组合"}
+COMMON = SPEC / "yaml" / "common.yaml"
+TIMING = {"reg": "寄存器输出", "comb_from_reg": "寄存器的组合", "comb": "组合输出"}
+
+
+def block_dir(path):
+    """Return the directory above the yaml/ directory that holds a YAML file."""
+    return path.parent.parent
 
 
 class Record(dict):
@@ -96,12 +105,16 @@ class Validator:
         if "signed" in entry and (type(entry["signed"]) is not bool or "type" in entry):
             self.error(entry, "'signed' requires a boolean and an explicit width")
 
-    def common(self, data):
+    def common(self, data, known=()):
+        """Return the types of one package, dependencies first. `known` holds other packages."""
         self.keys(data, "package types")
         if not identifier(data.get("package")):
             self.error(data, "invalid package name")
         types = {}
         for item in self.items(data, "types", "kind desc", "width values fields"):
+            if item["name"] in known:
+                self.error(item, f"type '{item['name']}' already exists in another package")
+                continue
             types[item["name"]] = item
         # Declare dependencies first, even if the YAML lists them later.
         ordered = {}
@@ -120,7 +133,7 @@ class Validator:
                 if not item.get("fields"):
                     self.error(item, "empty struct")
                 for field in self.items(item, "fields", "desc", "width type signed"):
-                    self.signal(field, types)
+                    self.signal(field, {*types, *known})
                     if str(field.get("type")) in types:
                         visit(field["type"])
             elif item["kind"] == "enum":
@@ -182,12 +195,13 @@ class Validator:
                 end, previous = stop, reg["name"]
 
     def module(self, data, types):
-        self.keys(data, "module rule_prefix clock reset ports", "parameters registers")
+        self.keys(data, "module rule_prefix ports",
+                  "clock reset parameters require registers instances nets connect open")
         name = data.get("module")
         if not identifier(name) or name != self.path.stem:
             self.error(data, "module must match the YAML filename", "module")
-        if self.path.parent.parent != SPEC:
-            self.error(data, "expected docs/spec/<block>/<module>.yaml", "module")
+        if block_dir(self.path).parent != SPEC:
+            self.error(data, "expected docs/spec/<block>/yaml/<module>.yaml", "module")
         if not re.fullmatch(r"[A-Z][A-Z0-9_]*", str(data.get("rule_prefix", ""))):
             self.error(data, "invalid rule_prefix", "rule_prefix")
         params = set()
@@ -198,27 +212,48 @@ class Validator:
                     or not all(type(v) is int for v in allowed)
                     or type(param["default"]) is not int or param["default"] not in allowed):
                 self.error(param, "expected an int parameter with default in allowed")
+        defaults = {p["name"]: p["default"] for p in data.get("parameters", [])}
+        if not isinstance(data.get("require", []), list):
+            self.error(data, "require must be a list", "require")
+            data["require"] = []
+        for restriction in data.get("require", []):
+            try:
+                if not evaluate(restriction, defaults):
+                    self.error(data, f"the default parameters violate '{restriction}'", "require")
+            except (SyntaxError, TypeError, ValueError, AttributeError) as exc:
+                self.error(data, str(exc), "require")
         inputs = set()
-        for port in self.items(data, "ports", "dir desc", "array type width timing reset"):
+        clocked = "clock" in data or "reset" in data  # a reset alone is an error below
+        for port in self.items(data, "ports", "dir desc", "array type width timing reset from"):
             self.signal(port, types, params)
             if port["dir"] == "in":
                 inputs.add(port["name"])
             elif port["dir"] == "out":
-                if str(port.get("timing")) not in TIMING:
+                timing = str(port.get("timing"))
+                if timing not in TIMING or (timing != "comb" and not clocked):
                     self.error(port, f"output {port['name']} needs valid timing", "timing")
-                if port.get("reset") is None:
+                if port.get("reset") is None and timing != "comb" and "reset" in data:
                     self.error(port, f"output {port['name']} needs reset")
             else:
                 self.error(port, "dir must be in or out", "dir")
-        for key in ("clock", "reset"):
+        for key in ("clock", "reset") if clocked else ():
+            if key == "reset" and key not in data:
+                continue  # a memory macro has no reset
             if str(data.get(key)) not in inputs:
                 self.error(data, f"{key} must name an input port", key)
+        comb_paths.check_ports(data, types, self.error)
         self.registers(data)
 
 
 def load_specs(errors):
-    types, modules, package = {}, {}, None
-    for path in [COMMON, *sorted(set(SPEC.rglob("*.yaml")) - {COMMON})]:
+    """Return the packages {yaml path: (name, types)}, all types and all modules."""
+    types, modules, packages = {}, {}, {}
+    blocks = sorted(SPEC.glob("*/yaml/types.yaml"))
+    rest = sorted(set(SPEC.rglob("*.yaml")) - {COMMON, *blocks})
+    for path in [COMMON, *blocks, *rest]:
+        if path.parent.name != "yaml":
+            errors.append(f"{path}:1: YAML files belong in a yaml/ directory")
+            continue
         try:
             data = yaml.load(path.read_text(), Loader=Loader)
         except yaml.YAMLError as exc:
@@ -229,20 +264,247 @@ def load_specs(errors):
             errors.append(f"{path}:1: {exc.strerror}")
             continue
         validator = Validator(path, errors)
-        if path == COMMON:
+        if path == COMMON or path in blocks:
             if not isinstance(data, dict):
                 validator.error(data, "expected a YAML mapping")
                 continue
             before = len(errors)
-            types = validator.common(data)
+            own = validator.common(data, types)
+            types |= own
             if len(errors) == before:
-                package = data["package"]
+                packages[path] = data["package"], own
         elif isinstance(data, dict) and ("module" in data or "rule_prefix" in data):
             before = len(errors)
             validator.module(data, types)
             if len(errors) == before:
                 modules[path] = data
-    return package, types, modules
+    names = {data["module"]: data for data in modules.values()}
+    for path, data in modules.items():
+        if "instances" in data:
+            before = len(errors)
+            net = Netlist(path, data, types, names, errors)
+            net.check()
+            if len(errors) == before:
+                comb_paths.check_netlist(net, expand, net.error)
+    return packages, types, modules
+
+
+SELECT = re.compile(r"\[(\d+)(?::(\d+))?\]|\.(\w+)")
+
+
+INDEX = re.compile(r"<(\w+)([+*-]\d+)?([+-]\d+)?>")
+
+
+def expand(link):
+    """Yield (from, to) for every index value of a link such as {for: "i=0..3", from: "u_a[<i>].x"}."""
+    names, ranges = [], []
+    for part in filter(None, str(link.get("for", "")).replace(" ", "").split(",")):
+        match = re.fullmatch(r"(\w+)=(\d+)\.\.(\d+)", part)
+        if not match:
+            raise ValueError(part)
+        names.append(match[1])
+        ranges.append(range(int(match[2]), int(match[3]) + 1))
+    for values in itertools.product(*ranges):
+        table = dict(zip(names, values))
+
+        def value(match):
+            if match[1] not in table:
+                raise ValueError(match[0])
+            result = table[match[1]]
+            for step in filter(None, match.groups()[1:]):
+                number = int(step[1:])
+                result = {"+": result + number, "-": result - number, "*": result * number}[step[0]]
+            return str(result)
+
+        yield INDEX.sub(value, str(link["from"])), [INDEX.sub(value, str(r)) for r in link["to"]]
+
+
+class Netlist:
+    """Check bit by bit that an integration module connects all ports of its instances."""
+
+    def __init__(self, path, data, types, modules, errors):
+        self.data, self.types, self.modules = data, types, modules
+        self.validator = Validator(path, errors)
+        self.instances, self.nets, self.driven = {}, {}, {}
+
+    def error(self, obj, message):
+        self.validator.error(obj, message)
+
+    def width(self, item, params=None):
+        """Total width of a type, field, port or net."""
+        if isinstance(item, str):
+            item = self.types[item]
+            if item["kind"] == "struct":
+                return sum(self.width(f) for f in item["fields"])
+            return item["width"]
+        size = self.width(item["type"]) if "type" in item else item["width"]
+        size, count = ((params or {}).get(v, v) for v in (size, item.get("array", 1)))
+        return size * count
+
+    def resolve(self, ref):
+        """Return (kind, owner, port, lsb, width) of a reference such as u_a[1].req_o[2].id."""
+        match = re.match(r"\w+", ref)
+        if not match:
+            raise ValueError(f"malformed reference '{ref}'")
+        head, rest = match[0], ref[match.end():]
+        params = {p["name"]: p["default"] for p in self.data.get("parameters", [])}
+        if head in self.nets:
+            kind, owner, port = "net", head, self.nets[head]
+        else:
+            ports = {p["name"]: p for p in self.data["ports"]}
+            if head in ports:
+                kind, owner, port = "port", "", ports[head]
+            else:
+                match = re.match(r"(?:\[(\d+)\])?\.(\w+)", rest)
+                owner = head + (f"[{match[1]}]" if match and match[1] else "")
+                if not match or owner not in self.instances:
+                    raise ValueError(f"unknown instance or port in '{ref}'")
+                rest = rest[match.end():]
+                kind = "instance"
+                module, params = self.instances[owner]
+                port = next((p for p in module["ports"] if p["name"] == match[2]), None)
+                if port is None:
+                    raise ValueError(f"module {module['module']} has no port '{match[2]}'")
+        lsb, size, item = 0, self.width(port, params), dict(port)
+        position = 0
+        for match in SELECT.finditer(rest):
+            if match.start() != position:
+                break
+            position = match.end()
+            if match[3]:
+                struct = self.types.get(item.get("type"), {})
+                if "array" in item or struct.get("kind") != "struct":
+                    raise ValueError(f"'{match[3]}' does not select a field in '{ref}'")
+                offset = 0
+                for field in reversed(struct["fields"]):
+                    if field["name"] == match[3]:
+                        break
+                    offset += self.width(field)
+                else:
+                    raise ValueError(f"no field '{match[3]}' in '{ref}'")
+                item, lsb, size = field, lsb + offset, self.width(field)
+                continue
+            high = int(match[1])
+            low = int(match[2]) if match[2] else high
+            element = size // params.get(item["array"], item["array"]) if "array" in item else 1
+            if low > high or (high + 1) * element > size:
+                raise ValueError(f"index out of range in '{ref}'")
+            lsb, size = lsb + low * element, (high - low + 1) * element
+            if "array" in item and not match[2]:
+                item = {k: v for k, v in item.items() if k != "array"}
+            else:
+                item = {"width": size}
+        if position != len(rest):
+            raise ValueError(f"malformed reference '{ref}'")
+        return kind, owner, port, lsb, size
+
+    def connect(self, link, source, refs, mark, read):
+        """Check one connection from source to refs."""
+        targets = []
+        for ref in refs:
+            if ref.startswith("*."):
+                found = [f"{name}.{ref[2:]}" for name, (module, _) in self.instances.items()
+                         if any(p["name"] == ref[2:] for p in module["ports"])]
+                if not found:
+                    self.error(link, f"'{ref}' matches no instance")
+                targets += found
+            else:
+                targets.append(ref)
+        try:
+            size = None if source.isdigit() else read(link, source)
+            for ref in targets:
+                kind, owner, port, lsb, width = self.resolve(ref)
+                if kind == "net" or (port["dir"] == "out") != (kind == "port"):
+                    raise ValueError(f"'{ref}' is not a target")
+                if size not in (None, width):
+                    self.error(link, f"{source} has {size} bits but {ref} has {width}")
+                mark(link, self.driven, kind, owner, port, lsb, width, True)
+        except ValueError as exc:
+            self.error(link, str(exc))
+
+    def check(self):
+        data = self.data
+        for item in self.validator.items(data, "instances", "module desc", "count params"):
+            module = self.modules.get(item["module"])
+            if module is None:
+                self.error(item, f"unknown module '{item['module']}'")
+                continue
+            params = {p["name"]: p["default"] for p in module.get("parameters", [])}
+            params |= item.get("params", {})
+            if len(params) > len(module.get("parameters", [])) or not supported(module, params):
+                self.error(item, f"unsupported parameters of {item['module']}: {params}")
+            for i in range(item.get("count", 1)):
+                self.instances[item["name"] + (f"[{i}]" if "count" in item else "")] = module, params
+        for net in self.validator.items(data, "nets", "desc uses", "array type width"):
+            self.validator.signal(net, self.types)
+            self.nets[net["name"]] = net
+        driven, used = self.driven, {}
+
+        def mark(obj, table, kind, owner, port, lsb, size, single):
+            key = kind, owner, port["name"]
+            bits = ((1 << size) - 1) << lsb
+            if single and table.get(key, 0) & bits:
+                self.error(obj, f"{owner + '.' if owner else ''}{port['name']} is driven twice")
+            table[key] = table.get(key, 0) | bits
+
+        def read(obj, ref):
+            kind, owner, port, lsb, size = self.resolve(ref)
+            if kind != "net" and (port["dir"] == "in") != (kind == "port"):
+                raise ValueError(f"'{ref}' is not a source")
+            mark(obj, used, kind, owner, port, lsb, size, False)
+            return size
+
+        for net in self.nets.values():
+            for ref in net["uses"]:
+                try:
+                    read(net, ref)
+                except ValueError as exc:
+                    self.error(net, str(exc))
+        for link in data.get("connect", []):
+            if self.validator.keys(link, "from to", "desc for"):
+                try:
+                    copies = list(expand(link))
+                except (ValueError, SyntaxError) as exc:
+                    self.error(link, f"invalid index range: {exc}")
+                    continue
+                for source, refs in copies:
+                    self.connect(link, source, refs, mark, read)
+        opened = {}
+        for item in data.get("open", []):
+            try:
+                mark(data, opened, *self.resolve(item["port"]), False)
+            except (ValueError, KeyError, TypeError) as exc:
+                self.error(data, f"invalid open entry: {exc}")
+
+        def full(table, key, port, params):
+            return table.get(key, 0) == (1 << self.width(port, params)) - 1
+
+        def read_once(obj, name, key, port, params):
+            """Every bit is either used or listed as open."""
+            here, there = used.get(key, 0), opened.get(key, 0)
+            rest = (1 << self.width(port, params)) - 1 & ~(here | there)
+            for bits, text in ((rest, "must be used or listed as open"), (here & there, "is used and listed as open")):
+                if bits:
+                    low, high = (bits & -bits).bit_length() - 1, bits.bit_length() - 1
+                    self.error(obj, f"{name} {text} (bits {high}:{low} of the packed value)")
+
+        for owner, (module, params) in self.instances.items():
+            for port in module["ports"]:
+                key = "instance", owner, port["name"]
+                if port["dir"] == "in" and not full(driven, key, port, params):
+                    self.error(data, f"input {owner}.{port['name']} is not fully driven")
+                if port["dir"] == "out":
+                    read_once(data, f"output {owner}.{port['name']}", key, port, params)
+        params = {p["name"]: p["default"] for p in data.get("parameters", [])}
+        for port in data["ports"]:
+            key = "port", "", port["name"]
+            if port["dir"] == "out" and not full(driven, key, port, params):
+                self.error(port, f"output {port['name']} is not fully driven")
+            if port["dir"] == "in":
+                read_once(port, f"input {port['name']}", key, port, params)
+        for name, net in self.nets.items():
+            if ("net", name, name) not in used:
+                self.error(net, f"net {name} is not used")
 
 
 def code(value):
@@ -323,12 +585,56 @@ def blocks(data, types):
         out = p["dir"] == "out"
         ports.append((code(p["name"]), "出" if out else "入", kind,
                       TIMING[p["timing"]] if out else "—",
-                      code(p["reset"]) if out else "—", p["desc"]))
+                      code(p["reset"]) if "reset" in p else "—", p["desc"]))
     return {
         "parameters": table("参数 类型 默认值 支持的值 说明", params),
         "types": type_tables(types, data["ports"]),
         "ports": table("信号 方向 类型或位宽 输出方式 复位值 说明", ports),
         "registers": register_tables(data.get("registers", [])),
+        "comb": comb_table(data),
+        **netlist_tables(data),
+    }
+
+
+def comb_table(data):
+    """One row for all outputs, or fields of outputs, that depend on the same inputs."""
+    rows = {}
+    for port in data["ports"]:
+        lists = port.get("from", {})
+        if not isinstance(lists, dict):
+            lists = {"": lists}
+        fields = {}
+        for field, sources in lists.items():
+            fields.setdefault(tuple(sources), []).append(field)
+        for sources, names in fields.items():
+            rows.setdefault((sources, tuple(filter(None, names))), []).append(port["name"])
+    if not rows:
+        return ""
+    return table("输出 同一拍可以依赖的输入", [
+        (" 的 ".join("、".join(map(code, names)) for names in (outputs, fields) if names),
+         "、".join(map(code, sources))) for (sources, fields), outputs in rows.items()])
+
+
+def netlist_tables(data):
+    instances = [(code(i["name"]) + (f" × {i['count']}" if "count" in i else ""), code(i["module"]),
+                  "、".join(code(f"{k}={v}") for k, v in i.get("params", {}).items()) or "—",
+                  i["desc"]) for i in data.get("instances", [])]
+    nets = [(code(n["name"]), code(n.get("type", f"{n.get('width')}b"))
+             + (f" × {n['array']}" if "array" in n else ""),
+             "、".join(map(code, n["uses"])) or "—", n["desc"]) for n in data.get("nets", [])]
+    links = []
+    for c in data.get("connect", []):
+        ranges = "，".join(re.sub(r"\s*(\w+)=(\d+)\.\.(\d+)", r"\1 = \2 到 \3", part)
+                          for part in filter(None, str(c.get("for", "")).split(",")))
+        names = [INDEX.sub(lambda m: m[0][1:-1], str(ref)) for ref in (c["from"], *c["to"])]
+        links.append((code(names[0]), "、".join(map(code, names[1:])),
+                      "；".join(filter(None, (c.get("desc", ""), ranges)))))
+    unused = [(code(o["port"]), o["desc"]) for o in data.get("open", [])]
+    return {
+        "instances": table("实例 模块 参数 作用", instances),
+        "nets": table("信号 位宽 取自 逻辑", nets),
+        "connect": table("来源 去向 说明", links),
+        "open": table("端口 原因", unused),
     }
 
 
@@ -361,7 +667,7 @@ def render_doc(path, data, types, errors):
     if start is not None:
         errors.append(f"{path}:{start}: missing /gen")
     for key in sorted(tables.keys() - seen):
-        if key in ("parameters", "registers") and not data.get(key):
+        if not (tables[key] if key in ("types", "comb") else data.get(key)):
             continue
         errors.append(f"{path}:1: missing gen:{key} block")
     return "".join(parts)
@@ -379,9 +685,10 @@ def sv_type(item, array=None):
     return "logic" + signed + (packed or (" " if element else "")) + element
 
 
-def sv_package(source, name, declarations):
+def sv_package(source, name, declarations, imports=()):
     header = f"// Generated from {source} by scripts/gen_spec.py. Do not edit."
-    return f"{header}\npackage {name};\n" + "\n\n".join(declarations) + "\nendpackage\n"
+    uses = "".join(f"    import {p}::*;\n" for p in imports)
+    return f"{header}\npackage {name};\n{uses}" + "\n\n".join(declarations) + "\nendpackage\n"
 
 
 def typedefs(types):
@@ -409,7 +716,22 @@ def constants(registers):
         yield "\n".join(f"    localparam int unsigned {name}_{k} = {v};" for k, v in values.items())
 
 
-def stub(data, package):
+def package_path(source, name):
+    block = "common" if source == COMMON else block_dir(source).name
+    return Path("rtl", block, name + ".sv")
+
+
+def used_packages(packages, types, items):
+    """Names of the packages that define the types used by fields or ports."""
+    used, todo = set(), [i["type"] for i in items if "type" in i]
+    while todo:
+        name = todo.pop()
+        used.add(name)
+        todo += [f["type"] for f in types[name].get("fields", []) if "type" in f]
+    return [name for name, own in packages.values() if used & own.keys()]
+
+
+def stub(data, packages, types):
     params, ports, checks = [], [], []
     for p in data.get("parameters", []):
         name = p["name"]
@@ -418,24 +740,33 @@ def stub(data, package):
         allowed = ", ".join(map(str, p["allowed"]))
         checks.extend([f"    if ({invalid}) begin : gen_invalid_{name.lower()}",
                        f'        $fatal(1, "{name} must be one of {allowed}");', "    end"])
+    for i, restriction in enumerate(data.get("require", [])):
+        checks.extend([f"    if (!({restriction})) begin : gen_invalid_set_{i}",
+                       f'        $fatal(1, "parameters must satisfy {restriction}");', "    end"])
     for p in data["ports"]:
         direction = "input" if p["dir"] == "in" else "output"
         ports.append(f"    {direction} {sv_type(p, p.get('array'))} {p['name']}")
-    header = f"module {data['module']} import {package}::*;"
+    header = f"module {data['module']}"
+    uses = used_packages(packages, types, data["ports"])
+    if uses:
+        header += " import " + ", ".join(f"{p}::*" for p in uses) + ";"
     if params:
         header += " #(\n" + ",\n".join(params) + "\n)"
     return header + " (\n" + ",\n".join(ports) + "\n);\n" + "\n".join(checks) + "\nendmodule"
 
 
-def generate(package, types, modules, errors, check):
-    common = Path("rtl/common") / f"{package}.sv"
-    outputs = {common: sv_package(COMMON, package, typedefs(types))}
+def generate(packages, types, modules, errors, check):
+    outputs = {}
+    for source, (name, own) in packages.items():
+        fields = [f for item in own.values() for f in item.get("fields", [])]
+        imports = [p for p in used_packages(packages, types, fields) if p != name]
+        outputs[package_path(source, name)] = sv_package(source, name, typedefs(own), imports)
     for source, data in modules.items():
-        md = source.with_suffix(".md")
+        md = block_dir(source) / (source.stem + ".md")
         outputs[md] = render_doc(md, data, types, errors)
         if data.get("registers"):
             name = data["module"] + "_pkg"
-            target = Path("rtl", source.parent.name, name + ".sv")
+            target = Path("rtl", block_dir(source).name, name + ".sv")
             outputs[target] = sv_package(source, name, constants(data["registers"]))
     if errors and not check:
         return
@@ -462,15 +793,15 @@ def main():
     mode.add_argument("--stub", metavar="MODULE")
     args = parser.parse_args()
     errors = []
-    package, types, modules = load_specs(errors)
+    packages, types, modules = load_specs(errors)
     if not errors:
         if args.stub:
             module = next((d for p, d in modules.items() if p.stem == args.stub), None)
             if module is None:
                 parser.error(f"unknown module '{args.stub}'")
-            print(stub(module, package))
+            print(stub(module, packages, types))
         else:
-            generate(package, types, modules, errors, args.check)
+            generate(packages, types, modules, errors, args.check)
     for error in errors:
         print(error, file=sys.stderr)
     return int(bool(errors))
