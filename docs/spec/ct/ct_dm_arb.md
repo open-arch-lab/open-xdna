@@ -129,7 +129,7 @@
 
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
 
-- **`DMARB_ENV_CORE`**：`core_req_i[i]` 的 `wide` 为 1 时 `addr` 的最低位为 0。第 t 拍 `req` 为 0 时，第 t + 1 拍 `commit` 为 0；第 t 拍 `req` 为 1 时，第 t + 1 拍的 `commit` 可以是 0 或 1，`commit` 为 1 时 `ctag` 有确定的值，但不要求等于第 t 拍的 `tag`，两者不同时按 `DMARB_ACC` 作废。[`ct_lsu`](ct_lsu.md#43-请求提交和完成) 给出的 `ctag` 总是等于第 t 拍的 `tag`。请求可以在任何一拍撤销或改变。
+- **`DMARB_ENV_CORE`**：`core_req_i[i]` 的 `wide` 为 1 时 `addr` 的最低位为 0。第 t 拍 `req` 为 0 时，第 t + 1 拍 `commit` 为 0；第 t 拍 `req` 为 1 时，第 t + 1 拍的 `commit` 可以是 0 或 1，`commit` 为 1 时 `ctag` 有确定的值，但不要求等于第 t 拍的 `tag`，两者不同时按 `DMARB_ACC` 作废。请求可以在任何一拍撤销或改变。
 - **`DMARB_ENV_SRAM`**：`sram_rdata_i[k]` 遵守 [`SRAM_RD`](../common/oxd_sram.md#4-行为)。
 
 DMA 的请求也可以在任何一拍撤销或改变。
