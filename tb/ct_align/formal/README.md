@@ -2,7 +2,7 @@
 
 ## 文件和命令
 
-- `checks.sv` 按端口计算包长、完整性和包内容，并绑定 `ALIGN_LEN`、`ALIGN_OK`、`ALIGN_PKT`、`ALIGN_INVALID` 四条断言。`CT_ALIGN_COVER_TASK` 下的生成语句提供全部覆盖点。
+- `checks.sv` 按端口计算包长、完整性和包内容，并绑定 `ALIGN_LEN`、`ALIGN_OK`、`ALIGN_PKT`、`ALIGN_INVALID` 四条断言。以 `CT_ALIGN_COVER_` 开头的宏选择每个任务的覆盖点。
 - `standin/ct_align.sv` 是可综合的组合替身，植错只在替身宏中生效。`run.sby` 有 `prove`、8 个按起点拆分的 `cover_ok`、`cover_pkt` 和 `cover_invalid` 任务，`negative.py` 运行 12 个植错。
 
 ```sh
