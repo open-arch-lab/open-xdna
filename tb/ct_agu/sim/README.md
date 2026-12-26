@@ -9,8 +9,8 @@ updates, two-dimensional and three-dimensional stepping, and reset behavior.
 `test_ct_agu.py` runs directed, illegal, and random traffic in one simulation
 with `bench.py`. The model checks `AGU_MODE`, `AGU_STEP`, `AGU_WR_IDX`,
 `AGU_RST`, `PIPE_STEP`, `PIPE_CTL`, `PIPE_EMPTY`, and `PIPE_RST`.
-`ct_agu_sva.sv` is bound to the design and monitors `PIPE_ENV_STEP` and
-`PIPE_ENV_CTL`. It counts both monitor triggers and violations. The illegal
+`ct_agu_sva.sv` is bound to the design and monitors `PIPE_ENV_STEP`,
+`PIPE_ENV_CTL` and `PIPE_ENV_OPND`. It counts both monitor triggers and violations. The illegal
 traces exercise each monitored assumption separately.
 
 `standin/ct_agu.sv` is a synthesizable reference stand-in with sixteen

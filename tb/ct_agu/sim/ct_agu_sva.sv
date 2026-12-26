@@ -1,9 +1,11 @@
-/* verilator lint_off UNUSEDSIGNAL */
 module ct_agu_sva import ct_pkg::*; (
     input logic clk,
     input logic rst_n,
     input ct_pipe_t pipe_i,
+    // Only the mode and the index m have an assumption.
+    /* verilator lint_off UNUSEDSIGNAL */
     input ct_agu_ctl_t ctl_i,
+    /* verilator lint_on UNUSEDSIGNAL */
     input ct_agop_t op_i
 );
     logic defined_q;
@@ -15,6 +17,8 @@ module ct_agu_sva import ct_pkg::*; (
     logic [31:0] pipe_env_step_errors;
     logic [31:0] pipe_env_ctl_hits;
     logic [31:0] pipe_env_ctl_errors;
+    logic [31:0] pipe_env_opnd_hits;
+    logic [31:0] pipe_env_opnd_errors;
     string selected_sva;
 
     function automatic logic enabled(input string rule);
@@ -31,6 +35,8 @@ module ct_agu_sva import ct_pkg::*; (
         pipe_env_step_errors = '0;
         pipe_env_ctl_hits = '0;
         pipe_env_ctl_errors = '0;
+        pipe_env_opnd_hits = '0;
+        pipe_env_opnd_errors = '0;
         selected_sva = "";
         void'($value$plusargs("sva=%s", selected_sva));
     end
@@ -49,17 +55,13 @@ module ct_agu_sva import ct_pkg::*; (
                     $display("SVA ERROR PIPE_ENV_STEP");
                 end
             end
-            if (enabled("PIPE_ENV_STEP") && !pipe_i.step && e1_valid_q) begin
-                pipe_env_step_hits <= pipe_env_step_hits + 1'b1;
-                if (stall_q && op_i != stall_op_q) begin
-                    pipe_env_step_errors <= pipe_env_step_errors + 1'b1;
-                    $display("SVA ERROR PIPE_ENV_STEP");
+            // stall_q: the instruction in E1 was already there in the previous cycle.
+            if (enabled("PIPE_ENV_OPND") && stall_q) begin
+                pipe_env_opnd_hits <= pipe_env_opnd_hits + 1'b1;
+                if (op_i != stall_op_q) begin
+                    pipe_env_opnd_errors <= pipe_env_opnd_errors + 1'b1;
+                    $display("SVA ERROR PIPE_ENV_OPND");
                 end
-            end
-            if (enabled("PIPE_ENV_STEP") && pipe_i.step && e1_valid_q && stall_q
-                    && op_i != stall_op_q) begin
-                pipe_env_step_errors <= pipe_env_step_errors + 1'b1;
-                $display("SVA ERROR PIPE_ENV_STEP");
             end
             if (enabled("PIPE_ENV_CTL") && pipe_i.iss) begin
                 pipe_env_ctl_hits <= pipe_env_ctl_hits + 1'b1;
@@ -81,7 +83,6 @@ module ct_agu_sva import ct_pkg::*; (
         end
     end
 endmodule
-/* verilator lint_on UNUSEDSIGNAL */
 
 bind ct_agu ct_agu_sva pin_checks (
     .clk(clk),

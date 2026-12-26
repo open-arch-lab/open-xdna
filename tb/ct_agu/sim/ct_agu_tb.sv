@@ -9,7 +9,9 @@ module ct_agu_tb import ct_pkg::*; (
     output logic [31:0] pipe_env_step_hits,
     output logic [31:0] pipe_env_step_errors,
     output logic [31:0] pipe_env_ctl_hits,
-    output logic [31:0] pipe_env_ctl_errors
+    output logic [31:0] pipe_env_ctl_errors,
+    output logic [31:0] pipe_env_opnd_hits,
+    output logic [31:0] pipe_env_opnd_errors
 );
     ct_pipe_t pipe_i;
     ct_agu_ctl_t ctl_i;
@@ -23,4 +25,6 @@ module ct_agu_tb import ct_pkg::*; (
     assign pipe_env_step_errors = dut.pin_checks.pipe_env_step_errors;
     assign pipe_env_ctl_hits = dut.pin_checks.pipe_env_ctl_hits;
     assign pipe_env_ctl_errors = dut.pin_checks.pipe_env_ctl_errors;
+    assign pipe_env_opnd_hits = dut.pin_checks.pipe_env_opnd_hits;
+    assign pipe_env_opnd_errors = dut.pin_checks.pipe_env_opnd_errors;
 endmodule

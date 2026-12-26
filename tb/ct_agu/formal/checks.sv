@@ -138,12 +138,12 @@ module ct_agu_checks import ct_pkg::*; (
         if (defined && rst_n) begin
             PIPE_ENV_STEP: assume (!pipe_i.iss ||
                 (pipe_i.step && pipe_i.seq == seq_q));
-            PIPE_ENV_CTL: assume ((!pipe_i.iss ||
+            PIPE_ENV_CTL: assume (!pipe_i.iss ||
                 (ctl_i.mode inside {CT_AG_NONE, CT_AG_IDX_DJ, CT_AG_IDX_IMM,
                     CT_AG_POST_M, CT_AG_POST_IMM, CT_AG_2D, CT_AG_3D,
                     CT_AG_SP_OFF, CT_AG_SP_INC}) &&
-                (ctl_i.mode != CT_AG_3D || ctl_i.m <= 3)) &&
-                (!op_hold_valid_q || op_i == op_hold_q));
+                (ctl_i.mode != CT_AG_3D || ctl_i.m <= 3));
+            PIPE_ENV_OPND: assume (!op_hold_valid_q || op_i == op_hold_q);
         end
 
         if (!rst_n) begin
