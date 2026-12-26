@@ -1,4 +1,5 @@
 """Compile one fault-bank simulator and run faults in parallel."""
+import os
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -32,6 +33,9 @@ def _rules_from_line(line):
 def _run(binary, work, module, fault, seed, scoreboard=True, sva_rule=None, params=""):
     work.mkdir(parents=True, exist_ok=True)
     log = work / "run.log"
+    # The runner puts the process environment, where make exports these, above extra_env.
+    for name in ("SEED", "SCOREBOARD", "PARAMS"):
+        os.environ.pop(name, None)
     try:
         plusargs = [f"+fault={fault}"]
         if sva_rule:
