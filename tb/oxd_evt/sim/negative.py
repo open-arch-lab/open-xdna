@@ -20,9 +20,9 @@ CASES = {
     6: ("EVT_TIMER_OUT", False),
     7: "EVT_OUT",
     8: "EVT_STATUS_RD",
-    9: "CFG_ACK",
+    9: ("CFG_ACK", False),
     10: "CFG_ONCE",
-    11: "CFG_RDATA",
+    11: ("CFG_RDATA", False),
     12: "CFG_RAZ_WI",
     13: "EVT_OUT",
     14: "EVT_GEN",
@@ -32,6 +32,8 @@ CASES = {
     18: "EVT_REG",
     19: ("EVT_TIMER_OUT", False),
     20: "EVT_TIMER_RD",
+    21: ("CFG_ACK", False),
+    22: ("CFG_RDATA", False),
 }
 
 
@@ -48,6 +50,11 @@ def main():
                         3491, False, "EVT_TIMER_OUT")
     if failed:
         raise SystemExit("fault-free stand-in failed with SCOREBOARD=0")
+    for rule in ("CFG_ACK", "CFG_RDATA"):
+        failed, _, _ = _run(binary, output / "default" / ("sva_baseline_" + rule),
+                            "oxd_evt", 0, 3491, False, rule)
+        if failed:
+            raise SystemExit("fault-free stand-in failed with " + rule)
     results = run_cases(binary, output / "default", "oxd_evt", CASES)
     for fault, ok in results.items():
         expected = CASES[fault][0] if isinstance(CASES[fault], tuple) else CASES[fault]

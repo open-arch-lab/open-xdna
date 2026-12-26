@@ -19,10 +19,6 @@ module oxd_evt_sva (
     logic low_valid_q;
     logic low_pending_q;
     logic high_pending_q;
-    logic pending_q;
-    logic pending_we_q;
-    logic [19:0] pending_addr_q;
-    logic [31:0] pending_data_q;
     logic [31:0] low_hits;
     logic [31:0] high_hits;
     logic [31:0] increment_hits;
@@ -33,7 +29,7 @@ module oxd_evt_sva (
     logic [31:0] reset_errors;
     logic timer_set;
     string sva_select;
-    logic violation_now;
+    logic cfg_env_violation;
 
     initial begin
         defined_q = 1'b0;
@@ -44,10 +40,6 @@ module oxd_evt_sva (
         low_valid_q = 1'b0;
         low_pending_q = 1'b0;
         high_pending_q = 1'b0;
-        pending_q = 1'b0;
-        pending_we_q = 1'b0;
-        pending_addr_q = '0;
-        pending_data_q = '0;
         low_hits = '0;
         high_hits = '0;
         increment_hits = '0;
@@ -69,15 +61,24 @@ module oxd_evt_sva (
         address_is = (cfg_addr_i[11:0] | ({4'b0, cfg_addr_i[19:12]} & 12'b0)) == address;
     endfunction
 
-    always_comb begin
-        violation_now = 1'b0;
-        if (cfg_req_i && cfg_addr_i[1:0] != 2'b0)
-            violation_now = 1'b1;
-        if (pending_q &&
-                {cfg_req_i, cfg_we_i, cfg_addr_i, cfg_wdata_i} !=
-                {1'b1, pending_we_q, pending_addr_q, pending_data_q})
-            violation_now = 1'b1;
-    end
+    cfg_port_sva #(
+        .FIXED_ACK(1'b1),
+        .DECODE_BITS(12),
+        .NUM_RANGE(1),
+        .ADDR_FIRST('{0: 32'h000, default: 0}),
+        .ADDR_LAST('{0: 32'hFFC, default: 0})
+    ) cfg_checks (
+        .clk(clk),
+        .rst_n(rst_n),
+        .cfg_req_i(cfg_req_i),
+        .cfg_we_i(cfg_we_i),
+        .cfg_addr_i(cfg_addr_i),
+        .cfg_wdata_i(cfg_wdata_i),
+        .cfg_ack_o(cfg_ack_o),
+        .cfg_rdata_o(cfg_rdata_o),
+        .other_violation_i(1'b0),
+        .env_violation_o(cfg_env_violation)
+    );
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
@@ -89,7 +90,6 @@ module oxd_evt_sva (
             low_valid_q <= 1'b0;
             low_pending_q <= 1'b0;
             high_pending_q <= 1'b0;
-            pending_q <= 1'b0;
         end else begin
             if (defined_q && !bad_q && enabled("EVT_TIMER_OUT")) begin
                 if (previous_rst_q == 1'b0) begin
@@ -125,7 +125,7 @@ module oxd_evt_sva (
                 end
             end
 
-            bad_q <= bad_q || violation_now;
+            bad_q <= bad_q || cfg_env_violation;
             previous_rst_q <= 1'b1;
             previous_timer_q <= timer_o;
             low_pending_q <= 1'b0;
@@ -137,12 +137,6 @@ module oxd_evt_sva (
             end
             if (cfg_req_i && !cfg_ack_o && !cfg_we_i && address_is(TIMER_HIGH))
                 high_pending_q <= 1'b1;
-            pending_q <= cfg_req_i && !cfg_ack_o;
-            if (cfg_req_i && !cfg_ack_o) begin
-                pending_we_q <= cfg_we_i;
-                pending_addr_q <= cfg_addr_i;
-                pending_data_q <= cfg_wdata_i;
-            end
         end
     end
 endmodule

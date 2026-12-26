@@ -357,6 +357,7 @@ def _directed_registers(seq, rng):
 
 def _directed_shadow(seq, rng):
     """Exercise timer shadow-register ordering and reset cases."""
+    _reset(seq, rng)
     _cfg(seq, rng, 0xF0, 0xABCDEF01, write=True)
     _cfg(seq, rng, 0xF0, write=False)
     _plain(seq, rng, timer_set=0x00000000FFFFFFFF)

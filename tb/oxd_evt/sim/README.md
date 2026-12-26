@@ -15,8 +15,9 @@ The scoreboard checks `EVT_OUT`, `EVT_GEN`, `EVT_STATUS`, `EVT_TIMER`,
 `oxd_evt_sva.sv`, which is bound from the testbench and can be selected with
 `+sva=EVT_TIMER_OUT`. It checks timer increments, reset successors, and both
 timer shadow read responses. Its four trigger counters are checked even when
-`SCOREBOARD=0`. Configuration-port assertions and environment monitors are
-provided by the shared public testbench files when available.
+`SCOREBOARD=0`. `tb/lib/sim/cfg_port_sva.sv` is instantiated by
+`oxd_evt_sva.sv`. It checks `CFG_ACK`, `CFG_RDATA`, `CFG_ENV_HOLD`, and
+`CFG_ENV_ADDR`, while the model checks `CFG_ONCE` and `CFG_RAZ_WI`.
 
 The directed trace supplies every named functional point. No named functional
 point depends only on random traffic. Random traffic still exercises additional

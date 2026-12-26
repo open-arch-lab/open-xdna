@@ -18,6 +18,19 @@ def drive(dut, values):
     dut.cfg_wdata_i.value = values["cfg_wdata_i"]
 
 
+def read_cfg_counters(dut):
+    return {
+        "ack_expected": int(dut.cfg_hit_ack_expected.value),
+        "ack_not_expected": int(dut.cfg_hit_ack_not_expected.value),
+        "rdata_write": int(dut.cfg_hit_rdata_write.value),
+        "rdata_no_ack": int(dut.cfg_hit_rdata_no_ack.value),
+        "hold": int(dut.cfg_hit_hold.value),
+        "addr": int(dut.cfg_hit_addr.value),
+        "violation_hold": int(dut.cfg_violation_hold.value),
+        "violation_addr": int(dut.cfg_violation_addr.value),
+    }
+
+
 @cocotb.test()
 async def test_oxd_evt(dut):
     model = EvtModel()
@@ -36,9 +49,21 @@ async def test_oxd_evt(dut):
     seed = int(os.environ.get("SEED", "1234"), 0)
     await bench.run(directed(), "directed", after_edge=after_edge)
     directed_records = list(bench.records)
-    for index, sequence in enumerate(illegal()):
-        await bench.run(sequence, f"illegal {index}", after_edge=after_edge)
     await bench.run(random_trace(seed), f"random {seed}", after_edge=after_edge)
+    cfg_before_illegal = read_cfg_counters(dut)
+    assert cfg_before_illegal["violation_hold"] == 0
+    assert cfg_before_illegal["violation_addr"] == 0
+    violation_expected = cfg_before_illegal.copy()
+    for index, sequence in enumerate(illegal()):
+        before = read_cfg_counters(dut)
+        await bench.run(sequence, f"illegal {index}", after_edge=after_edge)
+        after = read_cfg_counters(dut)
+        expected_hold = before["violation_hold"] + (0 if index == 0 else 1)
+        expected_addr = before["violation_addr"] + (1 if index == 0 else 0)
+        assert after["violation_hold"] == expected_hold
+        assert after["violation_addr"] == expected_addr
+        violation_expected.update(violation_hold=after["violation_hold"],
+                                  violation_addr=after["violation_addr"])
     scoreboard = os.environ.get("SCOREBOARD", "1") != "0"
     if scoreboard:
         bench.assert_all_outputs_compared()
@@ -60,9 +85,23 @@ async def test_oxd_evt(dut):
         "increment": int(dut.sva_increment_errors.value),
         "reset": int(dut.sva_reset_errors.value),
     }
-    dut._log.info("SVA hits=%s errors=%s", sva_hits, sva_errors)
-    assert all(sva_hits.values())
-    if scoreboard:
+    cfg_hits = read_cfg_counters(dut)
+    selected = cocotb.plusargs.get("sva", "")
+    dut._log.info("SVA hits=%s errors=%s CFG=%s", sva_hits, sva_errors, cfg_hits)
+    if selected in ("", "EVT_TIMER_OUT"):
+        assert all(sva_hits.values())
+    if selected in ("", "CFG_ACK"):
+        assert cfg_hits["ack_expected"] and cfg_hits["ack_not_expected"]
+    if selected in ("", "CFG_RDATA"):
+        assert cfg_hits["rdata_write"] and cfg_hits["rdata_no_ack"]
+    if selected in ("", "CFG_ENV_HOLD"):
+        assert cfg_hits["hold"]
+    if selected in ("", "CFG_ENV_ADDR"):
+        assert cfg_hits["addr"]
+    if selected in ("", "EVT_TIMER_OUT") and scoreboard:
         assert not any(sva_errors.values())
+    if selected in ("", "CFG_ACK", "CFG_RDATA", "CFG_ENV_HOLD", "CFG_ENV_ADDR"):
+        assert cfg_hits["violation_hold"] == violation_expected["violation_hold"]
+        assert cfg_hits["violation_addr"] == violation_expected["violation_addr"]
     dut._log.info("PASS %d compared cycles, %d undefined cycles",
                   bench.compared, bench.skipped)

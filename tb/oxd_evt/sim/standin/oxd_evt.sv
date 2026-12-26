@@ -35,6 +35,8 @@ module oxd_evt #(
     logic invalid_q;
     logic cfg_ack_q;
     logic [31:0] cfg_rdata_q;
+    logic fault21_seen_q;
+    logic fault22_hold_q;
     logic [11:0] cfg_addr;
     logic cfg_accept;
     logic cfg_write;
@@ -68,8 +70,18 @@ module oxd_evt #(
     always_comb begin
         clear_mask = '0;
         if (cfg_write && cfg_addr >= 12'h200 && cfg_addr < 12'h210) begin
-            if (!(FAULT == 17 && cfg_addr == 12'h204))
-                clear_mask[(cfg_addr - 12'h200) * 8 +: 32] = cfg_wdata_i;
+            if (cfg_addr[1:0] == 2'b0) begin
+                case (cfg_addr[3:2])
+                    2'd0: if (!(FAULT == 17 && cfg_addr == 12'h204))
+                        clear_mask[31:0] = cfg_wdata_i;
+                    2'd1: if (!(FAULT == 17 && cfg_addr == 12'h204))
+                        clear_mask[63:32] = cfg_wdata_i;
+                    2'd2: if (!(FAULT == 17 && cfg_addr == 12'h204))
+                        clear_mask[95:64] = cfg_wdata_i;
+                    2'd3: if (!(FAULT == 17 && cfg_addr == 12'h204))
+                        clear_mask[127:96] = cfg_wdata_i;
+                endcase
+            end
         end
 
         generated_mask = '0;
@@ -115,8 +127,15 @@ module oxd_evt #(
             read_value = timer_q[31:0];
         else if (cfg_addr == 12'h0FC)
             read_value = shadow_q[31:0];
-        else if (cfg_addr >= 12'h200 && cfg_addr < 12'h210)
-            read_value = sticky_q[(cfg_addr - 12'h200) * 8 +: 32];
+        else if (cfg_addr >= 12'h200 && cfg_addr < 12'h210
+                 && cfg_addr[1:0] == 2'b0) begin
+            case (cfg_addr[3:2])
+                2'd0: read_value = sticky_q[31:0];
+                2'd1: read_value = sticky_q[63:32];
+                2'd2: read_value = sticky_q[95:64];
+                2'd3: read_value = sticky_q[127:96];
+            endcase
+        end
         if (FAULT == 8 && cfg_addr == 12'h200)
             read_value[2] = 1'b0;
         if (FAULT == 18 && cfg_addr == 12'h0F0 && !cfg_we_i
@@ -144,11 +163,16 @@ module oxd_evt #(
             invalid_q <= 1'b0;
             cfg_ack_q <= 1'b0;
             cfg_rdata_q <= 32'b0;
+            fault21_seen_q <= 1'b0;
+            fault22_hold_q <= 1'b0;
         end else begin
             cfg_ack_q <= cfg_accept && !(FAULT == 9 && cfg_addr == 12'h0F0
-                                         && !cfg_we_i && timer_q[0]);
+                                         && !cfg_we_i && timer_q[0])
+                         && !(FAULT == 21 && !fault21_seen_q);
             if (cfg_accept && cfg_read)
                 cfg_rdata_q <= read_value;
+            else if (FAULT == 22 && fault22_hold_q)
+                cfg_rdata_q <= cfg_rdata_q;
             else if (cfg_accept && cfg_write && FAULT == 11
                      && cfg_addr == 12'h000 && cfg_wdata_i[31])
                 cfg_rdata_q <= 32'h1;
@@ -156,6 +180,10 @@ module oxd_evt #(
                 cfg_rdata_q <= 32'b0;
 
             pending_q <= cfg_accept;
+            if (cfg_accept && FAULT == 21)
+                fault21_seen_q <= 1'b1;
+            fault22_hold_q <= FAULT == 22 && cfg_accept && cfg_read
+                              && cfg_addr == 12'h0F4;
             if (cfg_accept) begin
                 pending_we_q <= cfg_we_i;
                 pending_addr_q <= cfg_addr_i;
