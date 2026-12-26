@@ -82,5 +82,14 @@ MUTANTS = {
     "acknowledge_in_reset": ("CFG_ACK", [("cfg_ack_q   <= 1'b0;", "cfg_ack_q   <= cfg_active;")]),
 }
 
+# The proofs start from reset, so a counterexample would have to count to 2**32 first.
+# Simulation presets the timer.
+HIGH_HALF = "wrong only when the high half of the timer is not 0"
+SKIP = {"formal": dict.fromkeys((
+    "timer_event_needs_low_half", "no_carry_into_high_half", "carry_lost_at_bit_48",
+    "timer_saturates", "high_half_read_live", "shadow_updated_by_any_read",
+    "shadow_updated_by_write", "shadow_takes_next_value", "shadow_zero_in_clear_beat",
+), HIGH_HALF)}
+
 if __name__ == "__main__":
-    main(MUTANTS)
+    main(MUTANTS, skip=SKIP)
