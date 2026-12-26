@@ -351,7 +351,7 @@
 1. 复位结束。core 停止，锁为 0，DMA 空闲，stream switch 的端口都没有使能。
 2. 需要时写两个 `MEMORY_CONTROL`，把程序存储和数据存储清零，读到 0 表示完成。
 3. 写程序存储和数据存储，装入程序和初值。
-4. 写锁的初值、BD、stream switch 的端口配置和匹配槽。
+4. 写锁的初值、BD、stream switch 的端口配置和匹配槽。端口配置写入后立即生效，包交换的 slave 口会丢弃没有去处的包，所以先写 master 口和匹配槽，最后使能 slave 口。
 5. 写 `CORE_CONTROL`，先清除 `reset`，再置 `enable`；写任务队列启动 DMA。
 6. 等待令牌、中断，或轮询 `CORE_STATUS`。
 
