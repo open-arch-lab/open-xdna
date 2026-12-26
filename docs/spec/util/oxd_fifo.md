@@ -52,7 +52,7 @@ stream switch 的端口缓冲、cascade 的接收缓冲和 DMA 的任务队列�
 
 ## 3. 环境假设
 
-写入一侧遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
+没有。`in_ready_o` 为 0 的拍不写入，写入方可以保持请求，也可以改变数据或撤销请求，没有写入的数据不影响任何输出。
 
 ## 4. 行为
 
@@ -82,6 +82,7 @@ stream switch 的端口缓冲、cascade 的接收缓冲和 DMA 的任务队列�
 - **`FIFO_VALID`**：`out_valid_o` 为 1，当且仅当 `cnt` 大于 0，并且队首的 `age` 不小于 `LAT`。
 - **`FIFO_DATA`**：`out_valid_o` 为 1 时，`out_data_o` 等于队首的数据。
 - **`FIFO_COUNT`**：`count_o` 等于 `cnt`。
+- **`FIFO_HOLD`**：输出一侧遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)，`clr_i` 为 1 的拍除外：没有取走的队首随之丢弃，下一拍的 `out_valid_o` 为 0。
 
 ### 4.3 推论
 
@@ -94,7 +95,8 @@ stream switch 的端口缓冲、cascade 的接收缓冲和 DMA 的任务队列�
 |---|---|---|
 | 复位的下一拍 | `in_ready_o` 为 0，复位结束的下一拍变为 1 | `FIFO_READY` |
 | `clr_i` 与写入、取出同一拍 | 握手照常完成，写入的一项随之丢弃 | `FIFO_UPDATE` |
-| 已满时的写入请求 | `in_ready_o` 为 0，不写入，由写入方保持 | `HS_HOLD` |
+| `clr_i` 为 1 而队首没有取走 | 队首丢弃，下一拍 `out_valid_o` 为 0 | `FIFO_HOLD` |
+| 已满时的写入请求 | `in_ready_o` 为 0，不写入。一直保持的请求在有空位之后写入，撤销的请求没有作用 | `FIFO_READY`、`FIFO_UPDATE` |
 
 ## 6. 时序
 
@@ -107,17 +109,18 @@ stream switch 的端口缓冲、cascade 的接收缓冲和 DMA 的任务队列�
 
 ## 7. 未定义行为
 
-- 第 t 拍违反 `HS_HOLD` 时，已经写入的数据仍有定义，被改动的那一项写入哪个值未定义。
+没有。任何输入都有定义的结果。
 
 ## 8. 验证对应表
 
 | 规则 | 检查方式 | 必须覆盖的情形 |
 |---|---|---|
-| `FIFO_UPDATE` | 参考模型 | 表中三行；`cnt` 为 0、1、`DEPTH` − 1、`DEPTH` 时，分别只写、只取、同时写和取；`clr_i` 与写入、取出同拍 |
+| `FIFO_UPDATE` | 参考模型 | 表中三行；`cnt` 为 0、1、`DEPTH` − 1、`DEPTH` 时，分别只写、只取、同时写和取；`clr_i` 与写入、取出同拍；已满时改变数据、撤销请求 |
 | `FIFO_READY` | 断言 | 写满后只取一项；复位后的第一拍 |
 | `FIFO_VALID` | 断言 | 从空变为非空，从非空变为空；`LAT` = 2 时，队首取走后新的队首恰好写入 1 拍、2 拍 |
 | `FIFO_DATA` | 参考模型 | 指针在每个位置回绕；队首停留多拍 |
 | `FIFO_COUNT` | 断言 | 每一个取值 |
+| `FIFO_HOLD` | 断言 | 队首停留多拍；队首没有取走时 `clr_i` 为 1 |
 | `FIFO_FULL` | 断言 | 连续写入和间断写入各填满一次 |
 | `FIFO_RATE` | 断言 | 连续 32 拍以上不中断 |
 
