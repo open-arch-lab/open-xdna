@@ -133,16 +133,17 @@
 | 8 | `lda` 槽转换（tier2） | `cm` | E7、E9 |
 | — | `vmov` | `x`、`q`、`cm` | E2 |
 
-写口和 `vmov` 的写入按目的寄存器堆分成下面几组，对应[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的写回组：
+写口和 `vmov` 的写入分成下面五组，对应[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的写回组：
 
-| 组 | 写入 `x` | 写入 `cm` |
+| 组 | 目的寄存器堆 | 写入者 |
 |---|---|---|
-| A | 0、1、2 | — |
-| B | 3、4 | — |
-| M | 5、`vmov` | 0、1、7、8、`vmov` |
-| V | — | 6 |
+| 向量 A | `x` | 0、1、2 |
+| 向量 B | `x` | 3、4 |
+| 向量 M | `x` | 5、`vmov` |
+| 累加器 M | `cm` | 0、1、7、8、`vmov` |
+| 累加器 V | `cm` | 6 |
 
-写入 `q` 的 0 和 `vmov` 不属于任何组。
+0、1 和 `vmov` 的一次写入属于哪一组，由它这次的目的寄存器堆决定。向量 M 和累加器 M 是两个组，互不冲突。写入 `q` 时不属于任何组。
 
 ## 3. 环境假设
 
@@ -218,7 +219,7 @@
 | `RFV_RD_SHARE` | 参考模型 | 同拍争用；`rs` 选中 `cm` 时不争用 |
 | `RFV_RD_IDLE` | 断言 | 没有使用者时不影响其他字段 |
 | `RFV_WR` | 参考模型 | 每个切片单独写；一次写 1、2、4 片 |
-| `RFV_GROUP` | 参考模型 | A、M 两组各自冲突，目的相同、部分重叠和不同 |
+| `RFV_GROUP` | 参考模型 | 向量 A、向量 M、累加器 M 三组各自冲突，目的相同、部分重叠和不同；向量 M 与累加器 M 同拍写入，两者都保留 |
 | `RFV_CROSS` | 参考模型 | `st` 槽转换与 `ldb` 加载写同一个 `w`；`vmov` 与加载写同一个 `x` 的一半；`vmov` 与加载写同一个 `q` |
 | `RFV_WB_CONFLICT` | 断言 | 停顿拍上有冲突；没有重叠 |
 | `RFV_VMOV` | 参考模型 | [指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/5dcf514/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)列出的每一种源和目的 |

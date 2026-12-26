@@ -222,7 +222,7 @@
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 全部输入的 stream 遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 
 - **`NSS_ENV_EDGE`**：没有邻居的方向，输入的 `tvalid` 恒为 0，对应输出的 `tready` 恒为 0。
-- **`NSS_ENV_FIFO`**：配置使包交换的字进入 master 口 4 时，`NSS_PROGRESS` 不成立。软件只把电路交换的路径接到 FIFO。
+- **`NSS_ENV_FIFO`**：配置使包交换的字进入 master 口 4 时，`NSS_PROGRESS` 不成立。软件只把电路交换的路径接到 FIFO，并且同时让至少一个 master 口选中 slave 口 4。没有 master 口选中它时，FIFO 写满之后，接到 FIFO 的来源停住，选中同一来源的其他 master 口也收不到后面的字。
 - **`NSS_ENV_CONFIG`**：改写一条路径上的端口配置和匹配槽时，这条路径上没有字，也没有传到一半的包。
 
 ## 4. 行为
