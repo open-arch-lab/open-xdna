@@ -199,7 +199,7 @@
 
 ### 4.1 推论
 
-- **`MEM_LOCKED`**：两个访问方用同一把锁交替使用一块缓冲区时，后一方读到前一方写入的全部数据。由 `CHCT_SAFE_REL`、`CHCT_NO_EARLY`、`DMARB_ORDER` 和锁的规则推出：release 执行时写入已经完成，acquire 成功之后才开始读。
+- **`MEM_LOCKED`**：两个访问方用同一把锁交替使用一块缓冲区时，后一方读到前一方写入的全部数据。由 `CHCT_SAFE_REL`、`CHCT_NO_EARLY`、`DMARB_ORDER` 和锁的规则推出：release 执行时写入已经完成，acquire 成功之后才开始读。访问方是 core 时，这两点由 [`CCORE_LOCK_MEM`](ct_core.md#4-行为) 保证。
 - **`MEM_SHARE`**：四个 core 和四个 DMA 通道同时访问不同的物理 bank 时，互不等待。由 `DMARB_PICK` 推出。
 
 ## 5. 复位与异常
