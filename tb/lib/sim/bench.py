@@ -36,8 +36,14 @@ class Bench:
                 if value is None:
                     self.skipped += 1
                     continue
+                mask = None
+                if isinstance(value, (tuple, list)) and len(value) == 2:
+                    value, mask = value
                 compared_names.append(name)
-                if self.scoreboard and actual[name] != value:
+                mismatch = actual[name] != value
+                if mask is not None:
+                    mismatch = ((actual[name] ^ value) & mask) != 0
+                if self.scoreboard and mismatch:
                     raise AssertionError(
                         f"scoreboard {rules} at {label} t={index}: "
                         f"expected {name}={value}, got {actual[name]}")

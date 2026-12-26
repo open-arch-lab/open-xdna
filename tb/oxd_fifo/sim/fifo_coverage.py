@@ -50,7 +50,7 @@ def build(records, depth, lat):
     full_request_data = None
     full_changed_pending = None
     full_changed_written = False
-    withdraw_pending = False
+    withdraw_pending = None
     next_head_age = None
 
     for index, record in enumerate(records):
@@ -67,7 +67,7 @@ def build(records, depth, lat):
             full_request_data = None
             full_changed_pending = None
             full_changed_written = False
-            withdraw_pending = False
+            withdraw_pending = None
             next_head_age = None
             continue
         if not record.get("compared"):
@@ -98,7 +98,7 @@ def build(records, depth, lat):
             full_request_data = None
             full_changed_pending = None
             full_changed_written = False
-            withdraw_pending = False
+            withdraw_pending = None
             next_head_age = None
         else:
             if push or pop:
@@ -118,12 +118,18 @@ def build(records, depth, lat):
                 full_request_data = None
 
             if count == depth and inp["in_valid_i"]:
-                withdraw_pending = True
-            elif withdraw_pending and not inp["in_valid_i"]:
-                withdraw_pending = "draining"
-            if withdraw_pending == "draining" and count == 0:
-                cover.hit("FIFO_UPDATE.withdraw_full")
-                withdraw_pending = False
+                withdraw_pending = "held"
+            elif withdraw_pending == "held":
+                if push:
+                    withdraw_pending = None
+                elif not inp["in_valid_i"]:
+                    withdraw_pending = "draining"
+            elif withdraw_pending == "draining":
+                if push:
+                    withdraw_pending = None
+                elif count == 0:
+                    cover.hit("FIFO_UPDATE.withdraw_full")
+                    withdraw_pending = None
 
             if pop and count == 1 and not push:
                 if index + 1 < len(records) and records[index + 1]["expected"].get("count_o") == 0:
