@@ -11,6 +11,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import yaml
+from comb_paths import allowed, is_static, leaves, matches
+from gen_spec import Netlist, load_specs
 
 
 def parameter_values(spec):
@@ -69,6 +71,98 @@ def read_design(module, out, liberty):
         if result.returncode:
             raise ValueError(result.stderr.strip() or result.stdout.strip() or "Yosys failed")
         return json.loads(dest.read_text())["modules"][module]
+
+
+def combinational_fanin(spec, net, params, rule):
+    """Check same-cycle input leaves of each comb output against its from list."""
+    inputs = {p["name"]: p for p in spec["ports"] if p["dir"] == "in"}
+    spec_path = next(Path("docs/spec").glob(f"*/yaml/{spec['module']}.yaml"), None)
+    if spec_path is None:
+        raise ValueError(f"missing YAML for {spec['module']}")
+    spec_errors = []
+    _, all_types, all_modules = load_specs(spec_errors)
+    if spec_errors:
+        raise ValueError(spec_errors[0])
+    spec_net = Netlist(spec_path, spec, all_types,
+                       {item["module"]: item for item in all_modules.values()}, [])
+    input_bits = {}
+    input_paths = {}
+    drivers = defaultdict(list)
+    for name, port in net["ports"].items():
+        if port["direction"] == "input":
+            for index, bit in enumerate(port["bits"]):
+                input_bits[bit] = (name, index)
+                drivers[bit].append(("input", name, index, ()))
+    for port in spec["ports"]:
+        if port["dir"] != "in":
+            continue
+        for path, lsb, width in leaves(spec_net, port, params):
+            for index in range(lsb, lsb + width):
+                input_paths[port["name"], index] = path
+    for cell in net["cells"].values():
+        pins = cell["connections"]
+        directions = cell["port_directions"]
+        cell_inputs = tuple(bit for pin in sorted(pins)
+                            if directions[pin] == "input" for bit in pins[pin])
+        for pin, bits in pins.items():
+            if directions[pin] == "output":
+                for bit in bits:
+                    drivers[bit].append((cell["type"], "", 0, cell_inputs))
+
+    visiting = set()
+
+    @cache
+    def fanin(bit):
+        if bit in ("0", "1"):
+            return set()
+        if bit in input_bits:
+            return {input_bits[bit]}
+        if bit in visiting:
+            raise ValueError(f"combinational loop at net {bit}")
+        if bit not in drivers:
+            raise ValueError(f"net {bit} has no driver")
+        if len(drivers[bit]) != 1:
+            raise ValueError(f"net {bit} has {len(drivers[bit])} drivers")
+        kind, _, _, sources = drivers[bit][0]
+        upper = kind.upper()
+        if any(tag in upper for tag in ("LATCH", "DLATCH")):
+            raise ValueError(f"latch driver {kind} at net {bit}")
+        if "DFF" in upper or upper in ("$_SDFF_P_", "$_SDFF_N_"):
+            return set()
+        visiting.add(bit)
+        result = set()
+        for source in sources:
+            result |= fanin(source)
+        visiting.remove(bit)
+        return result
+
+    for port in spec["ports"]:
+        if port.get("timing") != "comb":
+            continue
+        actual = net["ports"].get(port["name"])
+        if not actual:
+            continue
+        parts = list(leaves(spec_net, port, params))
+        for path, lsb, width in parts:
+            sources = allowed(port, path)
+            for index in range(lsb, min(lsb + width, len(actual["bits"]))):
+                try:
+                    found = fanin(actual["bits"][index])
+                except ValueError as exc:
+                    raise ValueError(f"{port['name']}[{index}] {exc}") from exc
+                extra = []
+                for name, source_index in sorted(found):
+                    source = inputs.get(name)
+                    if name == "clk" or source is not None and is_static(source):
+                        continue
+                    path = input_paths.get((name, source_index), ())
+                    if not matches(sources, name, path):
+                        suffix = ".".join(path)
+                        extra.append(f"{name}{'.' + suffix if suffix else ''}[{source_index}]")
+                if extra:
+                    errors = ", ".join(extra)
+                    return f"{port['name']}[{index}] combinational path from {errors}"
+    return None
 
 
 def bit_checker(net):
@@ -175,6 +269,9 @@ def check(spec, net, rule):
                 errors.append(f"{label} {exc}")
     if not count:
         errors.append("no output bits checked")
+    comb_error = combinational_fanin(spec, net, values, rule)
+    if comb_error:
+        errors.append(comb_error)
     if errors:
         raise ValueError(("\n" + rule + " ").join(errors))
     print(f"{rule} PASS {spec['module']} ({count} output bits)")
