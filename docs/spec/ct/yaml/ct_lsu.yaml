@@ -33,4 +33,4 @@ ports:
   - {name: st_pend_o, dir: out, width: 10, timing: comb_from_reg, reset: 0, desc: 第 i 位对应 E(i+2) 级的包，为 1 表示它还有存储没有写完}
   - {name: evt_oor_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问了低窗口，单拍脉冲}
   - {name: evt_unavail_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问了不存在的数据存储，单拍脉冲}
-  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有未了结的访存事务}
+  - {name: idle_o, dir: out, width: 1, timing: comb_from_reg, reset: 1, desc: 没有已经提交而未了结的访存事务，条件见 `LSU_IDLE`}
