@@ -1,24 +1,33 @@
 /*
- * Generic configuration-port checks.  This module checks fixed acknowledgements,
- * read-data zeroing, request hold, and address assumptions.  For FIXED_ACK=0 it
- * checks only that acknowledgements occur during an outstanding access.  The
- * latest legal acknowledgement beat is a module-specific rule and is not checked.
- * Verilator cannot resize a parameter array when another parameter is overridden,
- * so the two range arrays have 16 entries and NUM_RANGE selects the first entries.
- * A two-range variable-ack binding uses
- * cfg_port_sva #(.FIXED_ACK(0), .DECODE_BITS(12), .NUM_RANGE(2),
- * .ADDR_FIRST('{0:32'h0, 1:32'h100, default:32'h0}),
- * .ADDR_LAST('{0:32'hfc, 1:32'h1fc, default:32'h0})) checker (...).
- * It does not check CFG_ONCE side effects, CFG_RAZ_WI, or a variable module's
- * latest legal acknowledgement beat.  A module binds it with its own widths,
- * ranges, and other-violation signal, for example from a pin-only SVA module.
+ * Assertions for a module configuration port, to be bound to the module under test.
+ *
+ * With FIXED_ACK=1 the acknowledge must come one cycle after the request is
+ * accepted. With FIXED_ACK=0 it may come at any later cycle, and the module's own
+ * assertions must check the latest one. CFG_ONCE side effects and CFG_RAZ_WI are
+ * also left to the module.
+ *
+ * DECODE_BITS is the number of decoded address bits. The first NUM_RANGE entries of
+ * ADDR_FIRST and ADDR_LAST are the inclusive address ranges in those bits. By default
+ * the whole range is allowed. The arrays always have 16 entries, because Verilator
+ * does not size an array parameter with another overridden parameter:
+ *
+ *   bind dut cfg_port_sva #(
+ *       .FIXED_ACK(1'b0), .DECODE_BITS(12), .NUM_RANGE(2),
+ *       .ADDR_FIRST('{0: 32'h000, 1: 32'h100, default: 0}),
+ *       .ADDR_LAST('{0: 32'h0fc, 1: 32'h1fc, default: 0})
+ *   ) u_cfg_sva (.*, .other_violation_i(1'b0), .env_violation_o());
+ *
+ * other_violation_i reports a violation of any other environment assumption of the
+ * module, and env_violation_o a violation of the assumptions checked here. After either
+ * one the module is not checked until the next reset. Read the hit_* and violation_*
+ * counters after a clock edge or in a final block.
  */
 module cfg_port_sva #(
     parameter bit FIXED_ACK = 1'b1,
     parameter int DECODE_BITS = 20,
     parameter int NUM_RANGE = 1,
     parameter int ADDR_FIRST [0:15] = '{default: 0},
-    parameter int ADDR_LAST [0:15] = '{default: 0}
+    parameter int ADDR_LAST [0:15] = '{0: (1 << DECODE_BITS) - 1, default: 0}
 ) (
     input logic clk,
     input logic rst_n,
