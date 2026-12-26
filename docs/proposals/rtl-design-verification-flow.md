@@ -99,7 +99,7 @@ aie2-isa-spec 的 C++20 金模型描述 core 指令的语义，用于 CT 级对�
 
 目标频率为 400 MHz（周期 2.5 ns，Nangate45 typical 角）。它由参考产品的阵列频率按 FO4 反相器延迟折算得到：Versal AIE-ML（7 nm，1.0–1.3 GHz）与 XDNA1（4 nm，最高 1.6 GHz）折算到 Nangate45 约为 310–640 MHz，取靠下的值，为其他工艺角和片上偏差留出余量。首个模块综合后按结果重新标定。
 
-时钟周期和端口的时间预算随工艺库变化，对所有模块相同，因此只写在 `Makefile` 和 `scripts/sta.tcl` 中。模块 spec 只规定拍数，以及哪些输出不得有来自输入的组合路径。
+时钟周期和端口的时间预算随工艺库变化，对所有模块相同，因此只写在 `Makefile` 和 `scripts/sta.tcl` 中。spec 允许组合输出的端口，单独综合时只给接收方留出与输入相同的预算，完整路径的长度在例化它的模块上检查。模块 spec 只规定拍数，以及哪些输出不得有来自输入的组合路径。
 
 ## 6. 合入条件
 
@@ -110,7 +110,7 @@ aie2-isa-spec 的 C++20 金模型描述 core 指令的语义，用于 CT 级对�
 - 每条规则至少有一个错误版 RTL，并且全部被检出。环境假设和综合类规则除外：前者用违规激励确认监视断言有效，后者用违反要求的小例子确认结构检查有效。
 - lint 没有警告，约束随机测试在多个种子下通过。
 - 目标频率下建立和保持时间都没有违例。
-- 以上结果都用 `MODULE=<模块>` 运行 `make check`、`make check-negative` 和 `make mutants` 得到，多个种子用 `make sim SEEDS=<个数>` 运行，并核对过实际执行的任务数、植错数和随机种子。
+- 以上结果都用 `MODULE=<模块>` 运行 `make check`、`make check-negative` 和 `make mutants` 得到，多个种子用 `make sim SEEDS=<个数>` 运行，支持几组参数的模块另用 `make check-configs` 在每一组上运行，并核对过实际执行的任务数、植错数和随机种子。
 
 ## 7. 试点与后续次序
 
@@ -141,6 +141,7 @@ aie2-isa-spec 的 C++20 金模型描述 core 指令的语义，用于 CT 级对�
 | 结构检查 | 读取综合网表的脚本 | `make struct` |
 | spec 生成与文档检查 | 仓库内脚本 | `make spec`、`make docs-check` |
 | 全部检查，不含植错 | — | `make check` |
+| 在每一组支持的参数上运行检查 | — | `make check-configs`，单独一组用 `PARAMS="名字=值 …"` |
 | 确认检查本身有效 | 预置错误的用例 | `make check-negative` |
 | 植错检查 | 逐个修改 RTL 的脚本 | `make mutants` |
 

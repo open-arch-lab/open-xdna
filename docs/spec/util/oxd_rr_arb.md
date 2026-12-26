@@ -1,6 +1,6 @@
 # `oxd_rr_arb`：轮转仲裁器
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §6.3](../../arch/ss-uarch.md#63-仲裁轮转粒度与指针更新)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §6.3](../../arch/ss-uarch.md#63-仲裁轮转粒度与指针更新)
 
 ## 1. 功能概述
 

@@ -1,6 +1,6 @@
 # `oxd_fifo`：寄存 ready 的 FIFO
 
-> 状态：草案 ｜ 架构文档：[stream switch 微架构 §6.2](../../arch/ss-uarch.md#62-端口缓冲组合-ready-还是寄存-ready)
+> 状态：已冻结 ｜ 架构文档：[stream switch 微架构 §6.2](../../arch/ss-uarch.md#62-端口缓冲组合-ready-还是寄存-ready)
 
 ## 1. 功能概述
 
