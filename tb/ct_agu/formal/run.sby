@@ -1,0 +1,85 @@
+[tasks]
+mode
+step
+index
+reset
+cover
+
+[options]
+--pycode-begin--
+if task == "cover":
+    output("mode cover")
+    output("depth 12")
+    output("timeout 60")
+else:
+    output("mode prove")
+    output("timeout 45")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task == "cover":
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "cover":
+    output("read_slang --top ct_agu @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv covers.sv")
+else:
+    output("read_slang --top ct_agu @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_agu
+--pycode-begin--
+if task == "cover":
+    cover_rules = [
+        "AGU_MODE_NONE", "AGU_MODE_IDX_DJ", "AGU_MODE_IDX_IMM",
+        "AGU_MODE_POST_M", "AGU_MODE_POST_IMM", "AGU_MODE_2D",
+        "AGU_MODE_3D", "AGU_MODE_SP_OFF", "AGU_MODE_SP_INC",
+        "AGU_MODE_WRAP_ADDR", "AGU_MODE_WRAP_PTR", "AGU_MODE_IMM_NEG",
+        "AGU_STEP_2D_LT", "AGU_STEP_2D_EQ", "AGU_STEP_2D_GT", "AGU_STEP_2D_DN0",
+        "AGU_STEP_3D_LT", "AGU_STEP_3D_MID", "AGU_STEP_3D_END",
+        "AGU_STEP_3D_MID_GT", "AGU_STEP_3D_END_GT", "AGU_STEP_EXAMPLE",
+        "AGU_STEP_BLOCK_3D",
+        "AGU_WR_IDX_P_0", "AGU_WR_IDX_P_1", "AGU_WR_IDX_P_2", "AGU_WR_IDX_P_3",
+        "AGU_WR_IDX_P_4", "AGU_WR_IDX_P_5", "AGU_WR_IDX_P_6", "AGU_WR_IDX_P_7",
+        "AGU_WR_IDX_M_0", "AGU_WR_IDX_M_1", "AGU_WR_IDX_M_2", "AGU_WR_IDX_M_3",
+        "AGU_WR_IDX_M_4", "AGU_WR_IDX_M_5", "AGU_WR_IDX_M_6", "AGU_WR_IDX_M_7",
+        "AGU_WR_IDX_3D_M_0", "AGU_WR_IDX_3D_M_1", "AGU_WR_IDX_3D_M_2", "AGU_WR_IDX_3D_M_3",
+        "AGU_RST_STEPPING", "PIPE_STEP_STALL_3", "PIPE_STEP_BACK_TO_BACK",
+        "PIPE_CTL_STALL", "PIPE_CTL_NO_ISS", "PIPE_EMPTY_AFTER",
+        "PIPE_RST_STALLED", "PIPE_RST_ISS",
+    ]
+    for rule in cover_rules:
+        output("select -assert-any c:coverage." + rule)
+elif task:
+    if task == "mode":
+        rules = ["AGU_MODE_ADDR", "AGU_MODE_WE", "AGU_MODE_PTR"]
+    elif task == "step":
+        rules = ["AGU_STEP_PTR", "AGU_STEP_DC", "AGU_STEP_DCH"]
+    elif task == "index":
+        rules = ["AGU_WR_IDX_P", "AGU_WR_IDX_M"]
+    elif task == "reset":
+        rules = ["AGU_RST_WE"]
+    else:
+        raise ValueError("unknown ct_agu task")
+    output("select -clear")
+    output("select -set all t:$check")
+    output("select -set target " + " ".join("c:contract." + rule for rule in rules))
+    for rule in rules:
+        output("select -assert-any c:contract." + rule)
+    output("select -none")
+    output("chformal -assert -remove @all @target %d")
+    output("opt_clean")
+    output("select -clear")
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/ct_agu/formal/checks.sv
+tb/ct_agu/formal/covers.sv
