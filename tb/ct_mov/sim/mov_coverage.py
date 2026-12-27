@@ -1,6 +1,7 @@
 """Functional coverage for the directed ct_mov trace."""
 from cover import Coverage
-from mov_model import ADD, CNTR, CR, IMM, REG, R, SPC, SR, _candidate, _src_value
+from mov_model import (ADD, CNTR, CR, IMM, NOP, REG, R, SPC, SR, _candidate,
+                       _src_value)
 
 
 PAIR_STAGES = ((1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
@@ -20,6 +21,9 @@ def names():
                "MOV_SRC.changed"]
     result += ["MOV_VAL.reg", "MOV_VAL.imm", "MOV_VAL.add", "MOV_VAL.cntr",
                "MOV_VAL.add_carry_31", "MOV_VAL.imm_min", "MOV_VAL.imm_max"]
+    result += ["MOV_CNTR.dly_nonzero", "MOV_CNTR.imm_nonzero",
+               "MOV_VAL.imm_dly7", "MOV_VAL.add_dly7",
+               "MOV_SRC.invalid", "MOV_MOVA.invalid_dst"]
     result += [f"MOV_STAGE.dly{index}" for index in range(7)]
     result += ["MOV_STAGE.source_changed"]
     result += ["MOV_PAIR.r16", "MOV_PAIR.r30", "MOV_CNTR.stall", "MOV_CNTR.carry"]
@@ -51,6 +55,27 @@ def _writers(model, values):
 
 def _source_is_nonzero(item, values):
     return _src_value(item, values) != 0
+
+
+def _valid_sreg(value):
+    cls = int(value["cls"])
+    idx = int(value["idx"])
+    if cls == R:
+        return 0 <= idx < 32
+    if cls == CR:
+        return 0 <= idx < 12
+    if cls == SR:
+        return 0 <= idx < 10
+    if cls == SPC:
+        return idx in (0, 2, 4, 6, 8, 10, 12)
+    return 1 <= cls < 7 and 0 <= idx < 32
+
+
+def _writeback_present(expected):
+    value = expected.get("wr_o")
+    if not isinstance(value, (tuple, list)):
+        return False
+    return bool((int(value[0]) >> 45) & 1)
 
 
 def _quiet_after_empty(records, index):
@@ -89,6 +114,7 @@ def build(records):
     model = MovModel()
     previous = None
     stall_run = 0
+    pending = []
     for index, record in enumerate(records):
         if record["label"].startswith("random"):
             model.step(record["inputs"])
@@ -97,6 +123,8 @@ def build(records):
             continue
         values = record["inputs"]
         rst = not values["rst_n"]
+        if rst:
+            pending = []
         if previous is not None and previous["rst_n"] and values["rst_n"]:
             operands_same = all(previous[name] == values[name]
                                 for name in ("src_i", "cr_i", "sr_i", "zol_i"))
@@ -149,6 +177,18 @@ def build(records):
             source = e1["src"]
             cls = source["cls"]
             source_value = _src_value(e1, values)
+            if op == CNTR and e1["dly"] != 0:
+                pending.append(("MOV_CNTR.dly_nonzero", 0, False))
+            if op == CNTR and e1["imm"] != 0:
+                pending.append(("MOV_CNTR.imm_nonzero", 0, False))
+            if op == IMM and e1["dly"] == 7:
+                pending.append(("MOV_VAL.imm_dly7", 0, False))
+            if op == ADD and e1["dly"] == 7:
+                pending.append(("MOV_VAL.add_dly7", 0, False))
+            if op in (NOP, IMM, CNTR) and not _valid_sreg(source):
+                pending.append(("MOV_SRC.invalid", 0, op == NOP))
+            if op == NOP and not _valid_sreg(e1["dst"]):
+                pending.append(("MOV_MOVA.invalid_dst", 0, True))
             if op in (REG, ADD) and _source_is_nonzero(e1, values):
                 if cls == R and source["idx"] < 7:
                     cover.hit(f"MOV_SRC.r{source['idx']}")
@@ -218,6 +258,15 @@ def build(records):
         if (pipe["step"] and not pipe["iss"] and ctl["op"] == REG and
                 values["mova_i"]["valid"] and _quiet_after_empty(records, index)):
             cover.hit("PIPE_EMPTY.quiet_after_empty")
+        next_pending = []
+        for name, age, no_writeback in pending:
+            if _writeback_present(record["expected"]):
+                cover.hit(name)
+            elif no_writeback and age >= 7:
+                cover.hit(name)
+            else:
+                next_pending.append((name, age + 1, no_writeback))
+        pending = next_pending
         model.step(values)
         previous = values
     return cover

@@ -29,5 +29,7 @@ python3 -B tb/ct_mov/sim/negative.py
 `MOV_CONFLICT`、`MOV_RST` 由 `ct_mov_sva.sv` 断言检查，且有同名覆盖点。
 `MOV_ENV_VX` 和 `PIPE_ENV_OPND` 由独立环境断言检查，覆盖登记空、单项、双项
 结果，以及停顿一拍、多拍保持和推进后更换。
+无效控制字段在定向和随机激励中随机化，延迟 7 的写回覆盖点会等到写回比较完成。
+`MOV_CNTR.dly_nonzero`、`MOV_CNTR.imm_nonzero`、`MOV_VAL.*_dly7` 和无效字段点也会登记。
 `PIPE_STEP.full_stall_one`、`PIPE_STEP.full_stall_many` 检查全流水线停顿，
 `PIPE_EMPTY.quiet_after_empty` 检查空包后的七拍排空。
