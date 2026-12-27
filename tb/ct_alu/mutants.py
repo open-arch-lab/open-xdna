@@ -150,6 +150,7 @@ MUTANTS = {
     "mul_of_small_negatives_wrong": ("ALU_MUL", [(PRODUCT, "mul_q     <= mul_a * mul_b ^ {31'b0, mul_a[31:16] == '1 && mul_b[31:16] == '1};")]),
     "mul_loses_carry_of_cross_products": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b - {7'b0, cross_sum[8], 24'b0};")]),
     "mul_loses_rare_carry_of_cross_products": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b - {7'b0, cross_sum[8] && (&cross_sum[7:4]), 24'b0};")]),
+    "mul_loses_carry_of_full_cross_products": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b - {7'b0, cross_sum[8] && (&cross_sum[7:1]), 24'b0};")]),
     "mul_loses_carry_into_bit_31": ("ALU_MUL", [CROSS, (PRODUCT, "mul_q     <= mul_a * mul_b ^ {top_sum[15], 31'b0};")]),
     "mul_of_largest_by_largest_wrong": ("ALU_MUL", [(PRODUCT, "mul_q     <= mul_a * mul_b ^ {mul_a == 32'h7fffffff && mul_b == mul_a, 31'b0};")]),
     "second_mul_in_a_row_lost": ("ALU_MUL", [(E2_VALID, "mul_valid_q <= mul_e1 && !mul_valid_q;")]),
@@ -162,6 +163,7 @@ MUTANTS = {
 PRODUCT_LIMIT = "wrong only in the high bits, with several ones in both operands"
 SKIP = {"formal": dict.fromkeys((
     "mul_loses_carry_of_cross_products", "mul_loses_rare_carry_of_cross_products",
+    "mul_loses_carry_of_full_cross_products",
     "mul_loses_carry_into_bit_31", "mul_of_largest_by_largest_wrong",
 ), PRODUCT_LIMIT)}
 

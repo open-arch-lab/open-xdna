@@ -247,6 +247,44 @@ def _carry_and_mul_cases(t):
                  (pack_ctl(name), (5, 6, 7, 8, 0))])
 
 
+def _multiplications(t, count=3000):
+    """Products with several ones in both operands.
+
+    The formal environment does not prove them, so a carry that is lost only for rare
+    operands must show up here in every run and not depend on the seed.
+    """
+    corner_bytes = (0x00, 0x01, 0x7F, 0x80, 0xFE, 0xFF)
+
+    def operand(index):
+        if index % 2:
+            return t.rng.getrandbits(32)
+        value = 0
+        for _ in range(4):
+            byte = (t.rng.choice(corner_bytes) if t.rng.randrange(4)
+                    else t.rng.getrandbits(8))
+            value = value << 8 | byte
+        return value
+
+    def cross_pair():
+        """Operands whose two cross products have chosen low halves.
+
+        Odd low halves have an inverse modulo 2 ** 16, which gives the high halves.
+        """
+        a_low, b_low = (t.rng.getrandbits(16) | 1 for _ in range(2))
+        cross = [t.rng.choice(corner_bytes) << 8 | t.rng.choice(corner_bytes)
+                 for _ in range(2)]
+        a_high = cross[0] * pow(b_low, -1, 1 << 16) & 0xFFFF
+        b_high = cross[1] * pow(a_low, -1, 1 << 16) & 0xFFFF
+        return a_high << 16 | a_low, b_high << 16 | b_low
+
+    items = []
+    for index in range(count):
+        pair = (cross_pair() if index % 3 == 0 else
+                (operand(index), operand(index)))
+        items.append((pack_ctl("mul", 0, index & 31), pair + t.random_operands()[2:]))
+    t.chain(items)
+
+
 def _pipeline_cases(t):
     e2_operands = _operands(t, 101, 103, 1000)
     e1_operands = _operands(t, 107, 109, 1001)
@@ -289,6 +327,7 @@ def _pipeline_cases(t):
 
 def _mul_carry_and_pipeline(t):
     _carry_and_mul_cases(t)
+    _multiplications(t)
     _pipeline_cases(t)
     _stall_every_operation(t)
     _continuous_operation_pairs(t)
