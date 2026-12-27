@@ -57,6 +57,7 @@ module ct_pm_sva #(
     logic [31:0] hits_cfg_once;
     logic [31:0] hits_cfg_rdata;
     logic prev_ack_q;
+    logic prev_pm_rdy_q;
     /* verilator lint_off WIDTHTRUNC */
     localparam logic [4:0] STARVE_LIMIT_W = STARVE_LIMIT;
     /* verilator lint_on WIDTHTRUNC */
@@ -122,10 +123,16 @@ module ct_pm_sva #(
         hits_cfg_once = '0;
         hits_cfg_rdata = '0;
         prev_ack_q = 1'b0;
+        prev_pm_rdy_q = 1'b0;
     end
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            if (defined_q && enabled("PM_RDY") && prev_rst_n_q &&
+                pm_rdy_o != prev_pm_rdy_q) begin
+                $display("SVA ERROR PM_RDY");
+                $fatal(1, "SVA PM_RDY reset sample");
+            end
             defined_q <= 1'b1;
             reset_sample_q <= 1'b1;
             if (prev_rst_n_q && enabled("PM_RST_MID"))
@@ -215,6 +222,10 @@ module ct_pm_sva #(
                 starve_wait_q <= '0;
             end
         end
+    end
+
+    always @(negedge clk) begin
+        prev_pm_rdy_q <= pm_rdy_o;
     end
 
     a_PM_GRANT: assert property (@(posedge clk)

@@ -87,7 +87,7 @@ module ct_pm_checks #(
                            (cfg_accept_ref && cfg_addr_program);
     wire force_ref = cfg_pending_q && cfg_program_q &&
                      cfg_wait_q >= WAIT_W'(STARVE_LIMIT);
-    wire pm_rdy_ref = rst_n && prev_rst_q && !zero_q && !force_ref;
+    wire pm_rdy_ref = prev_rst_q && !zero_q && !force_ref;
     wire fetch_ref = rst_n && pm_req_i && pm_rdy_ref;
     wire cfg_use_ref = rst_n && !zero_q && cfg_eff_program && !fetch_ref &&
                        (!cfg_pending_q || !cfg_used_q);
@@ -217,7 +217,8 @@ module ct_pm_checks #(
 
             if (!rst_n && defined && prev_rst_q) begin
                 PM_RST: assert (!sram_ce_o);
-                    PM_RST_MID: assert (pm_rvalid_o == fetch_prev_q &&
+                    PM_RST_MID: assert (pm_rdy_o == pm_rdy_ref &&
+                        pm_rvalid_o == fetch_prev_q &&
                         cfg_ack_o == cfg_ack_ref &&
                         cfg_rdata_o == (cfg_program_rd_ref ? cfg_rd_ref :
                             (mc_rd_ref ? {31'b0, mc_read_zero_q} : 32'b0)));
@@ -242,6 +243,8 @@ module ct_pm_checks #(
                                         !zero_q && !force_ref && pm_rdy_o);
             PM_RDY_COVER_FIRST: cover (defined && rst_n && !prev_rst_q &&
                                        !pm_rdy_o);
+            PM_RDY_COVER_RESET: cover (defined && !rst_n && prev_rst_q &&
+                                       pm_rdy_o == pm_rdy_ref);
 `endif
 `ifdef CT_PM_COVER_STARVE
             PM_STARVE_COVER_BEFORE: cover (defined && rst_n && prev_rst_q &&
@@ -568,7 +571,7 @@ module ct_pm_content_checks #(
                            (cfg_accept_ref && cfg_addr_program);
     wire force_ref = cfg_pending_q && cfg_program_q &&
                      cfg_wait_q >= WAIT_W'(STARVE_LIMIT);
-    wire pm_rdy_ref = rst_n && prev_rst_q && !zero_q && !force_ref;
+    wire pm_rdy_ref = prev_rst_q && !zero_q && !force_ref;
     wire fetch_ref = rst_n && pm_req_i && pm_rdy_ref;
     wire cfg_use_ref = rst_n && !zero_q && cfg_eff_program && !fetch_ref &&
                        (!cfg_pending_q || !cfg_used_q);

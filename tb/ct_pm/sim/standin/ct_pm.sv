@@ -150,6 +150,8 @@ module ct_pm #(
             if (rst_n && after_reset_q) pm_rdy_o = 1'b1;
         if (FAULT == 4 || FAULT == 29)
             if (rst_n) pm_rdy_o = ~pm_rdy_o;
+        if (FAULT == 35)
+            if (!rst_n) pm_rdy_o = 1'b0;
         if (FAULT == 5)
             if (cfg_valid_q && cfg_pm_q && cfg_wait_q == STARVE_LIMIT_W - 1'b1)
                 sram_we_o = ~sram_we_o;

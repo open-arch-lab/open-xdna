@@ -48,6 +48,7 @@ CASES = {
     32: ("PM_CFG_WR", False),
     33: ("CFG_RDATA", False),
     34: ("PM_RST", False),
+    35: ("PM_RDY", True),
 }
 
 

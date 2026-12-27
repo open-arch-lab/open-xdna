@@ -40,7 +40,7 @@ SVA 单规则回归由 runner 复用已经编译的 `ct_pm_tb`，给仿真进程
 | PM_RST_MID | 运行中首个复位拍的 `sram_ce_o`、取指返回保持和未完成配置应答中止 |
 | CFG_ENV_HOLD、CFG_ENV_ADDR | 配置字段保持和有效地址环境 |
 
-SVA 每条规则都有 seen 计数和 `final` 检查。`PM_RST_MID` 使用同步采样的 `prev_rst_n_q`，复位低电平不强制 `pm_rdy_o` 的组合值。
+SVA 每条规则都有 seen 计数和 `final` 检查。`PM_RST_MID` 使用同步采样的 `prev_rst_n_q`，复位拍也逐拍比较 `pm_rdy_o`，期望值由复位前寄存器状态计算。
 
 ## 未定义字段
 

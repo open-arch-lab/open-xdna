@@ -97,7 +97,7 @@ module ct_pm #(
     always_comb begin
         cfg_ack_state = (cfg_due_q == 3'd1);
         if (!rst_n)
-            pm_rdy_o = (reset_first || reset_mid) ? pm_rdy_last_q : 1'b0;
+            pm_rdy_o = prev_rst_q && !zero_q && !force_cfg;
         else if (!formal_defined)
             pm_rdy_o = 1'b0;
         else
