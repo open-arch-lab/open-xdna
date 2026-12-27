@@ -112,7 +112,7 @@
 
 第 t 拍**有新包头**，是指 `head_o.tvalid`、`cfg_i.pkt` 和 `start` 都为 1，并且 `gnt_i` 为 0。
 
-- **`SSP_MATCH`**：槽 i 命中，是指 `slot_i[i].en` 为 1，并且 `head_o.tdata[4:0]` 与 `slot_i[i].id` 在 `slot_i[i].mask` 为 1 的各位上都相等。几个槽命中时取编号最小的一个，它的 `arb` 和 `msel` 记为 A 和 K。
+- **`SSP_MATCH`**：只在有新包头的拍判断命中。槽 i 命中，是指 `slot_i[i].en` 为 1，并且 `head_o.tdata[4:0]` 与 `slot_i[i].id` 在 `slot_i[i].mask` 为 1 的各位上都相等。几个槽命中时取编号最小的一个，它的 `arb` 和 `msel` 记为 A 和 K。
 - **`SSP_ROUTE`**：**有去处**，是指至少一个槽命中，A 不大于 5，并且 `sub_i[A][K]` 为 1。
 - **`SSP_REQ`**：有新包头并且有去处时，`req_o[A]` 为 1，`msel_o` 等于 K；`req_o` 的其他位为 0。其他情形 `req_o` 为 0。
 
