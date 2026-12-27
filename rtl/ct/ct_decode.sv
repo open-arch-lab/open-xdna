@@ -780,7 +780,8 @@ module ct_decode import ct_pkg::*; #(
 
     assign agu_o[2] = '{mode: s_ag.mode, p: st[20:18], m: st[17:15],
                         imm: in_bytes(s_ag.field, s_scale)};
-    assign ls_o[2]  = '{op: s_op, st: 1'b1, sdst: '{CT_RC_R, 5'd0}, vdst: s_w.sel};
+    assign ls_o[2]  = '{op: s_op, st: 1'b1, sdst: '{CT_RC_R, 5'd0},
+                        vdst: '{CT_VF_X, 4'd0, 4'b0000}};
 
     // DEC_STREAM: the three writes share dst = {nb, last} (8.3.2).
     assign ms_o = '{valid: s_ms || s_ph || s_cph,
