@@ -74,8 +74,12 @@ def _src_value(ctl, values):
     cls = int(source["cls"])
     idx = int(source["idx"])
     if cls == CR:
+        if idx < 0 or idx >= len(CR_FIELDS):
+            return int(values["src_i"]) & M32
         return int(values["cr_i"][CR_FIELDS[idx]])
     if cls == SR:
+        if idx < 0 or idx >= len(SR_FIELDS):
+            return int(values["src_i"]) & M32
         if idx == 7:
             sr = values["sr_i"]
             return (int(sr["ss0_ok"]) << 1) | int(sr["ss0_last"])
