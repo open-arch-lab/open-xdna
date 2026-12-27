@@ -1,16 +1,38 @@
 [tasks]
 default
 content
+cover_grant
+cover_rdy
+cover_starve
+cover_fetch
+cover_cfg_wr
+cover_cfg_rd
+cover_zero
+cover_zero_reg
+cover_zero_wait
+cover_cfg_once
+cover_cfg_rdata
+cover_rst
+cover_rst_mid
 
 [options]
-mode prove
-depth 40
-timeout 300
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("mode cover")
+    output("depth 1035" if task == "cover_zero" else "depth 40")
+    output("timeout 600" if task == "cover_zero" else "timeout 300")
+else:
+    output("mode prove")
+    output("depth 40")
+    output("timeout 300")
+--pycode-end--
 
 [engines]
 --pycode-begin--
 if task == "content":
     output("smtbmc --nomem bitwuzla")
+elif task is not None and task.startswith("cover_"):
+    output("smtbmc --nomem boolector")
 else:
     output("abc pdr")
 --pycode-end--
@@ -20,11 +42,31 @@ plugin -i slang
 --pycode-begin--
 if task == "content":
     output("read_slang --top ct_pm -DFORMAL -DCT_PM_CONTENT_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task == "cover_zero":
+    output("read_slang --top ct_pm -DFORMAL -DCT_PM_COVER_ZERO @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task is not None and task.startswith("cover_"):
+    group = task.removeprefix("cover_").upper()
+    output(f"read_slang --top ct_pm -DFORMAL -DCT_PM_CONTROL_TASK -DCT_PM_COVER_TASK -DCT_PM_COVER_{group} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
 else:
     output("read_slang --top ct_pm -DFORMAL -DCT_PM_CONTROL_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
 --pycode-end--
 prep -top ct_pm
-select -assert-any t:$check
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    group = task.removeprefix("cover_").upper()
+    pattern = ("zero_contract.PM_ZERO_COVER_*" if group == "ZERO" else
+               "CFG_ONCE_COVER" if group == "CFG_ONCE" else
+               "CFG_RDATA_COVER" if group == "CFG_RDATA" else
+               f"PM_{group}_COVER" if group in ("RST", "ZERO_WAIT") else
+               f"PM_{group}_COVER_*")
+    hierarchy = "zero_contract" if group == "ZERO" else "contract"
+    if group == "ZERO":
+        pattern = "PM_ZERO_COVER_*"
+    output(f"select -assert-any c:{hierarchy}.{pattern}")
+    output("chformal -assert -coverenable")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
 
 [files]
 @FILES@

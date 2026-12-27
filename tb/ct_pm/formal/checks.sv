@@ -132,6 +132,18 @@ module ct_pm_checks #(
                 CFG_ENV_ADDR: assume (cfg_addr_ok);
             end
 
+`ifdef CT_PM_COVER_ZERO
+            if (defined && !zero_q && !cfg_pending_q) begin
+                PM_ZERO_COVER_START_ENV: assume (rst_n && cfg_req_i &&
+                    cfg_we_i && cfg_addr_i == MC_FIRST && cfg_wdata_i[0]);
+            end
+            if (defined && zero_q) begin
+                PM_ZERO_COVER_ENV: assume (rst_n && !pm_req_i && !cfg_req_i &&
+                                           sram_rdata_i == '0);
+            end
+`endif
+
+`ifndef CT_PM_COVER_TASK
             PM_GRANT: assert (
                 sram_ce_o == (rst_n && (zero_q || fetch_ref || cfg_use_ref)) &&
                 (!rst_n || !zero_q ||
@@ -216,6 +228,84 @@ module ct_pm_checks #(
                     sram_addr_o == zero_row_q && sram_wmask_o == 4'b1111 &&
                     sram_wdata_o == '0);
             end
+`endif
+
+`ifdef CT_PM_COVER_GRANT
+            PM_GRANT_COVER_FETCH: cover (defined && rst_n && fetch_ref &&
+                                         sram_ce_o && !sram_we_o &&
+                                         sram_addr_o == pm_addr_i);
+            PM_GRANT_COVER_CFG: cover (defined && rst_n && cfg_use_ref &&
+                                       sram_ce_o && sram_addr_o == cfg_eff_row);
+`endif
+`ifdef CT_PM_COVER_RDY
+            PM_RDY_COVER_NORMAL: cover (defined && rst_n && prev_rst_q &&
+                                        !zero_q && !force_ref && pm_rdy_o);
+            PM_RDY_COVER_FIRST: cover (defined && rst_n && !prev_rst_q &&
+                                       !pm_rdy_o);
+`endif
+`ifdef CT_PM_COVER_STARVE
+            PM_STARVE_COVER_BEFORE: cover (defined && rst_n && prev_rst_q &&
+                !zero_q && hist_pending_q && !hist_used_q &&
+                hist_wait_q == 6'(STARVE_LIMIT - 1) && pm_req_i && pm_rdy_o);
+            PM_STARVE_COVER_FORCE: cover (defined && rst_n && prev_rst_q &&
+                !zero_q && hist_force && !pm_rdy_o && hist_cfg_grant);
+`endif
+`ifdef CT_PM_COVER_FETCH
+            PM_FETCH_COVER_RETURN: cover (defined && fetch_prev_q &&
+                                          pm_rvalid_o);
+`endif
+`ifdef CT_PM_COVER_CFG_WR
+            PM_CFG_WR_COVER_ACK: cover (defined && cfg_program_wr_ref &&
+                                        cfg_ack_o && cfg_rdata_o == 32'b0);
+`endif
+`ifdef CT_PM_COVER_CFG_RD
+            PM_CFG_RD_COVER_ACK: cover (defined && cfg_program_rd_ref &&
+                                        cfg_ack_o && cfg_rdata_o == cfg_rd_ref);
+`endif
+`ifdef CT_PM_COVER_ZERO
+            PM_ZERO_COVER_START: cover (defined && rst_n && zero_q &&
+                                        zero_row_q == 10'd0 && sram_ce_o &&
+                                        sram_we_o && sram_wmask_o == 4'b1111);
+            PM_ZERO_COVER_MIDDLE: cover (defined && rst_n && zero_q &&
+                                         zero_row_q == LAST_ROW / 2 &&
+                                         sram_ce_o && sram_we_o &&
+                                         sram_wmask_o == 4'b1111);
+            PM_ZERO_COVER_LAST: cover (defined && rst_n && zero_q &&
+                                       zero_row_q == LAST_ROW && sram_ce_o &&
+                                       sram_we_o && sram_wmask_o == 4'b1111);
+`endif
+`ifdef CT_PM_COVER_ZERO_REG
+            PM_ZERO_REG_COVER_READ: cover (defined && mc_rd_ref &&
+                                           cfg_ack_o &&
+                                           cfg_rdata_o == {31'b0, mc_read_zero_q});
+            PM_ZERO_REG_COVER_WRITE: cover (defined && cfg_ack_ref &&
+                                            !cfg_program_q && cfg_we_q &&
+                                            cfg_ack_o && cfg_rdata_o == 32'b0);
+`endif
+`ifdef CT_PM_COVER_ZERO_WAIT
+            PM_ZERO_WAIT_COVER: cover (defined && rst_n && zero_q &&
+                cfg_pending_q && cfg_program_q && !cfg_ack_o && sram_ce_o &&
+                sram_we_o && sram_wmask_o == 4'b1111 && sram_wdata_o == '0);
+`endif
+`ifdef CT_PM_COVER_CFG_ONCE
+            CFG_ONCE_COVER: cover (defined && rst_n && cfg_pending_q &&
+                                   cfg_used_q && cfg_program_q &&
+                                   !hist_fetch && !sram_ce_o);
+`endif
+`ifdef CT_PM_COVER_CFG_RDATA
+            CFG_RDATA_COVER: cover (defined && cfg_program_rd_ref &&
+                                    cfg_ack_o && cfg_rdata_o == cfg_rd_ref);
+`endif
+`ifdef CT_PM_COVER_RST
+            PM_RST_COVER: cover (!rst_n && defined && prev_rst_q &&
+                                 !sram_ce_o);
+`endif
+`ifdef CT_PM_COVER_RST_MID
+            PM_RST_MID_COVER_FETCH: cover (!rst_n && defined && prev_rst_q &&
+                !sram_ce_o && fetch_prev_q && pm_rvalid_o);
+            PM_RST_MID_COVER_CFG: cover (!rst_n && defined && prev_rst_q &&
+                !sram_ce_o && cfg_pending_q && !cfg_ack_ref && !cfg_ack_o);
+`endif
         end
 
         pm_rdy_prev_q <= pm_rdy_o;
@@ -340,6 +430,69 @@ endmodule
 /* verilator lint_on DECLFILENAME */
 
 bind ct_pm ct_pm_checks #(.PM_DEPTH(PM_DEPTH), .STARVE_LIMIT(STARVE_LIMIT)) contract (.*);
+`endif
+
+`ifdef CT_PM_COVER_ZERO
+/* Port-only clear sweep coverage.  The tracker follows the observed SRAM port. */
+/* verilator lint_off DECLFILENAME */
+module ct_pm_zero_cover #(
+    parameter int PM_DEPTH = 1024
+) (
+    input logic clk,
+    input logic rst_n,
+    input logic sram_ce_o,
+    input logic sram_we_o,
+    input logic [9:0] sram_addr_o,
+    input logic [3:0] sram_wmask_o,
+    input logic [127:0] sram_wdata_o
+);
+    localparam logic [9:0] LAST_ROW = 10'(PM_DEPTH - 1);
+    logic defined;
+    logic zero_seen_q;
+    logic [9:0] zero_row_q;
+    wire zero_port = rst_n && sram_ce_o && sram_we_o &&
+                     sram_wmask_o == 4'b1111 && sram_wdata_o == '0;
+
+    oxd_formal_reset_history zero_reset_history (
+        .clk(clk), .rst_n(rst_n), .defined_o(defined)
+    );
+
+    always @(posedge clk) begin
+        PM_ZERO_COVER_START: cover (defined && zero_port &&
+                                    sram_addr_o == 10'd0);
+        PM_ZERO_COVER_MIDDLE: cover (defined && zero_seen_q && zero_port &&
+                                     zero_row_q == LAST_ROW / 2 &&
+                                     sram_addr_o == zero_row_q);
+        PM_ZERO_COVER_LAST: cover (defined && zero_seen_q && zero_port &&
+                                   zero_row_q == LAST_ROW &&
+                                   sram_addr_o == zero_row_q);
+
+        if (!rst_n) begin
+            zero_seen_q <= 1'b0;
+            zero_row_q <= '0;
+        end else if (zero_port) begin
+            if (!zero_seen_q) begin
+                zero_seen_q <= sram_addr_o == 10'd0;
+                zero_row_q <= sram_addr_o + 1'b1;
+            end else if (sram_addr_o == zero_row_q) begin
+                zero_row_q <= zero_row_q + 1'b1;
+            end else begin
+                zero_seen_q <= 1'b0;
+                zero_row_q <= '0;
+            end
+        end else begin
+            zero_seen_q <= 1'b0;
+            zero_row_q <= '0;
+        end
+    end
+endmodule
+/* verilator lint_on DECLFILENAME */
+
+bind ct_pm ct_pm_zero_cover #(.PM_DEPTH(PM_DEPTH)) zero_contract (
+    .clk(clk), .rst_n(rst_n), .sram_ce_o(sram_ce_o), .sram_we_o(sram_we_o),
+    .sram_addr_o(sram_addr_o), .sram_wmask_o(sram_wmask_o),
+    .sram_wdata_o(sram_wdata_o)
+);
 `endif
 
 `ifdef CT_PM_CONTENT_TASK

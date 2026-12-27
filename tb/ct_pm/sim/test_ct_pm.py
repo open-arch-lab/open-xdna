@@ -1,12 +1,14 @@
 """Pin-level scoreboard for ct_pm."""
 
 import os
+from pathlib import Path
 
 import cocotb
 
 from bench import Bench
 from pm_model import PmModel
 from pm_stimulus import directed, random_trace
+from pm_coverage import build_report
 
 
 def parameter_value(name, default):
@@ -45,12 +47,19 @@ async def test_ct_pm(dut):
     }
     bench = Bench(dut, model, drive, outputs)
     seed = int(os.environ.get("SEED", "1234"), 0)
-    trace = directed()
+    directed_trace = directed()
+    trace = list(directed_trace)
     if os.environ.get("DIRECTED_ONLY") != "1":
         trace.extend(random_trace(seed))
     for values in trace:
         item = dict(values)
         label = item.pop("label")
         await bench.run([item], label=label)
-    bench.assert_all_outputs_compared()
+    if bench.scoreboard:
+        bench.assert_all_outputs_compared()
+    split = len(directed_trace)
+    report_path = Path(os.environ.get("COVERAGE_JSON", "functional_coverage.json"))
+    report = build_report(bench.records[:split], bench.records[split:], report_path)
+    print(f"Functional coverage {len(report['points']) - len(report['missing'])}/"
+          f"{len(report['points'])}, JSON={report_path}")
     print(f"Compared {bench.compared} output samples")

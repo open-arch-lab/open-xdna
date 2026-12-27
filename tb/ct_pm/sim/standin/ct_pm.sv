@@ -22,6 +22,14 @@ module ct_pm #(
     output logic [127:0] sram_wdata_o,
     input  logic [127:0] sram_rdata_i
 );
+`ifdef CT_PM_FAULT_BANK
+    integer FAULT;
+    initial if (!$value$plusargs("fault=%d", FAULT)) FAULT = 0;
+`elsif CT_PM_FAULT
+    localparam integer FAULT = `CT_PM_FAULT;
+`else
+    localparam integer FAULT = 0;
+`endif
     localparam logic [19:0] PROGRAM_BASE = 20'h20000;
     localparam logic [19:0] PROGRAM_LAST = 20'h23fff;
     /* verilator lint_off WIDTHTRUNC */
@@ -132,6 +140,54 @@ module ct_pm #(
             sram_wmask_o = cand_we ? (4'b0001 << program_word(cand_addr)) : 4'b0;
             sram_wdata_o = {96'b0, cand_wdata} << (32 * program_word(cand_addr));
         end
+
+        /* Fault-bank overrides are confined to the synthesizable stand-in. */
+        if (FAULT == 1 || FAULT == 27)
+            sram_ce_o = 1'b0;
+        if (FAULT == 2 || FAULT == 28)
+            if (sram_ce_o && !sram_we_o) sram_addr_o = sram_addr_o + 1'b1;
+        if (FAULT == 3 || FAULT == 24)
+            if (rst_n && after_reset_q) pm_rdy_o = 1'b1;
+        if (FAULT == 4 || FAULT == 29)
+            if (rst_n) pm_rdy_o = ~pm_rdy_o;
+        if (FAULT == 5)
+            if (cfg_valid_q && cfg_pm_q && cfg_wait_q == STARVE_LIMIT_W - 1'b1)
+                sram_we_o = ~sram_we_o;
+        if (FAULT == 6 || FAULT == 30)
+            if (cfg_valid_q && cfg_pm_q && cfg_wait_q >= STARVE_LIMIT_W - 1'b1)
+                sram_we_o = ~sram_we_o;
+        if (FAULT == 7 || FAULT == 8 || FAULT == 31)
+            if (pm_rvalid_o) pm_rvalid_o = 1'b0;
+        if (FAULT == 9 || FAULT == 10 || FAULT == 32)
+            if (cfg_grant && cand_we) begin
+                if (FAULT == 9 || FAULT == 32) sram_wmask_o = 4'b0000;
+                else sram_wdata_o = '0;
+            end
+        if (FAULT == 11 || FAULT == 12)
+            if (cfg_ack_o) cfg_ack_o = 1'b0;
+        if (FAULT == 13 || FAULT == 14)
+            if (sram_ce_o && sram_we_o && sram_wmask_o == 4'hf) begin
+                if (FAULT == 13) sram_wmask_o = 4'h1;
+                else sram_wdata_o = '1;
+            end
+        if (FAULT == 15 || FAULT == 16)
+            if (sram_ce_o && sram_we_o && sram_wmask_o == 4'hf &&
+                cfg_req_i && cfg_addr_i == 20'h36070)
+                sram_ce_o = 1'b0;
+        if (FAULT == 17 || FAULT == 18)
+            if (sram_ce_o && sram_we_o && sram_wmask_o == 4'hf &&
+                cfg_req_i && valid_program_address(cfg_addr_i))
+                pm_rdy_o = 1'b1;
+        if (FAULT == 19 || FAULT == 20)
+            if (cfg_req_i) cfg_ack_o = 1'b1;
+        if (FAULT == 21 || FAULT == 22)
+            if (cfg_ack_o) cfg_rdata_o = 32'h1;
+        if (FAULT == 33)
+            if (cfg_ack_o) cfg_rdata_o = 32'h1;
+        if ((FAULT == 23 || FAULT == 24 || FAULT == 34) && !rst_n)
+            sram_ce_o = 1'b1;
+        if (FAULT == 25 && !rst_n) pm_rvalid_o = 1'b0;
+        if (FAULT == 26 && !rst_n) cfg_ack_o = 1'b1;
     end
 
     always_ff @(posedge clk) begin

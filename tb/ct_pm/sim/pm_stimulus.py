@@ -325,6 +325,20 @@ def _zero_first_program_cfg(builder, label):
         builder.add(pm_req=0, label=label)
 
 
+def _zero_program_read_on_last_row(builder, label):
+    """Hold a program read while zeroisation reaches its final row."""
+    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
+    address = PROGRAM_BASE + 101 * 16
+    while builder.model.zeroizing and builder.model.zero_row < PM_DEPTH - 1:
+        builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
+    builder.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=address,
+                cfg_wdata=0, label=label)
+    while builder.model.zeroizing:
+        builder.add(pm_req=0, label=label)
+    while builder.model.cfg is not None or builder.model.ack_q:
+        builder.add(pm_req=0, label=label)
+
+
 def _zero_wait_and_compete(builder, label):
     builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
     for _ in range(12):
@@ -378,6 +392,8 @@ def directed():
                                   "control write1 first and read final")
     _zero_first_program_cfg(builder, "program access first after zero")
     _zero_wait_and_compete(builder, "program access waits through zero")
+    _zero_program_read_on_last_row(builder,
+                                   "program read held on final zero row")
 
     builder.add(pm_req=1, pm_addr=3, label="fetch before reset")
     builder.add(pm_req=1, pm_addr=4, label="fetch before reset visible")
