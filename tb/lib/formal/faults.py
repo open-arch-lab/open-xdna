@@ -7,6 +7,26 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
+def _assertions(module, public_files):
+    """Return the names of the assertions in checks.sv and the public files, or none if a
+    list of names could leave one out: some have no name, or a macro decides which exist."""
+    sources = [Path(f"tb/{module}/formal/checks.sv"), *map(Path, public_files or [])]
+    text = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "",
+                  "\n".join(source.read_text() for source in sources))
+    always = conditional = ""
+    depth = 0
+    for line in text.splitlines(keepends=True):
+        depth += len(re.findall(r"`ifn?def\b", line)) - len(re.findall(r"`endif\b", line))
+        if depth:
+            conditional += line
+        else:
+            always += line
+    names = re.findall(r"\b(\w+)\s*:\s*assert\b", always)
+    if re.search(r"\bassert\b", conditional) or len(names) != len(re.findall(r"\bassert\b", always)):
+        return []
+    return list(dict.fromkeys(names))
+
+
 def _config(module, rule, macro, depth, mode, params="", no_env=False,
             extra_defines=None, public_files=None):
     here = Path(f"tb/{module}/formal")
@@ -21,10 +41,10 @@ def _config(module, rule, macro, depth, mode, params="", no_env=False,
     parameter_flags = " ".join(f"-G {item}" for item in params.split())
     public_files = list(public_files or [])
     public_sources = " ".join(Path(item).name for item in public_files)
-    target = f"c:*{rule}"
     if rule is None:
         select = "select -assert-any t:$check"
     else:
+        target = f"c:*{rule}"
         select = f"""select -clear
 select -set all t:$check
 select -set target {target}
@@ -79,12 +99,28 @@ def run_faults(module, mutants, out, jobs=4, extra_defines=None,
     if soft == resource.RLIM_INFINITY or soft > limit:
         resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
     root = Path(out)
-    good_path = root / "clean"
-    good, _, good_status = _run(_config(module, clean_rule, None, 22, "prove", clean_params,
-                                        extra_defines=extra_defines,
-                                        public_files=public_files), good_path)
-    if good.returncode or good_status != "PASS":
-        print(f"FAIL clean stand-in (SBY status {good_status})")
+
+    # One proof of all assertions takes much longer than one for each, side by side.
+    # Task macros select a part of the assertions already.
+    if clean_rule:
+        proofs = [clean_rule]
+    elif extra_defines:
+        proofs = [None]
+    else:
+        proofs = _assertions(module, public_files) or [None]
+
+    def clean(item):
+        index, rule = item
+        result, _, status = _run(_config(module, rule, None, 22, "prove", clean_params,
+                                         extra_defines=extra_defines,
+                                         public_files=public_files), root / f"clean{index}")
+        return status if status != "PASS" else "ERROR" if result.returncode else "PASS"
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        states = list(pool.map(clean, enumerate(proofs)))
+    if any(state != "PASS" for state in states):
+        print("FAIL clean stand-in: " + ", ".join(
+            f"{rule or 'all rules'} {state}" for rule, state in zip(proofs, states) if state != "PASS"))
         return False
     print("PASS clean stand-in", flush=True)
 
