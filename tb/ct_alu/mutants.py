@@ -27,6 +27,8 @@ BOTH = "assign both       = remainder | quotient;"
 R27 = "assign r27_zero = r27_i == '0;"
 SELNEZ = "CT_ALU_SELNEZ: pass_b = r27_zero;"
 SUM_RESULT = "result = sum;"
+MINUS_ONE = "add_y = '1;"
+PASS_A = "pass_b = 1'b0; // CT_ALU_MOVA"
 DIVS_RESULT = "result = dst_is_r31 ? both : remainder;"
 ABS_RESULT = "result = a[31] ? ~sum : a;"
 WE = "assign wr_o.we   = op_q != CT_ALU_NOP && op_q != CT_ALU_MUL;"
@@ -90,6 +92,8 @@ MUTANTS = {
     "sbc_loses_middle_carry": ("ALU_RESULT", [(SELECT, "= (sum_low[16] && op_q != CT_ALU_SBC) ? sum_high_inc : sum_high;")]),
     "adc_drops_carry_at_all_ones": ("ALU_RESULT", [(ADC_IN, "carry_in = carry_i && b != '1;")]),
     "sbc_adds_borrow": ("ALU_RESULT", [(SBC_IN, "carry_in = carry_i;  // sbc")]),
+    "jnzd_adds_unused_immediate": ("ALU_RESULT", [(MINUS_ONE, "add_y = use_imm_q ? b : '1;")]),
+    "mova_passes_unused_immediate": ("ALU_RESULT", [(PASS_A, "pass_b = use_imm_q; // CT_ALU_MOVA")]),
     "jnzd_stops_at_0": ("ALU_RESULT", [(SUM_RESULT, "result = (op_q == CT_ALU_JNZD && a == '0) ? '0 : sum;")]),
     "equal_ignores_sign": ("ALU_RESULT", [(EQUAL, "assign equal  = a[30:0] == b[30:0];")]),
     "ne_misses_sign_difference": result("32'(!equal)", "32'(!equal && (a ^ b) != 32'h8000_0000)"),

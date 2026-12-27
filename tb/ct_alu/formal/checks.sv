@@ -23,6 +23,25 @@ module ct_alu_checks import ct_pkg::*; (
     logic hold_carry_q, hold_valid_q;
     logic env_ok;
 
+    // The decoder leaves the fields that an operation does not use undefined: use_imm of
+    // an operation without a second operand, and all of them for CT_ALU_NOP.
+    function automatic logic legal_ctl(input ct_alu_ctl_t c);
+        logic use_ok, dst_ok;
+        case (c.op)
+            CT_ALU_MOVI: use_ok = c.use_imm;
+            CT_ALU_ADD, CT_ALU_NOP, CT_ALU_CLB, CT_ALU_CLZ, CT_ALU_EXTS8, CT_ALU_EXTS16,
+            CT_ALU_EXTU8, CT_ALU_EXTU16, CT_ALU_EQZ, CT_ALU_NEZ, CT_ALU_ABS, CT_ALU_JNZD,
+            CT_ALU_MOVA: use_ok = 1'b1;
+            default: use_ok = !c.use_imm;
+        endcase
+        case (c.op)
+            CT_ALU_NOP:  dst_ok = 1'b1;
+            CT_ALU_DIVS: dst_ok = c.dst.cls == CT_RC_R;
+            default:     dst_ok = c.dst.cls <= CT_RC_SR;
+        endcase
+        legal_ctl = use_ok && dst_ok;
+    endfunction
+
     function automatic logic is_r31(input ct_sreg_t dst);
         is_r31 = dst.cls == CT_RC_R && dst.idx == 5'd31;
     endfunction
@@ -170,13 +189,7 @@ module ct_alu_checks import ct_pkg::*; (
             ({a_i, b_i, r27_i, r31_i, carry_i} !=
              {hold_a_q, hold_b_q, hold_r27_q, hold_r31_q, hold_carry_q}))
             env_ok = 1'b0;
-        if (pipe_i.iss) begin
-            if (ctl_i.op == CT_ALU_MOVI && !ctl_i.use_imm) env_ok = 1'b0;
-            if (ctl_i.op != CT_ALU_ADD && ctl_i.op != CT_ALU_MOVI && ctl_i.use_imm)
-                env_ok = 1'b0;
-            if (ctl_i.dst.cls > CT_RC_SR) env_ok = 1'b0;
-            if (ctl_i.op == CT_ALU_DIVS && ctl_i.dst.cls != CT_RC_R) env_ok = 1'b0;
-        end
+        if (pipe_i.iss && !legal_ctl(ctl_i)) env_ok = 1'b0;
     end
 
     wire [31:0] b_q = operand_b(ctl_q, b_i);
@@ -237,12 +250,7 @@ module ct_alu_checks import ct_pkg::*; (
         if (defined && env_live_q && rst_n) begin
             PIPE_ENV_STEP: assume (!pipe_i.iss || pipe_i.step);
             PIPE_ENV_STEP_SEQ: assume (!pipe_i.iss || pipe_i.seq == seq_q);
-            PIPE_ENV_CTL: assume (!pipe_i.iss ||
-                ((ctl_i.dst.cls <= CT_RC_SR) &&
-                 ((ctl_i.op == CT_ALU_MOVI) ? ctl_i.use_imm :
-                 ((ctl_i.op == CT_ALU_ADD) || !ctl_i.use_imm))));
-            PIPE_ENV_CTL_DIVS_DST: assume (!pipe_i.iss || ctl_i.op != CT_ALU_DIVS ||
-                ctl_i.dst.cls == CT_RC_R);
+            PIPE_ENV_CTL: assume (!pipe_i.iss || legal_ctl(ctl_i));
             PIPE_ENV_OPND: assume (!valid_q || !hold_valid_q ||
                 ({a_i, b_i, r27_i, r31_i, carry_i} ==
                  {hold_a_q, hold_b_q, hold_r27_q, hold_r31_q, hold_carry_q}));

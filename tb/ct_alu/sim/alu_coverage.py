@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from cover import Coverage
-from alu_model import MASK, TOP, OPS, unpack_ctl, unsigned, div_step
+from alu_model import MASK, TOP, OPS, legal_ctl, unpack_ctl, unsigned, div_step
 
 TWO = "add sub adc sbc and or xor eq ne ge lt geu ltu mul".split()
 ONE = "clb clz exts8 exts16 extu8 extu16 eqz nez abs jnzd mova".split()
@@ -25,6 +25,7 @@ def required_names():
               for x in SHIFTS.values() for s in (0, 1)]
     names += [f"ALU_RESULT.{op}_imm_{x}" for op in ("add", "movi")
               for x in IMMS.values()]
+    names += [f"ALU_RESULT.{op}_unused_imm" for op in ONE]
     names += [f"ALU_RESULT.dst_{x}" for x in ("r", "lc", "cr")]
     names += [f"ALU_RESULT.{op}_r27_{x}" for op in ("seleqz", "selnez")
               for x in ("zero", "one", "min", "even")]
@@ -127,14 +128,7 @@ def build(records):
             continue
 
         violations = (issue and not step, issue and seq != sequence, changed,
-                      issue and ((control["op"] == OPS.index("movi") and
-                                  not control["use"]) or
-                                 (control["op"] != OPS.index("movi") and
-                                  control["op"] != OPS.index("add") and
-                                  control["use"])),
-                      issue and control["op"] == OPS.index("divs") and
-                      control["cls"] != 0,
-                      issue and control["cls"] > 9)
+                      issue and not legal_ctl(control))
         if any(violations):
             bad = True
             continue
@@ -147,6 +141,8 @@ def build(records):
                 hit(f"ALU_RESULT.{op}_{_kind(a)}_{_kind(b)}")
             if op in ONE:
                 hit(f"ALU_RESULT.{op}_{_kind(a)}")
+                hit(f"ALU_RESULT.{op}_unused_imm",
+                    active["use"] and rhs not in (0, MASK, b))
             if op.startswith("ext"):
                 width = int(op[4:])
                 sign = a >> (width - 1) & 1

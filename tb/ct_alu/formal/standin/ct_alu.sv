@@ -16,6 +16,25 @@ module ct_alu import ct_pkg::*; (
     logic [31:0] hold_a_q, hold_b_q, hold_r27_q, hold_r31_q;
     logic hold_carry_q, hold_valid_q;
 
+    // The decoder leaves the fields that an operation does not use undefined: use_imm of
+    // an operation without a second operand, and all of them for CT_ALU_NOP.
+    function automatic logic legal_ctl(input ct_alu_ctl_t c);
+        logic use_ok, dst_ok;
+        case (c.op)
+            CT_ALU_MOVI: use_ok = c.use_imm;
+            CT_ALU_ADD, CT_ALU_NOP, CT_ALU_CLB, CT_ALU_CLZ, CT_ALU_EXTS8, CT_ALU_EXTS16,
+            CT_ALU_EXTU8, CT_ALU_EXTU16, CT_ALU_EQZ, CT_ALU_NEZ, CT_ALU_ABS, CT_ALU_JNZD,
+            CT_ALU_MOVA: use_ok = 1'b1;
+            default: use_ok = !c.use_imm;
+        endcase
+        case (c.op)
+            CT_ALU_NOP:  dst_ok = 1'b1;
+            CT_ALU_DIVS: dst_ok = c.dst.cls == CT_RC_R;
+            default:     dst_ok = c.dst.cls <= CT_RC_SR;
+        endcase
+        legal_ctl = use_ok && dst_ok;
+    endfunction
+
     function automatic logic is_r31(input ct_sreg_t dst);
         is_r31 = dst.cls == CT_RC_R && dst.idx == 5'd31;
     endfunction
@@ -272,13 +291,8 @@ module ct_alu import ct_pkg::*; (
             end
             if (pipe_i.iss) seq_q <= pipe_i.seq + 1'b1;
             if (pipe_i.iss && !pipe_i.step) bad_env_q <= 1'b1;
-            if (pipe_i.iss && ctl_i.op == CT_ALU_MOVI && !ctl_i.use_imm) bad_env_q <= 1'b1;
-            if (pipe_i.iss && ctl_i.op != CT_ALU_ADD && ctl_i.op != CT_ALU_MOVI && ctl_i.use_imm)
-                bad_env_q <= 1'b1;
-            if (pipe_i.iss && ctl_i.dst.cls > CT_RC_SR) bad_env_q <= 1'b1;
+            if (pipe_i.iss && !legal_ctl(ctl_i)) bad_env_q <= 1'b1;
             if (pipe_i.iss && pipe_i.seq != seq_q) bad_env_q <= 1'b1;
-            if (pipe_i.iss && ctl_i.op == CT_ALU_DIVS && ctl_i.dst.cls != CT_RC_R)
-                bad_env_q <= 1'b1;
             if (valid_q && !pipe_i.step && hold_valid_q &&
                 ({a_i, b_i, r27_i, r31_i, carry_i} !=
                  {hold_a_q, hold_b_q, hold_r27_q, hold_r31_q, hold_carry_q}))

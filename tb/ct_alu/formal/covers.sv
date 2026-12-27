@@ -211,6 +211,8 @@ module ct_alu_covers import ct_pkg::*; (
                 ctl_q.imm[10] && wr_o.we && b_i != imm_value);
             ALU_RESULT_MOVI_IMM: cover (valid_q && ctl_q.op == CT_ALU_MOVI && ctl_q.use_imm &&
                 ctl_q.imm[10] && wr_o.we && b_i != imm_value);
+            ALU_RESULT_UNUSED_IMM: cover (valid_q && ctl_q.op == CT_ALU_JNZD && ctl_q.use_imm &&
+                wr_o.we && imm_value != 32'd0 && imm_value != 32'hffff_ffff);
             ALU_RESULT_DST_R: cover (valid_q && wr_o.we && ctl_q.dst.cls == CT_RC_R);
             ALU_RESULT_DST_LC: cover (valid_q && wr_o.we && ctl_q.dst.cls == CT_RC_SPC &&
                 ctl_q.dst.idx == 5'd10);

@@ -61,6 +61,25 @@ module ct_alu import ct_pkg::*; (
     logic [31:0] product;
     integer shift_amount;
 
+    // The decoder leaves the fields that an operation does not use undefined: use_imm of
+    // an operation without a second operand, and all of them for CT_ALU_NOP.
+    function automatic logic legal_ctl(input ct_alu_ctl_t c);
+        logic use_ok, dst_ok;
+        case (c.op)
+            CT_ALU_MOVI: use_ok = c.use_imm;
+            CT_ALU_ADD, CT_ALU_NOP, CT_ALU_CLB, CT_ALU_CLZ, CT_ALU_EXTS8, CT_ALU_EXTS16,
+            CT_ALU_EXTU8, CT_ALU_EXTU16, CT_ALU_EQZ, CT_ALU_NEZ, CT_ALU_ABS, CT_ALU_JNZD,
+            CT_ALU_MOVA: use_ok = 1'b1;
+            default: use_ok = !c.use_imm;
+        endcase
+        case (c.op)
+            CT_ALU_NOP:  dst_ok = 1'b1;
+            CT_ALU_DIVS: dst_ok = c.dst.cls == CT_RC_R;
+            default:     dst_ok = c.dst.cls <= CT_RC_SR;
+        endcase
+        legal_ctl = use_ok && dst_ok;
+    endfunction
+
     function automatic [5:0] leading_count(input logic [31:0] value,
                                              input logic target);
         integer index;
@@ -306,11 +325,7 @@ module ct_alu import ct_pkg::*; (
         end
         else if ((pipe_i.iss && !pipe_i.step) ||
                  (pipe_i.iss && pipe_i.seq != seq_q) ||
-                 (pipe_i.iss && ((ctl_i.op == CT_ALU_MOVI && !ctl_i.use_imm) ||
-                                 (ctl_i.op != CT_ALU_MOVI && ctl_i.op != CT_ALU_ADD &&
-                                  ctl_i.use_imm))) ||
-                 (pipe_i.iss && ctl_i.op == CT_ALU_DIVS && ctl_i.dst.cls != CT_RC_R) ||
-                 (pipe_i.iss && ctl_i.dst.cls > CT_RC_SR) || operand_changed) begin
+                 (pipe_i.iss && !legal_ctl(ctl_i)) || operand_changed) begin
             bad_q <= 1'b1;
         end
         else begin

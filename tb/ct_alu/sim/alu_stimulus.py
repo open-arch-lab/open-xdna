@@ -9,6 +9,9 @@ OPS = ("nop", "add", "sub", "adc", "sbc", "and", "or", "xor", "eq",
        "clz", "exts8", "exts16", "extu8", "extu16", "eqz", "nez", "abs",
        "divs", "seleqz", "selnez", "jnzd", "movi", "mova")
 OP = {name: index for index, name in enumerate(OPS)}
+# Without a second operand. The decoder does not define use_imm for them.
+ONE_OPERAND = ("nop", "clb", "clz", "exts8", "exts16", "extu8", "extu16", "eqz",
+               "nez", "abs", "jnzd", "mova")
 
 
 def pack_pipe(step, issue, seq):
@@ -38,7 +41,7 @@ class Builder:
             cls = 0
             idx = self.rng.randrange(31)
         use = (OPS[op] == "movi" or
-               (OPS[op] == "add" and self.rng.randrange(2))) if legal \
+               (OPS[op] in ("add",) + ONE_OPERAND and self.rng.randrange(2))) if legal \
             else self.rng.randrange(2)
         imm = self.rng.randrange(2048)
         return pack_ctl(OPS[op], cls, idx, use, imm)
@@ -123,8 +126,9 @@ def _all_results(t):
     for name in ("clb", "clz", "exts8", "exts16", "extu8", "extu16", "eqz",
                  "nez", "abs", "jnzd", "mova"):
         for index, kind in enumerate(kinds):
-            t.package(pack_ctl(name, 0, index),
-                      _operands(t, kinds[kind], kinds["other"], index + 100))
+            for use in (False, True):
+                t.package(pack_ctl(name, 0, index, use, 0x155 + index),
+                          _operands(t, kinds[kind], kinds["other"], index + 100))
 
 
 def _extensions_and_shifts(t):
@@ -333,7 +337,10 @@ def random_trace(seed, cycles=5000):
         if name == "divs":
             cls = 0
             idx = 31 if rng.random() < 0.15 else rng.randrange(31)
-        use = name == "movi" or (name == "add" and rng.random() < 0.35)
+        if name == "nop":
+            cls = rng.randrange(16)
+        use = name == "movi" or (name == "add" and rng.random() < 0.35) or (
+            name in ONE_OPERAND and rng.random() < 0.5)
         imm = rng.randrange(-1024, 1024)
         return pack_ctl(name, cls, idx, use, imm)
 

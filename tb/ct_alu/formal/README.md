@@ -32,7 +32,7 @@ make check-negative MODULE=ct_alu RTL=tb/ct_alu/formal/standin/ct_alu.sv \
 | `mul_b` | `ALU_MUL_DATA_B_ONEHOT` | `abc pdr`，1 条无界证明 | 20 s |
 | `mul_low4` | `ALU_MUL_DATA_LOW4` | `abc pdr`，1 条无界证明 | 3 s |
 
-共 23 条断言，全部完成无界证明。`PIPE_ENV_STEP` 假设发射时必须推进流水线，出自流水线约定 §8。`PIPE_ENV_STEP_SEQ` 假设发射包的序号等于当前序号，出自流水线约定 §8。`PIPE_ENV_CTL` 和 `PIPE_ENV_CTL_DIVS_DST` 的名称出自流水线约定 §8，前者按 `ct_alu.md` §2 的控制字表限制立即数和目的类别，后者按同一控制字表限制 `DIVS` 的目的类别。`PIPE_ENV_OPND` 出自流水线约定 §8，保持的含义见流水线约定 §3 的 `PIPE_OPND_HOLD`，包括停顿期间和停顿之后的那个推进拍。假设只在 `defined && rst_n` 时生效，复位前的历史不参与断言和覆盖。
+共 23 条断言，全部完成无界证明。`PIPE_ENV_STEP` 假设发射时必须推进流水线，出自流水线约定 §8。`PIPE_ENV_STEP_SEQ` 假设发射包的序号等于当前序号，出自流水线约定 §8。`PIPE_ENV_CTL` 出自流水线约定 §8，按 `ct_decode.md` §4.4 限制 `use_imm` 和目的类别。指令没有用到的字段可以是任何值，所以没有第二个操作数的运算不限制 `use_imm`，`NOP` 也不限制目的。`PIPE_ENV_OPND` 出自流水线约定 §8，保持的含义见流水线约定 §3 的 `PIPE_OPND_HOLD`，包括停顿期间和停顿之后的那个推进拍。假设只在 `defined && rst_n` 时生效，复位前的历史不参与断言和覆盖。
 
 乘法证明了三个性质。两个性质分别覆盖一个操作数只有一位为 1 时的完整乘积，第三个性质覆盖乘积低 4 位。两个操作数都有多位为 1 时，乘积的第 4 位以上没有证明，这部分由仿真承担。
 
@@ -70,11 +70,12 @@ make check-negative MODULE=ct_alu RTL=tb/ct_alu/formal/standin/ct_alu.sv \
 | `ALU_RESULT_NE_0` | 3 | `ALU_RESULT_NE_1` | 3 | `ALU_RESULT_OR` | 3 |
 | `ALU_RESULT_SBC` | 3 | `ALU_RESULT_SELEQZ_A` | 3 | `ALU_RESULT_SELEQZ_B` | 3 |
 | `ALU_RESULT_SELNEZ_A` | 3 | `ALU_RESULT_SELNEZ_B` | 3 | `ALU_RESULT_SUB` | 3 |
-| `ALU_RESULT_XOR` | 3 | `ALU_RST_E1` | 6 | `ALU_RST_E2` | 7 |
-| `PIPE_CTL_NO_ISS` | 3 | `PIPE_CTL_STALL` | 3 | `PIPE_EMPTY_AFTER` | 4 |
-| `PIPE_RST_ISS` | 3 | `PIPE_RST_STALLED` | 5 | `PIPE_STEP_STALL_3` | 7 |
+| `ALU_RESULT_UNUSED_IMM` | 3 | `ALU_RESULT_XOR` | 3 | `ALU_RST_E1` | 6 |
+| `ALU_RST_E2` | 7 | `PIPE_CTL_NO_ISS` | 3 | `PIPE_CTL_STALL` | 3 |
+| `PIPE_EMPTY_AFTER` | 4 | `PIPE_RST_ISS` | 3 | `PIPE_RST_STALLED` | 5 |
+| `PIPE_STEP_STALL_3` | 7 |  |  |  |  |
 
-所有 87 条覆盖条件均已达到。实际覆盖结果与上述最少步数相同。连续四个 `divs`、两拍进位链、乘法回写和复位序列使用历史寄存器记录完整序列，输出拍始终使用该包保存的 E1 控制字。
+所有 88 条覆盖条件均已达到。实际覆盖结果与上述最少步数相同。连续四个 `divs`、两拍进位链、乘法回写和复位序列使用历史寄存器记录完整序列，输出拍始终使用该包保存的 E1 控制字。
 
 ## 组合路径
 

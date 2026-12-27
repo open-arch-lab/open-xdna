@@ -7,6 +7,21 @@ OPS = ("nop", "add", "sub", "adc", "sbc", "and", "or", "xor", "eq",
        "clz", "exts8", "exts16", "extu8", "extu16", "eqz", "nez", "abs",
        "divs", "seleqz", "selnez", "jnzd", "movi", "mova")
 OP = {name: index for index, name in enumerate(OPS)}
+# Without a second operand. The decoder does not define use_imm for them.
+ONE_OPERAND = ("nop", "clb", "clz", "exts8", "exts16", "extu8", "extu16", "eqz",
+               "nez", "abs", "jnzd", "mova")
+
+
+def legal_ctl(control):
+    """Whether the decoder can give this control word (PIPE_ENV_CTL)."""
+    op = OPS[control["op"]]
+    if op == "nop":
+        return True
+    if op == "movi" and not control["use"]:
+        return False
+    if control["use"] and op not in ("movi", "add") + ONE_OPERAND:
+        return False
+    return control["cls"] == 0 if op == "divs" else control["cls"] <= 9
 
 
 def unpack_ctl(value):
@@ -203,17 +218,11 @@ class AluModel:
         pipe = values["pipe_i"]
         step, issue, seq = pipe >> 5 & 1, pipe >> 4 & 1, pipe & 15
         control = unpack_ctl(values["ctl_i"])
-        op = OPS[control["op"]]
         if issue and not step:
             return True
         if issue and seq != self.sequence:
             return True
-        if issue and ((op == "movi" and not control["use"])
-                      or (op not in ("movi", "add") and control["use"])):
-            return True
-        if issue and op == "divs" and control["cls"] != 0:
-            return True
-        if issue and control["cls"] > 9:
+        if issue and not legal_ctl(control):
             return True
         operands = tuple(values[name] & MASK for name in
                          ("a_i", "b_i", "r27_i", "r31_i")) + (values["carry_i"] & 1,)
