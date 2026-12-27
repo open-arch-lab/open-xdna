@@ -63,6 +63,12 @@ MUTANTS = {
     "last_kept_when_read_fails": ("CSR_UPD", [(SS0_UPDATE, "sr_d.ss0_ok   = ss0_i.ok;\n            if (ss0_i.ok) sr_d.ss0_last = ss0_i.last;")]),
     "carry_is_sticky": ("CSR_UPD", [("sr_d.carry = carry_i.val;", "sr_d.carry = sr_q.carry | carry_i.val;")]),
     "ms0_lost_with_carry_update": ("CSR_UPD", [("        if (ms0_i.we)\n", "        if (ms0_i.we && !carry_i.we)\n")]),
+    # Fields that have no meaning because the enable is 0
+    "status_write_blocked_by_idle_port_0": ("CSR_WR", [(SR_SELECT, SR_SELECT.replace(";", " && wr_i[0].dst.cls != CT_RC_SR;"))]),
+    "idle_port_0_writes_unless_stage_1": ("CSR_WR", [(CR_SELECT, "if ((wr_i[p].we || p == 0 && wr_i[p].stg != 4'd1) && wr_i[p].dst.cls == CT_RC_CR) begin")]),
+    "status_written_by_idle_port_1_of_stage_0": ("CSR_WR", [(SR_SELECT, "assign sr_we   = (wr_i[1].we || wr_i[1].stg == 4'd0) && wr_i[1].dst.cls == CT_RC_SR;")]),
+    "ms0_set_without_update": ("CSR_UPD", [("sr_d.ms0 = ms0_i.val;", "sr_d.ms0 = ms0_i.val;\n        else if (ms0_i.val)\n            sr_d.ms0 = 1'b1;")]),
+    "ss0_last_taken_without_update": ("CSR_UPD", [("        if (ss0_i.we) begin\n", "        if (!ss0_i.we && ss0_i.ok && ss0_i.last)\n            sr_d.ss0_last = 1'b1;\n        if (ss0_i.we) begin\n")]),
     # Update and write
     "write_beats_carry_update": ("CSR_UPD_CONFLICT", [(CARRY_WRITE, "sr_d.carry = sr_data[0];")]),
     "write_of_stage_2_beats_carry_update": ("CSR_UPD_CONFLICT", [("if (!carry_i.we)", "if (!carry_i.we || wr_i[1].stg == 4\x27d2)")]),
