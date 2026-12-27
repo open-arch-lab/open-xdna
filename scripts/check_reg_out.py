@@ -74,7 +74,7 @@ def read_design(module, out, liberty, srams=()):
             f'write_json "{dest}"',
         ]
         result = subprocess.run(["yosys", "-Q", "-q", "-p", "; ".join(commands)],
-                                capture_output=True, text=True, timeout=45)
+                                capture_output=True, text=True, timeout=300)
         if result.returncode:
             raise ValueError(result.stderr.strip() or result.stdout.strip() or "Yosys failed")
         return json.loads(dest.read_text())["modules"][module]
