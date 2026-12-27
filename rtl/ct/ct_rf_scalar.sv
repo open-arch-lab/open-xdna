@@ -6,9 +6,8 @@
 // all writes of one register, and the write enable of that register.
 //
 // The operands are read one cycle early. When a packet enters E1 (E7 for sb and s7),
-// they are selected from the next values of the registers and stored. The registers
-// change only in cycles that advance, and then the packet leaves the stage as well, so
-// the stored operand equals the register in every cycle of that stage.
+// they are selected from the current register values and stored. A write committed in
+// the same advancing cycle is therefore excluded, as required by PIPE_RBW.
 module ct_rf_scalar import ct_pkg::*; (
     input  logic           clk,
     input  logic           rst_n,
@@ -121,7 +120,7 @@ module ct_rf_scalar import ct_pkg::*; (
     // ---------------------------------------------------------------------------
     // Steps 2 and 3: arbitration and write enable of each register
     // ---------------------------------------------------------------------------
-    logic [NUM_REGS-1:0][31:0] regs_q, regs_d; // zero above the width of the register
+    logic [NUM_REGS-1:0][31:0] regs_q; // zero above the width of the register
     logic [NUM_REGS-1:0]       dropped;
 
     for (genvar n = 0; n < NUM_REGS; n++) begin : gen_reg
@@ -189,31 +188,30 @@ module ct_rf_scalar import ct_pkg::*; (
         end
 
         assign regs_q[n] = 32'(value_q);
-        assign regs_d[n] = 32'(value_d);
     end
 
     // RFS_CONFLICT
     assign wb_conflict_o = pipe_i.step && (lost != '0 || dropped != '0);
 
     // ---------------------------------------------------------------------------
-    // Next values by class
+    // Current values by class
     // ---------------------------------------------------------------------------
-    logic [31:0][31:0] r_d;
-    logic [7:0][19:0]  p_d, m_d, dn_d, dj_d, dc_d;
-    logic [3:0][5:0]   s_d;
+    logic [31:0][31:0] r_q;
+    logic [7:0][19:0]  p_q, m_q, dn_q, dj_q, dc_q;
+    logic [3:0][5:0]   s_q;
 
     for (genvar i = 0; i < 32; i++) begin : gen_r
-        assign r_d[i] = regs_d[R0 + i];
+        assign r_q[i] = regs_q[R0 + i];
     end
     for (genvar i = 0; i < 8; i++) begin : gen_narrow
-        assign p_d[i]  = regs_d[P0 + i][19:0];
-        assign m_d[i]  = regs_d[M0 + i][19:0];
-        assign dn_d[i] = regs_d[DN0 + i][19:0];
-        assign dj_d[i] = regs_d[DJ0 + i][19:0];
-        assign dc_d[i] = regs_d[DC0 + i][19:0];
+        assign p_q[i]  = regs_q[P0 + i][19:0];
+        assign m_q[i]  = regs_q[M0 + i][19:0];
+        assign dn_q[i] = regs_q[DN0 + i][19:0];
+        assign dj_q[i] = regs_q[DJ0 + i][19:0];
+        assign dc_q[i] = regs_q[DC0 + i][19:0];
     end
     for (genvar i = 0; i < 4; i++) begin : gen_s
-        assign s_d[i] = regs_d[S0 + i][5:0];
+        assign s_q[i] = regs_q[S0 + i][5:0];
     end
 
     // The selections that lie behind the write data are written as AND-OR, because
@@ -231,8 +229,8 @@ module ct_rf_scalar import ct_pkg::*; (
     // ---------------------------------------------------------------------------
     // RFS_RD_OTHER: a name that no register has selects nothing and reads 0.
     logic [NUM_REGS-1:0]       mv_sel, st_sel;
-    logic [NUM_REGS-1:0][31:0] ext_d;
-    logic [31:0]               mv_d, st_d;
+    logic [NUM_REGS-1:0][31:0] ext_q;
+    logic [31:0]               mv_q, st_q;
 
     for (genvar n = 0; n < NUM_REGS; n++) begin : gen_any
         localparam ct_sreg_t NAME = reg_name(n);
@@ -241,18 +239,18 @@ module ct_rf_scalar import ct_pkg::*; (
 
         // RFS_EXT
         if (NAME.cls == CT_RC_M || NAME.cls == CT_RC_DJ) begin : gen_signed
-            assign ext_d[n] = 32'(signed'(regs_d[n][19:0]));
+            assign ext_q[n] = 32'(signed'(regs_q[n][19:0]));
         end else begin : gen_unsigned
-            assign ext_d[n] = regs_d[n];
+            assign ext_q[n] = regs_q[n];
         end
     end
 
     always_comb begin
-        mv_d = '0;
-        st_d = '0;
+        mv_q = '0;
+        st_q = '0;
         for (int unsigned n = 0; n < NUM_REGS; n++) begin
-            mv_d |= ext_d[n] & {32{mv_sel[n]}};
-            st_d |= ext_d[n] & {32{st_sel[n]}};
+            mv_q |= ext_q[n] & {32{mv_sel[n]}};
+            st_q |= ext_q[n] & {32{st_sel[n]}};
         end
     end
 
@@ -285,15 +283,15 @@ module ct_rf_scalar import ct_pkg::*; (
     e1_op_t                  e1_d, e1_q;
     e1_agop_t [NUM_AGUS-1:0] ag_d, ag_q;
 
-    assign e1_d.a  = read_r(r_d, rd_i.a);
-    assign e1_d.b  = read_r(r_d, rd_i.b);
-    assign e1_d.mv = mv_d;
-    assign e1_d.st = st_d;
-    assign e1_d.bp = p_d[rd_i.bp];
-    assign e1_d.cm = m_d[rd_i.cm];
-    assign e1_d.vc = read_r(r_d, rd_i.vc);
-    assign e1_d.vp = {read_r(r_d, {rd_i.vp[4:1], 1'b1}), read_r(r_d, rd_i.vp)}; // RFS_RD_PAIR
-    assign e1_d.s1 = s_d[rd_i.s1];
+    assign e1_d.a  = read_r(r_q, rd_i.a);
+    assign e1_d.b  = read_r(r_q, rd_i.b);
+    assign e1_d.mv = mv_q;
+    assign e1_d.st = st_q;
+    assign e1_d.bp = p_q[rd_i.bp];
+    assign e1_d.cm = m_q[rd_i.cm];
+    assign e1_d.vc = read_r(r_q, rd_i.vc);
+    assign e1_d.vp = {read_r(r_q, {rd_i.vp[4:1], 1'b1}), read_r(r_q, rd_i.vp)}; // RFS_RD_PAIR
+    assign e1_d.s1 = s_q[rd_i.s1];
 
     // RFS_RD_AGU
     for (genvar i = 0; i < NUM_AGUS; i++) begin : gen_agu_read
@@ -301,14 +299,14 @@ module ct_rf_scalar import ct_pkg::*; (
         assign k      = agrd_i[i].m;
         assign k_high = k + 3'd4;
 
-        assign ag_d[i].p   = p_d[agrd_i[i].p];
-        assign ag_d[i].m   = m_d[k];
-        assign ag_d[i].dj  = dj_d[k];
-        assign ag_d[i].dn  = dn_d[k];
-        assign ag_d[i].dc  = dc_d[k];
-        assign ag_d[i].djh = dj_d[k_high];
-        assign ag_d[i].dnh = dn_d[k_high];
-        assign ag_d[i].dch = dc_d[k_high];
+        assign ag_d[i].p   = p_q[agrd_i[i].p];
+        assign ag_d[i].m   = m_q[k];
+        assign ag_d[i].dj  = dj_q[k];
+        assign ag_d[i].dn  = dn_q[k];
+        assign ag_d[i].dc  = dc_q[k];
+        assign ag_d[i].djh = dj_q[k_high];
+        assign ag_d[i].dnh = dn_q[k_high];
+        assign ag_d[i].dch = dc_q[k_high];
     end
 
     // PIPE_CTL: without iss, the read addresses may have any value. The operands of an
@@ -333,13 +331,19 @@ module ct_rf_scalar import ct_pkg::*; (
     logic [5:0]      s7_q;
 
     always_ff @(posedge clk) begin
-        if (pipe_i.iss) begin
-            sb_idx_q[1] <= rd_i.sb;
-            s7_idx_q[1] <= rd_i.s7;
-        end
-        if (pipe_i.step) begin
+        if (!rst_n) begin
+            sb_idx_q <= '0;
+            s7_idx_q <= '0;
+        end else if (pipe_i.step) begin
             sb_idx_q[6:2] <= sb_idx_q[5:1];
             s7_idx_q[6:2] <= s7_idx_q[5:1];
+            if (pipe_i.iss) begin
+                sb_idx_q[1] <= rd_i.sb;
+                s7_idx_q[1] <= rd_i.s7;
+            end else begin
+                sb_idx_q[1] <= '0;
+                s7_idx_q[1] <= '0;
+            end
         end
     end
 
@@ -348,8 +352,8 @@ module ct_rf_scalar import ct_pkg::*; (
             sb_q <= '0;
             s7_q <= '0;
         end else if (pipe_i.step) begin
-            sb_q <= read_r(r_d, sb_idx_q[6]);
-            s7_q <= s_d[s7_idx_q[6]];
+            sb_q <= read_r(r_q, sb_idx_q[6]);
+            s7_q <= s_q[s7_idx_q[6]];
         end
     end
 
