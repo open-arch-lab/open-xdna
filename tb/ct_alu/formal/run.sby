@@ -1,52 +1,97 @@
 [tasks]
 --pycode-begin--
-import os
-tasks = ["result", "divs", "carry", "mul_ctl", "mul_a", "mul_b", "mul_low4"]
+tasks = ["result", "divs", "carry", "mul_ctl", "mul_a", "mul_b", "mul_low4", "cover"]
 for name in tasks:
     output(name)
 --pycode-end--
 
 [options]
 --pycode-begin--
-if task:
+if task == "cover":
+    output("mode cover")
+    output("depth 12")
+    output("timeout 60")
+elif task:
     output("mode prove")
     output("timeout 120")
 --pycode-end--
 
 [engines]
-abc pdr
+--pycode-begin--
+if task == "cover":
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
 
 [script]
 plugin -i slang
-read_slang --top ct_alu @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv
+--pycode-begin--
+if task == "cover":
+    output("read_slang --top ct_alu @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv covers.sv")
+else:
+    output("read_slang --top ct_alu @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
 prep -top ct_alu
 select -set all t:$check
 --pycode-begin--
-targets = {
-    "result": ["ALU_RESULT_WE", "ALU_RESULT_DST", "ALU_RESULT_STG",
-        "ALU_RESULT_DATA_ADD", "ALU_RESULT_DATA_CMP", "ALU_RESULT_DATA_SHIFT",
-        "ALU_RESULT_DATA_LOGIC", "ALU_RESULT_DATA_CLB",
-        ],
-    "divs": ["ALU_RESULT_DATA_DIVS", "ALU_DIVS_WE", "ALU_DIVS_DST", "ALU_DIVS_DATA", "ALU_DIVS31"],
-    "carry": ["ALU_CARRY_WE", "ALU_CARRY_VAL", "ALU_IDLE", "ALU_RST_WE"],
-    "mul_ctl": ["ALU_MUL_WE", "ALU_MUL_DST", "ALU_MUL_STG"],
-    "mul_a": ["ALU_MUL_DATA_A_ONEHOT"],
-    "mul_b": ["ALU_MUL_DATA_B_ONEHOT"],
-    "mul_low4": ["ALU_MUL_DATA_LOW4"],
-}
-if task:
-    rules = targets[task]
-    output("select -set target " + " ".join("c:*" + rule for rule in rules))
-    for rule in rules:
-        output("select -assert-any c:*" + rule)
-    output("select -assert-any @target")
-    output("chformal -assert -remove @all @target %d")
-    output("opt_clean")
-    output("select -clear")
-    output("select -assert-any t:$check")
+if task == "cover":
+    cover_rules = [
+        "ALU_RESULT_ADD", "ALU_RESULT_SUB", "ALU_RESULT_ADC", "ALU_RESULT_SBC",
+        "ALU_RESULT_AND", "ALU_RESULT_OR", "ALU_RESULT_XOR",
+        "ALU_RESULT_EQ_0", "ALU_RESULT_EQ_1", "ALU_RESULT_NE_0", "ALU_RESULT_NE_1",
+        "ALU_RESULT_GE_0", "ALU_RESULT_GE_1", "ALU_RESULT_LT_0", "ALU_RESULT_LT_1",
+        "ALU_RESULT_GEU_0", "ALU_RESULT_GEU_1", "ALU_RESULT_LTU_0", "ALU_RESULT_LTU_1",
+        "ALU_RESULT_LSHL", "ALU_RESULT_ASHL", "ALU_RESULT_CLB", "ALU_RESULT_CLZ",
+        "ALU_RESULT_EXTS8", "ALU_RESULT_EXTS16", "ALU_RESULT_EXTU8", "ALU_RESULT_EXTU16",
+        "ALU_RESULT_EQZ", "ALU_RESULT_NEZ", "ALU_RESULT_ABS",
+        "ALU_RESULT_SELEQZ_A", "ALU_RESULT_SELEQZ_B", "ALU_RESULT_SELNEZ_A",
+        "ALU_RESULT_SELNEZ_B", "ALU_RESULT_JNZD", "ALU_RESULT_MOVI", "ALU_RESULT_MOVA",
+        "ALU_RESULT_LSHL_P31", "ALU_RESULT_LSHL_M31", "ALU_RESULT_LSHL_P32",
+        "ALU_RESULT_LSHL_M32", "ALU_RESULT_LSHL_P33", "ALU_RESULT_LSHL_M33",
+        "ALU_RESULT_ASHL_P31", "ALU_RESULT_ASHL_M31", "ALU_RESULT_ASHL_P32",
+        "ALU_RESULT_ASHL_M32", "ALU_RESULT_ASHL_P33", "ALU_RESULT_ASHL_M33",
+        "ALU_RESULT_ADD_IMM", "ALU_RESULT_MOVI_IMM", "ALU_RESULT_DST_R",
+        "ALU_RESULT_DST_LC", "ALU_RESULT_DST_CR", "ALU_DIVS_GE", "ALU_DIVS_LT",
+        "ALU_DIVS_BIT_DROPPED", "ALU_DIVS_FOUR", "ALU_DIVS31_GE", "ALU_DIVS31_LT",
+        "ALU_MUL_BACK_TO_BACK", "ALU_MUL_STALL_E2",
+        "ALU_CARRY_ADD_0", "ALU_CARRY_ADD_1", "ALU_CARRY_SUB_0", "ALU_CARRY_SUB_1",
+        "ALU_CARRY_ADC_0", "ALU_CARRY_ADC_1", "ALU_CARRY_SBC_0", "ALU_CARRY_SBC_1",
+        "ALU_CARRY_ABS_0", "ALU_CARRY_ABS_1", "ALU_CARRY_JNZD_0", "ALU_CARRY_JNZD_1",
+        "ALU_CARRY_CHAIN_ADC", "ALU_CARRY_CHAIN_SBC", "ALU_IDLE_EMPTY",
+        "ALU_IDLE_EMPTY_AFTER", "ALU_IDLE_NOP", "ALU_RST_E1", "ALU_RST_E2",
+        "PIPE_STEP_STALL_3", "PIPE_CTL_STALL", "PIPE_CTL_NO_ISS", "PIPE_EMPTY_AFTER",
+        "PIPE_RST_STALLED", "PIPE_RST_ISS",
+    ]
+    for rule in cover_rules:
+        output("select -assert-any c:coverage." + rule)
+else:
+    targets = {
+        "result": ["ALU_RESULT_WE", "ALU_RESULT_DST", "ALU_RESULT_STG",
+            "ALU_RESULT_DATA_ADD", "ALU_RESULT_DATA_CMP", "ALU_RESULT_DATA_SHIFT",
+            "ALU_RESULT_DATA_LOGIC", "ALU_RESULT_DATA_CLB",
+            ],
+        "divs": ["ALU_RESULT_DATA_DIVS", "ALU_DIVS_WE", "ALU_DIVS_DST", "ALU_DIVS_DATA", "ALU_DIVS31"],
+        "carry": ["ALU_CARRY_WE", "ALU_CARRY_VAL", "ALU_IDLE", "ALU_RST_WE"],
+        "mul_ctl": ["ALU_MUL_WE", "ALU_MUL_DST", "ALU_MUL_STG"],
+        "mul_a": ["ALU_MUL_DATA_A_ONEHOT"],
+        "mul_b": ["ALU_MUL_DATA_B_ONEHOT"],
+        "mul_low4": ["ALU_MUL_DATA_LOW4"],
+    }
+    if task:
+        rules = targets[task]
+        output("select -set target " + " ".join("c:*" + rule for rule in rules))
+        for rule in rules:
+            output("select -assert-any c:*" + rule)
+        output("select -assert-any @target")
+        output("chformal -assert -remove @all @target %d")
+        output("opt_clean")
+        output("select -clear")
+        output("select -assert-any t:$check")
 --pycode-end--
 
 [files]
 @FILES@
 tb/ct_alu/formal/checks.sv
+tb/ct_alu/formal/covers.sv
 tb/lib/formal/reset_history.sv
