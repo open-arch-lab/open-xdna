@@ -502,6 +502,12 @@ module ct_csr_covers import ct_pkg::*; (
                         sticky_bit_value(sr_o, g + 4) == 1'b1 &&
                         !wr_sr_idx(wr_prev_q[0], sticky_idx(g + 4)) &&
                         !wr_sr_idx(wr_prev_q[1], sticky_idx(g + 4)));
+                if (defined && hist_valid_q && rst_prev_q && rst_n && pipe_prev_q.step)
+                    CSR_STICKY_BIT_BESIDE_WRITE: cover (valid_sr(wr_prev_q[1]) &&
+                        wr_prev_q[1].dst.idx inside {5'd1, 5'd2, 5'd3, 5'd4, 5'd6, 5'd8, 5'd9} &&
+                        !wr_sr_idx(wr_prev_q[1], sticky_idx(g + 4)) &&
+                        sticky_bit_value(sr_prev_q, g + 4) == 1'b0 &&
+                        sticky_bit_value(sr_o, g + 4) == 1'b1);
             end
         end
     endgenerate

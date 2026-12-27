@@ -30,7 +30,9 @@ def required_names():
                  for name in ("carry", "ms0", "ss0") for stage in range(1, 8))
     names.extend(f"CSR_STICKY.bit_{bit}_src_{source}"
                  for bit in range(19) for source in range(3))
-    names.extend(("CSR_STICKY.sources_together", "CSR_STICKY.tier2_off"))
+    names.extend(("CSR_STICKY.sources_together", "CSR_STICKY.no_flags"))
+    names.extend(f"CSR_STICKY.set_{SR_NAMES[flagged]}_beside_write_of_{SR_NAMES[written]}"
+                 for written in STICKY for flagged in STICKY if flagged != written)
     names.extend(f"CSR_STICKY.write_zero_{SR_NAMES[index]}" for index in STICKY)
     names.extend(f"CSR_STICKY.write_other_{SR_NAMES[index]}" for index in STICKY
                  if SR_WIDTHS[index] > 1)
@@ -296,6 +298,9 @@ def build(records):
                 if len(active) == 1 and old[reg] is not None and not (old[reg] >> bit & 1):
                     coverage.hit(f"CSR_STICKY.bit_{low + bit}_src_{active[0]}")
                     new[active[0]] = 1
+                    if tb is not None and tb[0] == "sr" and tb[1] in STICKY:
+                        coverage.hit(f"CSR_STICKY.set_{SR_NAMES[reg_index]}"
+                                     f"_beside_write_of_{SR_NAMES[tb[1]]}")
         if all(new):
             coverage.hit("CSR_STICKY.sources_together")
         offset = 0 if any(x["flag"]) else offset + 1
@@ -304,7 +309,7 @@ def build(records):
         elif tb is not None and tb[0] == "sr" and tb[1] in STICKY:
             seen.add((tb, bool(second["data"] & ((1 << width[tb]) - 1))))
         if offset >= 100 and len(seen) == 14:
-            coverage.hit("CSR_STICKY.tier2_off")
+            coverage.hit("CSR_STICKY.no_flags")
         state = after
         for reg in width:
             if after[reg] is None:

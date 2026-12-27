@@ -10,7 +10,7 @@ for name in ["wr", "upd", "sticky", "ctl"]:
 if task == "cover":
     output("mode cover")
     output("depth 8")
-    output("timeout 60")
+    output("timeout 180")
 else:
     output("mode prove")
     output("timeout 60")

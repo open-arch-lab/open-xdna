@@ -5,7 +5,7 @@
 ## 文件和命令
 
 - `checks.sv` 保存复位历史、环境假设、定义位和 15 条逐拍断言，并通过 `bind` 接入 DUT。
-- `covers.sv` 记录复位后的输入和输出历史，包含 140 个可达性条件。
+- `covers.sv` 记录复位后的输入和输出历史，包含 159 个可达性条件。
 - `run.sby` 有 `wr`、`upd`、`sticky`、`ctl` 四个 `abc pdr` 无界证明任务和一个 `smtbmc boolector` 覆盖任务。
 - `standin/ct_csr.sv` 是可综合的参考替身，错误只在 `BUG_*` 宏下生效。
 - `negative.py` 先验证无错误替身，再运行 25 个植错并按预期断言名检查反例。
@@ -49,7 +49,7 @@ make check-negative MODULE=ct_csr RTL=tb/ct_csr/formal/standin/ct_csr.sv \
 | `upd` | 6 | `abc pdr` | 无界 PASS，2 s |
 | `sticky` | 2 | `abc pdr` | 无界 PASS，17 s |
 | `ctl` | 2 | `abc pdr` | 无界 PASS，4 s |
-| `cover` | 140 | `smtbmc boolector` | 全部到达，59 s |
+| `cover` | 159 | `smtbmc boolector` | 全部到达，26 s |
 
 ## 环境假设
 
@@ -59,7 +59,7 @@ make check-negative MODULE=ct_csr RTL=tb/ct_csr/formal/standin/ct_csr.sv \
 
 ## 覆盖条件和最少步数
 
-覆盖任务深度为 8，所有 140 个条件均到达。SBY 报告的步数从复位前的任意初态计数，以下表中的 `1` 到 `4` 是每条条件实际达到的最少步数。
+覆盖任务深度为 8，所有 159 个条件均到达。SBY 报告的步数从复位前的任意初态计数，以下表中的 `1` 到 `4` 是每条条件实际达到的最少步数。
 
 | 条件族 | 覆盖条件 | 数量和最少步数 |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ make check-negative MODULE=ct_csr RTL=tb/ct_csr/formal/standin/ct_csr.sv \
 | `CSR_CONFLICT` | 两写口同拍写同一控制寄存器且数据不同，以及写不同控制寄存器 | 2 条，全部 3，反例中的两个输入数据明确不同 |
 | `CSR_UPD` | `carry`、`ms0`、`ss0` 各自取 0 和 1，三个更新同时发生 | 7 条，`CSR_UPD_CARRY_ZERO`、`CSR_UPD_MS0_ZERO`、`CSR_UPD_SS0_ZERO` 为 4，其余为 3 |
 | `CSR_UPD_CONFLICT` | `srCarry` 与级号更大的写入，`srMS0` 与级号更小和更大的写入，`srSS0` 与写入 | 4 条，全部 3，输出值与更新或获胜写入相同且和旧值不同 |
-| `CSR_STICKY` | 19 个粘滞位逐位置位，三个来源同时置同一位，写 0 与对应置位同拍，三个来源全零保持 | 22 条，逐位置位和三个来源同时为 3，写 0 同拍与全零保持为 4 |
+| `CSR_STICKY` | 19 个粘滞位逐位置位，每一位在写另一个粘滞寄存器的同一拍置位，三个来源同时置同一位，写 0 与对应置位同拍，三个来源全零保持 | 41 条，两种逐位置位和三个来源同时为 3，写 0 同拍与全零保持为 4 |
 | `CSR_STEP` | 写入出现在至少两拍连续停顿，两个输出保持停顿前值 | 1 条，4 |
 | `CSR_OUT` | 连续两拍 `cr_o` 和 `sr_o` 都发生变化 | 1 条，4 |
 | `CSR_RST` | 复位拍上全部寄存器非复位值，下一拍全部回到复位值 | 2 条，分别为 1 和 2 |
@@ -87,4 +87,4 @@ make check-negative MODULE=ct_csr RTL=tb/ct_csr/formal/standin/ct_csr.sv \
 
 ## 未覆盖或未证明部分
 
-没有未证明的端口行为断言，也没有未到达的覆盖条件。`ct_csr` 没有 `TIER2` 参数，`TIER2` 为 0 时 `flag_i` 恒为 0，粘滞位没有软件写入时保持复位值 0，这由 `CSR_RST` 和 `CSR_STICKY_SET` 合起来保证。
+没有未证明的端口行为断言，也没有未到达的覆盖条件。`flag_i` 一直为 0 时粘滞位只随写入改变，这由 `CSR_STICKY_SET` 和 `CSR_STICKY_WRITE` 合起来保证。

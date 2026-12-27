@@ -197,6 +197,14 @@ def _sticky(t):
                   flags=1 << (STICKY[index] + 1),
                   carry=0, ms0=0, ss0=0)
 
+    # A write hides the flags of its own register only.
+    for written in STICKY:
+        for source, flagged in enumerate(index for index in STICKY if index != written):
+            t.reset()
+            t.add(wr1=pack_wr(True, 9, written, source, 1 + source),
+                  flags=1 << (19 * (source % 3) + STICKY[flagged]),
+                  carry=0, ms0=0, ss0=0)
+
     t.reset()
     for _ in range(102):
         t.add(flags=0, carry=0, ms0=0, ss0=0)
@@ -337,6 +345,8 @@ def _legal_random(rng, seq):
         flags = 1 << STICKY[index]
         if index in (2, 3, 4):
             flags |= 1 << (STICKY[index] + 1)
+        # Few flags for the other registers, so that most of their bits are still 0.
+        flags |= rng.getrandbits(57) & rng.getrandbits(57) & rng.getrandbits(57)
     return {"rst_n": 1, "pipe_i": pipe, "wr_i": wr[0] | wr[1] << 46,
             "carry_i": rng.randrange(4), "ms0_i": rng.randrange(4),
             "ss0_i": rng.randrange(8), "flag_i": flags,

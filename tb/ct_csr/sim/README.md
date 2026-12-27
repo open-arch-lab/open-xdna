@@ -25,7 +25,7 @@ The coverage counts are the named directed points registered by `csr_coverage.py
 | `CSR_CONFLICT` | `csr_model.py` and scoreboard | 9 |
 | `CSR_UPD` | `csr_model.py` and scoreboard | 9 |
 | `CSR_UPD_CONFLICT` | `csr_model.py` and scoreboard | 21 |
-| `CSR_STICKY` | `csr_model.py`, scoreboard, `a_CSR_STICKY` | 69 |
+| `CSR_STICKY` | `csr_model.py`, scoreboard, `a_CSR_STICKY` | 111 |
 | `CSR_STEP` | `csr_model.py`, scoreboard, `a_CSR_STEP` | 9 |
 | `CSR_OUT` | scoreboard on `cr_o` and `sr_o` | 0 |
 | `CSR_RST` | `csr_model.py` and scoreboard | 2 |
@@ -77,4 +77,4 @@ from `ct_csr.md` section 3 for `CSR_ENV_STG`. The independent monitors are in
 
 The scoreboard runs all 33 faults. Faults 21, 22, 28, and 29 also run with
 `SCOREBOARD=0` and a selected independent assertion. The directed trace currently
-hits 214 named points with no missing point.
+hits 256 named points with no missing point.

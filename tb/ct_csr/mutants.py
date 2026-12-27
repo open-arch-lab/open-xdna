@@ -85,6 +85,8 @@ MUTANTS = {
     "flag_survives_write_of_0": ("CSR_STICKY", [("sr_d.sparse_of = sr_data[0];", "sr_d.sparse_of = sr_data[0] | flag_set.sparse_of;")]),
     "flag_joins_write_of_fp": ("CSR_STICKY", [("SR_FP:       sr_d.fp       = sr_data;", "SR_FP:       sr_d.fp       = sr_data | flag_set.fp;")]),
     "flags_lost_with_any_status_write": ("CSR_STICKY", [(FLAGS, "assign flag_set = sr_we ? \x270 : flag_i[0] | flag_i[1] | flag_i[2];")]),
+    "flags_lost_beside_a_write_of_a_sticky_register": ("CSR_STICKY", [(FLAGS, "assign flag_set = (sr_we && wr_i[1].dst.idx inside {5'd1, 5'd2, 5'd3, 5'd4, 5'd6, 5'd8, 5'd9}) ? '0 : flag_i[0] | flag_i[1] | flag_i[2];")]),
+    "ups_flag_lost_beside_a_write_of_f2f": ("CSR_STICKY", [("sr_d.ups_of    |= flag_set.ups_of;", "sr_d.ups_of    |= flag_set.ups_of && !(sr_we && wr_i[1].dst.idx == SR_F2F);")]),
     "flag_toggles_ups_of": ("CSR_STICKY", [("sr_d.ups_of    |= flag_set.ups_of;", "sr_d.ups_of    ^= flag_set.ups_of;")]),
 }
 
