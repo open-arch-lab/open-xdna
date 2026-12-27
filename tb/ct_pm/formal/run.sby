@@ -1,0 +1,32 @@
+[tasks]
+default
+content
+
+[options]
+mode prove
+depth 40
+timeout 300
+
+[engines]
+--pycode-begin--
+if task == "content":
+    output("smtbmc --nomem bitwuzla")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task == "content":
+    output("read_slang --top ct_pm -DFORMAL -DCT_PM_CONTENT_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top ct_pm -DFORMAL -DCT_PM_CONTROL_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_pm
+select -assert-any t:$check
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/ct_pm/formal/checks.sv
