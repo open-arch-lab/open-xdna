@@ -17,7 +17,11 @@ python3 -B tb/ct_alu/sim/negative.py
 The test runs directed stimulus, planned illegal traces, and random traces in one
 simulation. `alu_model.py` checks `ALU_RESULT`, `ALU_DIVS`, `ALU_DIVS31`, `ALU_MUL`,
 `ALU_CARRY`, `ALU_RST`, `PIPE_STEP`, `PIPE_CTL`, `PIPE_EMPTY`, and `PIPE_RST` outputs.
-`alu_coverage.py` records the 689 directed bins and writes `functional.json`.
+`alu_coverage.py` records the 700 directed bins and writes `functional.json`.
+
+The formal environment proves only a part of the multiplication. The directed stimulus
+therefore has 3000 products of operands with several ones, a third of them with chosen
+cross products, so that a carry lost only for rare operands shows up in every run.
 
 `PIPE_STEP` and `PIPE_CTL` are covered by comparisons of `wr_o`, `wr31_o`, `mul_o`, and
 `carry_o`. `PIPE_EMPTY` is covered by the write-enable comparisons in `wr_o`, `wr31_o`,
