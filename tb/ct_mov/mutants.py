@@ -84,6 +84,12 @@ MUTANTS = {
     "sum_with_delay_7_not_written": ("MOV_STAGE", [(E1_ALWAYS, E1_ALWAYS.replace("1'b1", "op_q != CT_MOV_ADD || dly_q != 3'd7"))]),
     "immediate_with_an_unknown_source_class_changed": ("MOV_VAL", [("CT_MOV_IMM:  operand = '0;", "CT_MOV_IMM:  operand = 32'(src_q.cls > CT_RC_SR);")]),
     "nop_with_an_unknown_destination_written": ("MOV_STAGE", [("default:                             e1_writes = 1'b0;", "default:                             e1_writes = op_q == CT_MOV_NOP && dst_q.cls > CT_RC_SR && imm_q[0];")]),
+    # Registers other than r
+    "delayed_move_to_a_control_register_changed": ("MOV_STAGE", [("wr_o = {1'b1, late_q[s].dst, late_q[s].data, 4'(s)};", "wr_o = {1'b1, late_q[s].dst, late_q[s].data ^ 32'(late_q[s].dst.cls == CT_RC_CR), 4'(s)};")]),
+    "move_to_m_in_e1_lost": ("MOV_STAGE", [("wr_o = {1'b1, dst_q, result, 4'd1};", "wr_o = {dst_q.cls != CT_RC_M, dst_q, result, 4'd1};")]),
+    "immediate_to_p_cut_to_20_bits": ("MOV_VAL", [("wr_o = {1'b1, dst_q, result, 4'd1};", "wr_o = {1'b1, dst_q, ((op_q == CT_MOV_IMM && dst_q.cls == CT_RC_P) ? 32'(result[19:0]) : result), 4'd1};")]),
+    "mova_to_dj_not_sign_extended": ("MOV_MOVA", [("assign mova_o.data = 32'(mova_imm_q);", "assign mova_o.data = {(mova_dst_q.cls == CT_RC_DJ) ? 21'd0 : {21{mova_imm_q[10]}}, mova_imm_q};")]),
+    "source_dc5_changed": ("MOV_SRC", [("        source = src_i;", "        source = src_i ^ 32'(src_q.cls == CT_RC_DC && src_q.idx == 5'd5);")]),
     # Reset
     "delayed_move_in_e6_survives_reset": ("MOV_RST", [(RESET, RESET.replace("late_valid_q <= '0;", "late_valid_q <= {late_valid_q[6], 5'b0};"))]),
     "reset_ignored_for_e1_in_a_stall": ("MOV_RST", [(RESET, RESET.replace("op_q         <= CT_MOV_NOP;", "if (pipe_i.step) op_q <= CT_MOV_NOP;"))]),

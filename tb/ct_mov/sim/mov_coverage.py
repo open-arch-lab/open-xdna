@@ -8,6 +8,8 @@ PAIR_STAGES = ((1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7),
                (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (3, 4),
                (3, 5), (3, 6), (3, 7), (4, 5), (4, 6), (4, 7),
                (5, 6), (5, 7), (6, 7))
+CLASS_NAMES = ("r", "p", "m", "dn", "dj", "dc", "s", "spc", "cr", "sr")
+MOVA_CLASSES = (0, 1, 2, 3, 4, 5, 7)
 
 
 def names():
@@ -19,6 +21,12 @@ def names():
     result += [f"MOV_SRC.sr{index}" for index in range(10)]
     result += ["MOV_SRC.ls", "MOV_SRC.le", "MOV_SRC.lc", "MOV_SRC.core_id",
                "MOV_SRC.changed"]
+    for name in CLASS_NAMES:
+        result.append(f"MOV_SRC.class_{name}")
+        result.append(f"MOV_DST.e1_{name}")
+        result.append(f"MOV_DST.late_{name}")
+    for cls in MOVA_CLASSES:
+        result.append(f"MOV_MOVA.class_{CLASS_NAMES[cls]}")
     result += ["MOV_VAL.reg", "MOV_VAL.imm", "MOV_VAL.add", "MOV_VAL.cntr",
                "MOV_VAL.add_carry_31", "MOV_VAL.imm_min", "MOV_VAL.imm_max"]
     result += ["MOV_CNTR.dly_nonzero", "MOV_CNTR.imm_nonzero",
@@ -30,7 +38,7 @@ def names():
     result += [f"MOV_PORT.pair_{a}_{b}" for a, b in PAIR_STAGES]
     result += ["MOV_PORT.all7", "MOV_PORT.vx_win", "MOV_PORT.vx_lose"]
     result += ["MOV_CONFLICT.stall", "MOV_CONFLICT.none"]
-    result += [f"MOV_MOVA.dst{index}" for index in range(10)]
+    result += [f"MOV_MOVA.dst{index}" for index in MOVA_CLASSES]
     result += ["MOV_MOVA.with_mv"]
     result += [f"MOV_RST.dly{index}" for index in range(7)]
     result += ["MOV_RST.mova", "MOV_RST.stall"]
@@ -69,6 +77,13 @@ def _valid_sreg(value):
     if cls == SPC:
         return idx in (0, 2, 4, 6, 8, 10, 12)
     return 1 <= cls < 7 and 0 <= idx < 32
+
+
+def _writeback_present(expected):
+    value = expected.get("wr_o")
+    if not isinstance(value, (tuple, list)):
+        return False
+    return bool((int(value[0]) >> 45) & 1)
 
 
 def _writeback_present(expected):
@@ -177,6 +192,18 @@ def build(records):
             source = e1["src"]
             cls = source["cls"]
             source_value = _src_value(e1, values)
+            result_entry = e1.setdefault("_coverage_result", {})
+            if op in (REG, IMM, ADD):
+                dst_cls = int(e1["dst"]["cls"])
+                if 0 <= dst_cls < len(CLASS_NAMES):
+                    result_entry["dst"] = CLASS_NAMES[dst_cls]
+                    result_entry["dst_e1"] = op != REG or e1["dly"] == 0
+            if op in (REG, ADD) and 0 <= int(cls) < len(CLASS_NAMES):
+                result_entry["src"] = CLASS_NAMES[int(cls)]
+            if e1.get("mova") is not None:
+                mova_cls = int(e1["mova"]["dst"]["cls"])
+                if mova_cls in MOVA_CLASSES:
+                    result_entry["mova"] = CLASS_NAMES[mova_cls]
             if op == CNTR and e1["dly"] != 0:
                 pending.append(("MOV_CNTR.dly_nonzero", 0, False))
             if op == CNTR and e1["imm"] != 0:
@@ -217,7 +244,7 @@ def build(records):
                 cover.hit(f"MOV_PAIR.r{e1['dst']['idx']}")
             if e1.get("mova") is not None:
                 dst = e1["mova"]["dst"]
-                if dst["cls"] < 10:
+                if dst["cls"] in MOVA_CLASSES:
                     cover.hit(f"MOV_MOVA.dst{dst['cls']}")
                 if op != 0:
                     cover.hit("MOV_MOVA.with_mv")
@@ -232,11 +259,33 @@ def build(records):
         if writer_stages:
             winner_stage = writer_stages[0]
             winner = model.stages[winner_stage]
+            winner_entry = winner.get("_coverage_result")
+            if winner_entry is not None and writers[0][1]["we"]:
+                if "dst" in winner_entry:
+                    prefix = "e1" if winner_stage == 1 else "late"
+                    cover.hit(f"MOV_DST.{prefix}_{winner_entry['dst']}")
+                    winner_entry.pop("dst", None)
+                if "src" in winner_entry:
+                    cover.hit(f"MOV_SRC.class_{winner_entry['src']}")
+                    winner_entry.pop("src", None)
+                if not winner_entry:
+                    winner.pop("_coverage_result", None)
             if winner["op"] == REG and winner["dly"] == winner_stage - 1:
                 cover.hit(f"MOV_STAGE.dly{winner_stage - 1}")
                 if (winner_stage > 1 and winner["src"]["cls"] < 7 and
                         winner["source"] != values["src_i"]):
                     cover.hit("MOV_STAGE.source_changed")
+
+        if e1 is not None:
+            result_entry = e1.get("_coverage_result")
+            if result_entry is not None and "mova" in result_entry:
+                if record["expected"].get("mova_o") is not None:
+                    mova_value = record["expected"]["mova_o"]
+                    if ((isinstance(mova_value, (tuple, list)) and
+                         (int(mova_value[0]) >> 45) & 1) or
+                            not isinstance(mova_value, (tuple, list))):
+                        cover.hit(f"MOV_MOVA.class_{result_entry['mova']}")
+                        result_entry.pop("mova", None)
 
         if rst:
             if not pipe["step"]:
