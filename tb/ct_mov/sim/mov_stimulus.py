@@ -60,10 +60,54 @@ def _random_sr(rng):
             for name, width in zip(SR_NAMES, SR_WIDTHS)}
 
 
-def _random_sreg(rng):
-    cls = rng.randrange(10)
-    limits = {CR: 12, SR: 10, SPC: 13}
-    return sreg(cls, rng.randrange(limits.get(cls, 32)))
+def _random_sreg(rng, valid_only=False):
+    """Return a source or destination register, including invalid values."""
+    if valid_only:
+        cls = rng.randrange(10)
+        if cls < 7:
+            width = 32 if cls == R else 4 if cls == 6 else 8
+            return sreg(cls, rng.randrange(width))
+        if cls == CR:
+            return sreg(cls, rng.randrange(12))
+        if cls == SR:
+            return sreg(cls, rng.randrange(10))
+        if cls == SPC:
+            return sreg(cls, rng.choice((0, 2, 4, 6, 8, 10, 12)))
+        return sreg(R, rng.randrange(32))
+    cls = rng.randrange(16)
+    if cls == CR:
+        return sreg(cls, rng.randrange(16))
+    if cls == SR:
+        return sreg(cls, rng.randrange(16))
+    if cls == SPC:
+        return sreg(cls, rng.randrange(16))
+    return sreg(cls, rng.randrange(32))
+
+
+def _valid_source(rng):
+    return _random_sreg(rng, valid_only=True)
+
+
+def _valid_destination(rng):
+    return _random_sreg(rng, valid_only=True)
+
+
+def _valid_mova_dst(rng):
+    cls = rng.choice((R, 1, 2, 3, 4, 5, SPC))
+    if cls == SPC:
+        return sreg(cls, 10)
+    return sreg(cls, rng.randrange(32 if cls == R else 8))
+
+
+def _valid_cntr_dst(rng):
+    return sreg(R, 2 * rng.randrange(16))
+
+
+def _invalid_sreg(rng):
+    cls = rng.choice((10, 11, 12, 13, 14, 15, SPC))
+    if cls == SPC:
+        return sreg(cls, rng.choice((1, 3, 5, 7, 9, 11, 13, 15)))
+    return sreg(cls, rng.randrange(32))
 
 
 def _pipe(step=1, iss=0, seq=0):
@@ -129,11 +173,17 @@ def _source_directed(trace, counter):
                          (SPC, range(0, 13, 2))):
         for index in indices:
             src = sreg(cls, index)
-            value = (index + 1) * 0x10203
+            value = 0xA5000000 | ((index + 1) * 0x10203)
             _issue(trace, counter, _ctl(REG, sreg(R, index), src),
                    src=value, cr=_cr(index + 1), sr=_sr(index + 1),
                    ls=0x11110000 + index, le=0x22220000 + index,
                    lc=0x33330000 + index, core=0x44440000 + index)
+            _append(trace, counter, src=value + 1, cr=_cr(index + 1),
+                    sr=_sr(index + 1), ls=0x11110000 + index,
+                    le=0x22220000 + index, lc=0x33330000 + index,
+                    core=0x44440000 + index)
+            _issue(trace, counter, _ctl(ADD, sreg(R, index), src,
+                                        imm=0x01010001), src=value)
             _append(trace, counter, src=value + 1, cr=_cr(index + 1),
                     sr=_sr(index + 1), ls=0x11110000 + index,
                     le=0x22220000 + index, lc=0x33330000 + index,
@@ -172,6 +222,44 @@ def _source_directed(trace, counter):
         _append(trace, counter, src=0xabcdef01)
 
 
+def _destination_directed(trace, counter):
+    classes = ((R, 0), (1, 0), (2, 0), (3, 0), (4, 0),
+               (5, 0), (6, 0), (SPC, 10), (CR, 0), (SR, 0))
+    for cls, index in classes:
+        dst = sreg(cls, index)
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(REG, dst, sreg(R, 3), 0),
+               src=0xA5A50001)
+        _drain(trace, counter, 8, label="directed")
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(REG, dst, sreg(R, 3), 6),
+               src=0x5A5A0001)
+        _drain(trace, counter, 8, label="directed")
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(IMM, dst, imm=0xC3C30003),
+               src=0x3C3C0003)
+        _drain(trace, counter, 8, label="directed")
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(ADD, dst, sreg(R, 4), imm=0x01010001),
+               src=0xA0A00001)
+        _drain(trace, counter, 8, label="directed")
+
+    for index in range(16):
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(CNTR, sreg(R, 2 * index)),
+               cntr=0xA500000000000001 + index)
+        _drain(trace, counter, 8, label="directed")
+
+    for dst in (sreg(cls, 0) for cls in range(6)):
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(NOP),
+               mova=_mova(1, dst, -513))
+        _drain(trace, counter, 8, label="directed")
+    _reset(trace, counter)
+    _issue(trace, counter, _ctl(NOP), mova=_mova(1, sreg(SPC, 10), 513))
+    _drain(trace, counter, 8, label="directed")
+
+
 def _value_directed(trace, counter):
     for value in (0, M32, 1 << 31, (1 << 31) - 1):
         _issue(trace, counter, _ctl(IMM, sreg(R, 1), imm=value),
@@ -204,6 +292,86 @@ def _value_directed(trace, counter):
            src=0x13579bdf)
     _append(trace, counter, src=0x2468ace0)
     _drain(trace, counter, 7, label="directed")
+
+
+def _unused_fields_directed(trace, counter):
+    """Exercise every ignored control field with arbitrary values."""
+    bad_src = sreg(12, 31)
+    bad_dst = sreg(13, 29)
+    for op in (NOP, IMM, ADD, CNTR):
+        for delay in range(8):
+            _reset(trace, counter)
+            dst = sreg(R, 16 if op == CNTR else 6)
+            src = (_valid_source(random.Random(0x100 + op))
+                   if op == ADD else bad_src)
+            ctl = _ctl(op, dst, src, delay, 0xA5A5_5A5A)
+            _issue(trace, counter, ctl, src=0x12345678,
+                   mova=_mova(0, bad_dst, 0x5AA))
+            _drain(trace, counter, 8, label="directed")
+
+    for op in (NOP, REG, CNTR):
+        for bit in range(32):
+            _reset(trace, counter)
+            if op == REG:
+                ctl = _ctl(op, sreg(R, 6), sreg(R, 4), 0, 1 << bit)
+            elif op == CNTR:
+                ctl = _ctl(op, sreg(R, 16), bad_src, 0, 1 << bit)
+            else:
+                ctl = _ctl(op, bad_dst, bad_src, 0, 1 << bit)
+            _issue(trace, counter, ctl, src=0x13579BDF)
+            _drain(trace, counter, 8, label="directed")
+
+    for source in (sreg(R, 31), sreg(CR, 15), sreg(12, 3)):
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(NOP, bad_dst, source, 0, 0xA5A5))
+        _drain(trace, counter, 8, label="directed")
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(IMM, sreg(R, 6), source, 0, 0xA5A5))
+        _drain(trace, counter, 8, label="directed")
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(CNTR, sreg(R, 16), source, 0, 0xA5A5))
+        _drain(trace, counter, 8, label="directed")
+    for dst in (sreg(12, 3), sreg(CR, 15), sreg(SR, 15)):
+        _reset(trace, counter)
+        _issue(trace, counter, _ctl(NOP, dst, bad_src, 0, 0x5A5A))
+        _drain(trace, counter, 8, label="directed")
+    for dst in (sreg(R, 31), sreg(CR, 15), sreg(12, 3)):
+        _reset(trace, counter)
+        _append(trace, counter, step=1, iss=0,
+                mova=_mova(0, dst, 0x111), label="directed")
+        _drain(trace, counter, 2, label="directed")
+    for stg in range(16):
+        _reset(trace, counter)
+        _append(trace, counter, step=1, iss=0,
+                vx=[_swr(0, bad_dst, 0x1111, stg),
+                    _swr(0, bad_src, 0x2222, stg)], label="directed")
+        _drain(trace, counter, 2, label="directed")
+    for dst in (sreg(R, 31), sreg(CR, 15)):
+        _reset(trace, counter)
+        _append(trace, counter, step=1, iss=0,
+                vx=[_swr(0, dst, 0x3333, 0),
+                    _swr(0, dst, 0x4444, 0)], label="directed")
+        _drain(trace, counter, 2, label="directed")
+    for op in range(8):
+        _reset(trace, counter)
+        _append(trace, counter, step=1, iss=0,
+                ctl=_ctl(op, bad_dst, bad_src, op, 1 << (op + 3)),
+                label="directed")
+        _drain(trace, counter, 2, label="directed")
+
+    _reset(trace, counter)
+    _issue(trace, counter, _ctl(REG, sreg(R, 6), sreg(R, 4), 0,
+                                0xDEAD_BEEF), src=0x89ABCDEF)
+    _drain(trace, counter, 8, label="directed")
+
+    _reset(trace, counter)
+    for _ in range(8):
+        _append(trace, counter, step=1, iss=0,
+                ctl=_ctl(7, bad_dst, bad_src, 7, 0xFACE_CAFE),
+                mova=_mova(0, bad_dst, 0x321),
+                vx=[_swr(0, bad_dst, 0xDEAD_BEEF, 13),
+                    _swr(0, bad_src, 0xCAFE_BABE, 11)],
+                label="directed")
 
 
 def _pair_schedule(trace, counter, stages, stall=False, same_dst=False):
@@ -315,7 +483,9 @@ def directed():
     _append(trace, counter, step=1, iss=0, ctl=_ctl(IMM, imm=0x4321),
             mova=_mova(1, sreg(R, 3), 1023), src=0xbeef)
     _source_directed(trace, counter)
+    _destination_directed(trace, counter)
     _value_directed(trace, counter)
+    _unused_fields_directed(trace, counter)
     for delay in range(7):
         _issue(trace, counter, _ctl(REG, sreg(R, 3 + delay), sreg(R, 4), delay),
                src=0x50000000 + delay)
@@ -390,10 +560,13 @@ def directed():
         _issue(trace, counter, _ctl(op, dst, sreg(R, 2), 0, 1),
                src=0x12345678, mova=_mova(1, sreg(R, 2), imm))
         _append(trace, counter, src=0x23456789)
-    for cls in range(10):
+    for cls in range(6):
         _reset(trace, counter)
         _issue(trace, counter, _ctl(NOP), mova=_mova(1, sreg(cls, 0), 1023))
         _append(trace, counter)
+    _reset(trace, counter)
+    _issue(trace, counter, _ctl(NOP), mova=_mova(1, sreg(SPC, 10), 1023))
+    _append(trace, counter)
     _reset(trace, counter)
     _issue(trace, counter, _ctl(NOP), mova=_mova(1, sreg(R, 2), -1024))
     _append(trace, counter, rst_n=0)
@@ -444,6 +617,9 @@ def random_trace(seed, cycles=5000):
     stages = [None] * 8
     wide_left = 0
     for index in range(cycles - 1):
+        phase = index % 600
+        dense = phase < 200
+        sparse = 200 <= phase < 400
         if wide_left:
             rst_n = 1
         else:
@@ -451,31 +627,56 @@ def random_trace(seed, cycles=5000):
         if not wide_left and index % 700 == 100:
             wide_left = 4
             rst_n = 1
-        phase = index % 600
-        dense = phase < 200
-        step = 1 if dense else 0 if phase < 400 else rng.randrange(2)
-        iss = step and (rng.random() < (0.95 if dense else 0.5))
+
+        step = 1 if dense else 0 if sparse else rng.randrange(2)
+        iss = bool(step and rng.random() < (0.95 if dense else 0.5))
         op = rng.randrange(5)
-        dst = sreg(R, rng.randrange(4, 8)) if dense else _random_sreg(rng)
-        src_cls = rng.randrange(10)
-        src_limit = {SPC: 13, CR: 12, SR: 10}.get(src_cls, 32)
-        src_reg = sreg(src_cls, rng.randrange(src_limit))
-        ctl = _ctl(op, dst, src_reg, rng.randrange(7), rng.getrandbits(32))
+        if op == REG:
+            dst = _valid_destination(rng)
+            src_reg = _valid_source(rng)
+            dly = rng.randrange(7)
+        elif op == ADD:
+            dst = _valid_destination(rng)
+            src_reg = _valid_source(rng)
+            dly = rng.randrange(8)
+        elif op == CNTR:
+            dst = _valid_cntr_dst(rng)
+            src_reg = _random_sreg(rng)
+            dly = rng.randrange(8)
+        elif op == IMM:
+            dst = _valid_destination(rng)
+            src_reg = _random_sreg(rng)
+            dly = rng.randrange(8)
+        else:
+            dst = _random_sreg(rng)
+            src_reg = _random_sreg(rng)
+            dly = rng.randrange(8)
+        if dense and op in (REG, IMM, ADD):
+            dst = sreg(R, rng.randrange(4, 8))
+        ctl = _ctl(op, dst, src_reg, dly, rng.getrandbits(32))
+
         wait_phase = 900 <= (index % 1200) < 1200
         if wait_phase:
             step = 0 if rng.random() < 0.35 else 1
-            iss = step and rng.random() < 0.98
+            iss = bool(step and rng.random() < 0.98)
             op = REG if rng.random() < 0.8 else rng.choice((IMM, ADD))
             dst = sreg(R, rng.randrange(4, 8))
-            ctl = _ctl(op, dst, src_reg, rng.randrange(4, 7),
-                       rng.getrandbits(32))
-        if op == CNTR:
-            dst = sreg(R, rng.randrange(16) * 2)
-            ctl = _ctl(op, dst, src_reg, 0, 0)
+            if op == REG:
+                src_reg = _valid_source(rng)
+                dly = rng.randrange(4, 7)
+            elif op == ADD:
+                src_reg = _valid_source(rng)
+                dly = rng.randrange(4, 7)
+            else:
+                src_reg = _random_sreg(rng)
+                dly = rng.randrange(4, 7)
+            ctl = _ctl(op, dst, src_reg, dly, rng.getrandbits(32))
+
         if wide_left == 4:
             op = CNTR
             dst = sreg(R, 16)
-            ctl = _ctl(op, dst, src_reg, 0, 0)
+            src_reg = _random_sreg(rng)
+            ctl = _ctl(op, dst, src_reg, 0, rng.getrandbits(32))
             step = 1
             iss = 1
             cntr = (1 << 32) - 2
@@ -493,31 +694,43 @@ def random_trace(seed, cycles=5000):
             cntr = (1 << 32) + 2
         else:
             cntr = rng.getrandbits(64)
-        mova = _mova(rng.randrange(2), _random_sreg(rng),
-                     rng.randrange(-1024, 1024))
+
+        if not iss:
+            ctl = _ctl(rng.randrange(8), _random_sreg(rng),
+                       _random_sreg(rng), rng.randrange(8),
+                       rng.getrandbits(32))
+
+        if rng.randrange(2):
+            mova = _mova(0, _random_sreg(rng), rng.randrange(-1024, 1024))
+        else:
+            mova = _mova(1, _valid_mova_dst(rng),
+                         rng.randrange(-1024, 1024))
+
         if not rst_n:
-            vx = [_swr(rng.randrange(2), _random_sreg(rng), rng.getrandbits(32),
-                       rng.randrange(16)),
-                  _swr(rng.randrange(2), _random_sreg(rng), rng.getrandbits(32),
-                       rng.randrange(16))]
+            vx = [_swr(rng.randrange(2), _random_sreg(rng),
+                       rng.getrandbits(32), rng.randrange(16)),
+                  _swr(rng.randrange(2), _random_sreg(rng),
+                       rng.getrandbits(32), rng.randrange(16))]
         else:
             e2 = stages[2]
-            can_vx = e2 is not None and not (e2["op"] == REG and e2["dly"] == 1)
-            vx_we = rng.randrange(2) if can_vx else 0
-            vx0_dst = (sreg(R, rng.randrange(4, 8)) if dense else
-                       sreg(R, rng.randrange(32))) if vx_we else _random_sreg(rng)
-            vx1_dst = (sreg(R, rng.randrange(4, 8)) if dense else
-                       sreg(R, rng.randrange(32))) if vx_we else _random_sreg(rng)
+            can_vx = e2 is not None and not (
+                e2["op"] == REG and e2["dly"] == 1)
+            vx_we = int(can_vx and rng.random() < 0.5)
+            vx_limit = (4, 8) if dense else (0, 32)
+            vx0_dst = (sreg(R, rng.randrange(*vx_limit)) if vx_we else
+                       _random_sreg(rng))
+            vx1_dst = (sreg(R, rng.randrange(*vx_limit)) if vx_we else
+                       _random_sreg(rng))
             vx0_stg = 2 if vx_we else rng.randrange(16)
             vx1_stg = 2 if vx_we else rng.randrange(16)
+            vx1_we = rng.randrange(2) if vx_we else 0
             vx = [_swr(vx_we, vx0_dst, rng.getrandbits(32), vx0_stg),
-                  _swr(rng.randrange(2) if vx_we else 0,
-                       vx1_dst, rng.getrandbits(32), vx1_stg)]
+                  _swr(vx1_we, vx1_dst, rng.getrandbits(32), vx1_stg)]
+
         cr = _random_cr(rng)
         sr = _random_sr(rng)
         _append(trace, counter, rst_n=rst_n, step=step, iss=iss, ctl=ctl,
-                mova=mova, vx=vx,
-                src=rng.getrandbits(32), cr=cr, sr=sr,
+                mova=mova, vx=vx, src=rng.getrandbits(32), cr=cr, sr=sr,
                 ls=rng.getrandbits(32), le=rng.getrandbits(32),
                 lc=rng.getrandbits(32), core=rng.getrandbits(32), cntr=cntr,
                 label=f"random_{seed}")
@@ -529,7 +742,6 @@ def random_trace(seed, cycles=5000):
         if wide_left:
             wide_left -= 1
     return _enforce_operand_hold(trace)
-
 
 def illegal_trace():
     trace = []
