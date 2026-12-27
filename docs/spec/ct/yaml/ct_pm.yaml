@@ -13,7 +13,7 @@ ports:
   - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
   - {name: pm_req_i, dir: in, width: 1, desc: 取指请求}
   - {name: pm_addr_i, dir: in, width: 10, desc: 取指的行号，随 `pm_req_i` 有效}
-  - {name: pm_rdy_o, dir: out, width: 1, timing: reg, reset: 0, desc: 本拍可以受理取指请求}
+  - {name: pm_rdy_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 本拍可以受理取指请求}
   - {name: pm_rvalid_o, dir: out, width: 1, timing: reg, reset: 0, desc: 取指数据有效，在受理的下一拍}
   - {name: pm_rdata_o, dir: out, width: 128, timing: comb, from: [sram_rdata_i], desc: 取指数据，随 `pm_rvalid_o` 有效}
   - {name: cfg_req_i, dir: in, width: 1, desc: 配置访问请求}
