@@ -6,6 +6,7 @@ import cocotb
 
 from bench import Bench
 from rfs_model import RfsModel
+from rfs_coverage import RfsCoverage
 from rfs_stimulus import directed, illegal, random_trace
 
 
@@ -29,11 +30,23 @@ def drive(dut, values):
 async def test_ct_rf_scalar(dut):
     model = RfsModel()
     bench = Bench(dut, model, drive, OUTPUT_RULES)
+    coverage = RfsCoverage()
+    start = len(bench.records)
     await bench.run(directed(), "directed")
+    for record in bench.records[start:]:
+        coverage.observe(record)
     for index, sequence in enumerate(illegal()):
+        start = len(bench.records)
         await bench.run(sequence, f"illegal {index}")
+        for record in bench.records[start:]:
+            coverage.observe(record)
     seed = int(os.environ.get("SEED", "1234"), 0)
     await bench.run(random_trace(seed), f"random {seed}")
     bench.assert_all_outputs_compared()
+    output = os.path.join(os.environ.get("OUT", "build/ct_rf_scalar"),
+                          "functional_coverage.json")
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    coverage.finish(output, extra={"random_excluded": True,
+                                   "records": coverage.records})
     dut._log.info("PASS %d compared cycles, %d undefined cycles",
                   bench.compared, bench.skipped)

@@ -504,6 +504,8 @@ def directed():
                 (("r", 15), ("r", 16), ("r", 17)))
     group_write(((7, 0, 6, 0x40300000, 7), (8, 0, 6, 0x40300001, 2)),
                 (("r", 6),))
+    group_write(((7, 0, 13, 0x40310000, 1), (8, 0, 13, 0x40310001, 2)),
+                (("r", 13),))
     group_write(((7, 8, 0, 0x40400000, 1), (8, 0, 7, 0x40400001, 2)),
                 (("r", 7),))
     group_write(((0, 0, 8, 0x40500000, 1), (1, 0, 9, 0x40500001, 1),
@@ -560,7 +562,7 @@ def directed():
                 (("dj", 2),))
     group_write(((0, 2, 3, 0x43100001, 1), (3, 2, 3, 0x43100002, 1)), ())
     # The X loser must not participate in cross arbitration.
-    group_write(((0, 0, 1, 0x43200001, 1), (2, 0, 2, 0x43200002, 2),
+    group_write(((0, 0, 1, 0x43200001, 1), (2, 0, 1, 0x43200002, 2),
                  (4, 0, 2, 0x43200003, 7)), (("r", 1), ("r", 2)))
 
     # AGU write combinations, three simultaneous AGUs, and every dc index.
@@ -675,7 +677,7 @@ def directed():
     # implementation that forgets `we` would alter the winner.
     disabled_pairs = ((0, 2, 1), (1, 2, 1), (2, 0, 0),
                       (3, 4, 6), (4, 6, 6), (5, 6, 6), (6, 4, 6),
-                      (7, 8, 0), (8, 7, 0))
+                      (7, 8, 0), (8, 7, 0), (9, 7, 0))
     for disabled, enabled, disabled_stage in disabled_pairs:
         wr = [empty_wr(t.rng) for _ in range(10)]
         wr[disabled] = pack_wr(False, t.rng.randrange(16),
