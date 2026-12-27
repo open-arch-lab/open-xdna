@@ -8,7 +8,9 @@ module ct_csr_tb import ct_pkg::*; (
     input logic [2:0] ss0_bits,
     input logic [56:0] flag_bits,
     output logic [27:0] cr_bits,
-    output logic [22:0] sr_bits
+    output logic [22:0] sr_bits,
+    output logic [127:0] assertion_hits,
+    output logic [63:0] env_errors
 );
     ct_pipe_t pipe_i;
     ct_swr_t [1:0] wr_i;
@@ -27,6 +29,8 @@ module ct_csr_tb import ct_pkg::*; (
     assign flag_i = flag_bits;
     assign cr_bits = cr_o;
     assign sr_bits = sr_o;
+    assign assertion_hits = dut.pin_checks.hits;
+    assign env_errors = dut.pin_checks.errors;
 
     ct_csr dut (.*);
 endmodule
