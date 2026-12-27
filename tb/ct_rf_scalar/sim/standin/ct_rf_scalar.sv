@@ -39,6 +39,22 @@ module ct_rf_scalar import ct_pkg::*; (
     logic undefined_target [0:78];
     logic wb_conflict_comb;
     logic env_bad_comb;
+    logic group_conflict_comb;
+    logic cross_conflict_comb;
+    logic scalar_agu_conflict_comb;
+    logic other_conflict_comb;
+    logic same_level_01_distinct_comb;
+`ifdef CT_RF_SCALAR_FAULT
+    localparam integer FAULT_ID = `CT_RF_SCALAR_FAULT;
+`elsif CT_RF_SCALAR_FAULT_BANK
+    integer FAULT_ID;
+    initial begin
+        FAULT_ID = 0;
+        void'($value$plusargs("fault=%d", FAULT_ID));
+    end
+`else
+    localparam integer FAULT_ID = 0;
+`endif
 
     function automatic integer target_of(input ct_swr_t write);
         target_of = -1;
@@ -162,6 +178,11 @@ module ct_rf_scalar import ct_pkg::*; (
             cand_data[i] = 0;
         end
         wb_conflict_comb = 1'b0;
+        group_conflict_comb = 1'b0;
+        cross_conflict_comb = 1'b0;
+        scalar_agu_conflict_comb = 1'b0;
+        other_conflict_comb = 1'b0;
+        same_level_01_distinct_comb = 1'b0;
         for (i = 0; i < 10; i = i + 1) begin
             for (j = 0; j < i; j = j + 1) begin
                 if (wr_i[i].we && wr_i[j].we &&
@@ -173,7 +194,18 @@ module ct_rf_scalar import ct_pkg::*; (
                 end
             end
         end
+        same_level_01_distinct_comb = wr_i[0].we && wr_i[1].we &&
+            wr_i[0].dst.cls == CT_RC_R && wr_i[1].dst.cls == CT_RC_R &&
+            wr_i[0].stg == wr_i[1].stg && wr_i[0].dst.idx != wr_i[1].dst.idx;
         for (i = 0; i < 10; i = i + 1) begin
+            for (j = 0; j < i; j = j + 1) begin
+                if (group_active(i) && group_active(j) &&
+                    group_of(i) == group_of(j) && wr_i[i].stg != wr_i[j].stg) begin
+                    group_conflict_comb = 1'b1;
+                    if (!((i == 1 && j == 0) || (i == 0 && j == 1)))
+                        other_conflict_comb = 1'b1;
+                end
+            end
             wr_survive[i] = group_wins(i);
             if (wr_i[i].we && !wr_survive[i])
                 wb_conflict_comb = 1'b1;
@@ -227,6 +259,41 @@ module ct_rf_scalar import ct_pkg::*; (
                     cand_data[target] = agwr_i[i].dch;
                 end else if (cand_stage[target] == 1) begin
                     cand_count[target] = cand_count[target] + 1'b1;
+                end
+            end
+        end
+        for (i = 0; i < 10; i = i + 1) begin
+            for (j = 0; j < i; j = j + 1) begin
+                if (wr_survive[i] && wr_survive[j] && wr_i[i].we && wr_i[j].we &&
+                    target_of(wr_i[i]) >= 0 && target_of(wr_i[i]) == target_of(wr_i[j]) &&
+                    wr_i[i].stg != wr_i[j].stg) begin
+                    cross_conflict_comb = 1'b1;
+                    if (group_of(i) != group_of(j) || group_of(i) == 3)
+                        other_conflict_comb = 1'b1;
+                end
+            end
+        end
+        for (i = 0; i < 10; i = i + 1) begin
+            target = target_of(wr_i[i]);
+            if (wr_survive[i] && wr_i[i].we && target >= 0) begin
+                for (j = 0; j < 3; j = j + 1) begin
+                    if ((j == 0 && agwr_i[j].p_we && target == 32 + agwr_i[j].p_idx) ||
+                        (j == 0 && agwr_i[j].sp_we && target == 76) ||
+                        (j == 0 && agwr_i[j].dc_we && target == 64 + agwr_i[j].m_idx) ||
+                        (j == 0 && agwr_i[j].dch_we && target == 64 + ((agwr_i[j].m_idx + 4) & 7)) ||
+                        (j == 1 && agwr_i[j].p_we && target == 32 + agwr_i[j].p_idx) ||
+                        (j == 1 && agwr_i[j].sp_we && target == 76) ||
+                        (j == 1 && agwr_i[j].dc_we && target == 64 + agwr_i[j].m_idx) ||
+                        (j == 1 && agwr_i[j].dch_we && target == 64 + ((agwr_i[j].m_idx + 4) & 7)) ||
+                        (j == 2 && agwr_i[j].p_we && target == 32 + agwr_i[j].p_idx) ||
+                        (j == 2 && agwr_i[j].sp_we && target == 76) ||
+                        (j == 2 && agwr_i[j].dc_we && target == 64 + agwr_i[j].m_idx) ||
+                        (j == 2 && agwr_i[j].dch_we && target == 64 + ((agwr_i[j].m_idx + 4) & 7))) begin
+                        if (wr_i[i].stg != 1) begin
+                            scalar_agu_conflict_comb = 1'b1;
+                            other_conflict_comb = 1'b1;
+                        end
+                    end
                 end
             end
         end
@@ -346,6 +413,18 @@ module ct_rf_scalar import ct_pkg::*; (
             op_o.s7 = s_q[rd_e7_q[6].s7];
         end
         wb_conflict_o = pipe_i.step && wb_conflict_comb;
+        if (FAULT_ID == 1 && pipe_i.step && scalar_agu_conflict_comb)
+            wb_conflict_o = 1'b0;
+        if (FAULT_ID == 2 && pipe_i.step && cross_conflict_comb &&
+            !group_conflict_comb)
+            wb_conflict_o = 1'b0;
+        if (FAULT_ID == 3 && !pipe_i.step && wb_conflict_comb)
+            wb_conflict_o = 1'b1;
+        if (FAULT_ID == 4 && pipe_i.step && same_level_01_distinct_comb &&
+            other_conflict_comb)
+            wb_conflict_o = 1'b0;
+        if (FAULT_ID == 5 && !pipe_i.step && e1_valid_q)
+            op_o = ~op_o;
         if (env_bad_comb)
             wb_conflict_o = ~wb_conflict_o;
         if (just_reset_q) begin

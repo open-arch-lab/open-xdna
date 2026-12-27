@@ -43,6 +43,20 @@ async def test_ct_rf_scalar(dut):
     seed = int(os.environ.get("SEED", "1234"), 0)
     await bench.run(random_trace(seed), f"random {seed}")
     bench.assert_all_outputs_compared()
+    selected = cocotb.plusargs.get("sva", "")
+    counters = {
+        "RFS_CONFLICT": int(dut.sva_conflict_hits.value),
+        "PIPE_OPND_HOLD": int(dut.sva_opnd_hold_hits.value),
+        "PIPE_ENV_STEP": int(dut.sva_env_step_hits.value),
+        "RFS_ENV_WR": int(dut.sva_env_wr_hits.value),
+    }
+    if not selected:
+        if any(counters[name] == 0 for name in ("RFS_CONFLICT", "PIPE_OPND_HOLD")):
+            raise AssertionError(f"missing SVA activity: {counters}")
+    elif selected in counters and counters[selected] == 0:
+        raise AssertionError(f"missing selected SVA activity: {counters}")
+    dut._log.info("SVA counters %s errors PIPE_ENV_STEP=%d RFS_ENV_WR=%d", counters,
+                  int(dut.sva_env_step_errors.value), int(dut.sva_env_wr_errors.value))
     output = os.path.join(os.environ.get("OUT", "build/ct_rf_scalar"),
                           "functional_coverage.json")
     os.makedirs(os.path.dirname(output), exist_ok=True)

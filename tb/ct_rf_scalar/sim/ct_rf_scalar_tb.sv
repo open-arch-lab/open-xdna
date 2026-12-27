@@ -8,7 +8,13 @@ module ct_rf_scalar_tb import ct_pkg::*; (
     input logic [209:0] agwr_bits,
     output logic [487:0] op_bits,
     output logic [539:0] agop_bits,
-    output logic wb_conflict
+    output logic wb_conflict,
+    output logic [31:0] sva_conflict_hits,
+    output logic [31:0] sva_opnd_hold_hits,
+    output logic [31:0] sva_env_step_hits,
+    output logic [31:0] sva_env_step_errors,
+    output logic [31:0] sva_env_wr_hits,
+    output logic [31:0] sva_env_wr_errors
 );
     ct_pipe_t pipe_i;
     ct_rd_t rd_i;
@@ -25,6 +31,12 @@ module ct_rf_scalar_tb import ct_pkg::*; (
     assign agwr_i = agwr_bits;
     assign op_bits = op_o;
     assign agop_bits = agop_o;
+    assign sva_conflict_hits = dut.pin_checks.rfs_conflict_hits;
+    assign sva_opnd_hold_hits = dut.pin_checks.pipe_opnd_hold_hits;
+    assign sva_env_step_hits = dut.pin_checks.pipe_env_step_hits;
+    assign sva_env_step_errors = dut.pin_checks.pipe_env_step_errors;
+    assign sva_env_wr_hits = dut.pin_checks.rfs_env_wr_hits;
+    assign sva_env_wr_errors = dut.pin_checks.rfs_env_wr_errors;
 
     ct_rf_scalar dut (.clk(clk), .rst_n(rst_n), .pipe_i(pipe_i), .rd_i(rd_i),
                      .agrd_i(agrd_i), .wr_i(wr_i), .agwr_i(agwr_i),
