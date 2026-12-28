@@ -1,25 +1,29 @@
 """cocotb scoreboard for the standalone ct_decode model."""
+from collections import Counter
+import json
 import os
+from pathlib import Path
+
 import cocotb
 from bench import Bench
-from dec_model import DecodeModel
+from dec_model import DecodeModel, TEMPLATES, _catalog_row, length
 from dec_stimulus import directed, illegal, random_trace
-from dec_coverage import write_results
+from dec_coverage import IDLE, WIDTHS, write_results
 
 OUTPUTS = {
-    "rd_o": "DEC_SREG DEC_RD",
+    "rd_o": "DEC_RD",
     "agrd_o": "DEC_AGU",
     "agu_o": "DEC_AGU",
     "alu_o": "DEC_ALU",
     "mov_o": "DEC_MOV",
     "mova_o": "DEC_MOVA",
     "br_o": "DEC_BR",
-    "sys_o": "DEC_NO_TEMPLATE DEC_ERR_ALL DEC_IDLE DEC_SYS",
+    "sys_o": "DEC_SYS",
     "iev_o": "DEC_IEV",
     "lk_o": "DEC_LOCK",
     "ss_o": "DEC_STREAM",
     "ms_o": "DEC_STREAM",
-    "tm_o": "DEC_STREAM DEC_AGU",
+    "tm_o": "DEC_STREAM",
     "ls_o": "DEC_LS",
     "scd_o": "DEC_SCD",
     "mcd_o": "DEC_SCD",
@@ -65,8 +69,10 @@ def _agu_masks(expected):
         _set_mask(expected, "agrd_o", agrd_mask)
 
 
-def _apply_idle_masks(expected, pkt=0):
+def _apply_idle_masks(expected):
     """DEC_IDLE and §4.4. Masks depend only on the model's decoded controls."""
+    if not expected:
+        return {}  # DEC_ENV_LEN violation, §3.
     e = dict(expected)
     if e["sys_o"] & 32:
         return {"sys_o": (32, 32)}  # §7: only err is defined.
@@ -159,13 +165,8 @@ def _apply_idle_masks(expected, pkt=0):
         _set_mask(e, name, (2 << bit) - 1 if e[name] & (1 << bit) else 1 << bit)
     for name, mask in (("sys_o", 63), ("iev_o", 2047), ("mcd_o", 1)):
         _set_mask(e, name, mask)
-    # DEC_TIER2: payload of any inactive slot is unspecified.
-    t2mask = 31 << 106
-    for valid, lsb, width in ((110, 85, 21), (109, 69, 16), (108, 48, 21),
-                              (107, 26, 22), (106, 0, 26)):
-        if e["t2_o"] & (1 << valid):
-            t2mask |= ((1 << width) - 1) << lsb
-    _set_mask(e, "t2_o", t2mask)
+    # §4.2, §4.3. All five valid bits are zero. Payload is never used.
+    _set_mask(e, "t2_o", 31 << 106)
     return e
 
 
@@ -183,27 +184,108 @@ class IdleMaskedDecodeModel:
         self.inner = DecodeModel(tier2)
 
     def comb(self, values):
-        return _apply_idle_masks(self.inner.comb(values), values.get("pkt_i", 0))
+        return _apply_idle_masks(self.inner.comb(values))
 
     def step(self, values):
         return self.inner.step(values)
 
+
 def drive(dut, values):
     dut.pkt_i.value = int(values["pkt_i"])
+
+
+def difference_rule(pkt, port, expected, delta):
+    """Identify the affected contract from the packet and defined differences."""
+    if port == "sys_o" and delta & 32:
+        for template in TEMPLATES:
+            fields = template.match(pkt)
+            if fields is not None:
+                if len(fields) > 1:
+                    return "DEC_ERR_ALL" if expected & 32 else "DEC_SLOT"
+                if not expected & 32:
+                    return "DEC_TIER1"
+                slot, raw = next(iter(fields.items()))
+                return "DEC_RESERVED" if _catalog_row(slot, raw) is None else "DEC_TIER2"
+        return "DEC_NO_TEMPLATE"
+    if port == "mov_o" and expected >> 53 and (expected ^ delta) >> 53 == 0:
+        # A missing long-slot move on a multi-slot packet.
+        if any("lng" in t.slots and len(t.slots) > 1 and t.match(pkt) for t in TEMPLATES):
+            return "DEC_SLOT"
+    for name, bits in IDLE.values():
+        if name == port and not expected & bits and delta & bits:
+            return "DEC_IDLE"
+    if port == "rd_o" and delta & ((15 << 39) | (15 << 30)):
+        return "DEC_SREG"  # Class of mv or st, distinct from read indices.
+    if port == "ls_o" and any(delta & (1023 << (24*i)) for i in range(3)):
+        return "DEC_VSEL"
+    return OUTPUTS[port]
+
+
+def diagnose(dut, model):
+    # The common driver stops before the rising edge on a mismatch. Report
+    # one precise rule and the full observable words while the pins are stable.
+    pkt = int(dut.pkt_i.value)
+    expected = model.comb({"pkt_i": pkt})
+    for port in OUTPUTS:
+        if port in expected:
+            value, mask = expected[port]
+            actual = int(getattr(dut, port).value)
+            delta = (value ^ actual) & mask
+            if delta:
+                rule = difference_rule(pkt, port, value, delta)
+                raise AssertionError(f"scoreboard {rule} pkt_i={pkt:#x} port={port} "
+                                     f"model={value:#x} actual={actual:#x} mask={mask:#x}") from None
+
+
+class LengthChecks:
+    """Count the independent SV monitor outcomes even without a scoreboard."""
+    def __init__(self):
+        self.clean = Counter()
+        self.excess = Counter()
+        self.violations = []
+
+    def sample(self, dut, record):
+        pkt = record["pkt_i"]
+        width = int(dut.env_width_o.value)
+        above = int(dut.env_excess_o.value)
+        if width != length(pkt) or above != bool(pkt >> width):
+            raise AssertionError(f"DEC_ENV_LEN monitor disagreement pkt_i={pkt:#x}")
+        if above != (record["label"] == "violation"):
+            raise AssertionError(f"DEC_ENV_LEN unexpected input domain pkt_i={pkt:#x}")
+        if above:
+            if record["compared_names"]:
+                raise AssertionError("DEC_ENV_LEN compared undefined outputs")
+            self.excess[width] += 1
+            self.violations.append((width, f"{pkt:032x}"))
+        else:
+            self.clean[width] += 1
+        if int(dut.env_errors_o.value) != len(self.violations):
+            raise AssertionError(f"DEC_ENV_LEN assertion count mismatch at pkt_i={pkt:#x}")
+
+    def finish(self):
+        if set(self.clean) != set(WIDTHS) or set(self.excess) != set(WIDTHS[:-1]):
+            raise AssertionError("DEC_ENV_LEN unexercised lengths")
+        result = {"clean": self.clean, "above": self.excess, "violations": self.violations}
+        Path("ct_decode_env.json").write_text(json.dumps(result, indent=4) + "\n")
+        print(f"DEC_ENV_LEN in-domain {sum(self.clean.values())}, violations {sum(self.excess.values())}")
+
 
 @cocotb.test()
 async def test_ct_decode(dut):
     seed = int(os.environ.get("SEED", "1234"), 0)
-    tier2 = int(os.environ.get("TIER2", "0"))
+    tier2 = 0
     for parameter in os.environ.get("PARAMS", "").split():
-        if parameter.startswith("TIER2="): tier2 = int(parameter.split("=", 1)[1], 0)
+        if parameter.startswith("TIER2="):
+            tier2 = int(parameter.split("=", 1)[1], 0)
     model = IdleMaskedDecodeModel(tier2)
     bench = Bench(dut, model, drive, OUTPUTS, clock="clk")
+    monitor = LengthChecks()
+
     async def sample(values, record):
-        # Read back the input at the pins while this packet is stable.
         record["pkt_i"] = int(dut.pkt_i.value)
         if record["pkt_i"] != values["pkt_i"]:
             raise AssertionError("scoreboard DEC_SLOT driven packet changed before sampling")
+        monitor.sample(dut, record)
         if bench.scoreboard:
             await check_agrd(values, record)
 
@@ -212,8 +294,14 @@ async def test_ct_decode(dut):
     for phase, trace in (("directed", directed(seed, tier2)), ("violation", illegal()),
                          ("random", random_trace(seed, random_count))):
         start = len(bench.records)
-        await bench.run(({"pkt_i": item["pkt_i"]} for item in trace), label=phase, after_edge=sample)
+        try:
+            await bench.run(({"pkt_i": item["pkt_i"]} for item in trace), label=phase, after_edge=sample)
+        except AssertionError as error:
+            if str(error).startswith("scoreboard "):
+                diagnose(dut, model)
+            raise
         phases[phase] = bench.records[start:]
+    monitor.finish()
     if bench.scoreboard:
         bench.assert_all_outputs_compared()
         write_results(seed, phases)

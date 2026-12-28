@@ -14,7 +14,7 @@ import json
 from cover import Coverage
 from dec_model import (
     SLOT_W, TEMPLATES, _catalog_canonical, _catalog_operands, _catalog_row,
-    _operand_ok, field_widths,
+    _operand_ok, field_widths, length,
 )
 from dec_sweep import ROWS
 from isa_encoding import slot_matches
@@ -81,15 +81,6 @@ IEV = ("rel", "acq", "cput", "cget", "sput", "sget", "store", "load", "vec", "re
 SREG = {"mMvSclSrc": "mv.src", "mMvSclDst": "mv.dst", "mMvSclDstCg": "lng.dst",
         "mLdaCg": "mova", "mLdaScl": "lda", "mSclSt": "st"}
 NONREG = {"ms_dst", "imm", "i", "cpmaddr", "c11s", "c7s", "op", "nw", "pcktType", "val"}
-
-
-def length(pkt):
-    # ISA §3.2. Do not use template matching to decide packet length.
-    if pkt & 1 == 0:
-        return 128
-    if pkt & 7 == 5:
-        return 48
-    return {1: 16, 9: 32, 3: 64, 11: 80, 7: 96, 15: 112}[pkt & 15]
 
 
 def signed(bits, width):
@@ -560,14 +551,16 @@ def write_results(seed, phases):
                 pkt = record["pkt_i"]
                 expected, actual = record["expected"], record["actual"]
                 digest.update(pkt.to_bytes(16, "little"))
-                errors += bool(actual["sys_o"] & 32)
+                if expected:
+                    errors += bool(actual["sys_o"] & 32)
                 for port, (_, mask) in expected.items():
                     if mask:
                         comparisons[port] += 1
+                outside = bool(pkt >> length(pkt))
+                if outside != (phase == "violation") or outside == bool(expected):
+                    raise AssertionError(f"DEC_ENV_LEN unexpected packet {pkt:#x}")
                 if phase == "random":
                     continue
-                if bool(pkt >> length(pkt)) != (phase == "violation"):
-                    raise AssertionError(f"DEC_ENV_LEN unexpected packet {pkt:#x}")
                 points = compared_hits(pkt, expected, actual)
                 measured.observe(index, pkt, points)
                 # Retain full AGU and AGRD values for equality checks. Other
@@ -576,7 +569,7 @@ def write_results(seed, phases):
                             for p, (_, m) in expected.items()}
                 archive.write(json.dumps([index, hex(pkt), observed], separators=(",", ":")) + "\n")
                 index += 1
-            stats[phase] = {"packets": len(records), "error_packets": errors,
+            stats[phase] = {"packets": len(records), "error_packets": errors if comparisons else None,
                             "pkt_sha256": digest.hexdigest(), "compared_ports": dict(comparisons)}
     report = measured.bins.finish(RESULT, {"seed": seed, "tier2": 0, "stimulus": stats,
                                           "witness": measured.first, "archive": PINS})

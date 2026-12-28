@@ -23,8 +23,15 @@ module ct_decode_tb #(parameter int TIER2 = 0) (
     output logic mcd_o,
     output ct_vmov_ctl_t vmov_o,
     output ct_vrd_t vrd_o,
-    output ct_t2_t t2_o
+    output ct_t2_t t2_o,
+    output logic [7:0] env_width_o,
+    output logic env_excess_o,
+    output logic [15:0] env_errors_o
 );
+    ct_decode_env monitor (
+        .clk(clk), .pkt_i(pkt_i), .width_o(env_width_o), .excess_o(env_excess_o),
+        .errors_o(env_errors_o)
+    );
     ct_decode #(.TIER2(TIER2)) dut (
         .pkt_i(pkt_i), .rd_o(rd_o), .agrd_o(agrd_o), .agu_o(agu_o),
         .alu_o(alu_o), .mov_o(mov_o), .mova_o(mova_o), .br_o(br_o),

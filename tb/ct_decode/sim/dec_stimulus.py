@@ -36,11 +36,10 @@ def directed(seed=0, tier2=0):
     if tier2 != 0:
         raise ValueError("ct_decode supports only TIER2=0")
     audit()
-    trace = catalog_trace()
-    for slot in SLOTS:
-        for raw in sweep(slot):
-            trace.append({"pkt_i": _template(slot).build({slot: raw}), "label": slot})
-    for slot, raw in (("nop", 1), ("mv", 0), ("vec", 0), ("ldb", 0xe0),
+    trace = list(special_packets())
+    trace.extend(catalog_trace())
+    for slot, raw in (("nop", 1), ("mv", 0), ("mv", 0x37b2),
+                      ("vec", 0xe000), ("alu", 0xfcc04), ("ldb", 0x8060), ("vec", 0), ("ldb", 0xe0),
                       ("ldb", 0x161), ("lda", 0x29722), ("st", 0x1a0701),
                       ("mv", 0x36faf2), ("alu", 0xcdc98), ("alu", 0x22b84),
                       ("alu", 0x108), ("lng", 0x2f4ce5be161)):
@@ -65,7 +64,9 @@ def directed(seed=0, tier2=0):
         for bit in range(4, t.width):
             if t.mask & (1 << bit):
                 trace.append({"pkt_i": pkt ^ (1 << bit), "label": "fixed_bits"})
-    trace.extend(special_packets())
+    for slot in SLOTS:
+        for raw in sweep(slot):
+            trace.append({"pkt_i": _template(slot).build({slot: raw}), "label": slot})
     return trace
 
 
@@ -87,6 +88,8 @@ def special_packets():
     # All-NOP, mixed events and simultaneous TM load/store. Issue distinct
     # events so an implementation overwriting a previous class is visible.
     yield {"pkt_i": full.build({"vec": 0x1e0, "mv": 0x38})}
+    yield {"pkt_i": long.build({k: representative(k, i) for i, k in enumerate(long.slots)})}
+    yield {"pkt_i": 0x11}  # Single fill bit set, same length as I16_NOP.
     yield {"pkt_i": full.build({"vec": 0x1e0, "ldb": 0x181, "lda": 0x600,
                                  "st": 0x7800, "alu": 0x404, "mv": 0x7a})}
     yield {"pkt_i": full.build({"vec": 0x1e0, "lda": 0xe18, "st": 0x27808, "mv": 0x38})}
@@ -102,8 +105,11 @@ def special_packets():
 
 
 def illegal():
-    return [{"pkt_i": (1 << t.width) | t.build({}), "label": "illegal_len"}
-            for t in TEMPLATES if t.width < 128]
+    # Walk each bit above every shorter length, including bit 127. Never
+    # alter the low length tag. There is no excess bit for a 128-bit input.
+    by_width = {t.width: t for t in TEMPLATES if t.width < 128}
+    return [{"pkt_i": (1 << bit) | t.build({})}
+            for width, t in sorted(by_width.items()) for bit in range(width, 128)]
 
 
 def random_trace(seed, count=5000):

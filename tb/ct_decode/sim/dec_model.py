@@ -1,7 +1,7 @@
 """ct_decode independent packet/template reference model.
 
-The packet table below is copied from ISA manual section 3.3.  Slot decoding is
-kept separate from output packing so an invalid template only defines err.
+The local packet catalog implements ISA §3.3. Slot decoding is separate
+from output packing. Only err is defined on in-domain invalid packets.
 """
 from dataclasses import dataclass
 from functools import lru_cache
@@ -22,7 +22,7 @@ SLOT_W = {"ldb": 16, "lda": 21, "st": 21, "alu": 20, "mv": 22, "vec": 26, "lng":
 
 @dataclass(frozen=True)
 class CatalogTemplate:
-    """Packet template generated directly from packet_encodings."""
+    """One packet template from the local packet catalog."""
     name: str
     width: int
     mask: int
@@ -352,7 +352,7 @@ def _catalog_canonical(row):
 
 
 def classify_instruction(slot, raw):
-    """Classify a raw slot through the generated slot_encodings catalog."""
+    """Classify a raw slot through the normalized slot catalog."""
     row = _catalog_row(slot, int(raw))
     name = _catalog_canonical(row)
     if name == "event #0" and row is not None and row.name == "EVENT":
@@ -642,8 +642,7 @@ def decode_slot(slot, raw, out):
         return False
     name = _catalog_canonical(row)
     if name is None:
-        out.setdefault("_tier2_slots", {})[slot] = raw
-        return True
+        return False  # §4.3. Tier 2 instructions are rejected.
     n = row.name
     f = _catalog_operands(row, raw)
     if n.startswith("NOP"):
@@ -683,44 +682,38 @@ def decode_slot(slot, raw, out):
     return True
 
 
+def length(pkt):
+    # ISA §3.2. Bit 0 alone selects full-width packets.
+    if pkt & 1 == 0:
+        return 128
+    if pkt & 7 == 5:
+        return 48
+    return {1: 16, 9: 32, 3: 64, 11: 80, 7: 96, 15: 112}[pkt & 15]
+
+
 class DecodeModel:
-    def __init__(self, tier2=0): self.tier2 = int(tier2)
+    def __init__(self, tier2=0):
+        if int(tier2) != 0:
+            raise ValueError("ct_decode supports only TIER2=0")
+
     def step(self, values):
         # Pure combinational block: no state advances between samples.
         return None
+
     def comb(self, values):
-        pkt = int(values.get("pkt_i",0)) & ((1<<128)-1)
-        out = idle_outputs()
-        match = None; fields = None
-        for t in TEMPLATES:
-            f = t.match(pkt)
-            if f is not None:
-                match, fields = t, f; break
-        if match is None:
-            out["sys_o"] = 1 << 5
-            return {"sys_o": out["sys_o"]}
-        good = True
-        for slot in match.slots:
-            if slot == "lng":
-                good &= decode_slot("lng", fields[slot], out)
-            elif slot in fields:
-                good &= decode_slot(slot, fields[slot], out)
-        if not good:
-            out = idle_outputs(); out["sys_o"] = 1 << 5
-            return {"sys_o": out["sys_o"]}
-        tier2_slots = out.pop("_tier2_slots", {})
-        if tier2_slots:
-            if not self.tier2:
-                out = idle_outputs(); out["sys_o"] = 1 << 5
-                return {"sys_o": out["sys_o"]}
-            t2 = 0
-            positions = {"lda": (110,85,21), "ldb": (109,69,16), "st": (108,48,21), "mv": (107,26,22), "vec": (106,0,26)}
-            for slot, raw in tier2_slots.items():
-                vb, shift, width = positions[slot]
-                t2 |= 1 << vb
-                t2 |= (int(raw) & ((1 << width)-1)) << shift
-            out["t2_o"] = t2
-        return self.pack(out)
+        pkt = int(values["pkt_i"])
+        if pkt >> length(pkt):
+            return {}  # §3. Outside the input domain no output is required.
+        for template in TEMPLATES:
+            fields = template.match(pkt)
+            if fields is not None:
+                out = idle_outputs()
+                good = [decode_slot(slot, raw, out) for slot, raw in fields.items()]
+                if all(good):
+                    return self.pack(out)
+                break
+        return {"sys_o": 1 << 5}  # §7. Only err is defined.
+
     @staticmethod
     def pack(out):
         # Arrays are packed [N-1:0], element 0 is the least significant field.

@@ -32,8 +32,15 @@ module ct_decode #(parameter int TIER2 = 0) (
     logic [41:0] s_lng;
     logic s_nop, packet_valid;
 
+`ifdef CT_DECODE_FAULT_BANK
+    logic [4:0] variant;
+`endif
+
     // ISA §3.3. Missing slots carry their own NOP values.
     always_comb begin
+`ifdef CT_DECODE_FAULT_BANK
+        if (!$value$plusargs("fault=%d", variant)) variant = '0;
+`endif
         packet_valid = 1'b0;
         s_nop = 1'b0;
         s_lda = '0;
@@ -86,6 +93,9 @@ module ct_decode #(parameter int TIER2 = 0) (
             s_lda = pkt_i[111:91];
             s_st = pkt_i[90:70];
             s_lng = pkt_i[69:28];
+`ifdef CT_DECODE_FAULT_BANK
+            if (variant == 1 && s_lng[2:0] == 3'b001) s_lng = '0;  // DEC_SLOT: lose MOVXM.
+`endif
             s_vec = pkt_i[26:1];
         end
         if ((pkt_i[47:0] & 48'h3f) == 48'h15) begin  // I48_LNG
@@ -998,5 +1008,61 @@ module ct_decode #(parameter int TIER2 = 0) (
             sys_o.evt = '1;
             iev_o = '1;
         end
+`ifdef CT_DECODE_FAULT_BANK
+        // Negative controls only. No mutation changes an input or the testbench.
+        case (variant)
+            2: if (!packet_valid && pkt_i[3:0] == 1 && pkt_i[4])
+                sys_o.err = 1'b0;  // DEC_NO_TEMPLATE: ignore a fill bit.
+            3: if (pkt_i == 128'h1)
+                alu_o.op = CT_ALU_ADD;  // DEC_IDLE: activate the absent unit.
+            4: if (s_ldb[7:0] == 8'he0)
+                sys_o.err = 1'b1;  // DEC_TIER1: reject PADDB as invalid UNPACK.
+            5: if (s_vec == 26'he000 && pkt_i[5:0] == 6'h9)
+                sys_o.err = 1'b0;  // DEC_TIER2: accept vector ADD.
+            6: if (s_mv == 0 && pkt_i[3:0] == 9)
+                sys_o.err = 1'b0;  // DEC_RESERVED: treat zero MV as NOP.
+            7: if (s_nop && valid_lng && |s_lng)
+                sys_o.err = 1'b0;  // DEC_ERR_ALL: ignore invalid NOP beside LNG.
+            default: ;
+        endcase
+        if (!sys_o.err) begin
+            case (variant)
+                8: if (mov_o.op == CT_MOV_REG && rd_o.mv == {CT_RC_SPC, 5'd6})
+                    rd_o.mv = {CT_RC_R, 5'd6};  // DEC_SREG: lose CORE_ID class.
+                9: if (br_o.tsel == CT_BRT_P && br_o.kind == CT_BR_ALWAYS && rd_o.bp[1])
+                    rd_o.bp[1] = 1'b0;  // DEC_RD: truncate indirect pointer.
+                10: if (agu_o[1].mode == CT_AG_SP_INC && agu_o[1].imm[16])
+                    agu_o[1].imm[19:17] = 3'b0;  // DEC_AGU: zero-extend SP step.
+                11: if (alu_o.op == CT_ALU_ADD && alu_o.use_imm && alu_o.imm[6])
+                    alu_o.imm[10:7] = 4'b0;  // DEC_ALU: zero-extend negative add.
+                12: if (mov_o.op == CT_MOV_REG && mov_o.dly == 6)
+                    mov_o.dly = 3'd5;  // DEC_MOV: saturate one cycle too early.
+                13: if (mova_o.valid && mova_o.imm[10])
+                    mova_o.imm[10] = 1'b0;  // DEC_MOVA: drop sign.
+                14: if (br_o.kind == CT_BR_ALWAYS && br_o.tsel == CT_BRT_P)
+                    br_o.link = 1'b0;  // DEC_BR: JL decoded as J.
+                15: if (ls_o[0].op == CT_LS_S16)
+                    ls_o[0].st = 1'b0;  // DEC_LS: lose subword store.
+                16: if (ls_o[1].op == CT_LS_V128 && ls_o[1].vdst.mask == 2)
+                    ls_o[1].vdst.mask = 4'd1;  // DEC_VSEL: swap high to low.
+                17: if (mcd_o)
+                    vrd_o.rs_en = 1'b0;  // DEC_VRD: suppress cascade source.
+                18: if (vmov_o.valid && vmov_o.src.file == CT_VF_X &&
+                        vmov_o.src.mask == 2 && vmov_o.dst.file == CT_VF_Q)
+                    vmov_o.byp_src = 1'b1;  // DEC_VMOV: bypass wh to q.
+                19: if (lk_o.valid && !lk_o.id_reg && lk_o.cond && &lk_o.id)
+                    lk_o.id[5] = 1'b0;  // DEC_LOCK: truncate immediate ID.
+                20: if (ms_o.valid && ms_o.kind == CT_MS_CPH && &ms_o.last)
+                    ms_o.last[0] = 1'b0;  // DEC_STREAM: collapse TLAST 11 to 10.
+                21: if (scd_o.valid && scd_o.zhi)
+                    scd_o.zhi = 1'b0;  // DEC_SCD: lose zeroing on vmov.lo.
+                22: if (sys_o.evt[3])
+                    sys_o.evt = 4'b0010;  // DEC_SYS: truncate event index.
+                23: if (iev_o.sget && iev_o.sput)
+                    iev_o.sput = 1'b0;  // DEC_IEV: pick only one stream class.
+                default: ;
+            endcase
+        end
+`endif
     end
 endmodule

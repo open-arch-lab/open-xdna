@@ -40,7 +40,7 @@ def check_seeds(primary, same, different):
 
 def exclusions(pins):
     """Remove whole measured packets by output bits, never by a coverage label."""
-    if pins["sys_o"] & 32:
+    if not pins or pins["sys_o"] & 32:
         return
     ms = pins["ms_o"]
     if ms >> 7 == 0b1_10_011:
@@ -161,7 +161,7 @@ def render(run, controls):
     nonzero = sum(sum(s["compared_ports"].values()) for s in phases)
     ports = set().union(*(s["compared_ports"] for s in phases))
     submitted = sum((s["packets"] - s["error_packets"]) * len(ports) + s["error_packets"]
-                    for s in phases)
+                    for s in phases if s["error_packets"] is not None)
     lines = [
         "# ct_decode 功能覆盖实测", "",
         f"支持配置 `TIER2=0`，种子 {run['seed']}。按 [模块规范第 8 节](../../../docs/spec/ct/ct_decode.md) "
@@ -173,7 +173,8 @@ def render(run, controls):
     ]
     for phase, title in (("directed", "定向"), ("violation", "包长违规"), ("random", "随机回归")):
         data = run["stimulus"][phase]
-        lines.append(f"| {title} | {data['packets']:,} | {data['error_packets']:,} | "
+        errors = "—" if data["error_packets"] is None else f"{data['error_packets']:,}"
+        lines.append(f"| {title} | {data['packets']:,} | {errors} | "
                      f"{sum(data['compared_ports'].values()):,} | {'否' if phase == 'random' else '是'} |")
     lines.extend([
         "", "每拍从端口读回输入和组合输出。表中每个掩码非零的输出端口每拍计一次比较。"
@@ -181,7 +182,7 @@ def render(run, controls):
         "", f"本次共比较 {nonzero:,} 个掩码非零的端口样本。公共测试台日志中的 `Compared` 为 {submitted:,}，"
         f"其中另计了 {submitted - nonzero:,} 个掩码为零的端口样本，这些样本没有可比较位。",
         "", "定向输入含固定种子的逐槽全宽探针。每个探针覆盖点核对实际槽位编码及比较结果。"
-        "包长违规样本只计相应的高位越界点。独立随机回归不补定向缺口。",
+        "按 §3，包长违规样本只计相应的高位越界点，不比较输出，也不统计 err。独立随机回归不补定向缺口。",
         "", "## 逐条核验", "",
         "| 规则 | 覆盖条件 | 命中 / 登记 | 示例采样序号 |", "|---|---|---:|---:|",
     ])
@@ -214,7 +215,7 @@ def render(run, controls):
         "", "## 样本与复查方法", "",
         "每次仿真的输出目录中，`ct_decode_coverage.json` 的 `coverage` 保存各点命中次数，"
         "`witness` 保存首个命中的零起始序号和实际包值。按序号在 `ct_decode_pins.jsonl.gz` 中读取"
-        "同拍输出。除用于核对地址相等的字段外，未定义位已清零。错误包只保存错误位。"
+        "同拍输出。除用于核对地址相等的字段外，未定义位已清零。错误包只保存错误位。高位越界的样本保存空输出集。"
         "复查结果保存在主运行目录的 `ct_decode_controls.json`。", "",
         "用下列命令重放记录、逐点核对命中次数及首个样本，执行缺项检查并重新生成本报告。"
         "三个路径分别指向主运行、同种子复跑和不同种子运行的仿真输出目录。", "",
