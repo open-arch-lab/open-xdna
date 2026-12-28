@@ -1,0 +1,59 @@
+[tasks]
+dec_template
+dec_nop
+dec_cover
+
+[options]
+--pycode-begin--
+if task == 'dec_cover':
+    output('mode cover')
+    output('depth 1')
+    output('timeout 60')
+else:
+    output('mode prove')
+    output('timeout 60')
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task == 'dec_cover':
+    output('smtbmc --nomem boolector')
+else:
+    output('abc pdr')
+--pycode-end--
+
+[script]
+plugin -i slang
+read_slang --top ct_decode @PARAMS@ @DEFINES@ @SOURCES@ checks.sv
+prep -top ct_decode
+--pycode-begin--
+if task == 'dec_cover':
+    names = [
+        'DEC_COVER_LEGAL_16', 'DEC_COVER_LEGAL_32', 'DEC_COVER_LEGAL_48',
+        'DEC_COVER_LEGAL_64', 'DEC_COVER_LEGAL_80', 'DEC_COVER_LEGAL_96',
+        'DEC_COVER_LEGAL_112', 'DEC_COVER_LEGAL_128',
+        'DEC_COVER_NO_TEMPLATE_32', 'DEC_COVER_NO_TEMPLATE_48',
+        'DEC_COVER_NO_TEMPLATE_64', 'DEC_COVER_NO_TEMPLATE_80',
+        'DEC_COVER_NO_TEMPLATE_96', 'DEC_COVER_NO_TEMPLATE_112',
+    ]
+    output('select -set all t:$check')
+    output('chformal -assert -remove @all')
+    output('select -clear')
+    for n in names: output('select -assert-any c:*' + n)
+    output('chformal -assert -coverenable')
+elif task == 'dec_template':
+    names = ['DEC_ENV_LEN', 'DEC_TEMPLATE_NOP', 'DEC_NO_TEMPLATE', 'DEC_ERR_ALL']
+else:
+    names = ['DEC_SLOT_NOP']
+output('select -clear')
+if task != 'dec_cover':
+    output('select -set target ' + ' '.join('c:*' + n for n in names))
+    for n in names: output('select -assert-any c:*' + n)
+    output('chformal -assert -remove t:$check @target %d')
+    output('opt_clean')
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_decode/formal/checks.sv
+tb/ct_decode/formal/generated_packet_tables.svh
