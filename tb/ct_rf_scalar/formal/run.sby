@@ -1,0 +1,182 @@
+[tasks]
+rfs_rd_other_mv
+rfs_rd_other_st
+rfs_rd_other
+rfs_group
+rfs_cross
+rfs_conflict_drop
+rfs_conflict_stall
+rfs_conflict_no_drop
+cover_env
+cover_write
+cover_read
+cover_conflict
+cover_rst
+cover_hold
+pipe_rbw
+rfs_rst
+pipe_rst
+rfs_any_p
+rfs_any_m
+rfs_any_dn
+rfs_any_dj
+rfs_any_dc
+rfs_any_s
+rfs_any_spc
+pipe_hold_r_0_7
+pipe_hold_r_8_15
+pipe_hold_r_16_23
+pipe_hold_r_24_31
+pipe_hold_p
+pipe_hold_m
+pipe_hold_dn
+pipe_hold_dj
+pipe_hold_dc
+pipe_hold_s
+pipe_hold_spc
+rfs_any_r_0_7
+rfs_any_r_8_15
+rfs_any_r_16_23
+rfs_any_r_24_31
+[options]
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("mode cover")
+    output("depth 12" if task == "cover_hold" else "depth 20")
+    output("timeout 600" if task == "cover_hold" else "timeout 360")
+elif task is not None and task.startswith("pipe_hold_"):
+    output("mode prove")
+    output("depth 12")
+    output("timeout 600")
+elif task is not None and (task.startswith("rfs_conflict_") or task in {"rfs_cross", "rfs_group"}):
+    output("mode prove")
+    output("depth 4")
+    output("timeout 120")
+elif task is not None and task.startswith("rfs_any_r_"):
+    output("mode prove")
+    output("timeout 7200")
+elif task is not None and task.startswith("rfs_any_"):
+    output("mode prove")
+    output("timeout 2700")
+else:
+    output("mode prove")
+    output("timeout 360")
+--pycode-end--
+[engines]
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("smtbmc --nomem yices")
+elif task is not None and (task.startswith("rfs_conflict_") or task in {"rfs_cross", "rfs_group"} or task.startswith("pipe_hold_")):
+    output("smtbmc --nomem bitwuzla")
+else:
+    output("abc pdr")
+--pycode-end--
+[script]
+plugin -i slang
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    group = task.removeprefix("cover_").upper()
+    target = " -DCHECK_ANY_TARGET -DANY_ALL" if task == "cover_hold" else ""
+    output(f"read_slang --top ct_rf_scalar -DCT_RF_SCALAR_COVER -DCT_RF_SCALAR_COVER_{group}{target} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task is not None and task.startswith(("rfs_any_", "pipe_hold_")):
+    split = task.removeprefix("rfs_any_").removeprefix("pipe_hold_").upper()
+    output(f"read_slang --top ct_rf_scalar -DCHECK_ANY_TARGET -DANY_{split} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top ct_rf_scalar @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_rf_scalar
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    names = []
+elif task is not None and task.startswith("rfs_any_"):
+    split = task.removeprefix("rfs_any_")
+    if split.startswith("r_"):
+        names = ["RFS_RD_E1_ANY_A", "RFS_RD_E1_ANY_B", "RFS_RD_E1_ANY_MV",
+                 "RFS_RD_E1_ANY_MV_R", "RFS_RD_E1_ANY_ST", "RFS_RD_E1_ANY_VC",
+                 "RFS_RD_E7_ANY_SB", "RFS_RD_PAIR_ANY_LOW", "RFS_RD_PAIR_ANY_HIGH"]
+        if split == "r_24_31":
+            names += [f"RFS_FIXED_ANY_R{i}" for i in (26, 27, 28, 29, 31)]
+        names += ["RFS_WR_ANY", "RFS_WR_ANY_MV", "RFS_WR_ANY_ST"]
+    else:
+        names = ["RFS_RD_E1_ANY_MV", "RFS_RD_E1_ANY_ST"]
+        if split in ("p", "m", "s"):
+            names += ["RFS_RD_E1_ANY_" + {"p": "BP", "m": "CM", "s": "S1"}[split]]
+        extensions = {"m": ["SIGN"], "dj": ["SIGN"], "spc": ["SP", "LR", "DP"]}
+        names += [f"RFS_EXT_ANY_{port}_{kind}" for port in ("MV", "ST")
+                  for kind in extensions.get(split, [split.upper()])]
+        if split == "s":
+            names += ["RFS_RD_E7_ANY_S7"]
+        elif split == "spc":
+            names += ["RFS_RD_AGU_ANY_SP", "RFS_FIXED_ANY_AGOP_SP", "RFS_FIXED_ANY_LR"]
+        else:
+            names += ["RFS_RD_AGU_ANY_" + split.upper()]
+            if split in ("dn", "dj", "dc"):
+                names += ["RFS_RD_AGU_ANY_" + split.upper() + "H"]
+        names += ["RFS_WR_ANY_MV", "RFS_WR_ANY_ST"]
+        if split == "m":
+            names += ["RFS_WR_ANY_CM"]
+elif task is not None and task.startswith("pipe_hold_"):
+    split = task.removeprefix("pipe_hold_")
+    fields = ["MV", "ST"]
+    if split.startswith("r_"):
+        fields += ["A", "B", "VC", "VP_LOW", "VP_HIGH", "SB"]
+        if split == "r_24_31":
+            fields += ["R26", "R27", "R28", "R29", "R31"]
+    elif split == "s":
+        fields += ["S1", "S7"]
+    elif split == "spc":
+        fields += ["LR", "AGOP_SP"]
+    else:
+        if split in ("p", "m"):
+            fields += ["BP" if split == "p" else "CM"]
+        lanes = [split.upper()]
+        if split in ("dn", "dj", "dc"):
+            lanes += [split.upper() + "H"]
+        fields += [f"AGOP_{i}_{lane}" for i in range(3) for lane in lanes]
+    names = ["PIPE_HOLD_ANY_" + field for field in fields]
+elif task == "rfs_rd_other_mv":
+    names = ["RFS_RD_OTHER_MV"]
+elif task == "rfs_rd_other_st":
+    names = ["RFS_RD_OTHER_ST"]
+elif task == "rfs_rd_other":
+    names = ["RFS_RD_OTHER"]
+elif task == "rfs_group":
+    names = ["RFS_GROUP"]
+elif task == "rfs_cross":
+    names = ["RFS_CROSS"]
+elif task == "rfs_conflict_drop":
+    names = ["RFS_CONFLICT_DROP"]
+elif task == "rfs_conflict_stall":
+    names = ["RFS_CONFLICT_STALL"]
+elif task == "rfs_conflict_no_drop":
+    names = ["RFS_CONFLICT_NO_DROP"]
+elif task == "pipe_rbw":
+    names = ["PIPE_RBW"]
+elif task == "rfs_rst":
+    names = ["RFS_RST"]
+elif task == "pipe_rst":
+    names = ["PIPE_RST"]
+else:
+    names = []
+if task is not None and task.startswith("cover_"):
+    output("select -clear")
+    if task == "cover_hold":
+        output("chformal -assert -remove")
+        output("opt_clean")
+else:
+    output("select -clear")
+    output("select -set all t:$check")
+    output("select -set target " + " ".join("c:*" + n for n in names))
+    for n in names:
+        output("select -assert-any c:*" + n)
+    output("select -assert-any @target")
+    output("chformal -assert -remove @all @target %d")
+    output("opt_clean")
+    output("select -clear")
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_rf_scalar/formal/checks.sv
+tb/lib/formal/reset_history.sv
