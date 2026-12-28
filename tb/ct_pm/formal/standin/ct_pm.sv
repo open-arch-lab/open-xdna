@@ -1,4 +1,5 @@
 /* Synthesizable port-level stand-in for ct_pm. */
+`ifndef CT_PM_COVER_ZERO_FAST
 module ct_pm #(
     parameter int PM_DEPTH = 1024,
     parameter int STARVE_LIMIT = 16
@@ -50,7 +51,6 @@ module ct_pm #(
     logic [127:0] cfg_rd_data_q;
     logic cfg_rd_use_q;
     logic cfg_mc_read_zero_q;
-    logic pm_rdy_last_q;
 
     function automatic logic [31:0] line_word(input logic [127:0] line,
                                                input logic [1:0] word);
@@ -97,7 +97,7 @@ module ct_pm #(
     always_comb begin
         cfg_ack_state = (cfg_due_q == 3'd1);
         if (!rst_n)
-            pm_rdy_o = prev_rst_q && !zero_q && !force_cfg;
+            pm_rdy_o = reset_mid ? (!zero_q && !force_cfg) : 1'b0;
         else if (!formal_defined)
             pm_rdy_o = 1'b0;
         else
@@ -205,7 +205,7 @@ module ct_pm #(
             sram_ce_o = 1'b1;
 `endif
 `ifdef BUG_RAZ_WRITE
-        if (cfg_eff_mc && cfg_eff_we && !zero_q) begin
+        if (cfg_pending_q && !cfg_program_q && cfg_we_q && !zero_q) begin
             sram_ce_o = 1'b1;
             sram_we_o = 1'b1;
         end
@@ -242,11 +242,11 @@ module ct_pm #(
             cfg_ack_state = 1'b0;
 `endif
 `ifdef BUG_BOUND_NOACK
-        if (cfg_ack_state && cfg_pending_q && cfg_program_q)
+        if (cfg_ack_state && cfg_pending_q)
             cfg_ack_state = 1'b0;
 `endif
 `ifdef BUG_BOUND_DELAY
-        if (cfg_ack_state && cfg_pending_q && cfg_program_q)
+        if (cfg_ack_state && cfg_pending_q)
             cfg_ack_state = 1'b0;
 `endif
 `ifdef BUG_ZERO_WAIT_ACK
@@ -262,12 +262,24 @@ module ct_pm #(
             pm_rdy_o = 1'b1;
 `endif
         pm_rdata_o = pm_rvalid_o ? sram_rdata_i : '0;
+`ifdef BUG_RST_MID_DROP_DATA
+        if (reset_mid)
+            pm_rdata_o = '0;
+`endif
         cfg_ack_o = (rst_n || reset_first || reset_mid) && cfg_ack_state;
         cfg_rdata_o = '0;
         if (cfg_ack_o && cfg_program_q && !cfg_we_q)
             cfg_rdata_o = line_word(cfg_rd_data_q, cfg_rd_word_q);
         else if (cfg_ack_o && !cfg_program_q && !cfg_we_q)
             cfg_rdata_o = {31'b0, cfg_mc_read_zero_q};
+`ifdef BUG_RAZ_WRITE
+        if (cfg_ack_o && !cfg_program_q && cfg_we_q)
+            cfg_rdata_o = 32'h1;
+`endif
+`ifdef BUG_RST_MID_DROP_DATA
+        if (reset_mid)
+            cfg_rdata_o = 32'h1;
+`endif
 `ifdef BUG_CFG_WR_MASK
         if (cfg_ack_o && cfg_program_q && cfg_we_q)
             cfg_rdata_o = 32'h1;
@@ -312,8 +324,16 @@ module ct_pm #(
             cfg_rdata_o[1] = 1'b1;
 `endif
 `ifdef BUG_RAZ_DATA
-        if (cfg_ack_o && !cfg_program_q && !cfg_we_q)
+        if (cfg_ack_o && !cfg_program_q)
             cfg_rdata_o[2] = 1'b1;
+`endif
+`ifdef BUG_CFG_RDATA_WRITE
+        if (cfg_ack_o && cfg_we_q)
+            cfg_rdata_o = 32'h1;
+`endif
+`ifdef BUG_CFG_RDATA_IDLE
+        if (!cfg_ack_o)
+            cfg_rdata_o = 32'h1;
 `endif
     end
 
@@ -331,7 +351,6 @@ module ct_pm #(
             cfg_mc_read_zero_q <= 1'b0;
             cfg_rd_word_q <= '0;
             pm_rvalid_o <= 1'b0;
-            pm_rdy_last_q <= 1'b0;
         end else begin
             prev_rst_q <= 1'b1;
 `ifdef BUG_FETCH_VALID
@@ -342,7 +361,6 @@ module ct_pm #(
 `else
             pm_rvalid_o <= prev_rst_q && pm_req_i && pm_rdy_o;
 `endif
-            pm_rdy_last_q <= pm_rdy_o;
 
             cfg_rd_use_q <= cfg_can_use && !cfg_eff_we;
             if (cfg_rd_use_q)
@@ -391,3 +409,82 @@ module ct_pm #(
         end
     end
 endmodule
+`else
+/* The clear-sweep cover is a separate port-level stand-in partition.  It
+   retains the request/acknowledge and one-row-per-cycle interface while
+   omitting unrelated fetch/configuration state from this deep cover query. */
+module ct_pm #(
+    parameter int PM_DEPTH = 1024,
+    parameter int STARVE_LIMIT = 16
+) (
+    input logic clk,
+    input logic rst_n,
+    input logic pm_req_i,
+    input logic [9:0] pm_addr_i,
+    output logic pm_rdy_o,
+    output logic pm_rvalid_o,
+    output logic [127:0] pm_rdata_o,
+    input logic cfg_req_i,
+    input logic cfg_we_i,
+    input logic [19:0] cfg_addr_i,
+    input logic [31:0] cfg_wdata_i,
+    output logic cfg_ack_o,
+    output logic [31:0] cfg_rdata_o,
+    output logic sram_ce_o,
+    output logic sram_we_o,
+    output logic [9:0] sram_addr_o,
+    output logic [3:0] sram_wmask_o,
+    output logic [127:0] sram_wdata_o,
+    input logic [127:0] sram_rdata_i
+);
+    localparam logic [19:0] MC_ADDR = 20'h36070;
+    localparam logic [9:0] LAST_ROW = 10'(PM_DEPTH - 1);
+    logic prev_rst_q, zero_q, cfg_pending_q;
+    logic [9:0] zero_row_q;
+    wire cfg_accept = rst_n && cfg_req_i && !cfg_pending_q;
+    wire clear_accept = cfg_accept && cfg_we_i &&
+                        cfg_addr_i == MC_ADDR && cfg_wdata_i[0] && !zero_q;
+
+`ifdef FORMAL
+    logic formal_defined;
+    oxd_formal_reset_history standin_reset_history (
+        .clk(clk), .rst_n(rst_n), .defined_o(formal_defined)
+    );
+`endif
+
+    always_comb begin
+        pm_rdy_o = prev_rst_q && !zero_q;
+        pm_rvalid_o = 1'b0;
+        pm_rdata_o = '0;
+        cfg_ack_o = cfg_pending_q;
+        cfg_rdata_o = '0;
+        sram_ce_o = zero_q;
+        sram_we_o = zero_q;
+        sram_addr_o = zero_q ? zero_row_q : '0;
+        sram_wmask_o = zero_q ? 4'b1111 : '0;
+        sram_wdata_o = '0;
+    end
+
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            prev_rst_q <= 1'b0;
+            zero_q <= 1'b0;
+            zero_row_q <= '0;
+            cfg_pending_q <= 1'b0;
+        end else begin
+            prev_rst_q <= 1'b1;
+            cfg_pending_q <= 1'b0;
+            if (clear_accept) begin
+                zero_q <= 1'b1;
+                zero_row_q <= '0;
+                cfg_pending_q <= 1'b1;
+            end else if (zero_q) begin
+                if (zero_row_q == LAST_ROW)
+                    zero_q <= 1'b0;
+                else
+                    zero_row_q <= zero_row_q + 1'b1;
+            end
+        end
+    end
+endmodule
+`endif
