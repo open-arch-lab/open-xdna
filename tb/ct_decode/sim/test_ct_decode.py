@@ -1,0 +1,224 @@
+"""cocotb scoreboard for the standalone ct_decode model."""
+import os
+import cocotb
+from bench import Bench
+from dec_model import DecodeModel
+from dec_stimulus import directed, illegal, random_trace, coverage
+from instruction_table import TIER1
+
+OUTPUTS = {
+    "rd_o": "DEC_SREG DEC_RD",
+    "agrd_o": "DEC_AGU",
+    "agu_o": "DEC_AGU",
+    "alu_o": "DEC_ALU",
+    "mov_o": "DEC_MOV",
+    "mova_o": "DEC_MOVA",
+    "br_o": "DEC_BR",
+    "sys_o": "DEC_NO_TEMPLATE DEC_ERR_ALL DEC_IDLE DEC_SYS",
+    "iev_o": "DEC_IEV",
+    "lk_o": "DEC_LOCK",
+    "ss_o": "DEC_STREAM",
+    "ms_o": "DEC_STREAM",
+    "tm_o": "DEC_STREAM DEC_AGU",
+    "ls_o": "DEC_LS",
+    "scd_o": "DEC_SCD",
+    "mcd_o": "DEC_SCD",
+    "vmov_o": "DEC_VMOV",
+    "vrd_o": "DEC_VRD",
+    "t2_o": "DEC_TIER2",
+}
+
+_RD_A = 0x1F << 48
+_RD_B = 0x1F << 43
+_RD_MV = 0x1FF << 34
+_RD_ST = 0x1FF << 25
+_RD_BP = 0x7 << 22
+_RD_CM = 0x7 << 19
+_RD_SB = 0x1F << 14
+
+
+def _set_mask(expected, name, mask):
+    if name in expected:
+        expected[name] = (int(expected[name]), int(mask))
+
+
+def _agu_masks(expected):
+    if "agu_o" not in expected:
+        return
+    agu_value = int(expected["agu_o"])
+    agu_mask = 0
+    agrd_mask = 0
+    for i in range(3):
+        ctl = (agu_value >> (30 * i)) & ((1 << 30) - 1)
+        mode = (ctl >> 26) & 0xF
+        agu_mask |= 0xF << (26 + 30 * i)
+        if mode in (1, 3, 5, 6):
+            agu_mask |= (0x7 << (23 + 30 * i)) | (0x7 << (20 + 30 * i))
+            agrd_mask |= 0x3F << (6 * i)
+        elif mode in (2, 4):
+            agu_mask |= (0x7 << (23 + 30 * i)) | (0xFFFFF << (30 * i))
+            agrd_mask |= 0x38 << (6 * i)
+        elif mode in (7, 8):
+            agu_mask |= 0xFFFFF << (30 * i)
+    _set_mask(expected, "agu_o", agu_mask)
+    if "agrd_o" in expected:
+        _set_mask(expected, "agrd_o", agrd_mask)
+
+
+def _apply_idle_masks(expected, pkt=0):
+    """DEC_IDLE and §4.4. Masks depend only on the model's decoded controls."""
+    e = dict(expected)
+    if e["sys_o"] & 32:
+        return {"sys_o": (32, 32)}  # §7: only err is defined.
+
+    # DEC_RD: implicit addresses and tier2-only vc/vp/s1/s7 are not read.
+    rd = 0
+    alu = e["alu_o"]
+    op = alu >> 21
+    uses_imm = (alu >> 11) & 1
+    binary = 1 <= op <= 16 or op in (26, 27, 28)
+    if op and op != 30:
+        rd |= _RD_A
+    if binary and not uses_imm:
+        rd |= _RD_B
+    # Unary operations have no second operand. Ignore imm on register forms.
+    _set_mask(e, "alu_o", (31 << 21) | ((511 << 12) if op else 0) |
+              (2048 if binary or op == 30 else 0) | (2047 if uses_imm else 0))
+
+    # DEC_MOV: src is only used for reg/add, dly for reg, imm for imm/add.
+    mov = e["mov_o"] >> 53
+    mask = (7 << 53) | ((511 << 44) if mov else 0)
+    if mov in (1, 3):
+        rd |= _RD_MV
+        mask |= 511 << 35
+    if mov == 1:
+        mask |= 7 << 32
+    if mov in (2, 3):
+        mask |= 0xffffffff
+    _set_mask(e, "mov_o", mask)
+
+    # DEC_BR: tsel is unused when idle, target is only used by direct branches.
+    branch = e["br_o"]
+    kind, tsel = branch >> 23, (branch >> 20) & 3
+    if kind and tsel == 1:
+        rd |= _RD_BP
+    if kind in (2, 3) and tsel == 0:
+        rd |= _RD_A
+    _set_mask(e, "br_o", (15 << 22) | ((3 << 20) if kind else 0) |
+              (0xfffff if kind and tsel == 0 else 0))
+
+    # DEC_LS: op only while idle. Only loads have a destination, selected
+    # by op. DEC_VRD: unused rs/rq, ru and tier2 vector payload are ignored.
+    ls = e["ls_o"]
+    ls_mask = 0
+    for i in range(3):
+        word = (ls >> (i * 24)) & 0xffffff
+        op, store = word >> 20, word & (1 << 19)
+        mask = 15 << 20
+        if op:
+            mask |= 1 << 19
+            if not store:
+                mask |= (511 << 10) if op <= 5 else 1023
+            elif i == 0:
+                rd |= _RD_SB
+            elif op == 1:
+                rd |= _RD_ST
+        ls_mask |= mask << (24 * i)
+    _set_mask(e, "ls_o", ls_mask)
+    vrd = (1 << 77) | (1 << 66)
+    if e["vrd_o"] & (1 << 77):
+        vrd |= 1023 << 78
+    if ls >> 68 == 6:
+        vrd |= 3 << 64
+    _set_mask(e, "vrd_o", vrd)
+    # DEC_AGU: register modes ignore imm. Immediate modes ignore m, SP
+    # modes also ignore p. Check even unused p/m for port equality below.
+    _agu_masks(e)
+
+    # DEC_LOCK: register locks have no immediate ID. DEC_STREAM: word has
+    # no header, PH has no op/nw, CPH no ptype. TM dst is load-only.
+    lock = e["lk_o"]
+    if lock & 512:
+        rd |= _RD_B
+        if lock & 64:
+            rd |= _RD_A
+    _set_mask(e, "lk_o", (0x3c0 if lock & 64 else 0x3ff) if lock & 512 else 512)
+    ms = e["ms_o"]
+    kind = (ms >> 10) & 3
+    if ms & 4096:
+        rd |= _RD_ST
+        if kind == 2:
+            rd |= _RD_CM
+    _set_mask(e, "ms_o", (0x1f80 | (0, 0x70, 15)[kind]) if ms & 4096 else 4096)
+    if e["tm_o"] & 32:
+        rd |= _RD_ST
+    _set_mask(e, "tm_o", 127 if e["tm_o"] & 64 else 96)
+    _set_mask(e, "rd_o", rd)
+    # §4.2: only valid is defined for an idle valid-gated control word.
+    for name, bit in (("mova_o", 20), ("ss_o", 6), ("scd_o", 12), ("vmov_o", 22)):
+        _set_mask(e, name, (2 << bit) - 1 if e[name] & (1 << bit) else 1 << bit)
+    for name, mask in (("sys_o", 63), ("iev_o", 2047), ("mcd_o", 1)):
+        _set_mask(e, name, mask)
+    # DEC_TIER2: payload of any inactive slot is unspecified.
+    t2mask = 31 << 106
+    for valid, lsb, width in ((110, 85, 21), (109, 69, 16), (108, 48, 21),
+                              (107, 26, 22), (106, 0, 26)):
+        if e["t2_o"] & (1 << valid):
+            t2mask |= ((1 << width) - 1) << lsb
+    _set_mask(e, "t2_o", t2mask)
+    return e
+
+
+async def check_agrd(values, record):
+    if "agu_o" not in record["expected"]:
+        return
+    actual = record["actual"]
+    for i in range(3):
+        if ((actual["agu_o"] >> (30 * i + 20)) ^ (actual["agrd_o"] >> (6 * i))) & 63:
+            raise AssertionError(f"scoreboard DEC_AGU p/m mismatch ch={i} pkt={values['pkt_i']:#x}")
+
+
+class IdleMaskedDecodeModel:
+    def __init__(self, tier2=0):
+        self.inner = DecodeModel(tier2)
+
+    def comb(self, values):
+        return _apply_idle_masks(self.inner.comb(values), values.get("pkt_i", 0))
+
+    def step(self, values):
+        return self.inner.step(values)
+
+def drive(dut, values):
+    dut.pkt_i.value = int(values["pkt_i"])
+
+@cocotb.test()
+async def test_ct_decode(dut):
+    seed = int(os.environ.get("SEED", "1234"), 0)
+    tier2 = int(os.environ.get("TIER2", "0"))
+    for parameter in os.environ.get("PARAMS", "").split():
+        if parameter.startswith("TIER2="): tier2 = int(parameter.split("=", 1)[1], 0)
+    model = IdleMaskedDecodeModel(tier2)
+    bench = Bench(dut, model, drive, OUTPUTS, clock="clk")
+    trace = directed(seed, tier2)
+    random_count = int(os.environ.get("RANDOM_COUNT", "5000"), 0)
+    cov = coverage(trace)
+    trace.extend(random_trace(seed, max(5000, random_count)))
+    hit = cov["instruction"]
+    missing = sorted({row.name for row in TIER1 if hit.get(row.name, 0) == 0})
+    if missing:
+        raise AssertionError(f"instruction-table coverage missing {missing}")
+    print("ct_decode table coverage")
+    for key in ("instruction", "slot", "addressing", "reserved", "rule"):
+        print(f"  {key}={dict(cov[key])}")
+    print(f"  TIER2={tier2} matched={cov['rule']['DEC_TIER2']}")
+    index = 0
+    while index < len(trace):
+        label = trace[index].get("label", "run")
+        batch = []
+        while index < len(trace) and trace[index].get("label", "run") == label:
+            item = dict(trace[index]); item.pop("label", None); batch.append(item); index += 1
+        await bench.run(batch, label=label, after_edge=check_agrd if bench.scoreboard else None)
+    await bench.run([{"pkt_i": int(x["pkt_i"])} for x in illegal()], label="illegal_len", after_edge=check_agrd if bench.scoreboard else None)
+    if bench.scoreboard:
+        bench.assert_all_outputs_compared()
+    print(f"Compared {bench.compared} output samples, undefined {bench.skipped}")
