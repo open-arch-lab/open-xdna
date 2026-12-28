@@ -1,0 +1,138 @@
+[tasks]
+prove_all cover_grant cover_rdy cover_starve cover_fetch cover_cfg_wr cover_cfg_rd cover_zero cover_zero_middle cover_zero_last cover_zero_end cover_zero_reg cover_zero_wait cover_cfg_once cover_cfg_rdata cover_rst cover_rst_mid : default
+prove_grant
+prove_starve
+prove_fetch
+prove_cfg_wr
+prove_cfg_rd
+prove_cfg_zero_reg
+prove_cfg_ack
+prove_cfg_rdata
+prove_cfg_raz
+prove_zero
+prove_bound
+prove_rst
+cover_grant
+cover_rdy
+cover_starve
+cover_fetch
+cover_cfg_wr
+cover_cfg_rd
+cover_zero
+cover_zero_middle
+cover_zero_last
+cover_zero_end
+cover_zero_reg
+cover_zero_wait
+cover_cfg_once
+cover_cfg_rdata
+cover_rst
+cover_rst_mid
+
+[options]
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("mode cover")
+    if task == "cover_zero":
+        output("depth 40")
+        output("timeout 300")
+    elif task == "cover_zero_middle":
+        output("depth 515")
+        output("timeout 600")
+    elif task in ("cover_zero_last", "cover_zero_end"):
+        output("depth 1035")
+        output("timeout 600")
+    else:
+        output("depth 40")
+        output("timeout 300")
+else:
+    output("mode prove")
+    output("depth 40")
+    output("timeout 1500")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("smtbmc --nomem boolector")
+else:
+    output("abc pdr")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task in ("cover_zero", "cover_zero_middle", "cover_zero_last", "cover_zero_end"):
+    zero_macro = {
+        "cover_zero": "CT_PM_COVER_ZERO_START",
+        "cover_zero_middle": "CT_PM_COVER_ZERO_MIDDLE",
+        "cover_zero_last": "CT_PM_COVER_ZERO_LAST",
+        "cover_zero_end": "CT_PM_COVER_ZERO_END",
+    }[task]
+    output(f"read_slang --top ct_pm -DFORMAL -DCT_PM_COVER_ZERO -DCT_PM_COVER_TASK -DCT_PM_COVER_ZERO_FAST -DCT_PM_COVER_ZERO_HISTORY_ONLY -D{zero_macro} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task is not None and task.startswith("cover_"):
+    group = task.removeprefix("cover_").upper()
+    output(f"read_slang --top ct_pm -DFORMAL -DCT_PM_CONTROL_TASK -DCT_PM_COVER_TASK -DCT_PM_COVER_{group} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top ct_pm -DFORMAL -DCT_PM_CONTROL_TASK @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_pm
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    group = task.removeprefix("cover_").upper()
+    zero_patterns = {
+        "cover_zero": "PM_ZERO_AUX_COVER_START",
+        "cover_zero_middle": "PM_ZERO_AUX_COVER_MIDDLE",
+        "cover_zero_last": "PM_ZERO_AUX_COVER_LAST",
+        "cover_zero_end": "PM_ZERO_AUX_COVER_END",
+    }
+    if task in zero_patterns:
+        pattern = zero_patterns[task]
+        hierarchy = "zero_history_cover"
+    else:
+        pattern = ("zero_contract.PM_ZERO_COVER_*" if group == "ZERO" else
+               "CFG_ONCE_COVER" if group == "CFG_ONCE" else
+               "CFG_RDATA_COVER" if group == "CFG_RDATA" else
+               f"PM_{group}_COVER" if group in ("RST", "ZERO_WAIT") else
+               f"PM_{group}_COVER_*")
+        hierarchy = "zero_contract" if group == "ZERO" else "contract"
+    output(f"select -assert-any c:{hierarchy}.{pattern}")
+    output("chformal -assert -coverenable")
+elif task == "prove_all":
+    output("select -assert-any t:$check")
+elif task is not None and task.startswith("prove_"):
+    targets = {
+        "prove_grant": ["c:*PM_GRANT", "c:*PM_RDY*"],
+        "prove_starve": ["c:*PM_STARVE*", "c:*PM_FETCH_LOSS"],
+        "prove_fetch": ["c:*PM_FETCH", "c:*PM_FETCH_DATA"],
+        "prove_cfg_wr": ["c:*PM_CFG_WR"],
+        "prove_cfg_rd": ["c:*PM_CFG_RD"],
+        "prove_cfg_zero_reg": ["c:*PM_ZERO_REG"],
+        "prove_cfg_ack": ["c:*CFG_ACK"],
+        "prove_cfg_rdata": ["c:*CFG_RDATA"],
+        "prove_cfg_raz": ["c:*CFG_RAZ_WI*"],
+        "prove_zero": ["c:*PM_ZERO", "c:*PM_ZERO_WAIT", "c:*CFG_ONCE",
+                        "c:*PM_ZERO_AUX_*"],
+        "prove_bound": ["c:*PM_CFG_BOUND*"],
+        "prove_rst": ["c:*PM_RST*"],
+    }
+    output("select -clear")
+    output("select -set all t:$check")
+    output("select -none")
+    for target in targets[task]:
+        output(f"select -add {target}")
+    output("select -set target %")
+    output("select -assert-any @target")
+    output("select -none")
+    output("chformal -assert -remove @all @target %d")
+    output("opt_clean")
+    output("select -clear")
+    output("select -assert-any t:$check")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/ct_pm/formal/checks.sv
