@@ -11,6 +11,9 @@ CLASSES = {"r": 0, "p": 1, "m": 2, "dn": 3, "dj": 4, "dc": 5,
 WIDTHS = {"r": 32, "p": 20, "m": 20, "dn": 20, "dj": 20,
           "dc": 20, "s": 6, "sp": 20, "lr": 20, "dp": 20}
 SPECIAL = {"dp": (7, 2), "lr": (7, 4), "sp": (7, 12)}
+EXTERNAL_SPECIAL = {"ls": (7, 0), "CORE_ID": (7, 6),
+                    "le": (7, 8), "lc": (7, 10)}
+SPECIAL_OR_EXTERNAL = tuple(SPECIAL) + tuple(EXTERNAL_SPECIAL)
 PORT_STAGES = ((1,), (1,), (2,), (1,), (7,), (7,), (7,), tuple(range(1, 8)),
                (1, 2), (4,))
 
@@ -42,6 +45,18 @@ def empty_agwr(rng):
               "ptr": rng.getrandbits(20), "dc": rng.getrandbits(20),
               "dch": rng.getrandbits(20)}
     return pack_agwr(fields)
+
+
+def invalid_destination(kind, index):
+    """Return an out-of-range scalar destination encoding."""
+    if kind == "s":
+        return 6, index
+    return CLASSES[kind], index
+
+
+def invalid_probe_kind(kind, index):
+    """Map an invalid index to the legal register sharing its low bits."""
+    return index & (3 if kind == "s" else 7)
 
 
 def rd_for(kind, index):
@@ -307,6 +322,78 @@ def _write_and_read(t, port, kind, index, value, stage=None, narrow_top=True):
     t.add()
 
 
+def _out_of_range_probe(t, port, kind, index, serial):
+    """Write an invalid index, then read the legal low-bit alias back."""
+    legal_index = invalid_probe_kind(kind, index)
+    seed = write_value(kind, 0x61000000 | (serial << 4) | legal_index)
+    _write_and_read(t, 7, kind, legal_index, seed)
+    cls, invalid_index = invalid_destination(kind, index)
+    data = write_value(kind, 0x62000000 | (serial << 4) | legal_index)
+    wr = [empty_wr(t.rng) for _ in range(10)]
+    wr[port] = pack_wr(True, cls, invalid_index, data,
+                       PORT_STAGES[port][0])
+    t.add(wr=wr)
+    t.issue(kind, legal_index)
+    t.add()
+
+
+def _out_of_range_non_cross_probe(t, kind, index, serial):
+    """Pair one invalid destination with a different valid local write."""
+    legal_index = invalid_probe_kind(kind, index)
+    cls, invalid_index = invalid_destination(kind, index)
+    wr = [empty_wr(t.rng) for _ in range(10)]
+    wr[7] = pack_wr(True, cls, invalid_index,
+                    write_value(kind, 0x66000000 | (serial << 4) | legal_index), 1)
+    wr[0] = pack_wr(True, CLASSES["r"], (serial + 17) & 31,
+                    0x67000000 | serial, 1)
+    t.add(wr=wr)
+    t.issue("r", (serial + 17) & 31)
+    t.add()
+
+
+def _external_probe(t, port, name, serial):
+    """Write a named non-local special destination and read a local witness."""
+    cls, index = EXTERNAL_SPECIAL[name]
+    wr = [empty_wr(t.rng) for _ in range(10)]
+    wr[port] = pack_wr(True, cls, index, 0x63000000 | (serial << 4) | port,
+                       PORT_STAGES[port][0])
+    t.add(wr=wr)
+    t.issue("r", (serial + port) & 31)
+    t.add()
+
+
+def _special_agu_pair(t, port, value, agu_index):
+    """Put a scalar sp write and an AGU sp write on the same advancing beat."""
+    wr = [empty_wr(t.rng) for _ in range(10)]
+    # p7 permits stage 2, which makes the AGU stage-1 winner defined.
+    wr[port] = pack_wr(True, SPECIAL["sp"][0], SPECIAL["sp"][1],
+                       write_value("sp", value),
+                       2 if port == 7 else PORT_STAGES[port][0])
+    agwr = [empty_agwr(t.rng) for _ in range(3)]
+    agwr[agu_index] = pack_agwr({
+        "p_we": False, "sp_we": True, "dc_we": False, "dch_we": False,
+        "p_idx": agu_index, "m_idx": agu_index,
+        "ptr": write_value("sp", value ^ 0x001234), "dc": 0, "dch": 0})
+    t.add(wr=wr, agwr=agwr)
+    t.issue("sp", 0)
+    t.add()
+
+
+def _lr_jl_pair(t, port, serial):
+    """Pair an lr write with the L/JL write port and read lr afterwards."""
+    if port == 9:
+        port = 0
+    wr = [empty_wr(t.rng) for _ in range(10)]
+    wr[port] = pack_wr(True, SPECIAL["lr"][0], SPECIAL["lr"][1],
+                       write_value("lr", 0x64000000 | serial),
+                       PORT_STAGES[port][0])
+    wr[9] = pack_wr(True, SPECIAL["lr"][0], SPECIAL["lr"][1],
+                    write_value("lr", 0x65000000 | serial), 4)
+    t.add(wr=wr)
+    t.issue("lr", 0)
+    t.add()
+
+
 def directed():
     t = Builder(0x5CA1)
     t.reset()
@@ -344,6 +431,39 @@ def directed():
             data = ((port + 2) * 0x1357 + offset + 3) & ((1 << width) - 1)
             _write_and_read(t, port, kind, index,
                             data | (1 << 31))
+
+    # Dedicated register ports are exercised by name, including frequent
+    # same-cycle scalar/AGU sp and scalar/JL lr writes.
+    for port in range(10):
+        for offset, name in enumerate(("dp", "lr", "sp")):
+            _write_and_read(t, port, name, 0, 0x2E000000 | (port << 8) | offset)
+    for agu_index in range(3):
+        _special_agu_pair(t, 7, 0x2E100000 | agu_index, agu_index)
+    for port in range(9):
+        _lr_jl_pair(t, port, port)
+
+    # Every named non-local special destination is written through every
+    # scalar port, then a local register is read as an unchanged-state witness.
+    serial = 0
+    for port in range(10):
+        for name in EXTERNAL_SPECIAL:
+            _external_probe(t, port, name, serial)
+            serial += 1
+
+    # Exercise every out-of-range s index and every out-of-range index in the
+    # five eight-entry narrow classes.  Each probe uses the legal low-bit
+    # alias as a nonzero readback witness.
+    serial = 0
+    for index in range(4, 32):
+        _out_of_range_probe(t, serial % 10, "s", index, serial)
+        serial += 1
+    for kind in ("p", "m", "dn", "dj", "dc"):
+        for index in range(8, 32):
+            _out_of_range_probe(t, serial % 10, kind, index, serial)
+            serial += 1
+    for serial, (kind, index) in enumerate(
+            (("s", 4), ("p", 8), ("m", 9), ("dn", 10), ("dj", 11), ("dc", 12))):
+        _out_of_range_non_cross_probe(t, kind, index, serial)
 
     # Every port also carries a valid write aimed outside this register file.
     # These writes must neither change local state nor enter cross arbitration.
@@ -744,7 +864,16 @@ def _legal_random(rng, seq, recent):
     for port, stages in enumerate(PORT_STAGES):
         we = rng.random() < 0.45
         if we:
-            if rng.random() < 0.25:
+            choice = rng.random()
+            if choice < 0.28:
+                invalid_kind = rng.choice(("s", "p", "m", "dn", "dj", "dc"))
+                cls, idx = invalid_destination(
+                    invalid_kind,
+                    rng.randrange(4, 32) if invalid_kind == "s" else rng.randrange(8, 32))
+            elif choice < 0.58:
+                name = rng.choice(SPECIAL_OR_EXTERNAL)
+                cls, idx = (SPECIAL | EXTERNAL_SPECIAL)[name]
+            elif choice < 0.72:
                 cls = rng.choice((8, 9, 10, 11, 12, 13, 14, 15))
                 idx = rng.randrange(32)
             else:
@@ -760,13 +889,35 @@ def _legal_random(rng, seq, recent):
                                rng.randrange(16))
             data = rng.getrandbits(32)
         wr.append(pack_wr(we, cls, idx, data, stage))
-    agwr = []
+    # Force a visible lr/JL competition on advancing beats.  Port 9 is the L
+    # (JL) write port, while the other scalar port supplies the companion lr.
+    if step and rng.random() < 0.23:
+        partner = rng.randrange(9)
+        wr[partner] = pack_wr(True, SPECIAL["lr"][0], SPECIAL["lr"][1],
+                              write_value("lr", rng.getrandbits(32)),
+                              PORT_STAGES[partner][0])
+        wr[9] = pack_wr(True, SPECIAL["lr"][0], SPECIAL["lr"][1],
+                        write_value("lr", rng.getrandbits(32)), 4)
+
+    agwr_fields = []
     for _ in range(3):
-        agwr.append(pack_agwr({"p_we": rng.random() < 0.2, "sp_we": rng.random() < 0.2,
-                               "dc_we": rng.random() < 0.2, "dch_we": rng.random() < 0.2,
-                               "p_idx": rng.randrange(8), "m_idx": rng.randrange(8),
-                               "ptr": rng.getrandbits(20), "dc": rng.getrandbits(20),
-                               "dch": rng.getrandbits(20)}))
+        agwr_fields.append({
+            "p_we": rng.random() < 0.2, "sp_we": rng.random() < 0.2,
+            "dc_we": rng.random() < 0.2, "dch_we": rng.random() < 0.2,
+            "p_idx": rng.randrange(8), "m_idx": rng.randrange(8),
+            "ptr": rng.getrandbits(20), "dc": rng.getrandbits(20),
+            "dch": rng.getrandbits(20)})
+    # Keep scalar sp and an AGU sp write together often enough to exercise the
+    # dedicated cross-port path in random traffic as well as directed traffic.
+    if step and rng.random() < 0.24:
+        port = rng.randrange(10)
+        agu = rng.randrange(3)
+        wr[port] = pack_wr(True, SPECIAL["sp"][0], SPECIAL["sp"][1],
+                           write_value("sp", rng.getrandbits(32)),
+                           2 if port == 7 else PORT_STAGES[port][0])
+        agwr_fields[agu]["sp_we"] = True
+        agwr_fields[agu]["ptr"] = rng.getrandbits(20)
+    agwr = [pack_agwr(fields) for fields in agwr_fields]
     if issue:
         seq = (seq + 1) & 15
     validate_writes(wr)

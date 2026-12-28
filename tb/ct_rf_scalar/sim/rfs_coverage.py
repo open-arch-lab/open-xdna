@@ -75,6 +75,10 @@ def _point_names():
         for kind in LOCAL_KINDS:
             add("RFS_WR", f"p{port}_{kind}")
         add("RFS_WR", f"p{port}_external")
+    for kind in ("s", "p", "m", "dn", "dj", "dc"):
+        add("RFS_WR", f"out_of_range_{kind}")
+    for name in ("ls", "le", "lc", "CORE_ID"):
+        add("RFS_WR", f"external_{name}")
     for stage in range(1, 8):
         add("RFS_WR", f"wr7_e{stage}")
     for stage in (1, 2):
@@ -96,6 +100,7 @@ def _point_names():
                         ("A", "AGU"), ("M", "L"), ("M", "AGU"),
                         ("L", "AGU")):
         add("RFS_CROSS", f"{left}_{right}")
+    add("RFS_CROSS", "out_of_range_not_candidate")
     add("RFS_CROSS", "X_non_r_same_destination")
     add("RFS_CROSS", "A_non_r_same_destination")
     add("RFS_CROSS", "mova_load_same_dj")
@@ -177,6 +182,7 @@ class RfsCoverage:
         self.directed_hits = set()
         self.reset_armed = False
         self.e7_tracks = []
+        self.scalar_write_hits = {reg: 0 for reg in LOCAL_REGS}
 
     def _hit(self, name):
         if name in self.registry.counts:
@@ -397,7 +403,16 @@ class RfsCoverage:
                 continue
             if target is None:
                 self.external_pending.append(f"RFS_WR.p{port}_external")
+                cls, index = write["cls"], write["idx"]
+                if cls == 6 and index >= 4:
+                    self._hit("RFS_WR.out_of_range_s")
+                elif 1 <= cls <= 5 and index >= 8:
+                    self._hit(f"RFS_WR.out_of_range_{CLASSES[cls]}")
+                elif cls == 7 and index in (0, 6, 8, 10):
+                    names = {0: "ls", 6: "CORE_ID", 8: "le", 10: "lc"}
+                    self._hit(f"RFS_WR.external_{names[index]}")
                 continue
+            self.scalar_write_hits[target] += 1
             old = self._state_value(state, known, target)
             width = _width(target[0])
             data = write["data"] & ((1 << width) - 1)
@@ -483,6 +498,10 @@ class RfsCoverage:
                                 (target is not None or group in ("M", "L")))
             if group_active:
                 active.append((port, group, target, write["stg"]))
+        # Group coverage still records named external destinations, while
+        # cross arbitration is strictly about destinations in this register
+        # file.  An out-of-range destination must never create an RFS_CROSS hit.
+        cross_active = [item for item in active if item[2] is not None]
         for group in ("X", "A", "M"):
             items = [(p, t, s) for p, g, t, s in active if g == group]
             if len(items) >= 2:
@@ -516,39 +535,39 @@ class RfsCoverage:
         m_ext = any(g == "M" and t is None for _, g, t, _ in active)
         if m_ext and any(g == "M" and t is not None for _, g, t, _ in active):
             self._hit("RFS_GROUP.M_external_winner")
-        if any(p in (0, 1, 2) and q in (7, 8) for p, _, _, _ in active
-               for q, _, _, _ in active if p != q):
+        if any(p in (0, 1, 2) and q in (7, 8) for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active if p != q):
             self._hit("RFS_CROSS.X_M")
-        if any(p in (0, 1, 2) and q == 9 for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (0, 1, 2) and q == 9 for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.X_L")
-        if any(p in (3, 4, 5, 6) and q == 9 for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (3, 4, 5, 6) and q == 9 for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.A_L")
-        if any(p in (7, 8) and q == 9 for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (7, 8) and q == 9 for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.M_L")
-        if any(p in (0, 1, 2) and q in (3, 4, 5, 6) for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (0, 1, 2) and q in (3, 4, 5, 6) for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.X_A")
-        if any(p in (3, 4, 5, 6) and q in (7, 8) for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (3, 4, 5, 6) and q in (7, 8) for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.A_M")
-        if any(p in (7, 8) and q == 9 for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (7, 8) and q == 9 for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.M_L")
-        if any(p in (3, 4, 5, 6) and q == 9 for p, _, _, _ in active
-               for q, _, _, _ in active):
+        if any(p in (3, 4, 5, 6) and q == 9 for p, _, _, _ in cross_active
+               for q, _, _, _ in cross_active):
             self._hit("RFS_CROSS.A_L")
         agu_active = [index for index, agwr in enumerate(agrws)
                       if any(agwr[field] for field in ("p_we", "sp_we", "dc_we", "dch_we"))]
         group_ports = {"X": (0, 1, 2), "A": (3, 4, 5, 6),
                        "M": (7, 8), "L": (9,)}
         for group, ports in group_ports.items():
-            if any(port in ports for port, _, _, _ in active) and agu_active:
+            if any(port in ports for port, _, _, _ in cross_active) and agu_active:
                 self._hit(f"RFS_CROSS.{group}_AGU")
         if any(p == 3 and q == 4 and t1 == t2 and t1[0] == "dj"
-               for p, _, t1, _ in active for q, _, t2, _ in active):
+               for p, _, t1, _ in cross_active for q, _, t2, _ in cross_active):
             self._hit("RFS_CROSS.mova_load_same_dj")
         for group, ports in (("X", (0, 1, 2)), ("A", (3, 4, 5, 6))):
             non_r = [(p, target_of(writes[p]), writes[p]["stg"])
@@ -567,7 +586,8 @@ class RfsCoverage:
                      for p in ports if writes[p]["we"] and target_of(writes[p]) is not None]
             if any(left[1] == right[1] and left[2] != right[2]
                    for pos, left in enumerate(items) for right in items[:pos]):
-                if any(w["we"] for p, w in enumerate(writes) if PORT_GROUPS[p] != group):
+                if any((p, PORT_GROUPS[p], target_of(w), w["stg"]) in cross_active
+                       for p, w in enumerate(writes) if PORT_GROUPS[p] != group):
                     self._hit("RFS_CROSS.group_loser_is_not_cross_candidate")
 
     def observe(self, record):
@@ -607,6 +627,13 @@ class RfsCoverage:
                     self._hit("RFS_CONFLICT.stall_write_is_zero")
         if not violation and not self.model.bad and not rst:
             self._mark_group_cross(values, writes, state, known, agrws)
+            if (step and "wb_conflict" in record.get("compared_names", ()) and
+                    any(write["we"] and target_of(write) is None for write in writes) and
+                    any(write["we"] and target_of(write) is not None for write in writes)):
+                wb_expected = expected.get("wb_conflict")
+                if (isinstance(wb_expected, (tuple, list)) and len(wb_expected) == 2 and
+                        wb_expected[1] and wb_expected[0] == 0):
+                    self._hit("RFS_CROSS.out_of_range_not_candidate")
         if not violation and not self.model.bad and "op_bits" in expected:
             self._mark_e7_timing(values, writes, expected, state, known)
         step, issue = bool(pipe >> 5 & 1), bool(pipe >> 4 & 1)
@@ -647,6 +674,11 @@ class RfsCoverage:
 
     def finish(self, path, extra=None):
         return self.registry.finish(path, extra=extra)
+
+    def scalar_write_stats(self):
+        """Return stable register-name keys for the scalar write report."""
+        return {f"{kind}{index}": count
+                for (kind, index), count in self.scalar_write_hits.items()}
 
 
 def required_points():

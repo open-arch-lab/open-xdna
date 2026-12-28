@@ -57,10 +57,20 @@ async def test_ct_rf_scalar(dut):
         raise AssertionError(f"missing selected SVA activity: {counters}")
     dut._log.info("SVA counters %s errors PIPE_ENV_STEP=%d RFS_ENV_WR=%d", counters,
                   int(dut.sva_env_step_errors.value), int(dut.sva_env_wr_errors.value))
+    scalar_write_hits = coverage.scalar_write_stats()
+    missing_scalar_writes = [name for name, count in scalar_write_hits.items()
+                             if count == 0]
+    if missing_scalar_writes:
+        raise AssertionError(f"missing scalar write hits: {missing_scalar_writes}")
+    dut._log.info("scalar write hits %s", scalar_write_hits)
     output = os.path.join(os.environ.get("OUT", "build/ct_rf_scalar"),
                           "functional_coverage.json")
     os.makedirs(os.path.dirname(output), exist_ok=True)
     coverage.finish(output, extra={"random_excluded": True,
-                                   "records": coverage.records})
+                                   "records": coverage.records,
+                                   "scalar_write_hits": scalar_write_hits,
+                                   "dedicated_write_hits": {
+                                       name: scalar_write_hits[f"{name}0"]
+                                       for name in ("dp", "lr", "sp")}})
     dut._log.info("PASS %d compared cycles, %d undefined cycles",
                   bench.compared, bench.skipped)
