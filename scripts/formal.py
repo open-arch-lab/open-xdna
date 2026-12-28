@@ -11,7 +11,9 @@ Other paths in [files] are relative to the repository root.
 
 TASKS selects tasks by name. Without it SBY runs the tasks in the group "default", or
 all of them if there is no such group. COVER=0 leaves out the tasks in cover mode, which
-say nothing about a faulty design.
+say nothing about a faulty design. STOP_ON is a regular expression: once the output of a
+failed task matches it, the other tasks are stopped. mutate.py uses it, because one
+counterexample settles a faulty version.
 
 Every task has its own SBY process. With several tasks in one process, SBY does not free
 the job slot of a task that ran into its time limit. The other tasks then wait until
@@ -24,9 +26,11 @@ so a cover point can look at the wrong bits and still be reached.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -121,16 +125,35 @@ def prove(root, jobs, tasks):
     if not configs:
         sys.exit(f"No .sby file in {os.environ['FORMAL_TB']}")
 
+    stop_on = os.environ.get("STOP_ON")
+    lock = threading.Lock()
+    running = set()
+    stopped = []
+
     def run(item):
         config, name = item
         # A directory of its own also gives the task its own status database, which SBY
         # deletes at the start of a run.
         work_dir = root / "_".join(filter(None, (config.stem, name)))
-        result = subprocess.run(
-            ["sby", "-f", "-d", str(work_dir), str(config), *([name] if name else [])],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        print(result.stdout, end="", flush=True)
-        return result.returncode
+        with lock:
+            if stopped:
+                return None
+            process = subprocess.Popen(
+                ["sby", "-f", "-d", str(work_dir), str(config), *([name] if name else [])],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            running.add(process)
+        output = process.communicate()[0]
+        with lock:
+            running.discard(process)
+            if stopped:
+                return None
+            print(output, end="", flush=True)
+            if process.returncode and stop_on and re.search(stop_on, output):
+                stopped.append(name or config.stem)
+                # SBY passes the signal on to its solvers.
+                for other in running:
+                    other.terminate()
+        return process.returncode
 
     work = [(config, name) for config in configs for name in task_names(config, tasks)]
     if not work:
@@ -138,6 +161,8 @@ def prove(root, jobs, tasks):
     with ThreadPoolExecutor(jobs) as pool:
         codes = list(pool.map(run, work))
     failed = [name or config.stem for (config, name), code in zip(work, codes) if code]
+    if stopped:
+        print(f"Stopped {codes.count(None)} other tasks after {stopped[0]}")
     if failed:
         sys.exit(f"Formal failed: {', '.join(failed)}")
 
