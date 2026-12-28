@@ -72,7 +72,7 @@ async def test_ct_pm(dut):
     directed_trace = directed()
     trace = list(directed_trace)
     if os.environ.get("DIRECTED_ONLY") != "1":
-        trace.extend(random_trace(seed))
+        trace.extend(random_trace(seed, allow_zero=(seed % 5 != 0)))
     if os.environ.get("ENV_VIOLATION") in ("addr", "hold"):
         trace = invalid_env_trace(os.environ["ENV_VIOLATION"])
 
