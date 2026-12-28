@@ -3,8 +3,8 @@ import os
 import cocotb
 from bench import Bench
 from dec_model import DecodeModel
-from dec_stimulus import directed, illegal, random_trace, coverage
-from instruction_table import TIER1
+from dec_stimulus import directed, illegal, random_trace
+from dec_coverage import write_results
 
 OUTPUTS = {
     "rd_o": "DEC_SREG DEC_RD",
@@ -199,26 +199,22 @@ async def test_ct_decode(dut):
         if parameter.startswith("TIER2="): tier2 = int(parameter.split("=", 1)[1], 0)
     model = IdleMaskedDecodeModel(tier2)
     bench = Bench(dut, model, drive, OUTPUTS, clock="clk")
-    trace = directed(seed, tier2)
-    random_count = int(os.environ.get("RANDOM_COUNT", "5000"), 0)
-    cov = coverage(trace)
-    trace.extend(random_trace(seed, max(5000, random_count)))
-    hit = cov["instruction"]
-    missing = sorted({row.name for row in TIER1 if hit.get(row.name, 0) == 0})
-    if missing:
-        raise AssertionError(f"instruction-table coverage missing {missing}")
-    print("ct_decode table coverage")
-    for key in ("instruction", "slot", "addressing", "reserved", "rule"):
-        print(f"  {key}={dict(cov[key])}")
-    print(f"  TIER2={tier2} matched={cov['rule']['DEC_TIER2']}")
-    index = 0
-    while index < len(trace):
-        label = trace[index].get("label", "run")
-        batch = []
-        while index < len(trace) and trace[index].get("label", "run") == label:
-            item = dict(trace[index]); item.pop("label", None); batch.append(item); index += 1
-        await bench.run(batch, label=label, after_edge=check_agrd if bench.scoreboard else None)
-    await bench.run([{"pkt_i": int(x["pkt_i"])} for x in illegal()], label="illegal_len", after_edge=check_agrd if bench.scoreboard else None)
+    async def sample(values, record):
+        # Read back the input at the pins while this packet is stable.
+        record["pkt_i"] = int(dut.pkt_i.value)
+        if record["pkt_i"] != values["pkt_i"]:
+            raise AssertionError("scoreboard DEC_SLOT driven packet changed before sampling")
+        if bench.scoreboard:
+            await check_agrd(values, record)
+
+    phases = {}
+    random_count = max(5000, int(os.environ.get("RANDOM_COUNT", "5000"), 0))
+    for phase, trace in (("directed", directed(seed, tier2)), ("violation", illegal()),
+                         ("random", random_trace(seed, random_count))):
+        start = len(bench.records)
+        await bench.run(({"pkt_i": item["pkt_i"]} for item in trace), label=phase, after_edge=sample)
+        phases[phase] = bench.records[start:]
     if bench.scoreboard:
         bench.assert_all_outputs_compared()
+        write_results(seed, phases)
     print(f"Compared {bench.compared} output samples, undefined {bench.skipped}")

@@ -1,10 +1,8 @@
 """Deterministic per-register exercises and randomized packet generation."""
-from collections import Counter
 import random
 
 from dec_model import (
-    TEMPLATES, SLOT_W, representative, classify_instruction, is_tier2_encoding,
-    _catalog_canonical, decode_slot, idle_outputs,
+    TEMPLATES, SLOT_W, representative, _catalog_canonical,
 )
 from dec_sweep import ROWS, SLOTS, audit, base, sweep
 
@@ -35,6 +33,8 @@ def catalog_trace(seed=0):
 
 
 def directed(seed=0, tier2=0):
+    if tier2 != 0:
+        raise ValueError("ct_decode supports only TIER2=0")
     audit()
     trace = catalog_trace()
     for slot in SLOTS:
@@ -58,11 +58,47 @@ def directed(seed=0, tier2=0):
         fields = {slot: representative(slot, i + j) for j, slot in enumerate(t.slots)}
         pkt = t.build(fields)
         trace.append({"pkt_i": pkt, "label": "templates"})
+        if "vec" in fields:
+            # §7 VADD. This must be the only error in the packet.
+            trace.append({"pkt_i": t.build(dict(fields, vec=0xe000))})
         # Flip fill bits, preserving the low length tag.
         for bit in range(4, t.width):
             if t.mask & (1 << bit):
                 trace.append({"pkt_i": pkt ^ (1 << bit), "label": "fixed_bits"})
+    trace.extend(special_packets())
     return trace
+
+
+def special_packets():
+    # Keep every peer nonempty where possible, including LNG beside the
+    # invalid NOP. No slot is allowed to hide another slot's error.
+    full = next(t for t in TEMPLATES if t.width == 128 and "alu" in t.slots)
+    long = next(t for t in TEMPLATES if t.width == 128 and "lng" in t.slots)
+    padded = next(t for t in TEMPLATES if t.name == "I64_NOP_LNG")
+    for t, errors in (
+        (full, {"ldb": 2, "lda": 3, "st": 3, "alu": 0x48, "mv": 0, "vec": 0}),
+        (long, {"lng": 3}), (padded, {"nop": 1}),
+        (full, {"ldb": 0x80, "lda": 0x4200, "st": 0x4407, "mv": 1, "vec": 0xe000}),
+    ):
+        for slot, bad in errors.items():
+            fields = {k: representative(k, i + 1) for i, k in enumerate(t.slots)}
+            fields[slot] = bad
+            yield {"pkt_i": t.build(fields)}
+    # All-NOP, mixed events and simultaneous TM load/store. Issue distinct
+    # events so an implementation overwriting a previous class is visible.
+    yield {"pkt_i": full.build({"vec": 0x1e0, "mv": 0x38})}
+    yield {"pkt_i": full.build({"vec": 0x1e0, "ldb": 0x181, "lda": 0x600,
+                                 "st": 0x7800, "alu": 0x404, "mv": 0x7a})}
+    yield {"pkt_i": full.build({"vec": 0x1e0, "lda": 0xe18, "st": 0x27808, "mv": 0x38})}
+    # Same fixed bits, only the UNPACK x register field changes.
+    for raw in (0xd8, 0xe0):
+        yield {"pkt_i": _template("ldb").build({"ldb": raw})}
+    # Fixed, seed-independent full-width probes are part of the directed
+    # suite. The separate SEED-driven regression contributes no coverage.
+    for slot, width in SLOT_W.items():
+        rng = random.Random(0xdec0de + width)
+        for _ in range(64):
+            yield {"pkt_i": _template(slot).build({slot: rng.getrandbits(width)})}
 
 
 def illegal():
@@ -79,40 +115,3 @@ def random_trace(seed, count=5000):
                          else representative(slot, rng.randrange(32))) for slot in t.slots}
         result.append({"pkt_i": t.build(fields), "label": "random"})
     return result
-
-
-AG_MODE_NAMES = ("none", "idx_dj", "idx_imm", "post_m", "post_imm",
-                 "2d", "3d", "sp_off", "sp_inc")
-
-
-def coverage(trace):
-    by_name, by_slot, by_addr, reserved, rules = (Counter() for _ in range(5))
-    for item in trace:
-        pkt = int(item["pkt_i"])
-        for t in TEMPLATES:
-            fields = t.match(pkt)
-            if fields is not None:
-                break
-        else:
-            rules["DEC_NO_TEMPLATE"] += 1
-            continue
-        rules["DEC_SLOT"] += 1
-        for slot, raw in fields.items():
-            name = classify_instruction(slot, raw)
-            if name is None:
-                if is_tier2_encoding(slot, raw):
-                    rules["DEC_TIER2"] += 1
-                else:
-                    reserved[f"{slot}:reserved"] += 1
-                    rules["DEC_RESERVED"] += 1
-                continue
-            by_name[name] += 1
-            by_slot[slot] += 1
-            rules["DEC_TIER1"] += 1
-            if slot in ("lda", "ldb", "st"):
-                out = idle_outputs()
-                decode_slot(slot, raw, out)
-                mode = out["agu_o"][("lda", "ldb", "st").index(slot)] >> 26
-                by_addr[f"{slot}:ag_{AG_MODE_NAMES[mode]}"] += 1
-    return {"instruction": by_name, "slot": by_slot, "addressing": by_addr,
-            "reserved": reserved, "rule": rules}
