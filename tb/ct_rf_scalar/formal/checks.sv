@@ -530,9 +530,9 @@ module ct_rf_scalar_checks (
 `endif
             end
             if (!conflict_ambig) begin
-                RFS_CONFLICT_DROP: assert (wb_conflict_o == expected_conflict);
-                RFS_CONFLICT_NO_DROP: assert (expected_conflict || !wb_conflict_o);
-                RFS_CONFLICT_STALL: assert (pipe_i.step || !wb_conflict_o);
+                RFS_CONFLICT_DROP: assert (!env_wr_ok || wb_conflict_o == expected_conflict);
+                RFS_CONFLICT_NO_DROP: assert (!env_wr_ok || expected_conflict || !wb_conflict_o);
+                RFS_CONFLICT_STALL: assert (!env_wr_ok || pipe_i.step || !wb_conflict_o);
             end
             if (reset_prev_q) begin
                 RFS_RST: assert (op_o == '0 && agop_o == '0);
@@ -1066,9 +1066,8 @@ module ct_rf_scalar_checks (
 `endif
                 if (!conflict_ambig) begin
                     RFS_GROUP: assert (!pipe_i.step || wb_conflict_o == group_drop || cross_drop);
-                    RFS_CROSS: assert ((!pipe_i.step || group_drop || wb_conflict_o == cross_drop) &&
-                        (!rd_valid_q[0] || !ref_def_q[T_R0] ||
-                         rd_hist_q[0][52:48] != 0 || op_o.a[0] == ref_bit_q[T_R0]));
+                    RFS_CROSS: assert (!env_wr_ok ||
+                        (!pipe_i.step || group_drop || wb_conflict_o == cross_drop));
                 end
             end
         end

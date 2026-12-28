@@ -49,7 +49,7 @@ elif task is not None and task.startswith("pipe_hold_"):
     output("depth 2")
 elif task is not None and task.startswith("rfs_conflict_"):
     output("mode prove")
-    output("depth 2")
+    output("depth 4")
     output("timeout 120")
 elif task is not None and task.startswith("rfs_any_r_"):
     output("mode prove")

@@ -35,7 +35,7 @@ make check-negative MODULE=ct_rf_scalar \
 | `RFS_FIXED` | `RFS_FIXED_ANY_*`、`RFS_FIXED_ANY_AGOP_SP` | 任意目标任务，`abc pdr` 无界，空包 `sp` 也比较 |
 | `RFS_RD_OTHER` | `RFS_RD_OTHER_MV`、`RFS_RD_OTHER_ST` | `abc pdr` 无界 |
 | `RFS_WR` 和保持 | `RFS_WR_ANY*` | 11 个任意目标任务，`abc pdr` 无界 |
-| `RFS_GROUP`、`RFS_CROSS` | `RFS_GROUP`、`RFS_CROSS` | `abc pdr` 无界，同级同目的未定义，同级不同目的不屏蔽 |
+| `RFS_GROUP`、`RFS_CROSS` | `RFS_GROUP`、`RFS_CROSS` | `abc pdr` 无界，同级同目的未定义，同级不同目的不屏蔽，`rfs_cross` 的寄存器内容由四个 `rfs_any_r_*` 任务中的 `RFS_WR_ANY` 覆盖 |
 | `RFS_AGU_WR` | `RFS_AGU_WR*` | 任意目标任务，`abc pdr` 无界 |
 | `RFS_CONFLICT` 两个方向 | `RFS_CONFLICT_DROP`、`RFS_CONFLICT_NO_DROP`、`RFS_CONFLICT_STALL` | `smtbmc bitwuzla` 深度 2，完成 basecase 与 k=2 归纳 |
 | `PIPE_OPND_HOLD` | `PIPE_HOLD_ANY_*` | 11 个目标拆分，逐读端口、逐 AGU 端口和跟踪位，`smtbmc bitwuzla` 有界深度 2 |
