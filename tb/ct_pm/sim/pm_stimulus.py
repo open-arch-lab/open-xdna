@@ -1,9 +1,13 @@
-"""Directed and constrained-random traces for ct_pm."""
+"""Directed and constrained-random traces for ct_pm.
+
+The directed trace is partitioned into named rule scenarios.  Names identify a
+trace segment only.  Coverage derives every hit from pins and the independent
+reference model, never from an excitation-side flag.
+"""
 
 import random
 
-from pm_model import (MEMORY_CONTROL, PM_DEPTH, PROGRAM_BASE, PROGRAM_LAST,
-                      PmModel, initial_row)
+from pm_model import (MEMORY_CONTROL, PM_DEPTH, PROGRAM_BASE, PmModel)
 
 
 class TraceBuilder:
@@ -12,7 +16,6 @@ class TraceBuilder:
         self.model = PmModel()
         self.trace = []
         self.label = label
-        self.previous = None
 
     def _random_values(self):
         return (self.rng.randrange(PM_DEPTH), self.rng.getrandbits(20),
@@ -27,6 +30,9 @@ class TraceBuilder:
             pm_addr = random_pm_addr
         if cfg_req is None:
             cfg_req = 0
+
+        # CFG_ENV_HOLD is satisfied for every legal directed/random request.
+        # A reset cycle is exempt and is allowed to vary all fields.
         if self.model.cfg is not None and rst_n:
             cfg_req = 1
             cfg_we = self.model.cfg["we"]
@@ -39,6 +45,7 @@ class TraceBuilder:
                 cfg_addr = random_cfg_addr
             if cfg_wdata is None:
                 cfg_wdata = random_cfg_data
+
         values = {
             "rst_n": int(bool(rst_n)),
             "pm_req_i": int(bool(pm_req)),
@@ -49,19 +56,23 @@ class TraceBuilder:
             "cfg_wdata_i": int(cfg_wdata) & ((1 << 32) - 1),
         }
         if self.model.cfg is not None and rst_n:
-            for name in ("cfg_we_i", "cfg_addr_i", "cfg_wdata_i"):
-                values[name] = {
-                    "cfg_we_i": self.model.cfg["we"],
-                    "cfg_addr_i": self.model.cfg["addr"],
-                    "cfg_wdata_i": self.model.cfg["wdata"],
-                }[name]
+            values.update({
+                "cfg_req_i": 1,
+                "cfg_we_i": self.model.cfg["we"],
+                "cfg_addr_i": self.model.cfg["addr"],
+                "cfg_wdata_i": self.model.cfg["wdata"],
+            })
         values["label"] = self.label if label is None else label
         self.trace.append(values)
         self.model.step(values)
-        self.previous = values
         return values
 
-    def reset(self, label=None):
+    def reset(self, label=None, held=False):
+        if held:
+            return self.add(rst_n=0, pm_req=1, pm_addr=self.rng.randrange(PM_DEPTH),
+                            cfg_req=1, cfg_we=self.rng.randrange(2),
+                            cfg_addr=PROGRAM_BASE, cfg_wdata=self.rng.getrandbits(32),
+                            label=label)
         return self.add(rst_n=0, pm_req=self.rng.randrange(2),
                         pm_addr=self.rng.randrange(PM_DEPTH),
                         cfg_req=self.rng.randrange(2),
@@ -70,439 +81,393 @@ class TraceBuilder:
                         cfg_wdata=self.rng.getrandbits(32), label=label)
 
     def cfg_access(self, address, write=False, data=0, pm_req=0, label=None,
-                   max_beats=5000):
+                   max_beats=10000):
+        """Issue one request and retain it until its observed response."""
         self.add(pm_req=pm_req, cfg_req=1, cfg_we=int(write),
                  cfg_addr=address, cfg_wdata=data, label=label)
         for _ in range(max_beats):
             if self.model.cfg is None and not self.model.ack_q:
                 return
             self.add(pm_req=pm_req, label=label)
-        raise RuntimeError("configuration access did not complete")
+        raise RuntimeError(f"configuration access did not complete: {address:#x}")
+
+    def drain(self, label=None, count=4):
+        for _ in range(count):
+            self.add(pm_req=0, label=label)
 
     def finish(self):
         return self.trace
 
 
-def _fetch_run(builder, count, address=0, label=None):
+def _fetch_run(builder, count, start=0, label=None, pm_req=1):
     for index in range(count):
-        builder.add(pm_req=1, pm_addr=(address + index) % PM_DEPTH,
+        builder.add(pm_req=pm_req, pm_addr=(start + index) % PM_DEPTH,
                     label=label)
 
 
-def _drain(builder, count=4, label=None):
-    for _ in range(count):
-        builder.add(pm_req=0, label=label)
-
-
-def _full_zero(builder, label):
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=1, label=label)
-    while builder.model.zeroizing:
-        if builder.model.zero_row == PM_DEPTH - 1:
-            builder.add(pm_req=1, pm_addr=builder.model.zero_row,
-                        cfg_req=1, cfg_we=1, cfg_addr=MEMORY_CONTROL,
-                        cfg_wdata=1, label=label)
-        else:
-            builder.add(pm_req=1, pm_addr=builder.model.zero_row,
-                        label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=1, label=label)
-
-
-def _read_all_rows(builder, label):
-    for row in range(PM_DEPTH):
-        builder.cfg_access(PROGRAM_BASE + row * 16, False, 0, pm_req=0,
-                           label=label)
-
-
-def _write_words(builder, row, label):
-    for word in range(4):
-        address = PROGRAM_BASE + row * 16 + word * 4
-        data = (0xA5000000 | (row << 2) | word) & 0xffffffff
-        builder.cfg_access(address, True, data, pm_req=0, label=label)
-    builder.cfg_access(PROGRAM_BASE + row * 16, False, 0, pm_req=1,
-                       label=label)
-    _fetch_run(builder, 1, row, label)
-
-
-def _starve_access(builder, wait_beats, row, label):
-    address = PROGRAM_BASE + row * 16
-    builder.add(pm_req=1 if wait_beats else 0, cfg_req=1, cfg_we=0,
-                cfg_addr=address, cfg_wdata=0, label=label)
-    for _ in range(wait_beats - 1):
-        builder.add(pm_req=1, pm_addr=(_ + 200) % PM_DEPTH, label=label)
-    if wait_beats:
-        builder.add(pm_req=0, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
-
-
-def _same_again(builder, address, label):
-    builder.cfg_access(address, False, 0, pm_req=0, label=label)
-    # Keep the request asserted on the beat following the acknowledge.
-    builder.add(cfg_req=1, cfg_we=0, cfg_addr=address, cfg_wdata=0,
-                pm_req=0, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
-
-
-def _write_then_fetch(builder, row, label):
-    address = PROGRAM_BASE + row * 16
-    builder.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=address,
-                cfg_wdata=0x11223344, label=label)
-    while builder.model.cfg is not None and not builder.model.cfg["used"]:
-        builder.add(pm_req=0, label=label)
-    builder.add(pm_req=1, pm_addr=row, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
-
-
-def _write_data_bits(builder, label):
-    """Exercise every bit in a write payload while retaining a readback."""
-    last_address = PROGRAM_BASE + 81 * 16
-    for bit in range(32):
-        address = PROGRAM_BASE + (50 + bit) * 16
-        builder.cfg_access(address, True, 1 << bit, pm_req=0, label=label)
-    builder.cfg_access(last_address, False, 0, pm_req=0, label=label)
-
-
-def _reset_waiting(builder, wait_beats, label):
-    address = PROGRAM_BASE + 41 * 16
-    if builder.model.after_reset:
-        builder.add(pm_req=0, label=label)
-    builder.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=address,
-                cfg_wdata=0, label=label)
-    for _ in range(wait_beats - 1):
-        builder.add(pm_req=1, pm_addr=300 + _, label=label)
+def _fresh(builder, label):
     builder.reset(label)
-
-
-def _reset_right_after_access(builder, write, label):
-    address = PROGRAM_BASE + 43 * 16
-    builder.add(pm_req=0, cfg_req=1, cfg_we=int(write), cfg_addr=address,
-                cfg_wdata=0x33445566, label=label)
-    builder.reset(label)
-
-
-def _reset_waiting_while_zeroing(builder, label):
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
-    address = PROGRAM_BASE + 44 * 16
-    builder.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=address,
-                cfg_wdata=0, label=label)
-    builder.reset(label)
-
-
-def _reset_zero_boundary(builder, last, label):
-    builder.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=MEMORY_CONTROL,
-                cfg_wdata=1, label=label)
-    if last:
-        while builder.model.zeroizing and builder.model.zero_row < PM_DEPTH - 1:
-            builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-    builder.reset(label)
-
-
-def _reset_after_reset_request(builder, label):
-    address = PROGRAM_BASE + 45 * 16
-    values = dict(rst_n=0, pm_req=1, pm_addr=9, cfg_req=1, cfg_we=0,
-                  cfg_addr=address, cfg_wdata=0, label=label)
-    builder.add(**values)
-    values["rst_n"] = 1
-    builder.add(**values)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
-
-
-def _reset_ack(builder, write, label):
-    address = PROGRAM_BASE + 42 * 16
-    builder.add(pm_req=0, cfg_req=1, cfg_we=int(write), cfg_addr=address,
-                cfg_wdata=0x55667788, label=label)
-    while builder.model.cfg is not None and not builder.model.cfg["used"]:
-        builder.add(pm_req=0, label=label)
-    # Program accesses acknowledge two beats after use, so reset in the
-    # acknowledge beat and keep the request asserted in a paired case.
+    # This first post-reset cycle is intentionally explicit for PM_RDY.
     builder.add(pm_req=0, label=label)
-    builder.add(rst_n=0, pm_req=builder.rng.randrange(2), cfg_req=0,
-                cfg_we=builder.rng.randrange(2),
-                cfg_addr=builder.rng.getrandbits(20),
-                cfg_wdata=builder.rng.getrandbits(32), label=label)
 
 
-def _reset_ack_held(builder, write, label):
-    address = PROGRAM_BASE + 46 * 16
-    fields = dict(cfg_req=1, cfg_we=int(write), cfg_addr=address,
-                  cfg_wdata=0x778899AA, pm_req=0, label=label)
-    builder.add(**fields)
-    builder.add(pm_req=0, label=label)
-    fields["rst_n"] = 0
-    builder.add(**fields)
-
-
-def _reset_right_after_ack_held(builder, write, label):
-    address = PROGRAM_BASE + 47 * 16
-    builder.cfg_access(address, bool(write), 0x99AABBCC, pm_req=0,
-                       label=label)
-    builder.add(rst_n=0, pm_req=0, cfg_req=1, cfg_we=int(write),
-                cfg_addr=address, cfg_wdata=0x99AABBCC, label=label)
-
-
-def _zero_partial_reset(builder, label):
+def _start_zero(builder, label):
     builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
-    for _ in range(8):
-        builder.add(pm_req=1, pm_addr=(_ * 7) % PM_DEPTH, label=label)
-    builder.reset(label)
-    _fetch_run(builder, 16, 0, label)
-    _fetch_run(builder, 16, 500, label)
 
 
-def _control_cases(builder, label):
-    for data in (0, 2):
-        builder.cfg_access(MEMORY_CONTROL, True, data, pm_req=0,
-                           label=label)
-    builder.cfg_access(MEMORY_CONTROL, False, 0, pm_req=0, label=label)
-    builder.cfg_access(MEMORY_CONTROL, True, 0x80000001, pm_req=0,
-                       label=label)
-
-
-def _zero_control_boundary(builder, write, data, first, label):
-    """Place one control request on a selected zeroing boundary."""
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
-    if first:
-        if write:
-            builder.cfg_access(MEMORY_CONTROL, False, 0, pm_req=0,
-                               label=label)
-        else:
-            builder.cfg_access(MEMORY_CONTROL, True, 0x80000000, pm_req=0,
-                               label=label)
-    if not first and write:
-        builder.cfg_access(MEMORY_CONTROL, True, 0x80000001, pm_req=0,
-                           label=label)
-    if first:
-        while builder.model.zeroizing:
-            pm_req = 0 if (not write and
-                           builder.model.zero_row == PM_DEPTH - 1) else 1
-            builder.add(pm_req=pm_req, pm_addr=builder.model.zero_row,
-                        label=label)
-        builder.add(pm_req=1, pm_addr=0, cfg_req=1, cfg_we=int(write),
-                    cfg_addr=MEMORY_CONTROL, cfg_wdata=data, label=label)
-    else:
-        while builder.model.zeroizing and builder.model.zero_row < PM_DEPTH - 1:
-            builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-        builder.add(pm_req=1, pm_addr=PM_DEPTH - 1, cfg_req=1,
-                    cfg_we=int(write), cfg_addr=MEMORY_CONTROL,
-                    cfg_wdata=data, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
-
-
-def _zero_first_write1_final_read(builder, label):
-    """Cover a write-one on the first post-zero beat and a read on the
-    final beat of the new zeroing operation it starts."""
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
+def _zero_until(builder, label, fetch=True, stop_before_last=False):
     while builder.model.zeroizing:
-        builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-    builder.add(pm_req=1, pm_addr=0, cfg_req=1, cfg_we=1,
-                cfg_addr=MEMORY_CONTROL, cfg_wdata=1, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=1, label=label)
-    while builder.model.zeroizing:
-        if builder.model.zero_row == PM_DEPTH - 1:
-            builder.add(pm_req=1, pm_addr=PM_DEPTH - 1, cfg_req=1,
-                        cfg_we=0, cfg_addr=MEMORY_CONTROL, cfg_wdata=0,
-                        label=label)
-        else:
-            builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
+        last = builder.model.zero_row == PM_DEPTH - 1
+        if stop_before_last and last:
+            break
+        builder.add(pm_req=int(fetch), pm_addr=builder.model.zero_row,
+                    label=label)
 
 
-def _zero_first_program_cfg(builder, label):
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
-    while builder.model.zeroizing:
-        builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-    address = PROGRAM_BASE + 82 * 16
-    builder.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=address,
-                cfg_wdata=0, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
-
-
-def _zero_program_read_on_last_row(builder, label):
-    """Hold a program read while zeroisation reaches its final row."""
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
-    address = PROGRAM_BASE + 101 * 16
+def _zero_to_last(builder, label, fetch=True):
+    """Complete rows 0..1022 and leave row 1023 for a control window."""
     while builder.model.zeroizing and builder.model.zero_row < PM_DEPTH - 1:
-        builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-    builder.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=address,
-                cfg_wdata=0, label=label)
-    while builder.model.zeroizing:
-        builder.add(pm_req=0, label=label)
+        builder.add(pm_req=int(fetch), pm_addr=builder.model.zero_row,
+                    label=label)
+    if not builder.model.zeroizing or builder.model.zero_row != PM_DEPTH - 1:
+        raise RuntimeError("zeroisation did not reach the final row")
+
+
+def _finish_pending(builder, label):
     while builder.model.cfg is not None or builder.model.ack_q:
         builder.add(pm_req=0, label=label)
 
 
-def _zero_wait_and_compete(builder, label):
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label=label)
-    for _ in range(12):
-        builder.add(pm_req=1, pm_addr=(_ + 7) % PM_DEPTH, label=label)
-    address = PROGRAM_BASE + 33 * 16
-    builder.add(pm_req=1, cfg_req=1, cfg_we=1, cfg_addr=address,
-                cfg_wdata=0xFFFFFFFF, label=label)
-    while builder.model.zeroizing:
-        builder.add(pm_req=1, pm_addr=builder.model.zero_row, label=label)
-    # The waiting access is intentionally allowed to compete with the first
-    # fetch after zeroing, then is serviced once fetch stops.
-    for _ in range(16):
-        builder.add(pm_req=1, pm_addr=100 + _, label=label)
+def _continuous_cfg(builder, address, write=False, data=0, label=None,
+                    max_beats=10000):
+    """Hold a legal configuration request while fetch traffic stays asserted."""
+    builder.add(pm_req=1, cfg_req=1, cfg_we=int(write), cfg_addr=address,
+                cfg_wdata=data, label=label)
+    for _ in range(max_beats):
+        if builder.model.cfg is None and not builder.model.ack_q:
+            return
+        builder.add(pm_req=1, pm_addr=builder.rng.randrange(PM_DEPTH),
+                    label=label)
+    raise RuntimeError(f"continuous configuration access did not complete: {address:#x}")
+
+
+def _starve(builder, label, wait=16, row=7, final_idle=True):
+    address = PROGRAM_BASE + row * 16
+    builder.add(pm_req=1, pm_addr=row, cfg_req=1, cfg_we=0,
+                cfg_addr=address, cfg_wdata=0, label=label)
+    for index in range(wait - 1):
+        builder.add(pm_req=1, pm_addr=(row + index + 1) % PM_DEPTH,
+                    label=label)
+    if final_idle:
+        builder.add(pm_req=0, label=label)
+    _finish_pending(builder, label)
+
+
+def _reset_many(builder, label):
+    # Three consecutive reset cycles with both requests active, then a normal
+    # cycle.  The second and later reset cycles are independently checked.
+    for _ in range(3):
+        builder.reset(label, held=True)
     builder.add(pm_req=0, label=label)
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label=label)
 
 
 def directed():
-    builder = TraceBuilder(17)
-    builder.reset("initial reset")
-    _fetch_run(builder, 24, 0, "continuous fetch")
-    _write_words(builder, 0, "four words and immediate fetch")
-    builder.cfg_access(PROGRAM_BASE + (PM_DEPTH - 1) * 16 + 12, True,
-                       0xA5000FFF, pm_req=0, label="last row words")
+    """Build all 38 named, non-random coverage scenarios."""
+    b = TraceBuilder(17)
+    b.reset("bootstrap reset")
+
+    # 1. PM_GRANT, all five rows in the table.
+    _fresh(b, "01_PM_GRANT_RESET")
+    b.add(pm_req=0, label="01_PM_GRANT_NONE")
+    b.add(pm_req=1, pm_addr=0, label="01_PM_GRANT_FETCH")
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0, label="01_PM_GRANT_CFG")
+    _start_zero(b, "01_PM_GRANT_ZERO")
+    b.add(pm_req=0, label="01_PM_GRANT_ZERO")
+    _zero_until(b, "01_PM_GRANT_ZERO")
+    _finish_pending(b, "01_PM_GRANT_ZERO")
+
+    # 2. Fetch and configuration compete in the same cycle.
+    _fresh(b, "02_PM_GRANT_COMPETE")
+    b.add(pm_req=1, pm_addr=3, cfg_req=1, cfg_we=0,
+          cfg_addr=PROGRAM_BASE + 16, cfg_wdata=0,
+          label="02_PM_GRANT_COMPETE")
+    _finish_pending(b, "02_PM_GRANT_COMPETE")
+
+    # 3. Both requests wait during zeroisation.
+    _fresh(b, "03_PM_GRANT_ZERO_WAIT")
+    _start_zero(b, "03_PM_GRANT_ZERO_WAIT")
+    b.add(pm_req=1, pm_addr=4, cfg_req=1, cfg_we=0,
+          cfg_addr=PROGRAM_BASE + 32, cfg_wdata=0,
+          label="03_PM_GRANT_ZERO_WAIT")
+    _zero_until(b, "03_PM_GRANT_ZERO_WAIT")
+    _finish_pending(b, "03_PM_GRANT_ZERO_WAIT")
+
+    # 4, 5, 6, 7. PM_RDY reset, zero boundaries, and forced configuration.
+    _fresh(b, "04_PM_RDY_RESET_FIRST")
+    _start_zero(b, "05_PM_RDY_ZERO_START")
+    b.add(pm_req=1, pm_addr=0, label="05_PM_RDY_ZERO_START")
+    _zero_until(b, "06_PM_RDY_ZERO_END", stop_before_last=True)
+    b.add(pm_req=1, pm_addr=PM_DEPTH - 1, label="06_PM_RDY_ZERO_END")
+    b.add(pm_req=1, pm_addr=0, label="06_PM_RDY_ZERO_END")
+    _finish_pending(b, "06_PM_RDY_ZERO_END")
+    _starve(b, "07_PM_RDY_FORCE", wait=16, row=11)
+
+    # 8, 9, 10. Starvation exact limit, pre-limit hole, and repeated cfg.
+    _starve(b, "08_PM_STARVE_EXACT", wait=16, row=12)
+    _starve(b, "09_PM_STARVE_PRELIMIT", wait=15, row=13, final_idle=True)
+    for row in range(3):
+        b.cfg_access(PROGRAM_BASE + (20 + row) * 16, False, pm_req=0,
+                     label="10_PM_STARVE_CONSECUTIVE")
+    # Three adjacent forced uses with fetch held continuously.
+    for row in range(3):
+        _starve(b, "10_PM_STARVE_CONSECUTIVE", wait=16, row=40 + row)
+    # Exercise every short wait from two through fourteen fetch cycles.
+    for wait, row in enumerate(range(2, 15), start=2):
+        _starve(b, "10_PM_STARVE_WAIT_RANGE", wait=wait, row=100 + row)
+
+    # 11, 12, 13. Fetch patterns.
+    _fetch_run(b, 24, 0, "11_PM_FETCH_CONTINUOUS")
+    b.add(pm_req=1, pm_addr=0, label="12_PM_FETCH_FIRST_LAST")
+    b.add(pm_req=1, pm_addr=PM_DEPTH - 1, label="12_PM_FETCH_FIRST_LAST")
+    for row in range(4):
+        b.add(pm_req=1, pm_addr=row, label="13_PM_FETCH_ALTERNATE")
+        b.cfg_access(PROGRAM_BASE + row * 16, False, pm_req=0,
+                     label="13_PM_FETCH_ALTERNATE")
+
+    # 14, 15, 16, 17. Program configuration addressing and timing.
+    row = 24
     for word in range(4):
-        builder.cfg_access(PROGRAM_BASE + word * 4, False, 0, pm_req=0,
-                           label="first row words read")
-        builder.cfg_access(PROGRAM_BASE + (PM_DEPTH - 1) * 16 + word * 4,
-                           False, 0, pm_req=0, label="last row words read")
-    for wait in range(17):
-        _starve_access(builder, wait, 4 + wait, "all wait lengths")
-    for _ in range(3):
-        _starve_access(builder, 16, 40 + _, "three forced accesses")
-    _same_again(builder, PROGRAM_BASE + 5 * 16, "same request after ack")
-    _write_then_fetch(builder, 6, "fetch row written previous beat")
-    _write_data_bits(builder, "write data bits")
-    _control_cases(builder, "control writes and reads")
-    _full_zero(builder, "zero all rows with fetch")
-    _read_all_rows(builder, "read every zeroed row")
-    _fetch_run(builder, PM_DEPTH, 0, "fetch every row after zero")
-    _zero_control_boundary(builder, True, 0x80000000, False,
-                           "control write0 on final zero beat")
-    _zero_control_boundary(builder, False, 0, True,
-                           "control read on first post-zero beat")
-    _zero_control_boundary(builder, True, 0, True,
-                           "control write0 on first post-zero beat")
-    _zero_control_boundary(builder, False, 0, False,
-                           "control write0 on final zero beat")
-    _zero_first_write1_final_read(builder,
-                                  "control write1 first and read final")
-    _zero_first_program_cfg(builder, "program access first after zero")
-    _zero_wait_and_compete(builder, "program access waits through zero")
-    _zero_program_read_on_last_row(builder,
-                                   "program read held on final zero row")
+        b.cfg_access(PROGRAM_BASE + row * 16 + word * 4, True,
+                     0xA5000000 | word, pm_req=0,
+                     label="14_PM_CFG_WR_FOUR_WORDS")
+    b.cfg_access(PROGRAM_BASE + row * 16, False, pm_req=0,
+                 label="14_PM_CFG_WR_FOUR_WORDS")
+    # A fetch appears in the cycle directly after the write grant.
+    address = PROGRAM_BASE + 25 * 16
+    b.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=address,
+          cfg_wdata=0x11223344, label="15_PM_CFG_WR_IMMEDIATE_FETCH")
+    while b.model.cfg is not None and not b.model.cfg["used"]:
+        b.add(pm_req=0, label="15_PM_CFG_WR_IMMEDIATE_FETCH")
+    b.add(pm_req=1, pm_addr=25, label="15_PM_CFG_WR_IMMEDIATE_FETCH")
+    _finish_pending(b, "15_PM_CFG_WR_IMMEDIATE_FETCH")
+    for word in range(4):
+        b.cfg_access(PROGRAM_BASE + row * 16 + word * 4, False,
+                     pm_req=0, label="16_PM_CFG_RD_FOUR_WORDS")
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0, label="17_PM_CFG_RD_FIRST_LAST")
+    # Re-issue an identical access on the following request opportunity.
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0, label="17_PM_CFG_RD_FIRST_LAST")
+    b.cfg_access(PROGRAM_BASE + (PM_DEPTH - 1) * 16 + 12, False,
+                 pm_req=0, label="17_PM_CFG_RD_FIRST_LAST")
 
-    builder.add(pm_req=1, pm_addr=3, label="fetch before reset")
-    builder.add(pm_req=1, pm_addr=4, label="fetch before reset visible")
-    _reset_after_reset_request(builder, "request held through reset")
-    builder.cfg_access(PROGRAM_BASE + 2 * 16, True, 0xCAFEBABE, pm_req=0,
-                       label="configuration write before reset")
-    _reset_right_after_access(builder, True, "reset right after write access")
-    _reset_right_after_access(builder, False, "reset right after read access")
-    builder.reset("reset after configuration use")
-    builder.cfg_access(PROGRAM_BASE + 2 * 16, False, 0, pm_req=0,
-                       label="read write after reset")
-    _reset_waiting(builder, 1, "reset while access waits one beat")
-    _reset_waiting(builder, 4, "reset while access waits several beats")
-    _reset_waiting_while_zeroing(builder, "reset while access waits while zeroing")
-    _reset_ack(builder, False, "reset in read ack")
-    _reset_ack(builder, True, "reset in write ack")
-    _reset_ack_held(builder, False, "ack reset request held")
-    _reset_right_after_ack_held(builder, False,
-                                "reset right after ack request held")
+    # 18, 19. Full zero followed by per-row reads, with fetch held during it.
+    _fresh(b, "18_PM_ZERO_READBACK")
+    _start_zero(b, "18_PM_ZERO_READBACK")
+    _zero_until(b, "19_PM_ZERO_FETCH", fetch=True)
+    _finish_pending(b, "19_PM_ZERO_FETCH")
+    for row in range(PM_DEPTH):
+        b.cfg_access(PROGRAM_BASE + row * 16, False, pm_req=0,
+                     label="18_PM_ZERO_READBACK")
 
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0, label="third zero")
-    while builder.model.zeroizing and builder.model.zero_row < PM_DEPTH - 1:
-        builder.add(pm_req=1, pm_addr=builder.model.zero_row,
-                    label="reset during zero")
-    builder.reset("reset last zero beat")
-    _fetch_run(builder, 24, 0, "read low half after reset")
-    _fetch_run(builder, 24, PM_DEPTH - 24, "read high half after reset")
-    _drain(builder, 8, "directed drain")
-    _reset_zero_boundary(builder, False, "reset first zero beat")
-    _zero_partial_reset(builder, "second reset mid zero")
-    return builder.finish()
+    # 20, 21, 22, 23, 24. MEMORY_CONTROL reads and writes on both sides.
+    _fresh(b, "20_PM_ZERO_REG_BEFORE")
+    b.cfg_access(MEMORY_CONTROL, False, pm_req=0, label="20_PM_ZERO_REG_BEFORE")
+    _start_zero(b, "21_PM_ZERO_REG_DURING")
+    b.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=MEMORY_CONTROL,
+          cfg_wdata=0, label="21_PM_ZERO_REG_DURING")
+    _zero_until(b, "21_PM_ZERO_REG_DURING", fetch=True)
+    _finish_pending(b, "21_PM_ZERO_REG_DURING")
+    b.cfg_access(MEMORY_CONTROL, False, pm_req=0, label="22_PM_ZERO_REG_AFTER")
+    _start_zero(b, "23_PM_ZERO_REG_WRITE_ONE")
+    b.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=MEMORY_CONTROL,
+          cfg_wdata=1, label="23_PM_ZERO_REG_WRITE_ONE")
+    _finish_pending(b, "23_PM_ZERO_REG_WRITE_ONE")
+    b.cfg_access(MEMORY_CONTROL, True, 0xFFFFFFFE, pm_req=0,
+                 label="24_PM_ZERO_REG_WRITE_ZERO")
+
+    # 37. A bit-one control write shares the final row-1023 zero grant.  It
+    # must acknowledge without starting a second 1024-row pass, then a normal
+    # control read is accepted.
+    _fresh(b, "37_PM_ZERO_LAST_WRITE")
+    _start_zero(b, "37_PM_ZERO_LAST_WRITE")
+    _zero_to_last(b, "37_PM_ZERO_LAST_WRITE", fetch=True)
+    b.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=MEMORY_CONTROL,
+          cfg_wdata=1, label="37_PM_ZERO_LAST_WRITE")
+    _finish_pending(b, "37_PM_ZERO_LAST_WRITE")
+    b.cfg_access(MEMORY_CONTROL, False, pm_req=0,
+                 label="37_PM_ZERO_LAST_WRITE")
+
+    # 38. A status read is accepted on row 1023.  Its response observes the
+    # zeroising state sampled on that request, then a later read observes 0.
+    _fresh(b, "38_PM_ZERO_LAST_READ")
+    _start_zero(b, "38_PM_ZERO_LAST_READ")
+    _zero_to_last(b, "38_PM_ZERO_LAST_READ", fetch=True)
+    b.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=MEMORY_CONTROL,
+          cfg_wdata=0, label="38_PM_ZERO_LAST_READ")
+    _finish_pending(b, "38_PM_ZERO_LAST_READ")
+    b.cfg_access(MEMORY_CONTROL, False, pm_req=0,
+                 label="38_PM_ZERO_LAST_READ")
+
+    # 25, 26, 27. Program reads/writes wait through zero and race its end.
+    _fresh(b, "25_PM_ZERO_WAIT_READ")
+    _start_zero(b, "25_PM_ZERO_WAIT_READ")
+    b.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=PROGRAM_BASE + 64 * 16,
+          cfg_wdata=0, label="25_PM_ZERO_WAIT_READ")
+    _zero_until(b, "25_PM_ZERO_WAIT_READ")
+    _finish_pending(b, "25_PM_ZERO_WAIT_READ")
+    _fresh(b, "26_PM_ZERO_WAIT_WRITE")
+    _start_zero(b, "26_PM_ZERO_WAIT_WRITE")
+    b.add(pm_req=1, cfg_req=1, cfg_we=1, cfg_addr=PROGRAM_BASE + 65 * 16,
+          cfg_wdata=0xDEADBEEF, label="26_PM_ZERO_WAIT_WRITE")
+    _zero_until(b, "26_PM_ZERO_WAIT_WRITE")
+    _finish_pending(b, "26_PM_ZERO_WAIT_WRITE")
+    _fresh(b, "27_PM_ZERO_END_FETCH")
+    _start_zero(b, "27_PM_ZERO_END_FETCH")
+    _zero_until(b, "27_PM_ZERO_END_FETCH", stop_before_last=True)
+    b.add(pm_req=1, pm_addr=PM_DEPTH - 1, label="27_PM_ZERO_END_FETCH")
+    b.add(pm_req=1, pm_addr=0, label="27_PM_ZERO_END_FETCH")
+
+    # 28, 29, 30. Bound and loss properties under sustained traffic.
+    _fresh(b, "28_PM_CFG_BOUND_FETCH")
+    b.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=PROGRAM_BASE + 70 * 16,
+          cfg_wdata=0, label="28_PM_CFG_BOUND_FETCH")
+    for row in range(40):
+        b.add(pm_req=1, pm_addr=row, label="28_PM_CFG_BOUND_FETCH")
+    _finish_pending(b, "28_PM_CFG_BOUND_FETCH")
+    _fresh(b, "29_PM_CFG_BOUND_INTERRUPTED")
+    b.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=PROGRAM_BASE + 71 * 16,
+          cfg_wdata=0, label="29_PM_CFG_BOUND_INTERRUPTED")
+    for index in range(20):
+        b.add(pm_req=(index % 3 != 0), pm_addr=100 + index,
+              label="29_PM_CFG_BOUND_INTERRUPTED")
+    _finish_pending(b, "29_PM_CFG_BOUND_INTERRUPTED")
+    _fresh(b, "30_PM_FETCH_LOSS")
+    # Keep fetch and configuration requests continuously asserted through the
+    # starvation interval.  Both directions are required for the loss rule.
+    _continuous_cfg(b, PROGRAM_BASE + 80 * 16, write=False, data=0,
+                    label="30_PM_FETCH_LOSS")
+    _continuous_cfg(b, PROGRAM_BASE + 81 * 16, write=True, data=0xCAFEBABE,
+                    label="30_PM_FETCH_LOSS")
+
+    # 31, 32, 33, 34. Reset boundaries, including a mid-zero reset.
+    _fresh(b, "31_PM_RST_PARTIAL_ZERO")
+    # A pending response is visible on the reset sampling edge.
+    b.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=PROGRAM_BASE + 96 * 16,
+          cfg_wdata=0, label="31_PM_RST_PARTIAL_ZERO")
+    b.add(pm_req=0, label="31_PM_RST_PARTIAL_ZERO")
+    b.reset("31_PM_RST_PARTIAL_ZERO")
+    # Reset on the first zero row and again at the last row boundary.
+    _fresh(b, "31_PM_RST_PARTIAL_ZERO")
+    b.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=MEMORY_CONTROL,
+          cfg_wdata=1, label="31_PM_RST_PARTIAL_ZERO")
+    b.reset("31_PM_RST_PARTIAL_ZERO")
+    _fresh(b, "31_PM_RST_PARTIAL_ZERO")
+    _start_zero(b, "31_PM_RST_PARTIAL_ZERO")
+    _zero_until(b, "31_PM_RST_PARTIAL_ZERO", fetch=True, stop_before_last=False)
+    # The loop has finished zeroing. Start another zero operation and interrupt
+    # it halfway so the low and high halves can be read back afterwards.
+    _start_zero(b, "31_PM_RST_PARTIAL_ZERO")
+    for row in range(PM_DEPTH // 2):
+        b.add(pm_req=1, pm_addr=row, label="31_PM_RST_PARTIAL_ZERO")
+    b.reset("31_PM_RST_PARTIAL_ZERO")
+    _fetch_run(b, 8, 0, "31_PM_RST_PARTIAL_ZERO")
+    _fetch_run(b, 8, PM_DEPTH - 8, "31_PM_RST_PARTIAL_ZERO")
+    _reset_many(b, "32_PM_RST_CONSECUTIVE")
+    # Keep one legal request asserted before, during and after reset.
+    _fresh(b, "32_PM_RST_HOLD_REQUEST")
+    held_addr = PROGRAM_BASE + 97 * 16
+    b.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=held_addr,
+          cfg_wdata=0, label="32_PM_RST_HOLD_REQUEST")
+    b.reset("32_PM_RST_HOLD_REQUEST", held=True)
+    b.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=held_addr,
+          cfg_wdata=0, label="32_PM_RST_HOLD_REQUEST")
+    _finish_pending(b, "32_PM_RST_HOLD_REQUEST")
+    b.add(pm_req=1, pm_addr=9, label="33_PM_RST_MID_FETCH")
+    b.reset("33_PM_RST_MID_FETCH", held=True)
+    _fresh(b, "34_PM_RST_MID_CFG_WRITE")
+    address = PROGRAM_BASE + 90 * 16
+    b.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=address,
+          cfg_wdata=0x55667788, label="34_PM_RST_MID_CFG_WRITE")
+    while b.model.cfg is not None and not b.model.cfg["used"]:
+        b.add(pm_req=0, label="34_PM_RST_MID_CFG_WRITE")
+    b.reset("34_PM_RST_MID_CFG_WRITE", held=True)
+
+    # 35, 36. Environment monitoring and legal aligned endpoints.
+    _fresh(b, "35_CFG_ENV_HOLD")
+    b.add(pm_req=1, cfg_req=1, cfg_we=0, cfg_addr=PROGRAM_BASE + 91 * 16,
+          cfg_wdata=0, label="35_CFG_ENV_HOLD")
+    for index in range(5):
+        b.add(pm_req=1, pm_addr=200 + index, label="35_CFG_ENV_HOLD")
+    _finish_pending(b, "35_CFG_ENV_HOLD")
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0, label="36_CFG_ENV_ADDR")
+    b.cfg_access(PROGRAM_BASE + 0x3FFC, False, pm_req=0,
+                 label="36_CFG_ENV_ADDR")
+    return b.finish()
 
 
-def _random_prelude(builder):
-    """Seed each random run with compact edge cases before free running."""
-    for wait in range(17):
-        _starve_access(builder, wait, 70 + wait, "random prelude")
-    _starve_access(builder, 16, 88, "random prelude")
-    _starve_access(builder, 9, 90, "random prelude")
-    _starve_access(builder, 12, 91, "random prelude")
-    _same_again(builder, PROGRAM_BASE + 92 * 16, "random prelude")
-    _write_then_fetch(builder, 93, "random prelude")
-    address = PROGRAM_BASE + 94 * 16
-    builder.cfg_access(address, True, 0x01020304, pm_req=0,
-                       label="random prelude")
-    builder.cfg_access(address, False, 0, pm_req=0, label="random prelude")
-    _reset_after_reset_request(builder, "random prelude")
-    _reset_right_after_access(builder, True, "random prelude")
-    _reset_right_after_access(builder, False, "random prelude")
-    _reset_ack(builder, False, "random prelude")
-    _reset_ack(builder, True, "random prelude")
-    _reset_ack_held(builder, False, "random prelude")
-    _reset_right_after_ack_held(builder, False, "random prelude")
-    _reset_waiting(builder, 4, "random prelude")
-    _control_cases(builder, "random prelude")
-    builder.cfg_access(MEMORY_CONTROL, False, 0, pm_req=0,
-                       label="random prelude")
-    builder.cfg_access(MEMORY_CONTROL, True, 0, pm_req=0,
-                       label="random prelude")
-    builder.cfg_access(MEMORY_CONTROL, True, 1, pm_req=0,
-                       label="random prelude")
-    address = PROGRAM_BASE + 95 * 16
-    builder.add(pm_req=1, cfg_req=1, cfg_we=1, cfg_addr=address,
-                cfg_wdata=0xDEADBEEF, label="random prelude")
-    builder.add(pm_req=0, cfg_req=1, cfg_we=1, cfg_addr=MEMORY_CONTROL,
-                cfg_wdata=0, label="random prelude")
-    while builder.model.cfg is not None or builder.model.ack_q:
-        builder.add(pm_req=0, label="random prelude")
-    builder.reset("random prelude")
 
+def invalid_env_trace(kind="addr"):
+    """Deliberately violate one environment assumption for negative checks."""
+    b = TraceBuilder(0xEE)
+    b.reset(f"invalid_{kind} reset")
+    if kind == "addr":
+        b.add(pm_req=0, cfg_req=1, cfg_we=0, cfg_addr=0x1,
+              cfg_wdata=0, label="invalid_CFG_ENV_ADDR")
+    elif kind == "hold":
+        b.add(pm_req=1, cfg_req=1, cfg_we=0,
+              cfg_addr=PROGRAM_BASE + 3 * 16, cfg_wdata=0x11111111,
+              label="invalid_CFG_ENV_HOLD")
+        # Bypass TraceBuilder's legal-field retention for this intentional
+        # violation, while still advancing the independent reference model.
+        values = {"rst_n": 1, "pm_req_i": 0, "pm_addr_i": 0,
+                  "cfg_req_i": 1, "cfg_we_i": 1,
+                  "cfg_addr_i": PROGRAM_BASE + 4 * 16,
+                  "cfg_wdata_i": 0x22222222,
+                  "label": "invalid_CFG_ENV_HOLD"}
+        b.trace.append(values)
+        b.model.step(values)
+        b.add(pm_req=0, label="invalid_CFG_ENV_HOLD")
+    else:
+        raise ValueError(f"unknown environment violation {kind}")
+    return b.finish()
 
-def random_trace(seed, cycles=5000):
-    builder = TraceBuilder(seed, f"random_{seed}")
-    builder.reset(f"random_{seed} reset")
-    _random_prelude(builder)
-    rng = builder.rng
-    for index in range(max(0, cycles - len(builder.trace))):
-        segment = (index // 500) % 5
-        current = builder.model
+def random_trace(seed, cycles=5000, allow_zero=True):
+    """Constrained random supplement. Invalid addresses are only used idle."""
+    b = TraceBuilder(seed, f"random_{seed}")
+    b.reset(f"random_{seed} reset")
+    rng = b.rng
+    zero_seen = False
+    for index in range(max(0, cycles - len(b.trace))):
+        current = b.model
+        zero_seen = zero_seen or current.zeroizing
         if current.cfg is not None:
-            pm_probability = (0.95 if segment in (0, 3) else
-                              0.50 if segment == 1 else 0.10)
-            builder.add(pm_req=rng.random() < pm_probability,
-                        pm_addr=rng.randrange(PM_DEPTH),
-                        label=f"random_{seed}")
+            b.add(pm_req=int(rng.random() < 0.75), pm_addr=rng.randrange(PM_DEPTH),
+                  label=f"random_{seed}")
             continue
-        if rng.random() < (0.02 if segment == 0 else 0.004):
-            builder.reset(f"random_{seed} reset")
+        if rng.random() < 0.012:
+            b.reset(f"random_{seed} reset")
             continue
-        pm_probability = (0.97 if segment == 0 else
-                          0.50 if segment in (1, 4) else 0.08)
-        pm_req = int(rng.random() < pm_probability)
-        cfg_probability = (0.012 if segment in (0, 3) else
-                           0.003 if segment == 1 else 0.018)
-        cfg_req = int(rng.random() < cfg_probability)
+        pm_req = int(rng.random() < (0.85 if (index // 400) % 2 == 0 else 0.25))
+        cfg_req = int(rng.random() < 0.04)
         if cfg_req:
-            if rng.random() < 0.25:
+            if allow_zero and rng.random() < 0.22:
                 cfg_addr = MEMORY_CONTROL
                 cfg_we = int(rng.random() < 0.65)
-                cfg_wdata = (rng.getrandbits(32) | 1) if cfg_we else rng.getrandbits(32)
+                cfg_wdata = rng.getrandbits(32)
+                if cfg_we and allow_zero and not zero_seen and rng.random() < 0.35:
+                    cfg_wdata |= 1
+                elif cfg_we:
+                    cfg_wdata &= ~1
             else:
                 cfg_addr = PROGRAM_BASE + rng.randrange(PM_DEPTH * 4) * 4
                 cfg_we = int(rng.random() < 0.55)
                 cfg_wdata = rng.getrandbits(32)
         else:
+            # Invalid/irrelevant fields change every idle cycle by construction.
             cfg_addr = rng.getrandbits(20)
             cfg_we = rng.randrange(2)
             cfg_wdata = rng.getrandbits(32)
-        builder.add(pm_req=pm_req, pm_addr=rng.randrange(PM_DEPTH),
-                    cfg_req=cfg_req, cfg_we=cfg_we, cfg_addr=cfg_addr,
-                    cfg_wdata=cfg_wdata, label=f"random_{seed}")
-    return builder.finish()
+        b.add(pm_req=pm_req, pm_addr=rng.randrange(PM_DEPTH), cfg_req=cfg_req,
+              cfg_we=cfg_we, cfg_addr=cfg_addr, cfg_wdata=cfg_wdata,
+              label=f"random_{seed}")
+        zero_seen = zero_seen or b.model.zeroizing
+    return b.finish()

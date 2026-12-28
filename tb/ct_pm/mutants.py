@@ -42,6 +42,7 @@ MUTANTS = {
     "not_ready_in_the_cycle_after_zeroisation": ("PM_RDY", [(RVALID, RVALID + " if (zero_q && !zero_d) after_rst_q <= 1'b1;")]),
     "not_ready_in_the_ack_of_a_read": ("PM_RDY", [(RDY, RDY.replace("!after_rst_q", "!after_rst_q && !(ack_q && rvalid_q && !cfg_we_i)"))]),
     "ready_comb_gated_during_reset": ("PM_RDY", [(RDY, "assign pm_rdy_o = rst_n && !zero_q && !force_cfg && !after_rst_q;")]),
+    "ready_during_repeat_reset": ("PM_RDY", [(RDY, RDY.replace("!after_rst_q", "(!after_rst_q || !rst_n)"))]),
     # Starvation
     "waiting_carried_over_to_the_next_access": ("PM_STARVE", [(WAIT, ".wait_i(cfg_eligible || used_q || ack_q),"), (SERVED, ".served_i(used_d && force_cfg),")]),
     "zeroisation_counts_as_waiting": ("PM_STARVE", [(WAIT, ".wait_i(cfg_waiting),")]),

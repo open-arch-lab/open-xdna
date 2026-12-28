@@ -1,5 +1,6 @@
 """Pin-level scoreboard for ct_pm."""
 
+import json
 import os
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import cocotb
 
 from bench import Bench
 from pm_model import PmModel
-from pm_stimulus import directed, random_trace
+from pm_stimulus import directed, invalid_env_trace, random_trace
 from pm_coverage import build_report
 
 
@@ -27,6 +28,27 @@ def drive(dut, values):
     dut.cfg_we_i.value = values["cfg_we_i"]
     dut.cfg_addr_i.value = values["cfg_addr_i"]
     dut.cfg_wdata_i.value = values["cfg_wdata_i"]
+
+
+def _jsonable(value):
+    if isinstance(value, tuple):
+        return list(value)
+    if isinstance(value, dict):
+        return {key: _jsonable(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_jsonable(item) for item in value]
+    return value
+
+
+def write_cycle_report(records, path, failure=None):
+    """Retain the complete cycle-by-cycle input, expected, and actual trace."""
+    payload = {
+        "failure": failure,
+        "cycles": len(records),
+        "records": _jsonable(records),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
 
 
 @cocotb.test()
@@ -51,15 +73,26 @@ async def test_ct_pm(dut):
     trace = list(directed_trace)
     if os.environ.get("DIRECTED_ONLY") != "1":
         trace.extend(random_trace(seed))
-    for values in trace:
-        item = dict(values)
-        label = item.pop("label")
-        await bench.run([item], label=label)
-    if bench.scoreboard:
-        bench.assert_all_outputs_compared()
-    split = len(directed_trace)
+    if os.environ.get("ENV_VIOLATION") in ("addr", "hold"):
+        trace = invalid_env_trace(os.environ["ENV_VIOLATION"])
+
     report_path = Path(os.environ.get("COVERAGE_JSON", "functional_coverage.json"))
-    report = build_report(bench.records[:split], bench.records[split:], report_path)
+    cycle_path = Path(os.environ.get("CYCLE_REPORT", report_path.parent /
+                       "cycle_report.json"))
+    try:
+        for values in trace:
+            item = dict(values)
+            label = item.pop("label")
+            await bench.run([item], label=label)
+        if bench.scoreboard:
+            bench.assert_all_outputs_compared()
+        split = len(directed_trace)
+        report = build_report(bench.records[:split], bench.records[split:], report_path)
+    except (AssertionError, RuntimeError) as exc:
+        write_cycle_report(bench.records, cycle_path, str(exc))
+        raise
+
+    write_cycle_report(bench.records, cycle_path)
     print(f"Functional coverage {len(report['points']) - len(report['missing'])}/"
           f"{len(report['points'])}, JSON={report_path}")
-    print(f"Compared {bench.compared} output samples")
+    print(f"Compared {bench.compared} output samples, cycle report={cycle_path}")

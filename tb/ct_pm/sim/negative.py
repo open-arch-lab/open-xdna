@@ -1,6 +1,8 @@
 """Run the ct_pm stand-in fault bank and check rule-level diagnostics."""
 
 from pathlib import Path
+import os
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -48,8 +50,31 @@ CASES = {
     32: ("PM_CFG_WR", False),
     33: ("CFG_RDATA", False),
     34: ("PM_RST", False),
-    35: ("PM_RDY", True),
 }
+
+
+def run_environment_negative_cases(root):
+    """Ensure both environment monitors fail loudly on deliberate violations."""
+    for kind in ("addr", "hold"):
+        out = root / "build" / f"ct_pm_env_negative_{kind}"
+        env = os.environ.copy()
+        env["ENV_VIOLATION"] = kind
+        env["DIRECTED_ONLY"] = "1"
+        env["SCOREBOARD"] = "0"
+        command = ("source scripts/env.sh; "
+                   f"make sim MODULE=ct_pm RTL={STANDIN.relative_to(root)} "
+                   f"OUT={out} SEEDS=1")
+        result = subprocess.run(["bash", "-lc", command], cwd=root, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True)
+        (out / "negative.log").parent.mkdir(parents=True, exist_ok=True)
+        (out / "negative.log").write_text(result.stdout)
+        if result.returncode == 0:
+            raise SystemExit(f"environment violation {kind} was silently accepted")
+        marker = "SVA ERROR CFG_ENV_ADDR" if kind == "addr" else "SVA ERROR CFG_ENV_HOLD"
+        if marker not in result.stdout:
+            raise SystemExit(f"environment violation {kind} lacked {marker}")
+        print(f"environment {kind}: detected {marker}")
 
 
 if __name__ == "__main__":
@@ -63,3 +88,5 @@ if __name__ == "__main__":
     if failed:
         raise SystemExit(f"undetected faults: {failed}")
     print(f"negative PASS {len(results)}/{len(CASES)}")
+    run_environment_negative_cases(ROOT)
+

@@ -57,7 +57,12 @@ module ct_pm_sva #(
     logic [31:0] hits_cfg_once;
     logic [31:0] hits_cfg_rdata;
     logic prev_ack_q;
-    logic prev_pm_rdy_q;
+    logic [4:0] bound_age_q;
+    logic bound_valid_q;
+    logic [5:0] loss_age_q;
+    logic loss_valid_q;
+    logic [31:0] hits_bound;
+    logic [31:0] hits_loss;
     /* verilator lint_off WIDTHTRUNC */
     localparam logic [4:0] STARVE_LIMIT_W = STARVE_LIMIT;
     /* verilator lint_on WIDTHTRUNC */
@@ -80,6 +85,11 @@ module ct_pm_sva #(
     wire zero_wait = rst_n && cfg_req_i && program_addr &&
                      sram_ce_o && sram_we_o && sram_wmask_o == 4'hf &&
                      sram_wdata_o == '0;
+    // A loss sample is a continuous-fetch cycle where the held program
+    // request owns the arbitration and fetch does not receive the SRAM.
+    wire loss_rejected_fetch = rst_n && pm_req_i && cfg_req_i &&
+                               program_addr && !zero_grant &&
+                               !fetch_grant;
     wire cfg_accept = rst_n && cfg_req_i && !cfg_ack_o &&
                       !cfg_outstanding_q &&
                       (cfg_wr_grant || cfg_rd_grant);
@@ -122,17 +132,17 @@ module ct_pm_sva #(
         hits_cfg_addr = '0;
         hits_cfg_once = '0;
         hits_cfg_rdata = '0;
+        hits_bound = '0;
+        hits_loss = '0;
+        bound_age_q = '0;
+        bound_valid_q = 1'b0;
+        loss_age_q = '0;
+        loss_valid_q = 1'b0;
         prev_ack_q = 1'b0;
-        prev_pm_rdy_q = 1'b0;
     end
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            if (defined_q && enabled("PM_RDY") && prev_rst_n_q &&
-                pm_rdy_o != prev_pm_rdy_q) begin
-                $display("SVA ERROR PM_RDY");
-                $fatal(1, "SVA PM_RDY reset sample");
-            end
             defined_q <= 1'b1;
             reset_sample_q <= 1'b1;
             if (prev_rst_n_q && enabled("PM_RST_MID"))
@@ -145,6 +155,10 @@ module ct_pm_sva #(
             cfg_outstanding_q <= 1'b0;
             starve_wait_q <= '0;
             starve_valid_q <= 1'b0;
+            bound_age_q <= '0;
+            bound_valid_q <= 1'b0;
+            loss_age_q <= '0;
+            loss_valid_q <= 1'b0;
             if (enabled("PM_RST")) hits_rst <= hits_rst + 1'b1;
         end else begin
             if (defined_q && enabled("PM_GRANT") && sram_ce_o)
@@ -175,7 +189,6 @@ module ct_pm_sva #(
                 hits_cfg_once <= hits_cfg_once + 1'b1;
             if (defined_q && enabled("CFG_RDATA") && cfg_ack_o && cfg_we_i)
                 hits_cfg_rdata <= hits_cfg_rdata + 1'b1;
-
             prev_rst_n_q <= 1'b1;
             reset_sample_q <= 1'b0;
             prev_fetch_q <= fetch_grant;
@@ -203,13 +216,57 @@ module ct_pm_sva #(
                  cfg_wdata_i != saved_data_q))
                 $display("SVA ERROR CFG_ENV_HOLD");
 
+            /* Pin-only bounded-latency monitors.  They start on the first
+               valid request and stop on its observed response or reset. */
+            if (enabled("PM_CFG_BOUND")) begin
+                if (!bound_valid_q && rst_n && cfg_req_i && program_addr &&
+                    !zero_grant && !cfg_outstanding_q) begin
+                    bound_valid_q <= 1'b1;
+                    bound_age_q <= '0;
+                end else if (bound_valid_q) begin
+                    if (cfg_ack_o) begin
+                        if (bound_age_q > STARVE_LIMIT_W + 2)
+                            begin $display("SVA ERROR PM_CFG_BOUND"); $fatal(1, "SVA PM_CFG_BOUND"); end
+                        bound_valid_q <= 1'b0;
+                        hits_bound <= hits_bound + 1'b1;
+                    end else if (bound_age_q >= STARVE_LIMIT_W + 2) begin
+                        $display("SVA ERROR PM_CFG_BOUND");
+                        $fatal(1, "SVA PM_CFG_BOUND");
+                    end else begin
+                        bound_age_q <= bound_age_q + 1'b1;
+                    end
+                end
+            end
+            if (enabled("PM_FETCH_LOSS")) begin
+                // Record each rejected fetch sample.  The next rejected
+                // sample must be at least STARVE_LIMIT+3 clocks later.
+                if (loss_rejected_fetch) begin
+                    if (loss_valid_q) begin
+                        if ((loss_age_q + 1'b1) < (STARVE_LIMIT_W + 3)) begin
+                            $display("SVA ERROR PM_FETCH_LOSS");
+                            $fatal(1, "SVA PM_FETCH_LOSS interval");
+                        end
+                        hits_loss <= hits_loss + 1'b1;
+                    end
+                    loss_valid_q <= 1'b1;
+                    loss_age_q <= '0;
+                end else if (loss_valid_q) begin
+                    if (!rst_n || !pm_req_i || !cfg_req_i || !program_addr) begin
+                        loss_valid_q <= 1'b0;
+                        loss_age_q <= '0;
+                    end else if (loss_age_q != 6'h3f) begin
+                        loss_age_q <= loss_age_q + 1'b1;
+                    end
+                end
+            end
+
             if (cfg_req_i && program_addr) begin
                 if (!starve_valid_q || cfg_we_i != starve_we_q ||
                     cfg_addr_i != starve_addr_q) begin
                     starve_valid_q <= 1'b1;
                     starve_we_q <= cfg_we_i;
                     starve_addr_q <= cfg_addr_i;
-                    starve_wait_q <= '0;
+                    starve_wait_q <= (pm_req_i && fetch_grant) ? 5'd1 : '0;
                 end else if (pm_req_i && fetch_grant) begin
                     if (starve_wait_q != 5'h1f)
                         starve_wait_q <= starve_wait_q + 1'b1;
@@ -222,10 +279,6 @@ module ct_pm_sva #(
                 starve_wait_q <= '0;
             end
         end
-    end
-
-    always @(negedge clk) begin
-        prev_pm_rdy_q <= pm_rdy_o;
     end
 
     a_PM_GRANT: assert property (@(posedge clk)
@@ -300,14 +353,41 @@ module ct_pm_sva #(
         else begin $display("SVA ERROR CFG_ONCE"); $fatal(1, "SVA CFG_ONCE"); end
 
     a_CFG_ENV_ADDR: assert property (@(posedge clk)
-        defined_q && enabled("CFG_ENV_ADDR") && rst_n && cfg_req_i &&
-        (program_addr || control_addr) |-> cfg_addr_i[1:0] == 2'b00)
+        defined_q && enabled("CFG_ENV_ADDR") && rst_n && cfg_req_i |->
+        ((program_addr || control_addr) && cfg_addr_i[1:0] == 2'b00))
         else begin $display("SVA ERROR CFG_ENV_ADDR"); $fatal(1, "SVA CFG_ENV_ADDR"); end
 
     a_CFG_RDATA: assert property (@(posedge clk)
         defined_q && enabled("CFG_RDATA") && cfg_ack_o && cfg_we_i |->
         cfg_rdata_o == 0)
         else begin $display("SVA ERROR CFG_RDATA"); $fatal(1, "SVA CFG_RDATA"); end
+
+    a_CFG_RDATA_IDLE: assert property (@(posedge clk)
+        defined_q && enabled("CFG_RDATA") && rst_n &&
+        (!cfg_ack_o || cfg_we_i) |-> cfg_rdata_o == 32'b0)
+        else begin $display("SVA ERROR CFG_RDATA"); $fatal(1, "SVA CFG_RDATA"); end
+
+    a_PM_CFG_BOUND: assert property (@(posedge clk)
+        defined_q && enabled("PM_CFG_BOUND") && bound_valid_q |->
+        bound_age_q <= STARVE_LIMIT_W + 2)
+        else begin $display("SVA ERROR PM_CFG_BOUND"); $fatal(1, "SVA PM_CFG_BOUND"); end
+
+    a_PM_FETCH_LOSS: assert property (@(posedge clk)
+        defined_q && enabled("PM_FETCH_LOSS") && loss_valid_q &&
+        loss_rejected_fetch |->
+        (loss_age_q + 1'b1) >= (STARVE_LIMIT_W + 3))
+        else begin $display("SVA ERROR PM_FETCH_LOSS"); $fatal(1, "SVA PM_FETCH_LOSS"); end
+
+    a_PM_RST_CONSEC: assert property (@(posedge clk)
+        defined_q && enabled("PM_RST") && !rst_n && !prev_rst_n_q |->
+        (!sram_ce_o && !pm_rdy_o && !pm_rvalid_o && !cfg_ack_o &&
+         cfg_rdata_o == 32'b0))
+        else begin $display("SVA ERROR PM_RST_CONSEC"); $fatal(1, "SVA PM_RST_CONSEC"); end
+
+    a_PM_RST_POST: assert property (@(posedge clk)
+        defined_q && enabled("PM_RST") && rst_n && reset_sample_q |->
+        (!pm_rvalid_o && !cfg_ack_o && cfg_rdata_o == 32'b0))
+        else begin $display("SVA ERROR PM_RST_POST"); $fatal(1, "SVA PM_RST_POST"); end
 
     final begin
         if (enabled("PM_GRANT") && hits_grant == 0) $fatal(1, "SVA PM_GRANT unseen");
@@ -325,6 +405,8 @@ module ct_pm_sva #(
         if (enabled("CFG_ENV_ADDR") && hits_cfg_addr == 0) $fatal(1, "SVA CFG_ENV_ADDR unseen");
         if (enabled("CFG_ONCE") && hits_cfg_once == 0) $fatal(1, "SVA CFG_ONCE unseen");
         if (enabled("CFG_RDATA") && hits_cfg_rdata == 0) $fatal(1, "SVA CFG_RDATA unseen");
+        if (enabled("PM_CFG_BOUND") && hits_bound == 0) $fatal(1, "SVA PM_CFG_BOUND unseen");
+        if (enabled("PM_FETCH_LOSS") && hits_loss == 0) $fatal(1, "SVA PM_FETCH_LOSS unseen");
     end
 endmodule
 
