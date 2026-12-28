@@ -16,10 +16,6 @@ pipe_step
 pipe_rbw
 rfs_rst
 pipe_rst
-rfs_any_r_0_7
-rfs_any_r_8_15
-rfs_any_r_16_23
-rfs_any_r_24_31
 rfs_any_p
 rfs_any_m
 rfs_any_dn
@@ -38,6 +34,10 @@ pipe_hold_dj
 pipe_hold_dc
 pipe_hold_s
 pipe_hold_spc
+rfs_any_r_0_7
+rfs_any_r_8_15
+rfs_any_r_16_23
+rfs_any_r_24_31
 [options]
 --pycode-begin--
 if task is not None and task.startswith("cover_"):
@@ -47,7 +47,7 @@ if task is not None and task.startswith("cover_"):
 elif task is not None and task.startswith("pipe_hold_"):
     output("mode bmc")
     output("depth 2")
-elif task is not None and task.startswith("rfs_conflict_"):
+elif task is not None and (task.startswith("rfs_conflict_") or task in {"rfs_cross", "rfs_group"}):
     output("mode prove")
     output("depth 4")
     output("timeout 120")
@@ -65,7 +65,7 @@ else:
 --pycode-begin--
 if task is not None and task.startswith("cover_"):
     output("smtbmc --nomem yices")
-elif task is not None and (task.startswith("rfs_conflict_") or task.startswith("pipe_hold_")):
+elif task is not None and (task.startswith("rfs_conflict_") or task in {"rfs_cross", "rfs_group"} or task.startswith("pipe_hold_")):
     output("smtbmc --nomem bitwuzla")
 else:
     output("abc pdr")
