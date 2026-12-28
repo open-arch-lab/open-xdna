@@ -1,0 +1,90 @@
+[tasks]
+prove_control default proof control control_prove
+prove_rs_q default proof q data data_prove
+prove_rs_x default proof x data data_prove wide
+prove_rs_cm default proof cm data data_prove wide
+prove_byp default proof byp data data_prove wide
+prove_control_bmc bmc control control_bmc
+prove_rs_q_bmc bmc q data data_bmc
+prove_rs_x_bmc bmc x data data_bmc wide
+prove_rs_cm_bmc bmc cm data data_bmc wide
+prove_byp_bmc bmc byp data wide
+
+cover_read default reach
+cover_arb default reach
+cover_byp default reach
+cover_pipe default reach
+cover_env default reach
+
+[options]
+reach: mode cover
+reach: timeout 1500
+cover_read: depth 7
+cover_arb: depth 8
+cover_byp: depth 8
+cover_pipe: depth 17
+cover_env: depth 5
+data: aigsmt bitwuzla
+control: aigsmt bitwuzla
+bmc: mode bmc
+bmc: depth 6
+control_bmc: timeout 600
+data_bmc: timeout 1500
+prove_byp_bmc: timeout 1500
+proof: mode prove
+proof: timeout 1500
+
+[engines]
+reach: smtbmc --nomem bitwuzla
+control_bmc: abc bmc3
+control_prove: abc pdr
+# Merge only structurally isomorphic cones after ABC folds all assumptions.
+data_bmc: abc &get; &iso -v -w; &put; bmc3
+prove_byp_bmc: abc &get; &iso -v -w; &put; bmc3 -g
+data_prove: abc &get; &iso -v -w; &put; pdr -l -g -f
+
+[script]
+plugin -i slang
+~reach: read_slang --top ct_rf_vec @PARAMS@ @DEFINES@ @SOURCES@ model.sv reset_history.sv checks.sv
+reach: read_slang --top ct_rf_vec @PARAMS@ @DEFINES@ @SOURCES@ model.sv reset_history.sv checks.sv cover.sv
+control: select -set target c:*RFV_RD_SHARE c:*RFV_RST c:*RFV_WB_CONFLICT
+control: select -assert-count 3 @target
+x: select -set target c:*RFV_RD_RS
+q: select -set target c:*RFV_RD_RS_Q
+cm: select -set target c:*RFV_RD_RS_CM
+byp: select -set target c:*RFV_BYP
+q: select -assert-count 128 @target
+wide: select -assert-count 256 @target
+~reach: chformal -assert -remove t:$check @target %d
+reach: chformal -assert -remove
+cover_read: select -set goals c:*C_READ_*
+cover_arb: select -set goals c:*C_ARB_*
+cover_byp: select -set goals c:*C_BYP_*
+cover_pipe: select -set goals c:*C_PIPE_*
+cover_env: select -set goals c:*C_ENV_*
+reach: select -assert-any @goals
+reach: chformal -cover -remove t:$check @goals %d
+# The bound checks still consume the observed port bits. Remove unused fanout.
+delete -output w:op_o w:wb_conflict_o w:rd_conflict_o
+prep -top ct_rf_vec
+reach: memory_share -nosat
+data: memory_share -nosat
+reach: opt -noff -keepdc
+data: opt -noff -keepdc
+opt_clean -purge
+# Map memories before witness naming. Non-power-of-two read muxes can
+# otherwise introduce free bits after the AIGER input map is frozen.
+~control: select -set pre_map w:*
+~control: memory_map -formal
+# Mapped rows are now FFs. A trailing HDL path component "[n]" would
+# incorrectly request an SMT memory when replaying an AIGER witness.
+~control: setattr -unset hdlname w:*] @pre_map %d
+~control: opt_expr
+~control: opt_clean
+
+[files]
+reach: tb/ct_rf_vec/formal/cover.sv
+@FILES@
+tb/ct_rf_vec/formal/model.sv
+tb/lib/formal/reset_history.sv
+tb/ct_rf_vec/formal/checks.sv
