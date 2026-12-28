@@ -56,7 +56,3 @@ make check-negative MODULE=ct_rf_scalar SIM_TB=tb/ct_rf_scalar/sim FORMAL_TB=tb/
 - `iss=1` 必须同时满足 `step=1`，并且 `seq` 从复位后的零开始逐次递增。违规监视只计数，不终止仿真。
 - 复位拍的输入字段保持随机，环境监视不把复位随机字段当作违规报告。复位后从下一拍恢复定义状态。
 - 停顿拍写口和 AGU 写口可以变化，状态保持。读地址依赖字段只在对应流水级有包时比较。
-
-## 未完成项
-
-本检出没有真实 `rtl/ct/ct_rf_scalar.sv`，所有结果均来自 `standin/ct_rf_scalar.sv`，未执行真实 RTL。参数化配置和形式环境由集成检出复核。
