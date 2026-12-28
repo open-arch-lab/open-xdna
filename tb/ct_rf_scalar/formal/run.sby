@@ -43,7 +43,7 @@ rfs_any_r_24_31
 if task is not None and task.startswith("cover_"):
     output("mode cover")
     output("depth 12" if task == "cover_hold" else "depth 20")
-    output("timeout 600" if task == "cover_hold" else "timeout 120")
+    output("timeout 600" if task == "cover_hold" else "timeout 360")
 elif task is not None and task.startswith("pipe_hold_"):
     output("mode prove")
     output("depth 12")
@@ -54,10 +54,10 @@ elif task is not None and (task.startswith("rfs_conflict_") or task in {"rfs_cro
     output("timeout 120")
 elif task is not None and task.startswith("rfs_any_r_"):
     output("mode prove")
-    output("timeout 4200")
+    output("timeout 7200")
 elif task is not None and task.startswith("rfs_any_"):
     output("mode prove")
-    output("timeout 1500")
+    output("timeout 2700")
 else:
     output("mode prove")
     output("timeout 360")

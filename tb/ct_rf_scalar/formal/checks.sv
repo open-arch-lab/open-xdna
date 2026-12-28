@@ -22,7 +22,6 @@ module ct_rf_scalar_checks (
     logic [5:0] any_bit_const;
     logic any_ref_q, any_def_q;
     logic any_has, any_ambig, any_data;
-    logic [3:0] any_best_stg;
     logic any_target_valid;
 `endif
 
@@ -33,14 +32,15 @@ module ct_rf_scalar_checks (
     /* PIPE_RBW retains one representative bit for R0. */
     logic rbw_ref_q, rbw_def_q;
     logic rbw_has, rbw_ambig, rbw_data;
-    logic [3:0] rbw_best_stg;
 `endif
     logic [8:0] wr_code [0:9];
     logic [9:0] wr_group_part, wr_group_keep, wr_local, keep_wr;
     logic [2:0][3:0] ag_we, keep_ag;
     logic [2:0][3:0][8:0] ag_code;
     logic [2:0][3:0][3:0] ag_stg;
-    logic group_drop, cross_drop, group_ambig, cross_ambig;
+    logic group_drop, cross_drop;
+    logic [9:0] wr_collision;
+    logic [2:0][3:0] ag_collision;
     logic env_wr_ok, expected_conflict, conflict_ambig;
     logic [6:0][52:0] rd_hist_q;
     logic [6:0] rd_valid_q;
@@ -185,7 +185,6 @@ module ct_rf_scalar_checks (
         any_has = 1'b0;
         any_ambig = 1'b0;
         any_data = any_ref_q;
-        any_best_stg = 4'hf;
 `endif
         wr_group_part = '0;
         wr_group_keep = '0;
@@ -292,73 +291,66 @@ module ct_rf_scalar_checks (
                             ag_stg[b][j] < ag_stg[a][k])
                             cross_drop = 1'b1;
 
-        group_ambig = 1'b0;
-        for (int n = 0; n < 10; n++)
+        // Section 7 applies to enabled inputs, even if arbitration discards
+        // one or both writers. Mark one endpoint of each equal-stage pair.
+        wr_collision = '0;
+        ag_collision = '0;
+        for (int n = 0; n < 10; n++) begin
             for (int k = n + 1; k < 10; k++)
-                group_ambig |= wr_group_part[n] && wr_group_part[k] &&
-                    ((n <= 2 && k <= 2) || (n >= 3 && n <= 6 && k >= 3 && k <= 6) ||
-                     (n >= 7 && n <= 8 && k >= 7 && k <= 8)) &&
-                    wr_code[n] == wr_code[k] &&
-                    writer_stage(n) == writer_stage(k);
-        cross_ambig = 1'b0;
-        for (int n = 0; n < 10; n++)
-            for (int k = n + 1; k < 10; k++)
-                cross_ambig |= keep_wr[n] && keep_wr[k] && wr_local[n] && wr_local[k] &&
+                wr_collision[n] |= wr_local[n] && wr_local[k] &&
                     wr_code[n] == wr_code[k] && writer_stage(n) == writer_stage(k);
-        for (int a = 0; a < 3; a++) begin
-            for (int k = 0; k < 4; k++) begin
-                for (int n = 0; n < 10; n++)
-                    cross_ambig |= keep_wr[n] && wr_local[n] && keep_ag[a][k] &&
+            for (int a = 0; a < 3; a++)
+                for (int k = 0; k < 4; k++)
+                    wr_collision[n] |= wr_local[n] && ag_we[a][k] &&
                         wr_code[n] == ag_code[a][k] && writer_stage(n) == ag_stg[a][k];
+        end
+        for (int a = 0; a < 3; a++) begin
+            for (int k = 0; k < 4; k++)
                 for (int b = a; b < 3; b++)
                     for (int j = (b == a ? k + 1 : 0); j < 4; j++)
-                        cross_ambig |= keep_ag[a][k] && keep_ag[b][j] &&
-                            ag_code[a][k] == ag_code[b][j] && ag_stg[a][k] == ag_stg[b][j];
-            end
+                        ag_collision[a][k] |= ag_we[a][k] && ag_we[b][j] &&
+                            ag_code[a][k] == ag_code[b][j];
         end
-        conflict_ambig = group_ambig || cross_ambig;
+        conflict_ambig = pipe_i.step && (|wr_collision || |ag_collision);
         expected_conflict = pipe_i.step && (group_drop || cross_drop);
-        if (conflict_ambig) expected_conflict = 1'b0;
 
+        // Only the colliding destination becomes undefined. An unambiguous
+        // destination has at most one surviving writer after both decisions.
 `ifndef CHECK_ANY_TARGET
         rbw_has = 1'b0;
         rbw_ambig = 1'b0;
         rbw_data = rbw_ref_q;
-        rbw_best_stg = 4'hf;
         for (int n = 0; n < 10; n++) begin
-            if (keep_wr[n] && wr_local[n] && wr_code[n] == {CT_RC_R, 5'd0}) begin
-                if (!rbw_has || writer_stage(n) < rbw_best_stg) begin
+            if (wr_code[n] == {CT_RC_R, 5'd0}) begin
+                rbw_ambig |= wr_collision[n];
+                if (keep_wr[n]) begin
                     rbw_has = 1'b1;
-                    rbw_best_stg = writer_stage(n);
                     rbw_data = wr_i[n].data[0];
-                end else if (writer_stage(n) == rbw_best_stg) rbw_ambig = 1'b1;
+                end
             end
         end
-`endif
-
-`ifdef CHECK_ANY_TARGET
+`else
         for (int n = 0; n < 10; n++) begin
-            if (keep_wr[n] && wr_local[n] && wr_code[n] == any_code_const) begin
-                if (!any_has || writer_stage(n) < any_best_stg) begin
+            if (wr_code[n] == any_code_const) begin
+                any_ambig |= wr_collision[n];
+                if (keep_wr[n] && wr_local[n]) begin
                     any_has = 1'b1;
-                    any_best_stg = writer_stage(n);
                     any_data = write_bit_any(n);
-                end else if (writer_stage(n) == any_best_stg) any_ambig = 1'b1;
+                end
             end
         end
         for (int a = 0; a < 3; a++) begin
             for (int k = 0; k < 4; k++) begin
-                if (keep_ag[a][k] && ag_code[a][k] == any_code_const) begin
-                    if (!any_has || ag_stg[a][k] < any_best_stg) begin
+                if (ag_code[a][k] == any_code_const) begin
+                    any_ambig |= ag_collision[a][k];
+                    if (keep_ag[a][k]) begin
                         any_has = 1'b1;
-                        any_best_stg = ag_stg[a][k];
                         any_data = agu_bit_any(a, k);
-                    end else if (ag_stg[a][k] == any_best_stg) any_ambig = 1'b1;
+                    end
                 end
             end
         end
 `endif
-
 
         env_wr_ok = 1'b1;
         if (wr_i[0].we) env_wr_ok &= wr_i[0].stg == 4'd1;
@@ -785,7 +777,7 @@ module ct_rf_scalar_checks (
             if (pipe_i.step) begin
                 for (int k = 6; k > 0; k--) begin
                     rd_hist_q[k] <= rd_hist_q[k-1];
-                            rd_valid_q[k] <= rd_valid_q[k-1];
+                    rd_valid_q[k] <= rd_valid_q[k-1];
                     for (int a = 0; a < 3; a++) begin
                         agu_hist_q[a][k] <= agu_hist_q[a][k-1];
                         agu_valid_q[a][k] <= agu_valid_q[a][k-1];
@@ -844,9 +836,48 @@ module ct_rf_scalar_checks (
     end
 `endif
 `ifdef CT_RF_SCALAR_COVER_CONFLICT
+    logic [9:0] cover_wr_en;
+    logic mixed_write_q;
+
+    always_comb begin
+        for (int n = 0; n < 10; n++)
+            cover_wr_en[n] = wr_i[n].we;
+    end
+
     always_ff @(posedge clk) begin
-        COV_CONFLICT: cover (defined && rst_n && pipe_i.step && wb_conflict_o);
-        COV_NO_CONFLICT: cover (defined && rst_n && pipe_i.step && !wb_conflict_o);
+        // Two E7 writers collide on R1 while E1 changes R0 from zero to one.
+        // No other writer participates. Do not constrain the conflict output here.
+        mixed_write_q <= defined && rst_n && !env_bad_q && env_wr_ok &&
+            pipe_i.step && pipe_i.iss && rd_i.a == 5'd0 &&
+            cover_wr_en == 10'h091 && ag_we == '0 &&
+            wr_code[0] == make_code(CT_RC_R, 5'd0) && wr_i[0].stg == 4'd1 &&
+            wr_i[0].data == 32'd1 && rbw_def_q && !rbw_ref_q &&
+            wr_code[4] == make_code(CT_RC_R, 5'd1) && wr_i[4].stg == 4'd7 &&
+            wr_code[7] == wr_code[4] && wr_i[7].stg == 4'd7 &&
+            wr_i[4].data[0] != wr_i[7].data[0] && wr_collision[4] && conflict_ambig &&
+            keep_wr[0] && rbw_has && !rbw_ambig && rbw_data;
+        // Require both live check enables on the very next cycle.
+        COV_CONFLICT_OTHER_TARGET_RBW: cover (mixed_write_q && defined && rst_n &&
+            !env_bad_q && model_ready_q && rd_valid_q[0] && rd_hist_q[0][52:48] == 5'd0 &&
+            rbw_def_q && rbw_ref_q && op_o.a[0] &&
+            pipe_i.step && cover_wr_en == '0 && ag_we == '0 && env_wr_ok &&
+            !conflict_ambig && !expected_conflict && !wb_conflict_o);
+        COV_CONFLICT: cover (defined && rst_n && pipe_i.step && !conflict_ambig && wb_conflict_o);
+        COV_NO_CONFLICT: cover (defined && rst_n && pipe_i.step && !conflict_ambig && !wb_conflict_o);
+        COV_CONFLICT_SAME_STAGE: cover (defined && rst_n && pipe_i.step &&
+            wr_local[4] && wr_local[7] && wr_code[4] == make_code(CT_RC_R, 5'd0) &&
+            wr_code[7] == wr_code[4] && wr_i[7].stg == 4'd7 &&
+            wr_local[8] && wr_code[8] == wr_code[4] && wr_i[8].stg == 4'd2 &&
+            !wr_group_keep[7] && !keep_wr[4] && keep_wr[8] && conflict_ambig);
+        COV_CONFLICT_DIFFERENT_TARGETS: cover (defined && rst_n && pipe_i.step &&
+            wr_local[0] && wr_local[1] && wr_code[0] != wr_code[1] &&
+            !conflict_ambig && !wb_conflict_o);
+        COV_CONFLICT_SCALAR_AGU: cover (defined && rst_n && pipe_i.step &&
+            wr_local[0] && ag_we[0][0] && wr_code[0] == ag_code[0][0] && wr_collision[0]);
+        COV_CONFLICT_AGU_AGU: cover (defined && rst_n && pipe_i.step &&
+            ag_we[0][2] && ag_we[1][3] && ag_code[0][2] == ag_code[1][3] && ag_collision[0][2]);
+        COV_CONFLICT_STALL: cover (defined && rst_n && !pipe_i.step &&
+            (|wr_collision || |ag_collision) && !conflict_ambig && !wb_conflict_o);
     end
 `endif
 `ifdef CT_RF_SCALAR_COVER_RST
