@@ -1,0 +1,139 @@
+[tasks]
+rfs_rd_other_mv
+rfs_rd_other_st
+rfs_rd_other
+rfs_group
+rfs_cross
+rfs_conflict_drop
+rfs_conflict_stall
+rfs_conflict_no_drop
+cover_env
+cover_write
+cover_read
+cover_conflict
+cover_rst
+pipe_step
+pipe_rbw
+rfs_rst
+pipe_rst
+rfs_any_r_0_7
+rfs_any_r_8_15
+rfs_any_r_16_23
+rfs_any_r_24_31
+rfs_any_p
+rfs_any_m
+rfs_any_dn
+rfs_any_dj
+rfs_any_dc
+rfs_any_s
+rfs_any_spc
+pipe_hold_r_0_7
+pipe_hold_r_8_15
+pipe_hold_r_16_23
+pipe_hold_r_24_31
+pipe_hold_p
+pipe_hold_m
+pipe_hold_dn
+pipe_hold_dj
+pipe_hold_dc
+pipe_hold_s
+pipe_hold_spc
+[options]
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("mode cover")
+    output("depth 20")
+    output("timeout 120")
+elif task is not None and task.startswith("pipe_hold_"):
+    output("mode bmc")
+    output("depth 2")
+elif task is not None and task.startswith("rfs_conflict_"):
+    output("mode prove")
+    output("depth 2")
+    output("timeout 120")
+elif task is not None and task.startswith("rfs_any_r_"):
+    output("mode prove")
+    output("timeout 1800")
+elif task is not None and task.startswith("rfs_any_"):
+    output("mode prove")
+    output("timeout 900")
+else:
+    output("mode prove")
+    output("timeout 360")
+--pycode-end--
+[engines]
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("smtbmc --nomem yices")
+elif task is not None and (task.startswith("rfs_conflict_") or task.startswith("pipe_hold_")):
+    output("smtbmc --nomem bitwuzla")
+else:
+    output("abc pdr")
+--pycode-end--
+[script]
+plugin -i slang
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    group = task.removeprefix("cover_").upper()
+    output(f"read_slang --top ct_rf_scalar -DCT_RF_SCALAR_COVER -DCT_RF_SCALAR_COVER_{group} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+elif task in {'rfs_any_p', 'rfs_any_m', 'pipe_hold_m', 'pipe_hold_spc', 'pipe_hold_r_0_7', 'rfs_any_s', 'pipe_hold_r_16_23', 'pipe_hold_r_8_15', 'rfs_any_dc', 'rfs_any_r_24_31', 'rfs_any_r_0_7', 'rfs_any_dn', 'rfs_any_r_8_15', 'pipe_hold_dn', 'pipe_hold_r_24_31', 'pipe_hold_dc', 'pipe_hold_dj', 'rfs_any_dj', 'rfs_any_spc', 'pipe_hold_s', 'pipe_hold_p', 'rfs_any_r_16_23'}:
+    split_def = {'rfs_any_r_0_7': 'ANY_R_0_7', 'rfs_any_r_8_15': 'ANY_R_8_15', 'rfs_any_r_16_23': 'ANY_R_16_23', 'rfs_any_r_24_31': 'ANY_R_24_31', 'rfs_any_p': 'ANY_P', 'rfs_any_m': 'ANY_M', 'rfs_any_dn': 'ANY_DN', 'rfs_any_dj': 'ANY_DJ', 'rfs_any_dc': 'ANY_DC', 'rfs_any_s': 'ANY_S', 'rfs_any_spc': 'ANY_SPC'}
+    if task.startswith("pipe_hold_"):
+        split_def = {k.replace("rfs_any_", "pipe_hold_"): v for k, v in split_def.items()}
+    output("read_slang --top ct_rf_scalar -DCHECK_ANY_TARGET -D" + split_def[task] + " @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    output("read_slang --top ct_rf_scalar @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_rf_scalar
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    names = []
+elif task in {'rfs_any_r_0_7', 'rfs_any_p', 'rfs_any_r_16_23', 'rfs_any_dc', 'rfs_any_dj', 'rfs_any_r_8_15', 'rfs_any_r_24_31', 'rfs_any_spc', 'rfs_any_s', 'rfs_any_dn', 'rfs_any_m'}:
+    names = {'rfs_any_r_0_7': ['RFS_RD_E1_ANY_A', 'RFS_RD_E1_ANY_B', 'RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_MV_R', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_VC', 'RFS_RD_E7_ANY_SB', 'RFS_RD_PAIR_ANY_LOW', 'RFS_RD_PAIR_ANY_HIGH', 'RFS_FIXED_ANY_R26', 'RFS_FIXED_ANY_R27', 'RFS_FIXED_ANY_R28', 'RFS_FIXED_ANY_R29', 'RFS_FIXED_ANY_R31', 'RFS_WR_ANY', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_r_8_15': ['RFS_RD_E1_ANY_A', 'RFS_RD_E1_ANY_B', 'RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_MV_R', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_VC', 'RFS_RD_E7_ANY_SB', 'RFS_RD_PAIR_ANY_LOW', 'RFS_RD_PAIR_ANY_HIGH', 'RFS_FIXED_ANY_R26', 'RFS_FIXED_ANY_R27', 'RFS_FIXED_ANY_R28', 'RFS_FIXED_ANY_R29', 'RFS_FIXED_ANY_R31', 'RFS_WR_ANY', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_r_16_23': ['RFS_RD_E1_ANY_A', 'RFS_RD_E1_ANY_B', 'RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_MV_R', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_VC', 'RFS_RD_E7_ANY_SB', 'RFS_RD_PAIR_ANY_LOW', 'RFS_RD_PAIR_ANY_HIGH', 'RFS_FIXED_ANY_R26', 'RFS_FIXED_ANY_R27', 'RFS_FIXED_ANY_R28', 'RFS_FIXED_ANY_R29', 'RFS_FIXED_ANY_R31', 'RFS_WR_ANY', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_r_24_31': ['RFS_RD_E1_ANY_A', 'RFS_RD_E1_ANY_B', 'RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_MV_R', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_VC', 'RFS_RD_E7_ANY_SB', 'RFS_RD_PAIR_ANY_LOW', 'RFS_RD_PAIR_ANY_HIGH', 'RFS_FIXED_ANY_R26', 'RFS_FIXED_ANY_R27', 'RFS_FIXED_ANY_R28', 'RFS_FIXED_ANY_R29', 'RFS_FIXED_ANY_R31', 'RFS_WR_ANY', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_p': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_BP', 'RFS_EXT_ANY_MV_P', 'RFS_EXT_ANY_ST_P', 'RFS_RD_AGU_ANY_P', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_m': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_CM', 'RFS_EXT_ANY_MV_SIGN', 'RFS_EXT_ANY_ST_SIGN', 'RFS_RD_AGU_ANY_M', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST', 'RFS_WR_ANY_CM'], 'rfs_any_dn': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_EXT_ANY_MV_DN', 'RFS_EXT_ANY_ST_DN', 'RFS_RD_AGU_ANY_DN', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_dj': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_EXT_ANY_MV_SIGN', 'RFS_EXT_ANY_ST_SIGN', 'RFS_RD_AGU_ANY_DJ', 'RFS_RD_AGU_ANY_DJH', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_dc': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_EXT_ANY_MV_DC', 'RFS_EXT_ANY_ST_DC', 'RFS_RD_AGU_ANY_DC', 'RFS_RD_AGU_ANY_DCH', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_s': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_RD_E1_ANY_S1', 'RFS_EXT_ANY_MV_S', 'RFS_EXT_ANY_ST_S', 'RFS_RD_E7_ANY_S7', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST'], 'rfs_any_spc': ['RFS_RD_E1_ANY_MV', 'RFS_RD_E1_ANY_ST', 'RFS_EXT_ANY_MV_SP', 'RFS_EXT_ANY_MV_LR', 'RFS_EXT_ANY_MV_DP', 'RFS_EXT_ANY_ST_SP', 'RFS_EXT_ANY_ST_LR', 'RFS_EXT_ANY_ST_DP', 'RFS_RD_AGU_ANY_SP', 'RFS_FIXED_ANY_AGOP_SP', 'RFS_WR_ANY_MV', 'RFS_WR_ANY_ST']}[task]
+elif task in {'pipe_hold_m', 'pipe_hold_spc', 'pipe_hold_r_0_7', 'pipe_hold_dn', 'pipe_hold_r_16_23', 'pipe_hold_r_24_31', 'pipe_hold_r_8_15', 'pipe_hold_dc', 'pipe_hold_dj', 'pipe_hold_p', 'pipe_hold_s'}:
+    names = ['PIPE_HOLD_ANY_A', 'PIPE_HOLD_ANY_B', 'PIPE_HOLD_ANY_MV', 'PIPE_HOLD_ANY_ST', 'PIPE_HOLD_ANY_BP', 'PIPE_HOLD_ANY_CM', 'PIPE_HOLD_ANY_S1', 'PIPE_HOLD_ANY_VC', 'PIPE_HOLD_ANY_VP_LOW', 'PIPE_HOLD_ANY_VP_HIGH', 'PIPE_HOLD_ANY_SB', 'PIPE_HOLD_ANY_S7', 'PIPE_HOLD_ANY_R26', 'PIPE_HOLD_ANY_R27', 'PIPE_HOLD_ANY_R28', 'PIPE_HOLD_ANY_R29', 'PIPE_HOLD_ANY_R31', 'PIPE_HOLD_ANY_LR', 'PIPE_HOLD_ANY_AGOP_SP', 'PIPE_HOLD_ANY_AGOP_0_P', 'PIPE_HOLD_ANY_AGOP_0_M', 'PIPE_HOLD_ANY_AGOP_0_DJ', 'PIPE_HOLD_ANY_AGOP_0_DN', 'PIPE_HOLD_ANY_AGOP_0_DC', 'PIPE_HOLD_ANY_AGOP_0_DJH', 'PIPE_HOLD_ANY_AGOP_0_DNH', 'PIPE_HOLD_ANY_AGOP_0_DCH', 'PIPE_HOLD_ANY_AGOP_1_P', 'PIPE_HOLD_ANY_AGOP_1_M', 'PIPE_HOLD_ANY_AGOP_1_DJ', 'PIPE_HOLD_ANY_AGOP_1_DN', 'PIPE_HOLD_ANY_AGOP_1_DC', 'PIPE_HOLD_ANY_AGOP_1_DJH', 'PIPE_HOLD_ANY_AGOP_1_DNH', 'PIPE_HOLD_ANY_AGOP_1_DCH', 'PIPE_HOLD_ANY_AGOP_2_P', 'PIPE_HOLD_ANY_AGOP_2_M', 'PIPE_HOLD_ANY_AGOP_2_DJ', 'PIPE_HOLD_ANY_AGOP_2_DN', 'PIPE_HOLD_ANY_AGOP_2_DC', 'PIPE_HOLD_ANY_AGOP_2_DJH', 'PIPE_HOLD_ANY_AGOP_2_DNH', 'PIPE_HOLD_ANY_AGOP_2_DCH']
+elif task == "rfs_rd_other_mv":
+    names = ["RFS_RD_OTHER_MV"]
+elif task == "rfs_rd_other_st":
+    names = ["RFS_RD_OTHER_ST"]
+elif task == "rfs_rd_other":
+    names = ["RFS_RD_OTHER"]
+elif task == "rfs_group":
+    names = ["RFS_GROUP"]
+elif task == "rfs_cross":
+    names = ["RFS_CROSS"]
+elif task == "rfs_conflict_drop":
+    names = ["RFS_CONFLICT_DROP"]
+elif task == "rfs_conflict_stall":
+    names = ["RFS_CONFLICT_STALL"]
+elif task == "rfs_conflict_no_drop":
+    names = ["RFS_CONFLICT_NO_DROP"]
+elif task == "pipe_step":
+    names = ["PIPE_STEP"]
+elif task == "pipe_rbw":
+    names = ["PIPE_RBW"]
+elif task == "rfs_rst":
+    names = ["RFS_RST"]
+elif task == "pipe_rst":
+    names = ["PIPE_RST"]
+else:
+    names = []
+if task is not None and task.startswith("cover_"):
+    output("select -clear")
+else:
+    output("select -clear")
+    output("select -set all t:$check")
+    output("select -set target " + " ".join("c:*" + n for n in names))
+    for n in names:
+        output("select -assert-any c:*" + n)
+    output("select -assert-any @target")
+    output("chformal -assert -remove @all @target %d")
+    output("opt_clean")
+    output("select -clear")
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_rf_scalar/formal/checks.sv
+tb/lib/formal/reset_history.sv
