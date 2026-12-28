@@ -1,10 +1,16 @@
 # ct_rf_vec 端口级仿真
 
-`ct_rf_vec_tb.sv` 导入公开的 `ct_pkg`，把结构体端口展平给 cocotb。`test_ct_rf_vec.py` 通过公共 `Bench` 驱动输入，在上升沿前比较 10 个操作数和两个冲突输出。模型和绑定的检查器只使用端口与输入历史。各项数字见[替身验证结果](coverage_report.md)。
+`ct_rf_vec_tb.sv` 导入公开的 `ct_pkg`，把结构体端口展平给 cocotb。`test_ct_rf_vec.py` 通过公共 `Bench` 驱动输入，在上升沿前比较 10 个操作数和两个冲突输出。模型和绑定的检查器只使用端口与输入历史。每次运行的覆盖统计写入 `OUT/sim/functional.json`。
 
 ## 复现
 
-从项目根目录运行，分别指定替身和独立输出目录。切换种子时修改 `SEED`，`SEEDS` 是从该种子开始连续执行的次数。
+在项目根目录运行普通仿真。
+
+```bash
+make sim MODULE=ct_rf_vec
+```
+
+使用替身时，分别指定替身文件和独立输出目录。切换种子时修改 `SEED`，`SEEDS` 是从该种子开始连续执行的次数。
 
 ```bash
 source scripts/env.sh
@@ -20,7 +26,6 @@ done
 make -C . lint MODULE=ct_rf_vec RTL="$sim/standin/ct_rf_vec.sv" OUT=build/rfv_lint
 make -C . sim MODULE=ct_rf_vec RTL="$sim/standin/ct_rf_vec.sv" OUT=build/rfv_sim SEED=1 SEEDS=5
 make -C . check-negative MODULE=ct_rf_vec RTL="$sim/standin/ct_rf_vec.sv" OUT=build/rfv_negative FORMAL_TB="$sim"
-git -C . diff --check -- tb/ct_rf_vec/sim
 ```
 
 ## 采样和定义位
