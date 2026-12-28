@@ -133,8 +133,8 @@ module ct_rf_scalar (
                     writer_stage = wr_i[n].stg;
                 default: writer_stage = 4'd0;
             endcase
-`ifdef BUG_WR7_HIGH_STAGE
-            if (n == 7) writer_stage = {1'b0, wr_i[7].stg[2:0]};
+`ifdef BUG_WR7_STAGE_5_AS_1
+            if (n == 7 && wr_i[7].stg == 4'd5) writer_stage = 4'd1;
 `endif
         end
     endfunction
@@ -346,7 +346,9 @@ module ct_rf_scalar (
         op_o.sb = read_r32(rd_pipe_q[6][18:14]);
         op_o.vc = read_r32_e1(rd_pipe_q[0][13:9]);
         op_o.vp[31:0] = read_r32_e1(rd_pipe_q[0][8:4]);
-`ifdef BUG_RD_PAIR_HIGH
+`ifdef BUG_PAIR_HIGH_HALF_ADDS_1
+        op_o.vp[63:32] = read_r32_e1((rd_pipe_q[0][8:4] + 5'd1) & 5'd31);
+`elsif BUG_RD_PAIR_HIGH
         op_o.vp[63:32] = op_o.vp[31:0];
 `elsif BUG_VP_HIGH
         op_o.vp[63:32] = '0;
@@ -371,6 +373,9 @@ module ct_rf_scalar (
                 agop_o[a].dc = dc_q[agrd_pipe_q[a][0][2:0]];
                 agop_o[a].djh = dj_q[(agrd_pipe_q[a][0][2:0] + 3'd4) & 3'd7];
                 agop_o[a].dnh = dn_q[(agrd_pipe_q[a][0][2:0] + 3'd4) & 3'd7];
+`ifdef BUG_AGU_S_READS_DN7_FOR_DNH
+                if (a == 2) agop_o[a].dnh = dn_q[3'd7];
+`endif
                 agop_o[a].dch = dc_q[(agrd_pipe_q[a][0][2:0] + 3'd4) & 3'd7];
             end
 `ifdef BUG_RD_AGU_DCH
@@ -389,6 +394,9 @@ module ct_rf_scalar (
 `endif
 `ifdef BUG_FIXED_LR
         op_o.lr = op_o.lr ^ 20'h80000;
+`endif
+`ifdef BUG_LR_LOSES_BIT_0
+        op_o.lr[0] = 1'b0;
 `endif
     end
 
@@ -482,13 +490,14 @@ module ct_rf_scalar (
                     end
                 end
             end
-`ifdef BUG_WR_HOLD
-        end else begin
-            r_q[0] <= wr_i[0].data;
+`ifdef BUG_HOLD_EVEN_VP_HIGH
+        end else if (!rd_pipe_q[0][4] && wr_i[0].we && wr_i[0].dst.cls == CT_RC_R &&
+                     wr_i[0].dst.idx == {rd_pipe_q[0][8:5], 1'b1}) begin
+            r_q[wr_i[0].dst.idx] <= wr_i[0].data;
 `endif
 `ifdef BUG_STALL_WRITE
-        end else begin
-            r_q[0] <= wr_i[0].data;
+        end else if (wr_i[0].we && wr_i[0].dst.cls == CT_RC_R) begin
+            r_q[wr_i[0].dst.idx] <= wr_i[0].data;
 `endif
         end
     end

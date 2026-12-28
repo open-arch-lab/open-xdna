@@ -1,61 +1,52 @@
-# ct_rf_scalar 形式验证环境
+# ct_rf_scalar 形式验证
 
-本目录包含 `ct_rf_scalar` 的端口级形式检查、可综合替身、SBY 任务和植错回归。RTL 未在本环境中修改，真实 RTL 只通过 `RTL=` 切换。
+`checks.sv` 通过 `bind` 连接端口。`run.sby` 按规则和寄存器类别拆分任务。`standin/ct_rf_scalar.sv` 是可综合替身，`negative.py` 在替身中逐一启用植错宏，并核对失败的断言名和反例轨迹。
 
-## 文件
+## 运行替身
 
-- `checks.sv` 保存逐拍参考模型和带规则名的立即断言。模型用一个任意常量目标 `any_code_const` 和任意数据位 `any_bit_const`，动态目标任务覆盖全部合法寄存器和位。读地址历史只用于把断言连接到实际读地址，停顿保持比较上一拍端口快照。
-- `standin/ct_rf_scalar.sv` 是完整宽度的可综合替身，包含 32 个 R、各 8 个 20 位窄寄存器、4 个 S 和 `sp/lr/dp`。`BUG_*` 宏只在植错回归中生效。
-- `run.sby` 是主任务文件。任意目标按 R 编号高两位分成四项，P、M、DN、DJ、DC、S、SPC 各一项，共覆盖 79 个合法寄存器的全部位。停顿保持使用同样的拆分，按端口地址条件检查 E1、E7、固定字段、VP 和三路 AGU 输出。冲突任务使用 `smtbmc bitwuzla` 深度 2，停顿保持使用 `smtbmc bitwuzla` 深度 2，R 四份任务时限 1800 秒，其余窄类任意目标任务时限 900 秒，数据和控制任务使用 `abc pdr`。
-- `negative.py` 运行干净替身和 33 个植错。新增的反例包括同级不同目的冲突、窄寄存器高位扩展、空包 `agop.sp` 和写口 7 高位非法级号。
-
-## 运行
+在仓库根目录执行以下命令。单独运行一项时，在 `make formal` 命令后加 `TASKS=pipe_hold_dn` 等任务名。
 
 ```sh
-make lint MODULE=ct_rf_scalar \
-  RTL=tb/ct_rf_scalar/formal/standin/ct_rf_scalar.sv OUT=build/lint
-make formal MODULE=ct_rf_scalar FORMAL_TB=tb/ct_rf_scalar/formal \
-  RTL=tb/ct_rf_scalar/formal/standin/ct_rf_scalar.sv OUT=build/formal
-make check-negative MODULE=ct_rf_scalar \
-  SIM_TB=tb/ct_rf_scalar/formal FORMAL_TB=tb/ct_rf_scalar/formal \
-  RTL=tb/ct_rf_scalar/formal/standin/ct_rf_scalar.sv OUT=build/negative
+export FORMAL_JOBS=2
+ulimit -v 12582912
+make lint MODULE=ct_rf_scalar RTL=tb/ct_rf_scalar/formal/standin/ct_rf_scalar.sv OUT=build/rfs_lint
+make formal MODULE=ct_rf_scalar RTL=tb/ct_rf_scalar/formal/standin/ct_rf_scalar.sv OUT=build/rfs_formal
+make check-negative MODULE=ct_rf_scalar SIM_TB=tb/ct_rf_scalar/formal \
+  RTL=tb/ct_rf_scalar/formal/standin/ct_rf_scalar.sv OUT=build/rfs_negative
 ```
 
-按类别运行单个任意目标任务的例子是 `TASKS='rfs_any_r_0_7' make formal ...`。主任务没有隐藏的第二个 SBY 文件。
+## 取样和假设
 
-## 规则与证明任务
+- 同步复位后的下一拍开始检查。`PIPE_ENV_STEP`、`PIPE_SEQ` 和 `RFS_ENV_WR` 约束非复位拍的发射、序号和写回级号。只有 `we` 为 1 才检查该口的 4 位级号。停顿期间写口可以变化。
+- 发射拍末接收 `rd_i` 和三路 `agrd_i`。E1 在下一拍读，E7 在含发射拍的第七个推进拍结束后读。空包屏蔽依赖地址的字段，固定读口仍检查。
+- 当拍的 `wr_i`、`agwr_i` 先经组内再经组间裁决。`wb_conflict_o` 当拍检查。推进拍写入的值从下一拍起参与比较。目标的同级同址写入造成歧义时，模型用有效标记屏蔽未定义的数据。
+- `RFS_ANY_TARGET` 只限定符号目标及其位号。R 每八个编号分一组，P、M、DN、DJ、DC、S、SPC 各一组。11 个分片合计覆盖 79 个寄存器的全部有效位。固定 R 口只在最后一个 R 分片选择。
 
-| 规则 | 检查名 | 证明方式 |
+## 检查对应表
+
+下表的断言和覆盖点均在 `checks.sv`。PDR 使用 `abc pdr`。归纳使用 `smtbmc --nomem bitwuzla`，深度是基例和归纳的搜索上限，归纳成功的结果为无界证明。覆盖使用 `smtbmc --nomem yices`，只说明条件可达。
+
+| 规范规则 | 断言或覆盖点 | 任务及方法 |
 | --- | --- | --- |
-| `PIPE_ENV_STEP`、`PIPE_SEQ` | `PIPE_ENV_STEP`、`PIPE_SEQ` | 作为环境假设，随各证明任务生效 |
-| `RFS_ENV_WR` | `RFS_ENV_WR` | 直接比较 `wr_i[n].stg` 的完整 4 位，随各证明任务生效 |
-| `RFS_RD_E1` 全部读字段 | `RFS_RD_E1_ANY_*`、`RFS_EXT_ANY_*` | 11 个任意目标任务，`abc pdr` 无界 |
-| `RFS_RD_PAIR`、`RFS_RD_E7` | `RFS_RD_PAIR_ANY_*`、`RFS_RD_E7_ANY_*` | 任意目标任务，`abc pdr` 无界 |
-| `RFS_RD_AGU` | `RFS_RD_AGU_ANY_*` | 任意目标任务，`abc pdr` 无界 |
-| `RFS_FIXED` | `RFS_FIXED_ANY_*`、`RFS_FIXED_ANY_AGOP_SP` | 任意目标任务，`abc pdr` 无界，空包 `sp` 也比较 |
-| `RFS_RD_OTHER` | `RFS_RD_OTHER_MV`、`RFS_RD_OTHER_ST` | `abc pdr` 无界 |
-| `RFS_WR` 和保持 | `RFS_WR_ANY*` | 11 个任意目标任务，`abc pdr` 无界 |
-| `RFS_GROUP`、`RFS_CROSS` | `RFS_GROUP`、`RFS_CROSS` | `abc pdr` 无界，同级同目的未定义，同级不同目的不屏蔽，`rfs_cross` 的寄存器内容由四个 `rfs_any_r_*` 任务中的 `RFS_WR_ANY` 覆盖 |
-| `RFS_AGU_WR` | `RFS_AGU_WR*` | 任意目标任务，`abc pdr` 无界 |
-| `RFS_CONFLICT` 两个方向 | `RFS_CONFLICT_DROP`、`RFS_CONFLICT_NO_DROP`、`RFS_CONFLICT_STALL` | `smtbmc bitwuzla` 深度 2，完成 basecase 与 k=2 归纳 |
-| `PIPE_OPND_HOLD` | `PIPE_HOLD_ANY_*` | 11 个目标拆分，逐读端口、逐 AGU 端口和跟踪位，`smtbmc bitwuzla` 有界深度 2 |
-| `PIPE_STEP` | `PIPE_STEP` | `abc pdr` 无界 |
-| `PIPE_RST`、`RFS_RST` | `PIPE_RST`、`RFS_RST` | `abc pdr` 无界，直接比较 `op_o`/`agop_o` 端口 |
-| 可达性 | `COV_ENV_*`、`COV_WRITE_*`、`COV_READ_*`、`COV_CONFLICT*`、`COV_RESET*` | `smtbmc yices` 深度 20 |
+| `RFS_ENV_WR`、`PIPE_ENV_STEP`、`PIPE_SEQ` | 同名假设 | 所有任务 |
+| `RFS_RD_E1`、`RFS_RD_E7`、`RFS_EXT` | `RFS_RD_E1_ANY_*`、`RFS_RD_E7_ANY_*`、`RFS_EXT_ANY_*` | `rfs_any_*`，PDR |
+| `RFS_FIXED`、`RFS_RD_AGU`、`RFS_RD_PAIR` | `RFS_FIXED_ANY_*`、`RFS_RD_AGU_ANY_*`、`RFS_RD_PAIR_ANY_LOW/HIGH` | `rfs_any_*`，PDR，含 LR 和三路 DNH |
+| `RFS_RD_OTHER` | `RFS_RD_OTHER`、`RFS_RD_OTHER_MV/ST` | `rfs_rd_other*`，PDR |
+| `RFS_WR`、`RFS_AGU_WR`、`PIPE_WB`、`PIPE_YOUNGEST` | `RFS_WR_ANY*`、`RFS_RD_AGU_ANY_*` 及其他读口比较 | `rfs_any_*`，PDR，通过写后读值检查各写源和裁决 |
+| `RFS_GROUP`、`RFS_CROSS` | 同名断言比较冲突输出 | `rfs_group`、`rfs_cross`，归纳深度 4 |
+| `RFS_CONFLICT` | `RFS_CONFLICT_DROP/NO_DROP/STALL` | `rfs_conflict_*`，归纳深度 4 |
+| `PIPE_STEP`、`PIPE_CTL` | 用推进拍和发射有效位维护地址历史，检查 E1、E7 和 AGU 的输出以及停顿保持 | `rfs_any_*`、`rfs_rd_other*`、`pipe_hold_*`，不单列输入假设的重复断言 |
+| `PIPE_RBW` | `PIPE_RBW` 单查 R0 位 0，其他位由各读口与更新前的参考值比较 | `pipe_rbw`、`rfs_any_*`，PDR |
+| `PIPE_OPND_HOLD` | `PIPE_HOLD_ANY_*` | `pipe_hold_*`，归纳深度 12 |
+| `RFS_RST`、`PIPE_RST` | `RFS_RST` 检查全部操作数，`PIPE_RST` 检查 E1 的 A、B、MV 和 ST | `rfs_rst`、`pipe_rst`，PDR |
+| `RFS_COMB` | 组合路径由静态时序检查负责 | SBY 不检查结构路径 |
+| 停顿可达性 | `COV_HOLD_*` | `cover_hold`，深度 12 |
+| 环境、读写、冲突、复位可达性 | `COV_ENV_*`、`COV_WRITE_*`、`COV_READ_*`、`COV_CONFLICT`、`COV_NO_CONFLICT`、`COV_RESET*` | 其余 `cover_*`，深度 20，覆盖代表性情形，未逐一枚举规范第 8 节的所有组合 |
 
-R 的四个拆分覆盖 `r0-r31` 的 32 位，P/M/DN/DJ/DC 各覆盖 `0-7` 的 20 位，S 覆盖 `s0-s3` 的 6 位，SPC 覆盖 `dp/lr/sp` 的 20 位，合计 79 个寄存器的全部有效位。
+## 连续停顿与负例
 
-## 本次校验结果
+推进拍结束后，地址和数据都可能变化。仅在前一拍和本拍均未推进、期间没有复位时，才把本拍的完整端口字段与上一拍快照比较。E1、E7 和 AGU 各自要求对应级有包。固定字段可在复位后的首对停顿拍检查。VP 低半按原编号选取，高半独立把最低位置 1，因此偶数和奇数编号都会检查高半。
 
-以下结果来自最后一次干净替身全量运行。`make lint` 报告 `No warnings in the formal checkers, 39 tasks`，SBY 39 项全部为 `PASS`。所有数据和控制任务使用 `abc pdr`，R 四项任意目标任务分别使用 1800 秒时限且全部通过，窄寄存器任意目标任务使用 900 秒时限且全部通过。
+`cover_hold` 在相同的连续停顿条件下检查复位后首对停顿、连续三拍停顿、分片内的在途读、奇偶 VP、E7、固定口和三路 AGU。以复位为第 0 拍，最早可在第 2 拍比较固定口，第 3 拍比较有效 E1，第 9 拍比较有效 E7。时钟沿立即断言和覆盖的 SMT 日志会在下一步报告采样结果。
 
-| 任务组 | 实际状态记录中的耗时/深度字段 | 证明方式 |
-| --- | ---: | --- |
-| `rfs_any_r_0_7`、`rfs_any_r_8_15`、`rfs_any_r_16_23`、`rfs_any_r_24_31` | 736、802、763、1047 | `abc pdr` 无界 |
-| `rfs_any_p`、`rfs_any_m`、`rfs_any_dn`、`rfs_any_dj`、`rfs_any_dc`、`rfs_any_s`、`rfs_any_spc` | 327、335、302、362、399、124、492 | `abc pdr` 无界 |
-| `pipe_hold_*` 11 项 | 全部 PASS | `smtbmc bitwuzla`，深度 2 |
-| `rfs_conflict_*` 3 项 | 全部 PASS | `smtbmc bitwuzla`，深度 2，含 basecase 与归纳 |
-| `cover_*` 5 项 | 全部 PASS | `smtbmc yices`，深度 20 |
-| 其余读、写、组、复位、步进、RBW 任务 | 全部 PASS | `abc pdr` 无界 |
-
-`make check-negative` 共运行 33 个植错，结果为 `Counterexamples 33/33`。本轮只修改 `formal/checks.sv`、`formal/run.sby`、`formal/standin/ct_rf_scalar.sv`、`formal/negative.py` 和本 README，未修改 RTL。
+负例先检查未植错替身的 `RFS_CONFLICT_STALL`，再要求 33 个错误版本各自在指定断言上产生反例。写口 7 的错误把合法 E5 当作 E1。停顿负例分别改变偶数 VP 对应的高半、E7 的 `sb`，均保留环境假设。
