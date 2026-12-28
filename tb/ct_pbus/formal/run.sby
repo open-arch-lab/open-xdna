@@ -1,0 +1,55 @@
+[tasks]
+prove
+cover_env_ack
+cover_start
+cover_req
+cover_done
+cover_stall
+cover_wb
+cover_quiesce
+cover_idle
+cover_rst
+cover_pipe_step
+cover_pipe_ctl
+cover_pipe_quiesce
+
+[options]
+--pycode-begin--
+if task is None or task == "prove":
+    output("mode prove")
+    output("timeout 120")
+else:
+    output("mode cover")
+    output("depth 30")
+    output("timeout 30")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+if task is None or task == "prove":
+    output("abc pdr")
+else:
+    output("smtbmc --nomem boolector")
+--pycode-end--
+
+[script]
+plugin -i slang
+--pycode-begin--
+if task is None or task == "prove":
+    output("read_slang --top ct_pbus @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+else:
+    group = task.removeprefix("cover_").upper()
+    output(f"read_slang --top ct_pbus -DCT_PBUS_COVER -DCT_PBUS_COVER_{group} @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
+--pycode-end--
+prep -top ct_pbus
+--pycode-begin--
+if task is not None and task.startswith("cover_"):
+    output("select -assert-any c:*")
+else:
+    output("select -assert-any t:$check")
+--pycode-end--
+
+[files]
+@FILES@
+tb/ct_pbus/formal/checks.sv
+tb/lib/formal/reset_history.sv
