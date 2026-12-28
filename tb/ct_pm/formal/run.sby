@@ -1,6 +1,5 @@
 [tasks]
-default
-prove_all default
+prove_all cover_grant cover_rdy cover_starve cover_fetch cover_cfg_wr cover_cfg_rd cover_zero cover_zero_middle cover_zero_last cover_zero_end cover_zero_reg cover_zero_wait cover_cfg_once cover_cfg_rdata cover_rst cover_rst_mid : default
 prove_grant
 prove_starve
 prove_fetch

@@ -46,6 +46,13 @@ POINTS = {
     "PM_CFG_BOUND_FETCH": ("PM_CFG_BOUND", "取指一直占用"),
     "PM_CFG_BOUND_INTERRUPT": ("PM_CFG_BOUND", "配置等待期间取指间断"),
     "PM_FETCH_LOSS": ("PM_FETCH_LOSS", "配置和取指都连续不断并重复访问"),
+    "PM_GRANT_BOUNDARY_CFG_WAIT": ("PM_GRANT", "第一行和最后一行取指均与已有配置等待同拍"),
+    "PM_STARVE_BOUNDARY_WORD": ("PM_STARVE", "第一个字和最后一个字连续取指后均在上限强制服务"),
+    "PM_STARVE_LAST_WORD_FORCE": ("PM_STARVE", "最后一个字连续取指后在上限强制服务"),
+    "PM_CFG_WR_ROW0_WORD1_MASK": ("PM_CFG_WR", "第0行 word1 单字写掩码且 word0 写前后不变"),
+    "PM_CFG_RD_LAST_WORD2": ("PM_CFG_RD", "最后一行 word2 返回自身数据而非 word0"),
+    "PM_ZERO_END_FETCH_READ": ("PM_ZERO_WAIT", "清零期间受理读并在结束第一拍与取指竞争"),
+    "PM_ZERO_END_FETCH_WRITE": ("PM_ZERO_WAIT", "清零期间受理写并在结束第一拍与取指竞争"),
     "PM_RST_PARTIAL": ("PM_RST", "清零到一半复位并读回低半和高半"),
     "PM_RST_CONSEC": ("PM_RST", "多个连续复位拍且请求有效"),
     "PM_RST_MID_FETCH": ("PM_RST_MID", "取指受理下一拍复位"),
@@ -237,6 +244,121 @@ def _fetch_loss_hit(records):
                                       for left, right in zip(rejected, rejected[1:]))
 
 
+def _same_cfg_request(left, right):
+    left = _inputs(left)
+    right = _inputs(right)
+    return (left.get("cfg_req_i") and right.get("cfg_req_i") and
+            (left.get("cfg_we_i"), left.get("cfg_addr_i"),
+             left.get("cfg_wdata_i")) ==
+            (right.get("cfg_we_i"), right.get("cfg_addr_i"),
+             right.get("cfg_wdata_i")))
+
+
+def _boundary_fetch_wait(records, address):
+    """Require a boundary fetch while an earlier program request is held."""
+    for index, record in enumerate(records):
+        if not (_fetch(record) and
+                _expected(record, "sram_addr_o") == address and
+                _program_request(record) and index > 0):
+            continue
+        previous = records[index - 1]
+        if (_same_cfg_request(previous, record) and
+                _program_request(previous) and not _cfg_grant(previous)):
+            return True
+    return False
+
+
+def _boundary_starve_force(records, address):
+    """Require an exact-limit force grant for a boundary program word."""
+    for index, record in enumerate(records):
+        x = _inputs(record)
+        if not (_cfg_grant(record) and not x.get("pm_req_i") and
+                x.get("cfg_addr_i") == address and
+                _expected(record, "pm_rdy_o") == 0):
+            continue
+        if index >= STARVE_LIMIT and all(
+                _fetch(item) for item in records[index - STARVE_LIMIT:index]):
+            return True
+    return False
+
+
+def _cfg_wr_row0_word1_hit(records):
+    writes = [record for record in records
+              if _cfg_write(record) and
+              _inputs(record).get("cfg_addr_i") == PROGRAM_BASE + 4 and
+              _expected(record, "sram_wmask_o") == 2]
+    if not writes:
+        return False
+    reads = [record for record in records if _ack(record) and
+             not _inputs(record).get("cfg_we_i")]
+    before = [record for record in reads
+              if _inputs(record).get("cfg_addr_i") == PROGRAM_BASE]
+    after = [record for record in reads
+             if _inputs(record).get("cfg_addr_i") == PROGRAM_BASE and
+             records.index(record) > records.index(writes[0])]
+    word1 = [record for record in reads
+             if _inputs(record).get("cfg_addr_i") == PROGRAM_BASE + 4 and
+             records.index(record) > records.index(writes[0])]
+    if not before or not after or not word1:
+        return False
+    first_value = _expected(before[-1], "cfg_rdata_o")
+    after_value = _expected(after[0], "cfg_rdata_o")
+    word1_value = _expected(word1[0], "cfg_rdata_o")
+    return (first_value == after_value and first_value != 0 and
+            word1_value != 0 and first_value != word1_value)
+
+
+def _cfg_rd_last_word2_hit(records):
+    word0_writes = [record for record in records
+                    if _cfg_write(record) and
+                    _inputs(record).get("cfg_addr_i") == PROGRAM_BASE + 0x3FF0]
+    word2_writes = [record for record in records
+                    if _cfg_write(record) and
+                    _inputs(record).get("cfg_addr_i") == PROGRAM_BASE + 0x3FF8]
+    reads = [record for record in records if _ack(record) and
+             not _inputs(record).get("cfg_we_i") and
+             _inputs(record).get("cfg_addr_i") == PROGRAM_BASE + 0x3FF8]
+    if not word0_writes or not word2_writes or not reads:
+        return False
+    word0 = _inputs(word0_writes[0]).get("cfg_wdata_i")
+    word2 = _inputs(word2_writes[0]).get("cfg_wdata_i")
+    return (word0 != word2 and word0 != 0 and word2 != 0 and
+            _expected(reads[-1], "cfg_rdata_o") == word2)
+
+
+def _zero_end_fetch_hit(records, write):
+    """Require a pending program access and a fetch on the first post-zero beat."""
+    last_zero = next((index for index, record in enumerate(records)
+                      if _zero(record) and
+                      _expected(record, "sram_addr_o") == PM_DEPTH - 1), None)
+    if last_zero is None or last_zero + 1 >= len(records):
+        return False
+    next_record = records[last_zero + 1]
+    if not (_fetch(next_record) and _program_request(next_record) and
+            bool(_inputs(next_record).get("cfg_we_i")) == bool(write)):
+        return False
+    for index in range(last_zero + 1):
+        record = records[index]
+        if (_zero(record) and _program_request(record) and
+                bool(_inputs(record).get("cfg_we_i")) == bool(write) and
+                not _cfg_grant(record) and _same_cfg_request(record, next_record)):
+            return True
+    return False
+
+
+def _rst_mid_cfg_write_hit(records):
+    """Require a cfg SRAM write immediately before the reset sampling beat."""
+    for index in range(len(records) - 1):
+        if not _cfg_write(records[index]):
+            continue
+        reset_record = records[index + 1]
+        if (not _inputs(reset_record).get("rst_n") and
+                _expected(reset_record, "sram_ce_o") == 0 and
+                _expected(reset_record, "cfg_ack_o") == 0):
+            return True
+    return False
+
+
 def _records_by_label(records):
     grouped = defaultdict(list)
     for record in records:
@@ -388,8 +510,8 @@ def _scenario_hits(records):
         g = groups[label]
         hit[name] = _zero_wait_access(g, write)
     g = groups["27_PM_ZERO_END_FETCH"]
-    hit["PM_ZERO_END_FETCH"] = any(_zero(r) and
-                                    _expected(r, "sram_addr_o") == PM_DEPTH - 1 for r in g) and any(_fetch(r) for r in g)
+    hit["PM_ZERO_END_FETCH"] = (_zero_end_fetch_hit(g, False) or
+                                _zero_end_fetch_hit(g, True))
     g = groups["28_PM_CFG_BOUND_FETCH"]
     first_cfg = next((i for i, r in enumerate(g)
                       if _inputs(r).get("cfg_req_i") and
@@ -412,6 +534,25 @@ def _scenario_hits(records):
     g = groups["30_PM_FETCH_LOSS"]
     hit["PM_FETCH_LOSS"] = _fetch_loss_hit(g)
 
+    g = groups["39_PM_GRANT_BOUNDARY_CFG_WAIT"]
+    hit["PM_GRANT_BOUNDARY_CFG_WAIT"] = (
+        _boundary_fetch_wait(g, 0) and
+        _boundary_fetch_wait(g, PM_DEPTH - 1))
+    g = groups["40_PM_STARVE_BOUNDARY_WORD"]
+    hit["PM_STARVE_BOUNDARY_WORD"] = (
+        _boundary_starve_force(g, PROGRAM_BASE) and
+        _boundary_starve_force(g, PROGRAM_BASE + 0x3FFC))
+    hit["PM_STARVE_LAST_WORD_FORCE"] = _boundary_starve_force(
+        g, PROGRAM_BASE + 0x3FFC)
+    hit["PM_CFG_WR_ROW0_WORD1_MASK"] = _cfg_wr_row0_word1_hit(
+        groups["41_PM_CFG_WR_ROW0_WORD1"])
+    hit["PM_CFG_RD_LAST_WORD2"] = _cfg_rd_last_word2_hit(
+        groups["42_PM_CFG_RD_LAST_WORD2"])
+    hit["PM_ZERO_END_FETCH_READ"] = _zero_end_fetch_hit(
+        groups["43_PM_ZERO_END_FETCH_READ"], False)
+    hit["PM_ZERO_END_FETCH_WRITE"] = _zero_end_fetch_hit(
+        groups["44_PM_ZERO_END_FETCH_WRITE"], True)
+
     g = groups["31_PM_RST_PARTIAL_ZERO"]
     hit["PM_RST_PARTIAL"] = any(not _inputs(r).get("rst_n") for r in g) and any(
         _fetch(r) and _expected(r, "sram_addr_o") < PM_DEPTH // 2 for r in g) and any(
@@ -423,9 +564,7 @@ def _scenario_hits(records):
     hit["PM_RST_MID_FETCH"] = any(not _inputs(r).get("rst_n") and
                                    _expected(r, "pm_rvalid_o") == 1 for r in g)
     g = groups["34_PM_RST_MID_CFG_WRITE"]
-    hit["PM_RST_MID_CFG_WRITE"] = any(not _inputs(r).get("rst_n") and
-                                       _expected(r, "cfg_ack_o") == 0 and
-                                       _expected(r, "sram_ce_o") == 0 for r in g)
+    hit["PM_RST_MID_CFG_WRITE"] = _rst_mid_cfg_write_hit(g)
     hit["CFG_ENV_HOLD"] = _hold_ok(groups["35_CFG_ENV_HOLD"])
     g = groups["36_CFG_ENV_ADDR"]
     hit["CFG_ENV_ADDR"] = any(_inputs(r).get("cfg_req_i") and
@@ -505,6 +644,18 @@ def _generic_hits(records):
                                          any(not _inputs(r).get("pm_req_i")
                                              for r in records[first_cfg + 1:first_grant + 1]))
     out["PM_FETCH_LOSS"] = int(_fetch_loss_hit(records))
+    out["PM_GRANT_BOUNDARY_CFG_WAIT"] = int(
+        _boundary_fetch_wait(records, 0) and
+        _boundary_fetch_wait(records, PM_DEPTH - 1))
+    out["PM_STARVE_BOUNDARY_WORD"] = int(
+        _boundary_starve_force(records, PROGRAM_BASE) and
+        _boundary_starve_force(records, PROGRAM_BASE + 0x3FFC))
+    out["PM_STARVE_LAST_WORD_FORCE"] = int(
+        _boundary_starve_force(records, PROGRAM_BASE + 0x3FFC))
+    out["PM_CFG_WR_ROW0_WORD1_MASK"] = int(_cfg_wr_row0_word1_hit(records))
+    out["PM_CFG_RD_LAST_WORD2"] = int(_cfg_rd_last_word2_hit(records))
+    out["PM_ZERO_END_FETCH_READ"] = int(_zero_end_fetch_hit(records, False))
+    out["PM_ZERO_END_FETCH_WRITE"] = int(_zero_end_fetch_hit(records, True))
     out["PM_RST_PARTIAL"] = int(any(not _inputs(r).get("rst_n") for r in records))
     out["PM_RST_CONSEC"] = int(sum(not _inputs(r).get("rst_n") for r in records) >= 3)
     out["PM_RST_MID_FETCH"] = int(any(not _inputs(r).get("rst_n") and _expected(r, "pm_rvalid_o") == 1 for r in records))

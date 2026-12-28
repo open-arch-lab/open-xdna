@@ -151,8 +151,8 @@ def _continuous_cfg(builder, address, write=False, data=0, label=None,
     raise RuntimeError(f"continuous configuration access did not complete: {address:#x}")
 
 
-def _starve(builder, label, wait=16, row=7, final_idle=True):
-    address = PROGRAM_BASE + row * 16
+def _starve(builder, label, wait=16, row=7, final_idle=True, word=0):
+    address = PROGRAM_BASE + row * 16 + word * 4
     builder.add(pm_req=1, pm_addr=row, cfg_req=1, cfg_we=0,
                 cfg_addr=address, cfg_wdata=0, label=label)
     for index in range(wait - 1):
@@ -322,9 +322,13 @@ def directed():
     _finish_pending(b, "26_PM_ZERO_WAIT_WRITE")
     _fresh(b, "27_PM_ZERO_END_FETCH")
     _start_zero(b, "27_PM_ZERO_END_FETCH")
+    b.add(pm_req=1, pm_addr=PM_DEPTH - 1, cfg_req=1, cfg_we=0,
+          cfg_addr=PROGRAM_BASE + 72 * 16, cfg_wdata=0,
+          label="27_PM_ZERO_END_FETCH")
     _zero_until(b, "27_PM_ZERO_END_FETCH", stop_before_last=True)
     b.add(pm_req=1, pm_addr=PM_DEPTH - 1, label="27_PM_ZERO_END_FETCH")
     b.add(pm_req=1, pm_addr=0, label="27_PM_ZERO_END_FETCH")
+    _finish_pending(b, "27_PM_ZERO_END_FETCH")
 
     # 28, 29, 30. Bound and loss properties under sustained traffic.
     _fresh(b, "28_PM_CFG_BOUND_FETCH")
@@ -401,6 +405,71 @@ def directed():
     b.cfg_access(PROGRAM_BASE, False, pm_req=0, label="36_CFG_ENV_ADDR")
     b.cfg_access(PROGRAM_BASE + 0x3FFC, False, pm_req=0,
                  label="36_CFG_ENV_ADDR")
+
+    # 39. Boundary fetches keep an already accepted program configuration
+    # request waiting.  Run both the first and last row under the same label.
+    for row, cfg_addr in ((0, PROGRAM_BASE),
+                          (PM_DEPTH - 1, PROGRAM_BASE + 0x3FFC)):
+        _fresh(b, "39_PM_GRANT_BOUNDARY_CFG_WAIT")
+        b.add(pm_req=1, pm_addr=row, cfg_req=1, cfg_we=0,
+              cfg_addr=cfg_addr, cfg_wdata=0,
+              label="39_PM_GRANT_BOUNDARY_CFG_WAIT")
+        for _ in range(18):
+            b.add(pm_req=1, pm_addr=row,
+                  label="39_PM_GRANT_BOUNDARY_CFG_WAIT")
+        _finish_pending(b, "39_PM_GRANT_BOUNDARY_CFG_WAIT")
+
+    # 40. The exact STARVE_LIMIT force is exercised at the first and last
+    # program words, followed by their registered acknowledgement.
+    _starve(b, "40_PM_STARVE_BOUNDARY_WORD", wait=16, row=0)
+    b.cfg_access(PROGRAM_BASE + 0x3FFC, False, pm_req=0,
+                 label="40_PM_STARVE_BOUNDARY_WORD")
+    _starve(b, "40_PM_STARVE_BOUNDARY_WORD", wait=16, row=PM_DEPTH - 1,
+            word=3)
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0,
+                 label="40_PM_STARVE_BOUNDARY_WORD")
+
+    # 41. Preserve a non-zero row-0 word0 while writing a different non-zero
+    # word1.  Read word0 before and after the masked write, then read word1.
+    _fresh(b, "41_PM_CFG_WR_ROW0_WORD1")
+    b.cfg_access(PROGRAM_BASE, True, 0x55667788, pm_req=0,
+                 label="41_PM_CFG_WR_ROW0_WORD1")
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0,
+                 label="41_PM_CFG_WR_ROW0_WORD1")
+    b.cfg_access(PROGRAM_BASE + 4, True, 0x11223344, pm_req=0,
+                 label="41_PM_CFG_WR_ROW0_WORD1")
+    b.cfg_access(PROGRAM_BASE, False, pm_req=0,
+                 label="41_PM_CFG_WR_ROW0_WORD1")
+    b.cfg_access(PROGRAM_BASE + 4, False, pm_req=0,
+                 label="41_PM_CFG_WR_ROW0_WORD1")
+
+    # 42. Distinct last-row word0 and word2 values make an address mix-up
+    # observable on the read response.
+    _fresh(b, "42_PM_CFG_RD_LAST_WORD2")
+    last_row = PROGRAM_BASE + 0x3FF0
+    b.cfg_access(last_row, True, 0x0A0A0A0A, pm_req=0,
+                 label="42_PM_CFG_RD_LAST_WORD2")
+    b.cfg_access(last_row + 8, True, 0xB0B0B0B0, pm_req=0,
+                 label="42_PM_CFG_RD_LAST_WORD2")
+    b.cfg_access(last_row + 8, False, pm_req=0,
+                 label="42_PM_CFG_RD_LAST_WORD2")
+
+    # 43 and 44. A program read or write is accepted during the 1024-row
+    # clear and remains pending through row 1023.  The first post-clear beat
+    # is a competing fetch, then the configuration request is serviced.
+    for write, label, address, data in (
+            (False, "43_PM_ZERO_END_FETCH_READ", PROGRAM_BASE + 0x100, 0),
+            (True, "44_PM_ZERO_END_FETCH_WRITE", PROGRAM_BASE + 0x104,
+             0xCC33AA55)):
+        _fresh(b, label)
+        _start_zero(b, label)
+        b.add(pm_req=1, pm_addr=PM_DEPTH - 1, cfg_req=1,
+              cfg_we=int(write), cfg_addr=address, cfg_wdata=data,
+              label=label)
+        _zero_to_last(b, label, fetch=True)
+        b.add(pm_req=1, pm_addr=PM_DEPTH - 1, label=label)
+        b.add(pm_req=1, pm_addr=0, label=label)
+        _finish_pending(b, label)
     return b.finish()
 
 
@@ -443,11 +512,31 @@ def random_trace(seed, cycles=5000, allow_zero=True):
             b.add(pm_req=int(rng.random() < 0.75), pm_addr=rng.randrange(PM_DEPTH),
                   label=f"random_{seed}")
             continue
+        # Deterministic bursts supplement random traffic with back-to-back
+        # configuration requests.  Each burst has eight held accesses and
+        # therefore remains visible through both normal and forced service.
+        if index % 1000 == 100:
+            boundary_addresses = (PROGRAM_BASE, PROGRAM_BASE + 4,
+                                  PROGRAM_BASE + 0x3FFC)
+            for burst in range(8):
+                address = boundary_addresses[(seed + burst) %
+                                             len(boundary_addresses)]
+                b.cfg_access(address, write=bool(burst & 1),
+                             data=rng.getrandbits(32), pm_req=1,
+                             label=f"random_{seed} cfg_burst")
+            continue
+        # Keep independent fetch-only windows so configuration bursts are not
+        # the only source of long request intervals.
+        if 500 <= index % 1000 < 532:
+            row = 0 if (index // 1000) % 2 == 0 else PM_DEPTH - 1
+            b.add(pm_req=1, pm_addr=row, cfg_req=0,
+                  label=f"random_{seed} fetch_window")
+            continue
         if rng.random() < 0.012:
             b.reset(f"random_{seed} reset")
             continue
         pm_req = int(rng.random() < (0.85 if (index // 400) % 2 == 0 else 0.25))
-        cfg_req = int(rng.random() < 0.04)
+        cfg_req = int(rng.random() < 0.12)
         if cfg_req:
             if allow_zero and rng.random() < 0.22:
                 cfg_addr = MEMORY_CONTROL
@@ -458,7 +547,11 @@ def random_trace(seed, cycles=5000, allow_zero=True):
                 elif cfg_we:
                     cfg_wdata &= ~1
             else:
-                cfg_addr = PROGRAM_BASE + rng.randrange(PM_DEPTH * 4) * 4
+                if index % 251 == 0:
+                    cfg_addr = rng.choice((PROGRAM_BASE, PROGRAM_BASE + 4,
+                                           PROGRAM_BASE + 0x3FFC))
+                else:
+                    cfg_addr = PROGRAM_BASE + rng.randrange(PM_DEPTH * 4) * 4
                 cfg_we = int(rng.random() < 0.55)
                 cfg_wdata = rng.getrandbits(32)
         else:
@@ -466,7 +559,11 @@ def random_trace(seed, cycles=5000, allow_zero=True):
             cfg_addr = rng.getrandbits(20)
             cfg_we = rng.randrange(2)
             cfg_wdata = rng.getrandbits(32)
-        b.add(pm_req=pm_req, pm_addr=rng.randrange(PM_DEPTH), cfg_req=cfg_req,
+        if index % 307 == 0:
+            pm_addr = rng.choice((0, PM_DEPTH - 1))
+        else:
+            pm_addr = rng.randrange(PM_DEPTH)
+        b.add(pm_req=pm_req, pm_addr=pm_addr, cfg_req=cfg_req,
               cfg_we=cfg_we, cfg_addr=cfg_addr, cfg_wdata=cfg_wdata,
               label=f"random_{seed}")
         zero_seen = zero_seen or b.model.zeroizing
