@@ -29,6 +29,10 @@ MUTANTS = {
     "s7_misses_last_write": ("RFS_RD_E7", [("s_d[s7_idx_q[6]];", "regs_q[S0 + 32'(s7_idx_q[6])][5:0];")]),
     "e7_addresses_wait_at_empty_packets": ("RFS_RD_E7", [(SHIFT, SHIFT.replace("pipe_i.step", "pipe_i.iss"))]),
     "lr_loses_bit_0": ("RFS_FIXED", [("assign op_o.lr  = regs_q[LR][19:0];", "assign op_o.lr  = {regs_q[LR][19:1], 1'b0};")]),
+    "lr_bit_17_repeats_bit_16": ("RFS_FIXED", [
+        ("assign op_o.lr  = regs_q[LR][19:0];",
+         "assign op_o.lr  = {regs_q[LR][19:18], regs_q[LR][16], regs_q[LR][16:0]};"),
+    ]),
     "sp_of_agu_s_only_for_full_packets": ("RFS_FIXED", [("assign agop_o[i].sp  = regs_q[SP][19:0];", "assign agop_o[i].sp  = i == 2 && !pipe_i.iss ? '0 : regs_q[SP][19:0];")]),
     "dn_is_sign_extended": ("RFS_EXT", [(SIGNED, SIGNED.replace(") begin", " || NAME.cls == CT_RC_DN) begin"))]),
     "dj_is_zero_extended": ("RFS_EXT", [(SIGNED, "if (NAME.cls == CT_RC_M) begin : gen_signed")]),
@@ -36,9 +40,16 @@ MUTANTS = {
     "mv_reads_s_for_missing_index": ("RFS_RD_OTHER", [(MV_SEL, "assign mv_sel[n] = rd_i.mv == NAME || (NAME.cls == CT_RC_S && rd_i.mv.cls == CT_RC_S && rd_i.mv.idx[1:0] == NAME.idx[1:0]);")]),
     "st_reads_sp_for_core_id": ("RFS_RD_OTHER", [(ST_SEL, "assign st_sel[n] = rd_i.st == NAME || (n == SP && rd_i.st.cls == CT_RC_SPC && rd_i.st.idx > 5'd12);")]),
     "pair_high_half_adds_1": ("RFS_RD_PAIR", [(PAIR, "assign e1_d.vp = {read_r(r_d, rd_i.vp + 5'd1), read_r(r_d, rd_i.vp)};")]),
+    "pair_23_takes_high_from_22": ("RFS_RD_PAIR", [
+        (PAIR, PAIR.replace("{rd_i.vp[4:1], 1'b1}", "rd_i.vp == 5'd23 ? 5'd22 : {rd_i.vp[4:1], 1'b1}")),
+    ]),
     "pair_low_half_is_even": ("RFS_RD_PAIR", [(PAIR, "assign e1_d.vp = {read_r(r_d, {rd_i.vp[4:1], 1'b1}), read_r(r_d, {rd_i.vp[4:1], 1'b0})};")]),
     "agu_high_index_does_not_wrap": ("RFS_RD_AGU", [("assign k_high = k + 3'd4;", "assign k_high = k | 3'd4;")]),
     "agu_s_reads_dn7_for_dnh": ("RFS_RD_AGU", [("assign ag_d[i].dnh = dn_d[k_high];", "assign ag_d[i].dnh = dn_d[i == 2 && k == 3'd7 ? k : k_high];")]),
+    "agu_a_dnh_reads_dn0_for_m5": ("RFS_RD_AGU", [
+        ("assign ag_d[i].dnh = dn_d[k_high];",
+         "assign ag_d[i].dnh = dn_d[i == 0 && k == 3'd5 ? 3'd0 : k_high];"),
+    ]),
     # Writes
     "port_7_loses_dn_from_e5": ("RFS_WR", [(REQUEST, "assign request[j] = live[j] && wr_i[j].dst == NAME && !(j == 7 && wr_i[j].stg == 4'd5 && NAME.cls == CT_RC_DN);")]),
     "missing_index_writes_s": ("RFS_WR", [(REQUEST, "assign request[j] = live[j] && (wr_i[j].dst == NAME || (NAME.cls == CT_RC_S && wr_i[j].dst.cls == CT_RC_S && wr_i[j].dst.idx[1:0] == NAME.idx[1:0]));")]),
