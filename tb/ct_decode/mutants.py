@@ -84,6 +84,7 @@ MUTANTS = {
     "movxm_loses_bit_11": ("DEC_MOV", [("{lng[41:22], lng[14:3]}", "{lng[41:22], 1'b0, lng[13:3]}")]),
     "cntr_writes_low_registers": ("DEC_MOV", [("{1'b1, mv[17:15], 1'b0}", "{mv[17], mv[17:15], 1'b0}")]),
     "mova_immediate_halved": ("DEC_MOVA", [("imm: lda[20:10]};", "imm: {lda[20], lda[20:11]}};")]),
+    "mova_loses_lc": ("DEC_MOVA", [("valid: a_mova, dst: a_scl.name,", "valid: a_mova && lda[7:1] != LS_LC, dst: a_scl.name,")]),
     "register_jl_without_link": ("DEC_BR", [("br_o.link   = l_jl || x_jl;", "br_o.link   = l_jl;")]),
     "ret_uses_p": ("DEC_BR", [("br_o.tsel = CT_BRT_LR;", "br_o.tsel = CT_BRT_P;")]),
     "jnz_target_loses_bit_0": ("DEC_BR", [("br_o.target = lng[36:17];", "br_o.target = {lng[36:18], lng[17] && !l_jnz};")]),
@@ -107,6 +108,7 @@ MUTANTS = {
     "scd_halves_swapped": ("DEC_SCD", [("zlo:   a_scd_half && lda[3],\n                     zhi:   a_scd_half && !lda[3],", "zlo:   a_scd_half && !lda[3],\n                     zhi:   a_scd_half && lda[3],")]),
     "scd_low_selects_low_half": ("DEC_SCD", [("dst:   a_scd_half ? a_cm.sel :", "dst:   a_scd_half ? '{CT_VF_CM, lda[7:4], lda[3] ? 4'b1111 : 4'b0011} :")]),
     "event_3_is_event_1": ("DEC_SYS", [("4'(x_event) << alu[19:18]", "4'(x_event) << {alu[19] && !alu[18], alu[18]}")]),
+    "done_needs_an_lda": ("DEC_SYS", [("done: x_done,", "done: x_done && lda != NOPA,")]),
     # Instruction events
     "load_event_without_vldb_128": ("DEC_IEV", [("b_vldb || b_vldb_128,\n                     store:", "b_vldb,\n                     store:")]),
     "load_event_with_lda_tm": ("DEC_IEV", [(LOADS, LOADS.replace("a_lda ||", "a_lda || a_lda_tm ||", 1))]),
@@ -119,5 +121,23 @@ MUTANTS = {
     "ru_read_with_q": ("DEC_IDLE", [("vrd_o.rq    = st[7:6];", "vrd_o.rq    = st[7:6];\n        vrd_o.ru_en = s_st_q;")]),
 }
 
+# DEC_ERR_ALL covers the entire packet. The field proofs are restricted to
+# the all-NOP packet and LDB, including the single-slot LDB event vector.
+PACKET_RULES = {
+    "DEC_SLOT", "DEC_NO_TEMPLATE", "DEC_RESERVED", "DEC_ERR_ALL",
+    "DEC_TIER1", "DEC_TIER2",
+}
+LDB_FIELDS = {
+    "sp_step_by_16", "paddb_immediate_parts_swapped", "agrd_of_ldb_takes_mod_of_lda",
+    "vldb_128_loads_256", "load_event_without_vldb_128",
+}
+SKIP = {
+    "formal": {
+        name: f"{rule} 这项非空操作字段由仿真负责"
+        for name, (rule, _) in MUTANTS.items()
+        if rule not in PACKET_RULES and name not in LDB_FIELDS
+    },
+}
+
 if __name__ == "__main__":
-    main(MUTANTS)
+    main(MUTANTS, skip=SKIP)
