@@ -4,7 +4,7 @@ import random
 from dec_model import (
     TEMPLATES, SLOT_W, representative, _catalog_canonical,
 )
-from dec_sweep import ROWS, SLOTS, audit, base, sweep
+from dec_sweep import ROWS, SLOTS, audit, base, insert, sweep
 
 SINGLE = {"nop": "I16_NOP", "lda": "I32_LDA", "ldb": "I32_LDB", "st": "I32_ST",
           "alu": "I32_ALU", "mv": "I32_MV", "vec": "I32_VEC", "lng": "I48_LNG"}
@@ -67,7 +67,59 @@ def directed(seed=0, tier2=0):
     for slot in SLOTS:
         for raw in sweep(slot):
             trace.append({"pkt_i": _template(slot).build({slot: raw}), "label": slot})
+    trace.extend(fixed_bit_packets())
+    trace.extend(multi_agu_packets())
     return trace
+
+
+def fixed_bit_packets():
+    """Flip each effective row constraint in isolation, including Tier 2."""
+    for row in ROWS:
+        template = _template(row.slot)
+        raw = base(row)
+        for bit in range(SLOT_W[row.slot]):
+            if row.mask & (1 << bit):
+                # Keep one sample per row and bit, even for coincident words.
+                yield {"pkt_i": template.build({row.slot: raw ^ (1 << bit)})}
+
+
+def multi_agu_packets():
+    """ISA §§3.3, 5.1.1. Distinguish all simultaneous AGU reads at the pins."""
+    slots = ("lda", "ldb", "st")
+    rows = {row.name: row for row in ROWS}
+    families = (
+        ("LDA_dms_lda_pstm_nrm", "VLDB_dmw_ldb_ag_pstm_nrm", "ST_dms_sts_pstm_nrm"),
+        ("LDA_dms_lda_idx", "VLDB_dmw_ldb_ag_idx", "ST_dms_sts_idx"),
+        ("LDA_2D_dms_lda", "VLDB_2D", "ST_2D_dms_sts"),
+        ("LDA_3D_dms_lda", "VLDB_3D", "ST_3D_dms_sts"),
+    )
+    for template in TEMPLATES:
+        active = set(slots).intersection(template.slots)
+        if len(active) < 2:
+            continue
+        peers = {slot: representative(slot, i + 1) for i, slot in enumerate(template.slots)}
+        # First read three modifiers, then rotate DJ, 2D and 3D. Use disjoint
+        # sets p4..p6 and m1..m3 so a channel swap or a p/m swap is visible.
+        for turn in range(4):
+            fields = peers.copy()
+            for ch, slot in enumerate(slots):
+                if slot not in active:
+                    continue
+                mode = 0 if turn == 0 else 1 + (turn - 1 + ch) % 3
+                row = rows[families[mode][ch]]
+                raw = insert(row, base(row), "ptr", 4 + (turn + ch) % 3)
+                key = "dj" if mode == 1 else "mod"
+                fields[slot] = insert(row, raw, key, 1 + (2 * turn + ch) % 3)
+            yield {"pkt_i": template.build(fields)}
+        # Leave one AGU idle and one using an immediate (unused m). The
+        # remaining channel still reads both registers. Rotate all roles.
+        if len(active) == 3:
+            for ch, slot in enumerate(slots):
+                partial = fields.copy()
+                partial[slot] = 0
+                other = slots[(ch + 1) % 3]
+                partial[other] = representative(other, ch + 1)
+                yield {"pkt_i": template.build(partial)}
 
 
 def special_packets():
