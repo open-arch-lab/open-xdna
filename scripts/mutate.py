@@ -8,7 +8,9 @@ tb/<module>/mutants.py holds the table of faulty versions and calls main(). Entr
 usage: python -B tb/<module>/mutants.py {all,sim,formal} [name ...]
 
 A version counts as detected only if a check reports a behavior that differs from
-the spec. Build errors, tool errors and timeouts do not count. With "all" every
+the spec. Build errors, tool errors and timeouts do not count. A failed induction does
+not count either (UNPROVEN): it may start from a state that the design never reaches, and
+it also fails for a correct design if a proof is too weak. With "all" every
 version has to be detected by at least one of the two environments, and the ones
 that only one of them detects are listed. Every edit has to match the RTL exactly
 once, so a change of the RTL shows which entries need work.
@@ -28,7 +30,7 @@ from pathlib import Path
 DETECTED = {
     "sim": re.compile(r"(?:AssertionError: scoreboard|SVA) ((?:[A-Z]+_[A-Z0-9_]+ ?)+)"),
     # Environment rules are checked on generated inputs and say nothing about the RTL.
-    "formal": re.compile(r"Assert failed in [^:]+: (?:\S+\.)?((?!\w+_ENV_)(?:[A-Z]+_[A-Z0-9_]+|expected_ports))\b"),
+    "formal": re.compile(r"(?m)^(?!.*\.induction:).*Assert failed in [^:]+: (?:\S+\.)?((?!\w+_ENV_)(?:[A-Z]+_[A-Z0-9_]+|expected_ports))\b"),
 }
 
 
@@ -41,7 +43,8 @@ def run(module, kind, stages, out, name, rule, edits, params=""):
         text = text.replace(old, new)
     if kind == "formal":
         # Cover points do not judge the design, and most of the time would go into them.
-        stages = [{**extra, "COVER": "0"} for extra in stages]
+        # The first counterexample settles the version, so the other tasks can stop.
+        stages = [{**extra, "COVER": "0", "STOP_ON": DETECTED[kind].pattern} for extra in stages]
     work = out / name
     work.mkdir(parents=True, exist_ok=True)
     source = work / f"{module}.sv"
@@ -60,6 +63,8 @@ def run(module, kind, stages, out, name, rule, edits, params=""):
         return name, rule, "detected", " ".join(dict.fromkeys(found))
     if code and "DONE (TIMEOUT" in log.read_text():
         return name, rule, "TIMEOUT", str(log)
+    if code and "DONE (UNKNOWN" in log.read_text() and "DONE (ERROR" not in log.read_text():
+        return name, rule, "UNPROVEN", str(log)
     return name, rule, "MISSED" if not code else "INVALID", str(log)
 
 
@@ -78,7 +83,7 @@ def sweep(module, kind, mutants, stages, out, skip):
             print(f"{status:9} {rule:18} {name:32} {detail}", flush=True)
             if status == "detected":
                 detected.add(name)
-            elif status != "MISSED":
+            elif status not in ("MISSED", "UNPROVEN"):
                 broken.append(name)
     print(f"{kind}: detected {len(detected)}/{len(mutants)} in {time.monotonic() - start:.0f}s", flush=True)
     return detected, broken
