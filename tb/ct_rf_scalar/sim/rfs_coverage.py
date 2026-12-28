@@ -683,4 +683,3 @@ class RfsCoverage:
 
 def required_points():
     return list(POINTS)
-
