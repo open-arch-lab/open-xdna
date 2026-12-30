@@ -129,7 +129,7 @@
 
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
 
-- **`DMARB_ENV_CORE`**：`core_req_i[i]` 的 `wide` 为 1 时 `addr` 的最低位为 0。第 t 拍 `req` 为 0 时，第 t + 1 拍 `commit` 为 0；第 t 拍 `req` 为 1 时，第 t + 1 拍的 `commit` 可以是 0 或 1，`commit` 为 1 时 `ctag` 有确定的值，但不要求等于第 t 拍的 `tag`，两者不同时按 `DMARB_ACC` 作废。请求可以在任何一拍撤销或改变。
+- **`DMARB_ENV_CORE`**：`core_req_i[i]` 的 `req` 和 `wide` 都为 1 时 `addr` 的最低位为 0。`req` 为 0 时，除 `commit`、`ctag` 以外的字段可以是任何值。第 t 拍 `req` 为 0 时，第 t + 1 拍 `commit` 为 0；第 t 拍 `req` 为 1 时，第 t + 1 拍的 `commit` 可以是 0 或 1，`commit` 为 1 时 `ctag` 有确定的值，但不要求等于第 t 拍的 `tag`，两者不同时按 `DMARB_ACC` 作废。请求可以在任何一拍撤销或改变。
 - **`DMARB_ENV_SRAM`**：`sram_rdata_i[k]` 遵守 [`SRAM_RD`](../common/oxd_sram.md#4-行为)。
 
 DMA 的请求也可以在任何一拍撤销或改变。
@@ -185,9 +185,9 @@ DMA 的请求也可以在任何一拍撤销或改变。
 ### 4.6 推论
 
 - **`DMARB_ONE`**：每个物理 bank 每拍最多执行一次访问。由 `DMARB_PICK`、`DMARB_FORCE` 和 `DMARB_ZERO` 推出。
-- **`DMARB_FULL_RATE`**：同一个请求方每拍发出请求并且没有竞争时，每拍都获得授权。由 `DMARB_PICK` 推出。
+- **`DMARB_FULL_RATE`**：没有停止授权的连续几拍中，同一个请求方每拍发出请求并且没有竞争时，每拍都获得授权。由 `DMARB_PICK` 推出。
 - **`DMARB_FAIR`**：一个请求一直保持，它在获得授权之前，查找位置最多越过其他每个请求方一次。由 `DMARB_PICK` 和 `DMARB_PTR` 推出。首胜者的授权作废时位置不变，不算越过；[`ct_lsu`](ct_lsu.md#43-请求提交和完成) 对同一个操作最多作废一次，所以等待有上限。
-- **`DMARB_CFG_BOUND`**：没有清零时，第 t 拍受理的数据存储访问最迟在第 t + `STARVE_LIMIT` + 3 拍应答。由 `DMARB_FORCE` 和 `DMARB_CFG` 推出。
+- **`DMARB_CFG_BOUND`**：第 t 拍受理的数据存储访问，从第 t 拍到获得授权为止没有停止授权的拍时，最迟在第 t + `STARVE_LIMIT` + 3 拍应答；其间每有一拍停止授权，上限推后一拍。由 `DMARB_FORCE` 和 `DMARB_CFG` 推出。
 - **`DMARB_ORDER`**：对同一个物理 bank 的访问，按授权的先后执行。由 `DMARB_ACC` 推出。
 
 ## 5. 复位与异常
@@ -207,7 +207,7 @@ DMA 的请求也可以在任何一拍撤销或改变。
 | core 请求到读数据 | 固定 2 拍，获胜并提交时 | `DMARB_RD` |
 | DMA 请求到受理 | 同一拍，获胜时 | `DMARB_DMA_GNT` |
 | DMA 受理到读数据、到写完成 | 固定 2 拍、固定 1 拍 | `DMARB_RD`、`DMARB_WDONE` |
-| 对数据存储的配置访问，受理到应答 | 3 到 `STARVE_LIMIT` + 3 拍，停止授权的拍另计 | `DMARB_CFG_BOUND` |
+| 对数据存储的配置访问，受理到应答 | 3 到 `STARVE_LIMIT` + 3 拍，获得授权之前停止授权的拍另计 | `DMARB_CFG_BOUND` |
 | 对 `MEMORY_CONTROL` 的配置访问，受理到应答 | 固定 1 拍 | `DMARB_CFG_REG` |
 
 - **`DMARB_COMB`**：允许的组合路径只有下表列出的。`core_rsp_o` 的 `gnt`、`gtag`、`rvalid`、`rtag` 由寄存器直接驱动。

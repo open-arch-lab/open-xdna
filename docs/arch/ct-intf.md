@@ -490,7 +490,7 @@ CT 经 stream 产生或消费的字按兼容程度分三类：
 - `CORE_CONTROL`（`0x32000`）：`enable`[0]、`reset`[1]。
 - `CORE_STATUS`（`0x32004`）：`enable`[0]、`reset`[1]、`memory_stall_S/W/N/E`[2..5]、`lock_stall_S/W/N/E`[6..9]、`stream_stall_SS0`[10]、`stream_stall_MS0`[12]、`cascade_stall_SCD/MCD`[14,15]、`debug_halt`[16]、`ecc_error_stall`[17]、`ecc_scrubbing_stall`[18]、`error_halt`[19]、`core_done`[20]、`processor_bus_stall`[21]。调试和 ECC 不实现，所以 `[16]`–`[18]` 恒为 0。
 - core 执行 `done` 后停止并置 `core_done`（在 8845HS 上实测 trace 可见 `DISABLED` 转换）。`done` 之后紧跟的第 1–4 个包中的存储写入仍然生效，第 5 个包起不再生效（用 NOP 填充对照时全部生效）。这只说明存储写入的可见性。Open-XDNA 的规定（与 [ct-uarch.md](ct-uarch.md) §4.2 相同）：`done` 发射后再放行 4 个包，第 5 个包起不发射，所以第 5 个包起既没有寄存器写回，也没有存储写入；已发射的包全部完成（含 E7、E11 的写回）后置 `core_done`。
-- 存储 zeroization：每块存储一个 `MEMORY_CONTROL` 寄存器位，写 1 开始，硬件完成后清 0。数据存储的在 `0x16010`，由 `ct_dm_arb` 实现；程序存储的在 `0x36070`，由 `ct_pm` 实现。两者都是每拍写一行 0，期间不受理其他访问。
+- 存储 zeroization：每块存储一个 `MEMORY_CONTROL` 寄存器位，写 1 开始，硬件完成后清 0。数据存储的在 `0x16010`，由 `ct_dm_arb` 实现；程序存储的在 `0x36070`，由 `ct_pm` 实现。两者都是每拍写一行 0，对这块存储的其他访问要等待，准确的拍数见两个模块的 spec。
 - `TILE_CONTROL`：tier1 不实现隔离，按“其他偏移”处理：读 0（即复位值 0，不隔离）、写忽略；分区之间的隔离由 CP 固件不跨分区配置路由来保证。
 
 **processor bus**：core 用 `lda.tm`/`st.tm` 直接读写本 tile 寄存器，core 地址 `0x80000` 起对应 tile 寄存器空间。`CORE_PROCESSOR_BUS`（`0x32038`）`enable`[0] 须置位（读 tile 计时器前需写 1）。`CORE_PROCESSOR_BUS.enable` 为 0 时，`lda.tm`/`st.tm` 请求不被响应，core 停在该指令（整条流水线冻结，与其他停顿源相同），直到该位被置位或 core 复位。等待期间 core 只置自己的等待位，不占用 `cfg_*` 通路，所以外部仍能经 MM 或控制包写 `0x32038` 解除等待。
