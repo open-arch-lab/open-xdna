@@ -333,7 +333,7 @@
 
 ## 3. 环境假设
 
-配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 地址可以是任意值。全部 stream 和 cascade 输入遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
+配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 地址可以是任意值。改变 cascade 方向的写遵守 [`CASC_ENV_DIR`](ct_casc_if.md#3-环境假设)。全部 stream 和 cascade 输入遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 
 - **`TILE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。通过共享存储、锁、stream 或 cascade 有往来的 tile 一起复位：各自可以在不同的拍开始和结束，但至少有连续 4 拍全部处于复位；从第一个结束复位，到最后一个结束复位，它们之间没有往来。
 - **`TILE_ENV_STATIC`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍起保持不变。

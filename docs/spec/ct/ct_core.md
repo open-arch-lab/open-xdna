@@ -8,7 +8,7 @@
 
 读图提示：从左到右是取指、译码、寄存器堆和执行单元，下方一排是对外接口单元。`ct_ctrl` 在上方，向全部单元广播推进信号，并收集停顿和空闲；这两类连线到达每个单元，图中没有逐条画出。标量寄存器堆与接口单元之间的读写口也没有画出。全部连线见 §2.5。
 
-`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的一个或门。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
+`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的内部逻辑。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
 
 `ct_core` 包含程序存储宏，不包含数据存储和锁，它们在 `ct_mem` 中。
 
@@ -423,7 +423,7 @@
 - **`CCORE_LOCK_MEM`**：`rel` 在它所在的包和更早的包的全部存储都写入之后才执行。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
 - **`CCORE_CYCLES`**：从启动命令到停机的拍数，等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍只来自[流水线约定](pipeline.md#5-停顿)规定的停顿、前端气泡、`jl` 的等待，以及改写 `ls`、`le`、`lc` 之后的重新取指。
 - **`CCORE_LOOP_FREE`**：内部没有组合环。由 `PIPE_STALL_PATH` 和各单元列出的组合路径推出。
-- **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次，没有被接受的不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
+- **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次。没有被接受的，只有已经给出 `valid` 的阻塞流写和 cascade 写保持到握手，也恰好完成一次；其余不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
 
 对程序的下列要求来自事务的顺序执行，违反时可能自锁，但不影响软复位：
 

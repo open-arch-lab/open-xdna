@@ -98,7 +98,7 @@
 
 `pipe_i` 和 D 级控制字遵守[流水线约定 §8](pipeline.md#8-单元测试的环境假设)。 地址和数据是 E1 级的值，`ld` 和 `st` 不同时为 1。
 
-- **`PBUS_ENV_ACK`**：`bus_req_o` 为 1 之后，`bus_ack_i` 恰好给出一拍，最早在 `bus_req_o` 为 1 的第二拍。其他时候 `bus_ack_i` 为 0。
+- **`PBUS_ENV_ACK`**：`bus_req_o` 为 1 之后，`bus_ack_i` 恰好给出一拍，最早在 `bus_req_o` 为 1 的第二拍。到第一个复位拍仍没有应答的访问就此结束，以后不再应答。其他时候 `bus_ack_i` 为 0。
 
 ## 4. 行为
 
