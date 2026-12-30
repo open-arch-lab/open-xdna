@@ -197,7 +197,7 @@ DMA 的请求也可以在任何一拍撤销或改变。
 | 情形 | 行为 | 依据 |
 |---|---|---|
 | 同一个 core 的宽加载和窄存储访问同一个逻辑 bank | 先被查找到的先得到授权，另一个等待；次序由 `ct_lsu` 决定 | `DMARB_PICK` |
-| 清零期间的请求 | 一直没有授权，清零之后继续 | `DMARB_ZERO` |
+| 清零造成的停止区间内的请求 | 一直没有授权，停止区间结束之后继续 | `DMARB_ZERO` |
 
 ## 6. 时序
 
@@ -207,7 +207,8 @@ DMA 的请求也可以在任何一拍撤销或改变。
 | core 请求到读数据 | 固定 2 拍，获胜并提交时 | `DMARB_RD` |
 | DMA 请求到受理 | 同一拍，获胜时 | `DMARB_DMA_GNT` |
 | DMA 受理到读数据、到写完成 | 固定 2 拍、固定 1 拍 | `DMARB_RD`、`DMARB_WDONE` |
-| 配置访问受理到应答 | 3 到 `STARVE_LIMIT` + 3 拍，清零期间另计 | `DMARB_CFG_BOUND` |
+| 对数据存储的配置访问，受理到应答 | 3 到 `STARVE_LIMIT` + 3 拍，停止授权的拍另计 | `DMARB_CFG_BOUND` |
+| 对 `MEMORY_CONTROL` 的配置访问，受理到应答 | 固定 1 拍 | `DMARB_CFG_REG` |
 
 - **`DMARB_COMB`**：允许的组合路径只有下表列出的。`core_rsp_o` 的 `gnt`、`gtag`、`rvalid`、`rtag` 由寄存器直接驱动。
 
