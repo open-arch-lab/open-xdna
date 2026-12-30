@@ -41,8 +41,9 @@ module ct_casc_if_sva import ct_pkg::*; #(
 );
     localparam logic [19:0] ControlAddr = 20'(ct_casc_if_pkg::ACCUMULATOR_CONTROL_OFFSET);
     bit failed = 1'b0;
-    bit defined, cascade_defined;
+    bit reset_seen, defined, cascade_defined;
     initial begin
+        reset_seen = 1'b0;
         defined = 1'b0;
         cascade_defined = 1'b0;
     end
@@ -103,8 +104,9 @@ module ct_casc_if_sva import ct_pkg::*; #(
     end
     wire [6:0] owed_after = owed_read & ~{retirement | {2'b00, !scd_en_i}, 4'b0000};
     wire consumed = rst_n && (|retirement);
-    wire rate_cycle = rst_n && tile_rst_n && !quiesce_i && !quiet && incoming &&
-                      eligible[0] && words != 0 && !expected_rd_stall && !expected_wr_stall;
+    wire rate_read = !quiesce_i && !quiet && eligible[0] && words != 0 &&
+                     !expected_rd_stall && !expected_wr_stall;
+    wire rate_refill = words == 1 && selected_valid && (|retirement);
 
     always @(posedge clk) begin
         warm_rx <= tile_rst_n;
@@ -145,11 +147,11 @@ module ct_casc_if_sva import ct_pkg::*; #(
     logic prior_quiesce, prior_idle, held_stage, prior_scd_en, prior_mcd_en;
     logic prior_blocked_n, prior_blocked_w, prior_blocked_tx;
     logic [511:0] prior_n_data, prior_w_data, prior_operand;
-    wire bad_rst = !tile_rst_n && rst_n;
+    wire bad_rst = (!tile_rst_n && rst_n) || (!reset_seen && !rst_n && tile_rst_n);
     wire bad_dir = cfg_write && cfg_wdata_i[1:0] != direction &&
                    (write_owed || (cfg_wdata_i[0] != direction[0] && selected_valid));
-    wire bad_step = (pipe_i.step && (quiesce_i || expected_wr_stall || expected_rd_stall)) ||
-                    (pipe_i.iss && (!pipe_i.step || pipe_i.seq != next_seq));
+    wire bad_step = rst_n && ((pipe_i.step && (quiesce_i || expected_wr_stall || expected_rd_stall)) ||
+                             (pipe_i.iss && (!pipe_i.step || pipe_i.seq != next_seq)));
 
     function automatic logic decoded_scd(input ct_scd_ctl_t ctl);
         if (!ctl.valid)
@@ -164,17 +166,18 @@ module ct_casc_if_sva import ct_pkg::*; #(
         endcase
     endfunction
 
-    wire bad_ctl = pipe_i.iss && !decoded_scd(scd_i);
+    wire bad_ctl = rst_n && pipe_i.iss && !decoded_scd(scd_i);
     wire held_core = rst_n && held_stage;
     wire bad_opnd = held_core && (scd_en_i != prior_scd_en ||
                    (e1_operand && {data_i, mcd_en_i} != {prior_operand, prior_mcd_en}));
-    wire bad_quiesce = (prior_quiesce && !quiesce_i && reset_beats < 4) ||
-                       (quiesce_i && !rst_n && reset_beats == 0 && !prior_idle);
+    wire bad_quiesce = (prior_quiesce && !quiesce_i && (reset_beats < 4 || !rst_n)) ||
+                       (quiesce_i && !rst_n && tile_rst_n && reset_beats == 0 && !prior_idle);
     wire bad_rx_hold = tile_rst_n &&
                        ((prior_blocked_n && (!casc_n_valid_i || casc_n_data_i != prior_n_data)) ||
                         (prior_blocked_w && (!casc_w_valid_i || casc_w_data_i != prior_w_data)));
 
     always @(posedge clk) begin
+        reset_seen <= reset_seen || !rst_n || !tile_rst_n;
         prior_quiesce <= quiesce_i;
         prior_idle <= expected_idle;
         held_stage <= rst_n && !pipe_i.step;
@@ -192,9 +195,11 @@ module ct_casc_if_sva import ct_pkg::*; #(
             reset_beats <= reset_beats + 1'b1;
     end
 
+    wire bad_ready = tile_rst_n && ready_source_bad;
+    wire bad_valid = tile_rst_n && valid_source_bad;
     wire all_undefined = bad_rst || bad_step || bad_ctl || bad_opnd || bad_quiesce ||
                          bad_rx_hold || bad_cfg_hold || bad_cfg_addr ||
-                         ready_source_bad || valid_source_bad;
+                         bad_ready || bad_valid;
     always @(posedge clk) begin
         if (!tile_rst_n && !rst_n) begin
             defined <= 1'b1;
@@ -208,22 +213,37 @@ module ct_casc_if_sva import ct_pkg::*; #(
         end
     end
 
-    `OXD_ENV(CASC_ENV_READY, cascade_defined, !ready_source_bad)
-    `OXD_ENV(CASC_ENV_RST, cascade_defined, !bad_rst)
+    // The first reset must be checked even while the outputs are undefined.
+    int hits_CASC_ENV_RST, violations_CASC_ENV_RST;
+    initial begin
+        hits_CASC_ENV_RST = 0;
+        violations_CASC_ENV_RST = 0;
+    end
+    always @(posedge clk) begin
+        if (!rst_n || !tile_rst_n)
+            hits_CASC_ENV_RST <= hits_CASC_ENV_RST + 1;
+        CASC_ENV_RST: assert (!bad_rst) else begin
+            $display("SVA ERROR CASC_ENV_RST");
+            violations_CASC_ENV_RST <= violations_CASC_ENV_RST + 1;
+        end
+    end
+
+    `OXD_ENV(CASC_ENV_READY, cascade_defined && tile_rst_n, !bad_ready)
     `OXD_ENV(CASC_ENV_DIR, cascade_defined && cfg_write, !bad_dir)
-    `OXD_ENV(PIPE_ENV_STEP, cascade_defined, !bad_step)
-    `OXD_ENV(PIPE_ENV_CTL, cascade_defined && pipe_i.iss, !bad_ctl)
+    `OXD_ENV(PIPE_ENV_STEP, cascade_defined && rst_n, !bad_step)
+    `OXD_ENV(PIPE_ENV_CTL, cascade_defined && rst_n && pipe_i.iss, !bad_ctl)
     `OXD_ENV(PIPE_ENV_OPND, cascade_defined && held_core, !bad_opnd)
     `OXD_ENV(PIPE_ENV_QUIESCE, cascade_defined && (quiesce_i || prior_quiesce), !bad_quiesce)
     `OXD_ENV(HS_HOLD, cascade_defined && tile_rst_n, !bad_rx_hold)
-    `OXD_ENV(HS_NO_WAIT, cascade_defined && tile_rst_n, !valid_source_bad)
+    `OXD_ENV(HS_NO_WAIT, cascade_defined && tile_rst_n, !bad_valid)
     `OXD_ENV(CFG_ENV_HOLD, tile_rst_n && ack_due, !bad_cfg_hold)
     `OXD_ENV(CFG_ENV_ADDR, tile_rst_n && cfg_req_i, !bad_cfg_addr)
 
     `OXD_ASSERT(CASC_TX_SEL, cascade_defined && !bad_opnd,
                 direction[1] ? !casc_s_valid_o : !casc_e_valid_o)
-    `OXD_ASSERT(CASC_RATE, cascade_defined && rate_cycle,
-                (direction[0] ? casc_w_ready_o : casc_n_ready_o) && !stall_scd_o)
+    `OXD_ASSERT(CASC_RATE, cascade_defined && rst_n && tile_rst_n && (rate_read || rate_refill),
+                (!rate_read || !stall_scd_o) &&
+                (!rate_refill || (direction[0] ? casc_w_ready_o : casc_n_ready_o)))
     `OXD_ASSERT(PIPE_ISS, cascade_defined && (new_write || issued_read[6]),
                 (bad_opnd || !new_write || !mcd_en_i || output_valid) && vwr_o.we == issued_read[6])
     `OXD_ASSERT(PIPE_SEQ, cascade_defined && !bad_opnd && new_write && mcd_en_i && write_seq == 0,

@@ -359,6 +359,9 @@ def config_boundaries(ports, rng):
     t.cycle(rx=(0, 1))
     t.cycle(quiesce=1)
     t.cycle(quiesce=1, rst_n=0, cfg=(1, addr, 0))
+    # Core control is ignored here while the tile configuration write is accepted.
+    t.cycles[-1].update(pipe_i={"step": 1, "iss": 1, "seq": 15},
+                        scd_i=t.controls[0] | {"dst": t.controls[0]["dst"] | {"mask": 0}})
     t.cycle(quiesce=1, rst_n=0)
     t.cycle(quiesce=1, rst_n=0, cfg=read)
     t.cycle(quiesce=1, rst_n=0)
@@ -469,6 +472,25 @@ def quiesce_write(ports, rng, phase):
     return t.cycles
 
 
+def tile_reset_while_quiescing(ports, rng, read_phase):
+    t = Trace(ports, rng)
+    t.access(1, 3)
+    if read_phase != "no_read":
+        t.advance(packet=(t.controls[-1], False), rx=(0, read_phase == "read_before_writeback"))
+        t.advance(5)
+    # Keep the write unaccepted so idle stays low even after quiesce is sampled.
+    t.advance(packet=(None, True), ready=(1, 0))
+    for _ in range(3):
+        t.cycle(quiesce=1, rx=(0, 1), ready=(1, 0))
+    for _ in range(4):
+        t.cycle(rst_n=0, tile_rst_n=0, quiesce=1, ready=(1, 0))
+
+    # Issue a fresh read/write and request a direction readback on the release beat.
+    t.advance(packet=(t.controls[0], True), rx=(1, 0), cfg=(0, t.model.cfg_offset, 0))
+    t.advance(12)
+    return t.cycles
+
+
 def neighbor_absent(ports, rng, west_east):
     t = Trace(ports, rng, absent="we" if west_east else "ns")
     t.access(1, 3 if west_east else 0)
@@ -567,6 +589,8 @@ def directed(ports):
             traces.append((f"quiesce read at E{stage}, data {arrival}", quiesce_read(ports, rng, stage, arrival)))
     for phase in ("waiting", "new", "sent", "discard", "handshake"):
         traces.append((f"quiesce write {phase}", quiesce_write(ports, rng, phase)))
+    for phase in ("waiting_read", "read_before_writeback", "no_read"):
+        traces.append((f"tile reset while quiescing: {phase}", tile_reset_while_quiescing(ports, rng, phase)))
     return traces
 
 
@@ -628,29 +652,44 @@ def random_trace(ports, rng):
     return t.cycles
 
 
+def startup_violation(ports):
+    """Attempt a core-only reset before the first valid tile reset."""
+    rng = random.Random(3)
+    before_reset = ports.noise(rng, rst_n=1, tile_rst_n=1, quiesce_i=0, cfg_req_i=0)
+    before_reset["pipe_i"] = {"step": 0, "iss": 0, "seq": 0}
+    first_reset = before_reset | {"rst_n": 0, "violation": "CASC_ENV_RST"}
+    t = Trace(ports, rng)
+    t.advance()
+    t.access()
+    return [before_reset, first_reset, before_reset, *t.cycles]
+
+
 def violations(ports):
     """Break one assumption per trace, with a tile reset to recover defined outputs."""
     rng = random.Random(2)
-    traces = {}
+    traces = []
 
-    def finish(t, rule, **changes):
+    def finish(t, rule, reset_left=0, **changes):
         t.cycles[-1].update(violation=rule, **changes)
+        for _ in range(reset_left):
+            t.reset(quiesce=1)
         t.cycle()
         t.access()
         t.reset(tile=True)
         t.cycle()
         t.access()
-        traces[rule] = t.cycles
+        traces.append((rule, t.cycles))
 
     t = Trace(ports, rng)
-    t.advance(packet=(None, True))
-    t.cycle()
-    finish(t, "CASC_ENV_READY", ready_tracks_valid=True, undefined_now=("stall_mcd_o",))
+    t.cycle(quiesce=1)
+    t.cycle(quiesce=1, rst_n=0)
+    finish(t, "CASC_ENV_READY", reset_left=3, ready_tracks_valid=True,
+           undefined_now=("stall_mcd_o",))
 
     t = Trace(ports, rng)
     t.cycle()
-    t.cycle(tile_rst_n=0, rst_n=0)
-    finish(t, "CASC_ENV_RST", rst_n=1)
+    t.cycle()
+    finish(t, "CASC_ENV_RST", tile_rst_n=0)
 
     t = Trace(ports, rng)
     t.cycle()
@@ -678,6 +717,19 @@ def violations(ports):
     t = Trace(ports, rng)
     t.cycle(quiesce=1)
     t.cycle()
+    finish(t, "PIPE_ENV_QUIESCE")
+
+    t = Trace(ports, rng)
+    t.advance(packet=(None, True))
+    t.cycle(quiesce=1, ready=(0, 1))
+    t.cycle(quiesce=1, rst_n=0, ready=(0, 1))
+    finish(t, "PIPE_ENV_QUIESCE", reset_left=3)
+
+    t = Trace(ports, rng)
+    t.cycle(quiesce=1)
+    for _ in range(4):
+        t.reset(quiesce=1)
+    t.reset()                                          # Quiesce falls on the last reset beat.
     finish(t, "PIPE_ENV_QUIESCE")
 
     t = Trace(ports, rng)

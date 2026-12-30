@@ -76,8 +76,9 @@ module ct_casc_if import ct_pkg::*; #(
     logic [511:0] tx_data;
 
     assign early_room = fault == 1 && pop;
-    assign rate_bubble = fault == 16 && count_q == 1 && read_q[5].valid &&
-                         read_q[6].valid && read_q[7].valid && scd_en_i;
+    assign rate_bubble = count_q == 1 && read_q[7].valid &&
+                         ((fault == 16 && read_q[5].valid && read_q[6].valid && scd_en_i) ||
+                          (fault == 39 && !complete_q[7]));
     assign casc_n_ready_o = rx_started_q && !direction_q[0]
                             && (count_q < CountWidth'(CASC_FIFO_DEPTH) || early_room) && !rate_bubble;
     assign casc_w_ready_o = rx_started_q && direction_q[0]
@@ -137,6 +138,10 @@ module ct_casc_if import ct_pkg::*; #(
     assign zero_read = read_q[5].valid && !complete_q[5] && !scd_en_i;
     assign complete_d = complete_q | take | {2'b00, zero_read};
     assign pop = rst_n && (|take);
+    wire tile_interrupt = !tile_rst_n && quiesce_q && quiesce_i;
+    wire keep_e7 = tile_interrupt && ((fault == 36 && !complete_q[7]) ||
+                                     (fault == 37 && complete_q[7]));
+    wire keep_tx = tile_interrupt && fault == 38 && !tx_ready;
 
     for (genvar stage = 5; stage <= 7; stage++) begin : gen_result
         assign result_d[stage] = take[stage] ? fifo_front
@@ -151,10 +156,10 @@ module ct_casc_if import ct_pkg::*; #(
         prior_quiesce_q <= quiesce_q;
         if (!rst_n) begin
             foreach (read_q[stage])
-                if (fault != 14 || stage != 4)
+                if ((fault != 14 || stage != 4) && (stage != 7 || !keep_e7))
                     read_q[stage] <= '0;
             complete_q <= '0;
-            if (fault != 27 || !tile_rst_n || tx_ready)
+            if ((fault != 27 || !tile_rst_n || tx_ready) && !keep_tx)
                 tx_pending_q <= 1'b0;
             quiesce_q <= 1'b0;
             prior_seq_q <= '0;
@@ -210,7 +215,8 @@ module ct_casc_if import ct_pkg::*; #(
                 head_q <= head_q + 1'b1;
 
             cfg_ack_o <= cfg_req_i && (!cfg_ack_o || (fault == 33 && cfg_we_i && direction_q != 0))
-                         && !(fault == 32 && !cfg_we_i && direction_q != 0);
+                         && !(fault == 32 && !cfg_we_i && direction_q != 0)
+                         && !(fault == 40 && !rst_n && pipe_i.iss);
             cfg_rdata_o <= '0;
             if (cfg_req_i && !cfg_ack_o && cfg_addr_i == ControlAddr) begin
                 if (cfg_we_i) begin

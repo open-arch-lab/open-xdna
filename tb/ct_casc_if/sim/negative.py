@@ -43,6 +43,11 @@ CASES = {
     33: "CFG_ONCE",
     34: ("CFG_RDATA", False),
     35: "CFG_RAZ_WI",
+    36: "CASC_RST",
+    37: "CASC_RST",
+    38: "CASC_RST",
+    39: ("CASC_RATE", False),
+    40: "CASC_CFG",
 }
 
 if __name__ == "__main__":
