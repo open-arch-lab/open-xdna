@@ -14,6 +14,7 @@ class Bench:
         self.clock = clock
         self.started = False
         self.records = []
+        self.failed_record = None   # the cycle of a mismatch, which is not in records
         self.compared = 0
         self.skipped = 0
         self.output_compared = {name: 0 for name in output_rules}
@@ -31,6 +32,7 @@ class Bench:
             expected = self.model.comb(values)
             actual = {name: int(getattr(d, name).value) for name in self.output_rules}
             compared_names = []
+            failure = None
             for name, rules in self.output_rules.items():
                 value = expected.get(name)
                 if value is None:
@@ -43,10 +45,9 @@ class Bench:
                 mismatch = actual[name] != value
                 if mask is not None:
                     mismatch = ((actual[name] ^ value) & mask) != 0
-                if self.scoreboard and mismatch:
-                    raise AssertionError(
-                        f"scoreboard {rules} at {label} t={index}: "
-                        f"expected {name}={value}, got {actual[name]}")
+                if self.scoreboard and mismatch and not failure:
+                    failure = (f"scoreboard {rules} at {label} t={index}: "
+                               f"expected {name}={value}, got {actual[name]}")
                 if self.scoreboard:
                     self.compared += 1
                     self.output_compared[name] += 1
@@ -54,6 +55,9 @@ class Bench:
                       "actual": actual, "compared": bool(compared_names),
                       "compared_names": compared_names,
                       "label": label, "index": index}
+            if failure:
+                self.failed_record = record
+                raise AssertionError(failure)
             self.records.append(record)
             getattr(d, self.clock).value = 1
             await Timer(1, unit="ns")

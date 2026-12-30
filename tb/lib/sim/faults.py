@@ -2,7 +2,10 @@
 import os
 import re
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
+from importlib import import_module
+from pathlib import Path
 
 from cocotb_tools.check_results import get_results
 from cocotb_tools.runner import get_runner
@@ -81,3 +84,41 @@ def run_cases(binary, out, module, cases, seed=3491, params=None):
                               fault, expected, seed, scoreboard, params)[0]
     with ThreadPoolExecutor(max_workers=min(4, len(cases))) as pool:
         return dict(pool.map(invoke, cases.items()))
+
+
+def check_module(module, cases, seed=3491):
+    """Judge a generated environment (scripts/skeleton.py) with the faults of its stand-in.
+
+    cases is {fault: rule} if any check may report the fault, or {fault: (assertion, False)}
+    if this assertion has to report it alone. Every rule needs a fault, every assertion
+    needs a fault that it reports alone.
+    """
+    root = Path(__file__).resolve().parents[3]
+    here = root / "tb" / module / "sim"
+    sys.path[:0] = [str(here), str(here.parents[1] / "lib" / "sim")]
+    import ports  # noqa: F401, finds the scripts directory
+    from testpoints import testpoints
+    excluded = import_module(f"{module}_coverage").EXCLUDED
+    alone = {case[0] for case in cases.values() if not isinstance(case, str) and not case[1]}
+    text = re.sub(r"//[^\n]*", "", "\n".join(p.read_text() for p in here.glob("*_sva.sv")))
+    problems = [f"no fault for assertion {name}" for name in re.findall(r"`OXD_ASSERT\((\w+)", text)
+                if name not in alone]
+    rules = {}
+    for name, (rule, method, _) in testpoints(module).items():
+        rules.setdefault(rule, []).append(name)
+    reported = [case if isinstance(case, str) else case[0] for case in cases.values()]
+    for rule, points in rules.items():
+        if "_ENV_" in rule or all(name in excluded for name in points):
+            continue
+        if not any(name == rule or name.startswith(rule + "_") for name in reported):
+            problems.append(f"no fault for {rule}")
+
+    out = root / os.environ.get("OUT", f"build/{module}") / "negative"
+    binary = compile_bank(root, here / "standin" / f"{module}.sv", out, module)
+    if not run_baseline(binary, out, module, seed):
+        problems.append(f"the stand-in fails without a fault, see {out}/baseline/run.log")
+    results = run_cases(binary, out, module, cases, seed)
+    problems += [f"fault {fault} is not reported as {cases[fault]}" for fault, ok in results.items() if not ok]
+    print(*problems, sep="\n", end="\n" if problems else "")
+    print(f"{module} sim: {sum(results.values())}/{len(cases)} faults, {len(problems)} problems")
+    sys.exit(bool(problems))

@@ -1,41 +1,36 @@
 [tasks]
-prove
-cover
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+sbyflow.tasks("oxd_starve", output)
+--pycode-end--
 
 [options]
 --pycode-begin--
-if task == "prove":
-    output("mode prove")
-    output("timeout 25")
-else:
-    output("mode cover")
-    output("depth 22")
-    output("timeout 25")
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.options("oxd_starve", task, output)
 --pycode-end--
 
 [engines]
 --pycode-begin--
-if task == "prove":
-    output("abc pdr")
-else:
-    output("smtbmc --nomem boolector")
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.engines("oxd_starve", task, output)
 --pycode-end--
 
 [script]
-plugin -i slang
 --pycode-begin--
-if task == "prove":
-    output("read_slang --top oxd_starve -DNO_ENV_ASSUME @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
-else:
-    output("read_slang --top oxd_starve @PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv")
---pycode-end--
-prep -top oxd_starve
---pycode-begin--
-if task == "prove":
-    output("select -assert-any t:$check")
-else:
-    output("select -assert-any c:contract.starve_cover_*")
-    output("chformal -assert -coverenable")
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.script("oxd_starve", task, "@PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv", output)
 --pycode-end--
 
 [files]
