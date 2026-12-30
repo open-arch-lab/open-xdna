@@ -1,0 +1,3085 @@
+# Cycles name intervals between rising edges. Except where specified, start each
+# variant from a fresh synchronous reset, release it before t, and drive only
+# the requests listed. Unlisted request enables and core commits are zero.
+# C0..C11 are core requesters 0..11, D0..D3 are DMA requesters 12..15.
+# B0..B3 are logical banks and P0..P7 are physical banks. For physical bank p
+# and row r the byte base is (p // 2)*0x4000 + r*0x20 + (p % 2)*0x10.
+# Core and DMA addresses use this byte address divided by 16. A wide request
+# uses the even-bank address. Unspecified accesses use row 5 and reads.
+# Unless a trace supplies different values, enable all lanes of a write and
+# use distinguishable nonzero data per source, cycle and word.
+# Give core requests distinct legal tags (sequence nibble and channel number)
+# and commit the previous request on its own channel with its matching tag
+# whenever the trace says to commit. A new req and the old commit can coexist.
+# Hold every active config request and payload through ACK except on reset.
+# Initialize compared SRAM words with distinct known signatures using writes
+# before reset, or use an equivalently initialized external SRAM model.
+# Compare only defined payload bits, including valid read halves and enabled
+# write words. Check every unlisted grant, CE, response-valid, ACK and conflict
+# against the rule for that cycle, including the idle cycles after each trace.
+# In environment violation runs check the monitor and compare outputs whose
+# dependencies remain defined. The power-on reset cycle is unchecked.
+# DMARB_COMB specifies static timing checks for direct register drive and
+# permitted paths. The subcycle traces check their observable port behavior.
+
+points:
+  DMARB_ENV_CORE_1_MATCH:
+    bug: select
+    when: At t send C0 tag 0x14 to P0. At t+1 drop req and drive commit=1, ctag=0x14.
+    expect: The stimulus monitor accepts the previous-cycle tag and the commit with current req low.
+    cost: 1
+    part: 2
+  DMARB_ENV_CORE_1_NO_COMMIT:
+    bug: cancel
+    when: At t send C1 to P2 with tag 0x15. At t+1 leave commit low with ctag=0x35.
+    expect: The stimulus monitor accepts an uncommitted request and imposes no ctag match.
+    cost: 1
+    part: 2
+  DMARB_ENV_CORE_1_MISMATCH:
+    bug: select
+    when: At t send C0 to P0 with tag 0x14. At t+1 drive commit=1 with ctag=0x34.
+    expect: The stimulus monitor accepts the definite but unequal ctag.
+    cost: 1
+    part: 2
+  DMARB_ENV_CORE_1_WITHDRAW:
+    bug: cancel
+    when: At t send C0 to P0. From t+1 drop req and commit and change inactive request fields, including wide and
+      the address low bit.
+    expect: The monitor accepts the withdrawal and ignores inactive address and width. With req and wide high use
+      even addresses and demonstrate that the monitor rejects an odd one in a negative run.
+    cost: 1
+    part: 2
+  DMARB_ENV_CORE_1_CHANGE:
+    bug: back_to_back
+    when: On C0 send requests in t through t+2 with distinct tags and targets P0 narrow, P2/P3 wide, P7 narrow.
+      Send each commit one cycle after its request.
+    expect: The monitor accepts the changing payload and associates commits with previous req. In a negative run
+      insert a commit after a cycle with req=0 and require the monitor to report it.
+    cost: 1
+    part: 2
+  DMARB_ENV_SRAM_1_RANDOM:
+    bug: isolate
+    when: Fill rows 0 and 511 of all banks using a fixed-seed random pattern. At t..t+2 drive C0,C3,C6,C9 with wide
+      requests on B0..B3 respectively, using a row 0 read, row 5 write and row 511 read. Commit each.
+    expect: Check every SRAM input in the cycle after its bank reads against that bank and row's pre-read contents.
+      Exercise different unconstrained inputs for banks that did not read.
+    cost: 2
+    part: 2
+  DMARB_FORCE_1_THRESHOLD:
+    bug: boundary
+    when: Accept a config read to P0 at t. D0 continuously reads P0 at a different row and is the only other requester
+      through t+20.
+    expect: D0 gets gnt at t..t+15, loses it at t+16, then regains it at t+17. The config row appears on P0 only
+      at t+17 and ACK occurs only at t+19. Early or late force shifts the one-cycle gap.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_NATURAL_LATE:
+    bug: once
+    when: Accept a config write to P0 at t and hold a D0 P0 blocker for t..t+14. Leave P0 free at t+15, restore
+      D0 at t+16, and hold config through ACK.
+    expect: The config write executes once at t+16, with ACK at t+18. D0 already has gnt at t+16. Counting the service
+      cycle as a miss or continuing to count until ACK creates an extra forced write.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_WAIT_DURING_ZERO:
+    bug: hold
+    when: Start zero with a control write at z. In separate runs accept the config P0 read at z+2, z+256, z+512,
+      or z+513. Keep D0 targeting P0 from z+1 through z+535.
+    expect: The first eligible wait is z+513 in every run. D0 grants z+513..z+528 and loses z+529. Config executes
+      at z+530 and ACK is z+532. Counting any stopped cycle brings force forward for earlier acceptance.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_FORCE_CLEARS:
+    bug: fair
+    when: Force a config read to P0 at t+16 under a continuous D0 P0 blocker. Keep cfg_req high through ACK t+19
+      and put a new read to a different P0 word at t+20 while retaining D0.
+    expect: D0 grants again t+17..t+35 and loses only t+36 for the second access, which ACKs t+39. A carried count
+      or pending flag grants the second config too early or prevents a new wait.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_ABORT_COUNT:
+    bug: reset
+    when: Accept a config read at t with D0 blocking P0. Reset at t+16 with cfg_req dropped. On release t+17 accept
+      a fresh P0 read under the same blocker.
+    expect: No service or ACK for the aborted request. The new request first executes at t+34 and ACKs t+36. A stale
+      saturated count would force immediately at release.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_IDLE_BETWEEN:
+    bug: idle
+    when: Grant a config read naturally after five denied cycles. After its ACK leave cfg_req low for 20 cycles
+      while D0 continuously requests P0. Start a new config read to P0 under the same blocker.
+    expect: D0 grants in every cfg-idle cycle, including after 16 cycles of stale cfg_addr. The new config read
+      first acquires service 16 cycles after its own acceptance. An idle aging counter forces early or steals a
+      bank with no config request.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_COUNTER_BANK_HANDOFF:
+    bug: config
+    when: Accept a config P0 read under D0 traffic at t. With D0 still active force it at t+16, wait for ACK t+19,
+      and change to a P7 write at t+20 with no cfg_req gap. D3 begins blocking P7 at t+20 and stays active.
+    expect: The P0 force affects only t+16 and the new P7 force only t+36, with write t+37 and ACK t+39. Changing
+      the addressed bank and operation must not reuse the old force bank, tag or saturated state.
+    cost: 3
+    part: 2
+  DMARB_FORCE_1_AFTER_NATURAL_WIN:
+    bug: back_to_back
+    when: At t accept a P0 config read and have D0 block t..t+14. Open P0 only at t+15 for natural service and restore
+      D0 at t+16. Keep cfg_req high, switch to a different P0 word on t+19, and leave D0 continuously active.
+    expect: The first read executes at t+16 and ACKs t+18. The second must wait 16 fresh cycles t+19..t+34, execute
+      at t+36 and ACK t+38. Carrying the 15-cycle age through an unforced service steals D0's slot near the start
+      of the second wait.
+    cost: 3
+    part: 2
+  DMARB_FORCE_2_NARROW:
+    bug: select
+    when: Accept a config P1 read at t. D0 alone blocks P1 through t+15, so the t+16 scan starts at 13. At t+16
+      keep D0 on P1 and introduce C0 wide plus C2 and D1 narrow on P0.
+    expect: Only D1 gets DMA gnt at t+16 and no core gets gnt at t+17. P0 and P1 execute D1 and config respectively
+      at t+17. Choosing a wide filler or restarting the scan at 0 instead selects a core request.
+    cost: 3
+    part: 2
+  DMARB_FORCE_2_WIDE_ONLY:
+    bug: isolate
+    when: Accept a P0 config read at t and let D0 deny it for t..t+15. At t+16 withdraw D0 and request only C0 wide
+      on B0. Hold C0 through t+17 with commit after any granted request.
+    expect: The forced cycle awards only P0 to config. P1 CE is low at t+17, even though it would have been free
+      for a narrow request. C0 first gets gnt at t+18 and executes wide then.
+    cost: 3
+    part: 2
+  DMARB_FORCE_2_CANCELLED_BLOCKER:
+    bug: cancel
+    when: Accept a P0 config read at t. At t..t+16 keep C0 requesting P0, with commit=0 each following cycle. On
+      the forced cycle t+16 have D0 request the free P1.
+    expect: Before force C0 gets grants but P0 never executes its reads. Config still wins only at t+16 and executes
+      at t+17 alongside D0. An execution-qualified blocker lets config in before the limit.
+    cost: 3
+    part: 2
+  DMARB_FORCE_3_PARALLEL:
+    bug: same_cycle
+    when: Accept a config read to P4 at t and keep D2 on P4 through t+16. In t+16 send C0 wide to B0, C3 and C4
+      to P2 and P3, and D3 to P7.
+    expect: D2 loses the forced cycle, but D3 grants immediately and all three unrelated cores grant at t+17. With
+      matching commits the exact CE set at t+17 is P0,P1,P2,P3,P4,P7. Force neither freezes nor steals selection
+      in another pair.
+    cost: 3
+    part: 2
+  DMARB_GNT_1_ALL_CHANNELS:
+    bug: select
+    when: Run each C0..C11 alone for one request at t. Use sequence nibbles 0, 1, 2, 4, 8, 15 with its channel number
+      in the low bits in separate runs. At t+1 commit and change the current tag and address with req low.
+    expect: Only the chosen core asserts gnt, only at t+1, with the original entire tag. A packed-index, tag bit
+      or current-input mux error changes the recipient or gtag.
+    cost: 2
+    part: 2
+  DMARB_GNT_1_COMMIT_INDEPENDENT:
+    bug: cancel
+    when: Win a C0 P0 read at t, drop req and independently try commit=0 with matching ctag or commit=1 with mismatching
+      ctag at t+1. Leave subsequent cycles idle.
+    expect: The t+1 gnt and gtag still report the original winner while CE stays zero and no read returns. Gating
+      gnt by successful execution erases an already issued grant.
+    cost: 1
+    part: 2
+  DMARB_GNT_1_TWO_STAGES:
+    bug: back_to_back
+    when: At t send a C0 P0 read with tag 0x14. At t+1 commit it and send a C0 P7 read with tag 0x24, then commit
+      that one at t+2. At t+2 drive a third tag with req low.
+    expect: gtag at t+1 and t+2 is 0x14 then 0x24. At t+2 gnt and rvalid coexist with gtag 0x24 and rtag 0x14. There
+      is no t+3 gnt. A shared tag register overwrites one stage.
+    cost: 2
+    part: 2
+  DMARB_GNT_1_PARALLEL:
+    bug: same_cycle
+    when: At t win with C0 on P0, C4 on P1, C6 wide on B2 and C11 on P7. Present C3 losing to C0 on P0. Commit the
+      winners at t+1.
+    expect: Exactly C0,C4,C6,C11 assert next-cycle grants, each with its own tag. Encoding grants as a single global
+      winner drops winners, and copying the first tag corrupts another grant.
+    cost: 2
+    part: 2
+  DMARB_GNT_1_STOPPED_INPUTS:
+    bug: hold
+    when: At t start zero while C4 wins on P0. Keep C4 issuing through t+514 with matching commits, and pulse C7
+      once at t+512.
+    expect: C4 gnt is high at t+1, low at t+2..t+513 and high at t+514..t+515. C7 never grants. Gating the parked
+      answer loses t+1, and replaying a stopped request adds a grant.
+    cost: 3
+    part: 2
+  DMARB_GNT_1_RESET_IN_FLIGHT:
+    bug: reset
+    when: Win a C11 access at t. Assert reset at t+1 with C11 and C0 requests present, release at t+2 and send one
+      C0 request until t+2 ends.
+    expect: The C11 gnt and gtag still appear in t+1. Neither channel grants at t+2. Only the new C0 grant appears
+      at t+3. Combinational reset gating or stale replay changes this sequence.
+    cost: 2
+    part: 2
+  DMARB_GNT_1_CFG_BLOCKS:
+    bug: config
+    when: Accept a P0 config read at t. C0 continuously requests P0 with matching commits through t+17, causing
+      force at t+16.
+    expect: C0 gnt remains high in the forced cycle t+16 for t+15, falls at t+17, and is high again at t+18. A force
+      mask on the grant output instead of on selection drops the earlier grant.
+    cost: 3
+    part: 2
+  DMARB_GNT_1_IDLE_NO_REPLAY:
+    bug: idle
+    when: After an isolated C1 grant and matching commit, hold all req low for four cycles while changing every
+      inactive core tag, address and wide field.
+    expect: All core gnt drop after the single grant cycle and stay low. Stale selected state or ignoring req generates
+      a phantom grant.
+    cost: 1
+    part: 2
+  DMARB_GNT_1_LAST_TO_FIRST:
+    bug: boundary
+    when: At t send only C11 to P7. At t+1 commit C11 and send only C0 to P0. At t+2 commit C0 and drop req.
+    expect: The registered gnt one-hot vectors are 0x800 at t+1 and 0x001 at t+2, then zero. A shifted packed vector
+      truncates a boundary channel or retains the old bit.
+    cost: 1
+    part: 2
+  DMARB_GNT_1_LIVE_INPUTS:
+    bug: isolate
+    when: At t grant C0 read. In t+1 hold C0 commit and ctag matching while varying live C0 request payload and
+      forcing C1 req to toggle without an intervening edge. Sample twice after settlement.
+    expect: The t+1 gnt/gtag stay those of C0 and rvalid stays low. A live request path can change core grant/tag
+      without an edge.
+    cost: 2
+    part: 2
+  DMARB_GNT_1_IDENTICAL_REPEAT:
+    bug: once
+    when: At t and t+1 send C0 exactly identical requests, including tag, to P0 without a low req cycle. Commit
+      twice at t+1 and t+2. At t+2 drop req.
+    expect: gnt and identical gtag appear in t+1 and t+2 only. Filtering equal tags, requiring req edges or reissuing
+      one cycle after withdrawal gives the wrong grant count.
+    cost: 1
+    part: 2
+  DMARB_ACC_1_WIDE_READ:
+    bug: same_cycle
+    when: At t grant C0 wide read to B3 row 511. At t+1 match commit, then with no intervening clock edge settle
+      req=0, a narrow P1 write request with mask 0x50, then req=0 with the new payload left in place.
+    expect: At t+1 exactly P6 and P7 have CE, WE=0 and row=511, independent of the toggled request fields with commit
+      held matching. An illegal live payload or req path corrupts this cycle.
+    cost: 1
+    part: 2
+  DMARB_ACC_1_NARROW_READ:
+    bug: once
+    when: At t grant one C1 narrow read to P2 row 0 with we=0 and nonzero mask and data. At t+1 drop req but commit.
+      Stay idle through t+3.
+    expect: Exactly one CE for P2 row 0 with WE=0 at t+1. A read misread as write, a req-dependent execute gate,
+      or repeat dispatch shows up on the macro ports.
+    cost: 1
+    part: 2
+  DMARB_ACC_1_WIDE_WRITE:
+    bug: select
+    when: At t grant C2 wide write at B1 row 511. Across runs exercise all eight one-hot masks plus 0x00 and 0xff.
+      Use distinct data in each 32-bit lane and compare readback against distinct old lanes.
+    expect: With matching commit P2/P3 both execute at t+1, with masks from low/high halves and correct enabled
+      data. A zero mask still executes with no changed words. Reversed banks, aliased mask bits or treating zero
+      mask as no access are visible.
+    cost: 2
+    part: 2
+  DMARB_ACC_1_NARROW_WRITE:
+    bug: boundary
+    when: Grant C2 narrow write to P7 row 511 with high-half mask 0xf and low-half mask 0x0. On its execution cycle
+      issue another C2 narrow write to P6 row 0 using the opposite half masks. Commit both.
+    expect: P7 row 511 is written at t+1 and P6 row 0 at t+2 with complete data from the respective halves. No other
+      physical bank is enabled. Row truncation and reuse of the other half change the output.
+    cost: 2
+    part: 2
+  DMARB_ACC_1_DMA_MASK:
+    bug: isolate
+    when: Grant D0 and D1 simultaneous writes to P4 and P5 with different one-hot masks and data, sweeping all four
+      lanes. At t+1 drop their req and change their fields. Drive nonzero inactive core fields with legal commits.
+    expect: P4 and P5 execute the original DMA data/masks and only enabled words change. A core-half mux, current
+      DMA fields or a cross-channel swap corrupts one bank.
+    cost: 2
+    part: 2
+  DMARB_ACC_1_DMA_ZERO_MASK:
+    bug: boundary
+    when: Grant D3 a zero-mask write to P7 row 511 at t, then on t+1 switch it to a read of the same row.
+    expect: CE and WE still assert with mask 0 at t+1, wdone pulses, and the t+3 return equals the old row. Suppressing
+      the write transaction changes CE or wdone, and ignoring zero mask changes data.
+    cost: 1
+    part: 2
+  DMARB_ACC_1_STOP_DRAIN:
+    bug: hold
+    when: At t start zero while granting C2 P0 write and D1 P7 read. Commit C2 at t+1. Change their requests during
+      t+1..t+3.
+    expect: At t+1 execute precisely the two t requests. At t+2 only clear writes for row 0 execute. Using the stop
+      gate on CE drops legal drain work. Muxing zero into the drain cycle writes a row too early.
+    cost: 3
+    part: 2
+  DMARB_ACC_1_CONTROL_IDLE_PINS:
+    bug: idle
+    when: With no pending accesses, toggle inert core and DMA fields and cfg_we/data with cfg_req=0 for four cycles.
+    expect: All sram_ce_o bits stay zero. Stored or inactive write fields must never activate a macro.
+    cost: 1
+    part: 2
+  DMARB_ACC_1_RESET_WIDE:
+    bug: reset
+    when: Grant C2 a partial wide write to B1 row 511 at t while a prior independent read will return in t+1. Reset
+      at t+1 while C2 commits, then read B1 after release.
+    expect: Both half CEs are zero at reset, their contents stay unchanged, and the earlier read still returns.
+      Gating only the first half of a wide write leaks a reset-cycle write.
+    cost: 2
+    part: 2
+  DMARB_ACC_1_CFG_CONTENTION:
+    bug: config
+    when: At t accept a config P1 word 0 write, grant C0 P0 read and D1 P6 write. At t+1 commit C0 while a new C2
+      P1 write requests a distinct row.
+    expect: At t+1 P1 writes the config word and P6 the DMA data while P0 reads. C2 can grant for t+2 but cannot
+      change P1's current row, WE or mask. A current-cycle select can overwrite the config payload.
+    cost: 2
+    part: 2
+  DMARB_ACC_2_EVEN:
+    bug: select
+    when: On each even bank grant a C2 narrow write, sweeping the four one-hot masks in the low half. Use different
+      high-half mask and lane data. Commit at t+1.
+    expect: Only the addressed even bank executes with unrelated high bits discarded, and only the selected word
+      changes. A common high-half mux or constant lane enable fails this check.
+    cost: 2
+    part: 2
+  DMARB_ACC_2_ODD:
+    bug: select
+    when: On each odd bank grant a C2 narrow write, sweeping the four one-hot masks in the high half. Use a disjoint
+      low-half mask and distinct lane data. Commit at t+1.
+    expect: Only the addressed odd bank executes and gets the high mask and high-half data. Copying low lanes or
+      writing the even partner corrupts the CE or word contents.
+    cost: 2
+    part: 2
+  DMARB_ACC_3_NO_COMMIT:
+    bug: cancel
+    when: At t grant C2 wide write to B0 alongside D0 writing P7. At t+1 drive C2 commit=0 with ctag matching, and
+      then read back both canceled halves and P7.
+    expect: Both B0 CEs stay low at t+1, their old values survive, and P7 writes normally. An ungated half or a
+      global cancel causes an unexpected memory change or missing DMA write.
+    cost: 2
+    part: 2
+  DMARB_ACC_3_SUBCYCLE_COMMIT:
+    bug: isolate
+    when: In t grant a C0 P0 write and D0 P1 write. In t+1 before its closing edge settle three variants of the
+      live core commit inputs in sequence, commit=0, commit=1 with wrong ctag, then commit=1 with matching ctag.
+    expect: Within t+1 P0 CE follows 0,0,1, P1 CE stays 1, and registered write row, mask and enabled data still
+      come from t. No new core gnt/tag appears in t+1. A global or registered commit gate gives a different CE waveform.
+    cost: 2
+    part: 2
+  DMARB_ACC_4_TAG_COMPARE:
+    bug: cancel
+    when: At t grant a C2 narrow write with tag 0x16. In six variants at t+1 drive commit=1 and flip exactly one
+      ctag bit, including either channel bit.
+    expect: C2 still receives gnt and gtag=0x16 but P0 never executes or changes. Omitting any ctag bit comparison
+      accepts one variant.
+    cost: 2
+    part: 2
+  DMARB_ACC_4_CANCEL_AND_REUSE:
+    bug: back_to_back
+    when: At t grant C0 P0 read tag 0x14. At t+1 send a new C0 wide read tag 0x24 on B2 and drive commit=1 ctag=0x24.
+      At t+2 drop req but commit the new request with 0x24.
+    expect: There is no CE at t+1 and no return at t+2. P4/P5 execute at t+2 and return only at t+3. Comparing the
+      previous commit against the current request's tag erroneously executes the old read.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_WRITE_STREAM:
+    bug: back_to_back
+    when: On each DMA channel in isolation, grant writes at t..t+2 alternating banks and distinct rows, then an
+      accepted read at t+3. Drop req at t+4.
+    expect: Its wdone is high for exactly t+1..t+3 and is low from t+4. Each pulse matches the corresponding CE/WE.
+      Clearing a pulse on consecutive cycles or classifying from the live we gives the wrong length.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_DENIED_WRITE:
+    bug: once
+    when: In t request P0 writes from C2 and D0, deny D0, and in t+1 drop C2 req with matching commit while D0 keeps
+      its write. Drop D0 at t+2.
+    expect: D0 wdone is low at t+1 and high only at t+2. P0 executes the C2 write then the DMA write. Counting req
+      instead of gnt adds a completion for the denied access.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_INDEPENDENT:
+    bug: isolate
+    when: At t grant D0 write to P0, D2 read of P2 and D3 write to P7. At t+1 grant D1 write to P1 only.
+    expect: wdone at t+1 is exactly D0,D3 and at t+2 exactly D1, while D2 rvalid is high at t+2. Shared WE or shared
+      channel bits produce extra or missing completions.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_ZERO_BOUNDARIES:
+    bug: hold
+    when: Start zero at t while granting D0 a P0 write. Keep requesting writes on D0 through t+513 inclusive. Drop
+      req at t+514.
+    expect: D0 wdone occurs at t+1 and t+514 only. Stopped requests and all 512 clear writes create no additional
+      DMA wdone.
+    cost: 3
+    part: 2
+  DMARB_WDONE_1_CFG_WRITES:
+    bug: config
+    when: At t accept a config P1 write while granting D0 a P0 read. At its ACK cycle request a D1 write to P3.
+    expect: Only D1 wdone at t+4, with all DMA wdone low at the config write at t+1 and config ACK at t+3. Classifying
+      config WE as DMA WE adds a pulse.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_RESET_EDGE:
+    bug: reset
+    when: Grant D3 a write at t. Reset at t+1 with D3 req still high. Hold reset at t+2 and release with a new write
+      at t+3.
+    expect: The old wdone remains high at t+1 with CE=0. It is low at t+2 and t+3, then high at t+4 for the new
+      write. Combinational reset gating loses the first pulse or leaks it late.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_READ_BEFORE_WRITE:
+    bug: same_cycle
+    when: Grant D0 a read at t and a write at t+1 on P0. At t+2 hold a third read with a different row while C0
+      wins P0 and D0 is denied.
+    expect: D0 rvalid and wdone are both high at t+2. T+3 has neither from the denied read. Treating response types
+      as mutually exclusive loses one event.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_DMA_WRITE_WITHDRAWN:
+    bug: cancel
+    when: Grant D1 a P0 write at t, drop its req at t+1 and change we to read and the address to P7.
+    expect: The original write executes at t+1 and wdone remains high at t+1 only. Conditioning completion on continued
+      req or live we cancels an already accepted write.
+    cost: 1
+    part: 2
+  DMARB_WDONE_1_HIGH_BIT:
+    bug: select
+    when: At t grant all four DMA channels on separate logical banks, using a write only on D3. At t+1 grant writes
+      on D0 and D2 and reads on D1 and D3, again on separate banks.
+    expect: The wdone vectors are 0x8 at t+1 and 0x5 at t+2. Truncating or reversing the channel vector changes
+      these masks without changing grants.
+    cost: 2
+    part: 2
+  DMARB_WDONE_1_QUIET_NO_WRITE:
+    bug: idle
+    when: Keep all requests idle three cycles with all dma_req_i.we bits set and dirty mask/data. Then grant two
+      consecutive reads on D2 with inactive other channels still driving writes.
+    expect: All DMA wdone are zero throughout, including both read executions and returns. An ungated write bit
+      or stale idle ownership creates a pulse.
+    cost: 1
+    part: 2
+  DMARB_WDONE_1_FIRST_RELEASE_WRITE:
+    bug: boundary
+    when: Start zero at z. At z+512 pulse D3 with a P7 write and remove it at z+513. Send a distinct P7 write on
+      D0 only in z+513.
+    expect: D3 never gets wdone, despite issue on the last stopped cycle. At z+514 D0 executes and has the only
+      wdone. A boundary that qualifies writes from the wrong side of release selects the wrong channel or cycle.
+    cost: 3
+    part: 2
+  DMARB_WDONE_1_RESET_ACK_READ:
+    bug: same_cycle
+    when: At t accept a P0 row 5 word 2 configuration read. At t+1 grant a C0 read of P4 row 5 and commit it at
+      t+2 while granting a D3 write to P7 row 5. At t+3 assert reset and withdraw the config request. After release
+      read back P7.
+    expect: At t+3 the config ACK and its word, the C0 tagged read result and the D3 wdone all appear. All SRAM
+      enables stay low. P7 retains its old data. Resetting all response valids or executing the canceled write changes
+      a port result.
+    cost: 2
+    part: 2
+  DMARB_CFG_REG_1_BEFORE:
+    bug: idle
+    when: After reset but before any zero command, accept a MEMORY_CONTROL read at t, holding it through t+1. Send
+      D0 P4 reads each cycle from t to t+2.
+    expect: t+1 ACK returns 0, D0 grants at full rate and only its accesses reach SRAM. Initializing progress to
+      busy or routing the register read through data memory violates this.
+    cost: 1
+    part: 2
+  DMARB_CFG_REG_1_DURING:
+    bug: hold
+    when: Write 1 at z to start zero. Read MEMORY_CONTROL at z+2 and z+256 in separate runs, holding through each
+      response.
+    expect: At acceptance+1 ACK returns 1, and the clear write continues on every scheduled row. Gating register
+      ACK with data SRAM access or a status sampled too early can stall the read or return 0.
+    cost: 3
+    part: 2
+  DMARB_CFG_REG_1_AFTER:
+    bug: boundary
+    when: Start zero at z. Accept a MEMORY_CONTROL read at z+514, the first cycle after the last clear write. Continue
+      D0 P0 traffic throughout.
+    expect: ACK at z+515 returns 0, with uninterrupted normal grants at z+513 and z+514. Late clearing of busy,
+      or a status read that gates grants, is observable.
+    cost: 3
+    part: 2
+  DMARB_CFG_REG_1_CROSS_REGION:
+    bug: back_to_back
+    when: Accept an uncontested config P1 word read at t and keep cfg_req high, switching to a control read at t+4
+      and back to a different data read at t+6.
+    expect: ACK at t+3,t+5,t+9 returns the first word, zero, then the different word. Only the two data transactions
+      cause CE. A stale region select can emit an extra macro read or assign the wrong delay.
+    cost: 2
+    part: 2
+  DMARB_CFG_REG_1_LAST_NO_RESTART:
+    bug: config
+    when: Start zero at z, accept a write of 1 on z+513, and immediately after its ACK accept a status read at z+515.
+      Keep D0 addresses away from row 511 and request every cycle.
+    expect: At z+516 status ACK returns 0 with no new sweep. Treating the register as storing the last written value
+      produces a stale bit even when grants resume correctly.
+    cost: 3
+    part: 2
+  DMARB_CFG_REG_2_WRITE_ZERO_IDLE:
+    bug: once
+    when: At t write 0 to MEMORY_CONTROL while D0 writes a nonzero word to P0. Keep normal D0 traffic through t+4
+      and read control at t+2.
+    expect: ACKs at t+1 and t+3, both with data zero. D0 grants every cycle, its write persists, and no clear writes
+      appear. Starting zero on any register write alters grants or memory.
+    cost: 2
+    part: 2
+  DMARB_CFG_REG_2_WRITE_ZERO_BUSY:
+    bug: cancel
+    when: Start zero at z and accept a write of 0 at z+2, z+256, z+512 or z+513 in separate runs. Keep D0 requesting
+      P0 and poll status at the first legal cycle after the write ACK.
+    expect: Write ACK is always one cycle later. The clear covers rows 0..511 on schedule and grants resume at z+513.
+      The poll returns 1 if accepted through z+513 and 0 thereafter. Writing zero must neither interrupt nor extend
+      the pass.
+    cost: 3
+    part: 2
+  DMARB_CFG_REG_2_RESET_START:
+    bug: reset
+    when: While rst_n=0 drive cfg_req, cfg_we, 0x16010 and data=1 for two cycles. Drop cfg_req on release, then
+      issue a control read and D0 traffic.
+    expect: No ACK or write during reset, then normal D0 grant and the fresh read returns 0 at +1. Accepting the
+      reset-cycle command causes a phantom clear or ACK.
+    cost: 2
+    part: 2
+  DMARB_CFG_REG_2_CONTROL_ISOLATION:
+    bug: isolate
+    when: Accept a MEMORY_CONTROL write of 0 at t, with C0 wide on B0 and D2 P7 requesting. Commit C0 at t+1 and
+      observe the macro accesses.
+    expect: Register ACK at t+1 is independent of SRAM ownership, no extra CE comes from the control address, and
+      P0,P1,P7 execute their requester payloads. Treating control as a data access creates a false conflict or extra
+      CE.
+    cost: 2
+    part: 2
+  DMARB_CFG_REG_2_ADDRESS_ALIAS:
+    bug: select
+    when: At t accept a cfg write of 1 at 0x06010, whose low 16 bits match MEMORY_CONTROL. Immediately after its
+      ACK switch to a MEMORY_CONTROL read and keep D0 active on P0.
+    expect: The data word write executes at t+1 on P3 row 256 with mask 0x1, ACKs at t+3, and the control read at
+      t+4 returns zero at t+5. D0 never loses grants. Dropping high address bits turns the data write into a clear
+      command.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_EACH_CORE:
+    bug: back_to_back
+    when: For each C0..C11 alone, continuously issue read, write, read, write at t..t+3 with alternating narrow
+      and wide requests in different logical banks and commit all on the next cycle.
+    expect: gnt is high each cycle t+1..t+4 on that core with the corresponding tag, and the macro access matches
+      each original request. A per-port busy bubble or cross-width serialization drops a grant.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_EACH_DMA:
+    bug: back_to_back
+    when: For each D0..D3 alone, issue write, read, read, write on the same physical bank at t..t+3, using different
+      rows, followed by idle.
+    expect: The chosen channel's grant is high at t..t+3 and each access executes one cycle later. Pending write
+      or read completion must not reduce the grant rate. A busy gate produces a gap.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_CANCEL_NO_BUBBLE:
+    bug: cancel
+    when: C0 alone issues a P0 read at t and a different P0 read at t+1. Cancel the first on t+1 and commit the
+      second at t+2.
+    expect: Both t+1 and t+2 core grants appear, only the second produces CE at t+2 and rvalid at t+3. Treating
+      a void access as backpressure loses the second grant.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_OTHER_LOGICAL_BANKS:
+    bug: isolate
+    when: On each B simultaneously run a single requester for three cycles, using a wide core on B0, a narrow core
+      on B1 and one DMA each on B2 and B3. Change rows each cycle and commit cores.
+    expect: All four streams grant every cycle, with corresponding CEs after one cycle. Shared credit or a global
+      winner gate produces rate loss on a pair with no competing requester.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_RESTART:
+    bug: hold
+    when: C0 is the only data requester through a zero started at z. It requests at z through z+516 and commits
+      matching tags. At z+517 assert reset, then release with the same core continuously requesting for three cycles.
+    expect: Core grants show at z+1 and z+514..z+517, with no new selections during stop or reset. The three requests
+      at z+518..z+520 grant at z+519..z+521. A mandatory warm-up bubble fails.
+    cost: 3
+    part: 2
+  DMARB_FULL_RATE_1_LOOKAHEAD:
+    bug: same_cycle
+    when: Grant D0 P0 read at t, D0 P0 write at t+1 and D0 P0 read at t+2. At t+2 the first read is returning and
+      the write is executing. Keep D0 requesting P0 at t+3.
+    expect: D0 gnt remains high at t+2 despite current rvalid and wdone both high. An interlock on either stage
+      inserts a bubble at exactly that overlap.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_CONTROL_TRAFFIC:
+    bug: config
+    when: Let D0 issue P0 requests every cycle at t..t+5. Accept cfg control read at t and control write 0 at t+2,
+      then a config data P1 read at t+4.
+    expect: D0 receives every grant and matching +1 execution, including each cfg acceptance and ACK. Interlocking
+      DMA on unrelated config traffic lowers rate without any physical bank conflict.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_WIDE_WRAP:
+    bug: boundary
+    when: Send C11 wide reads to B3 row 511, B0 row 0 and B3 row 511 again in t..t+2. Keep all other requesters
+      idle and commit every read with a different tag.
+    expect: C11 gnt is continuously high in t+1..t+3 and its returns in t+2..t+4 carry the matching B3/B0/B3 pair
+      data. Reserving bank 7 as a sentinel or conflating position-zero and a vacant pair inserts a gap.
+    cost: 2
+    part: 2
+  DMARB_FULL_RATE_1_RESET_DMA:
+    bug: reset
+    when: D3 reads P7 while alone in two reset cycles, then continuously reads from three different rows in the
+      first three release cycles.
+    expect: DMA gnt stays zero during reset and goes high on all three release cycles starting immediately. An extra
+      reset-recovery interlock causes a visible first-cycle bubble.
+    cost: 1
+    part: 2
+  DMARB_FULL_RATE_1_IDENTICAL_STREAM:
+    bug: once
+    when: D1 alone holds a bit-identical P7 row 511 write for five consecutive cycles and then drops req.
+    expect: Five same-cycle gnt and exactly five CE/WE and wdone cycles offset by one. Using descriptor change as
+      a new-access condition counts only one transfer.
+    cost: 1
+    part: 2
+  DMARB_FULL_RATE_1_ALL_BANKS:
+    bug: select
+    when: Run only C4, issuing narrow reads of P0..P7 at t..t+7 and wide reads of B3..B0 at t+8..t+11, with matching
+      commits and distinct tags.
+    expect: There is a C4 gnt on every cycle t+1..t+12, including the narrow odd to wide transition. Each bank pair
+      selection reaches the macro ports without a missing cycle. A ready path tied only to some physical banks or
+      one width loses a grant.
+    cost: 2
+    part: 2
+  DMARB_FAIR_1_ALL_CONTEND:
+    bug: fair
+    when: Starting at reset let all 16 continuously request P0 for 33 cycles, with all core commits matching previous
+      requests and distinct source tags.
+    expect: In arbitration order 0..15 repeats twice, then 0. A DMA winner appears immediately and a core winner
+      appears one cycle later. No persistent requester is bypassed more than one rotation.
+    cost: 3
+    part: 2
+  DMARB_FAIR_1_VOID_RETRY:
+    bug: cancel
+    when: All requesters hold P0. Cancel C0's first grant only at t+1, then commit every granted core access. Repeat
+      with ctag mismatch in place of commit=0.
+    expect: The first two selections are C0,C0, then C1..D3, then C0. The failed execution at t+1 cannot consume
+      a turn. Subsequent successful executions resume the rotation immediately.
+    cost: 3
+    part: 2
+  DMARB_FAIR_1_FREEZE_RESUME:
+    bug: hold
+    when: Run all 16 on P0 starting at t and start zero at t+3 while C3 is the first winner. Keep contending and
+      committing through release.
+    expect: C3 still executes at t+4, then rotation resumes at C4 on t+516, C5 next and wraps through D3 to C0.
+      Counting stopped cycles as turns or resetting priority on release breaks the sequence.
+    cost: 3
+    part: 2
+  DMARB_FAIR_1_DYNAMIC_CONTENDERS:
+    bug: back_to_back
+    when: After reset hold D2 on P0 continuously. In consecutive cycles t,t+1,t+2,t+3 also offer respectively C0,C4,D1,C0,
+      each only that cycle, all on P0. Commit the core accesses.
+    expect: First winners are C0,C4,D1,D2. D2 is not skipped in favor of reappearing C0 after the scan has passed
+      C0. Restarting on each contender change wrongly favors C0 again.
+    cost: 2
+    part: 2
+  DMARB_FAIR_1_RESET_ROTATION:
+    bug: reset
+    when: Run 16 P0 contenders for five cycles so the first winners are C0 through C4, commit, then reset on C4's
+      execution cycle. Release at t+6 without changing contenders.
+    expect: After release the selection starts again with C0, then C1 and so on, with no grant from contenders during
+      reset. Preserving the old search position skips requesters after reset.
+    cost: 2
+    part: 2
+  DMARB_FAIR_1_WRAP_WITH_LATE_ARRIVAL:
+    bug: boundary
+    when: Execute D2 on P0, so at t position starts at 15. In t..t+2 keep D3 and C0 fighting for P0 while C1 joins
+      at t+1. Commit core requests.
+    expect: First winners are D3, C0, C1. Starting just below the boundary, failing to wrap or skipping the first
+      wrapped index delays one persistent requester.
+    cost: 2
+    part: 2
+  DMARB_FAIR_2_WIDE_COMPETES_WITH_TWO:
+    bug: select
+    when: At t..t+5 hold C1 wide on B0, C0 narrow on P0 and D0 narrow on P1. Commit all core requests one cycle
+      later.
+    expect: The first winners at t..t+5 are C0,C1,D0,C0,C1,D0. When the winner is narrow the other narrow request
+      fills the opposite bank. Advancing from the filler can favor a narrow requester on cycles where C1 should
+      win both halves.
+    cost: 2
+    part: 2
+  DMARB_FAIR_2_FORCE_NO_TURN:
+    bug: config
+    when: With a P0 config read waiting, let D0 alone block it for t..t+15 so B0 starts at 13. At t+16 request C0
+      and C3 wide plus D1 narrow P1, keep all three through t+19.
+    expect: The forced cycle grants only P0 config and D1 on P1. D1's service does not move the start. If D1 remains,
+      it is first at t+17 and C0 wide wins next at t+18. Promoting D1 from filler to first during force gives C0
+      a cycle early.
+    cost: 3
+    part: 2
+  DMARB_FAIR_2_INDEPENDENT_PAIR_ROTATION:
+    bug: isolate
+    when: Simultaneously hold C0,C3,D0 on P0 and C1,C4,D2 on P2 for seven cycles. Supply matching commits.
+    expect: The first-winner sequences are C0,C3,D0 repeating on B0 and C1,C4,D2 repeating on B1. The distinct requester
+      indices expose a shared pointer that advances one pair using another pair's winner.
+    cost: 2
+    part: 2
+  DMARB_FAIR_2_CANCELED_FILLER:
+    bug: same_cycle
+    when: At t C0 narrow wins P0 with C2 narrow filler P1, and C1 wide loses. At t+1 commit C0 but cancel C2 with
+      commit=0, and keep C0,C1,C2 competing.
+    expect: C1 wins both halves at t+1 and grants at t+2. A global decision to freeze rotation when any canceled
+      grant exists repeats C0 and bypasses the waiting wide request.
+    cost: 2
+    part: 2
+  DMARB_FAIR_2_FILLER_KEEPS_TURN:
+    bug: once
+    when: At t..t+5 keep C0 narrow P0, C1 wide B0, C3 narrow P1 and D0 narrow P0 active. Commit all core requests
+      on the next cycle.
+    expect: The selection sets in t..t+5 are {C0,C3}, {C1}, {C3,D0}, {D0,C3}, {C0,C3}, {C1}, with first winners
+      C0,C1,C3,D0,C0,C1. Remembering a prior filler grant as a consumed first-winner turn changes the wide service
+      cycle or skips a narrow.
+    cost: 2
+    part: 2
+  DMARB_CFG_BOUND_1_ALL_CONTEND:
+    bug: fair
+    when: At t accept a config read of P0 row 511 word 3 and begin full contention from all 16 on P0 at other rows
+      through t+20. Commit all core requests normally.
+    expect: With all eligible cycles used, config reads P0 at t+17 and ACKs at t+19 with the selected word. The
+      core/DMA first-winner rotation resumes at the position left by t+15. A missing force never produces the bounded
+      ACK.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_COUNT_ONLY_BEFORE_GRANT:
+    bug: hold
+    when: Start zero at z. Accept config P0 at z+2 and block P0 from the first eligible arbitration z+513 using
+      all 16 through z+535. Commit all cores.
+    expect: The 511 stopped cycles from acceptance through z+512 extend the t+19 bound to z+532. Grant occurs at
+      z+529 and exactly one ACK at z+532. Counting any stopped cycle brings it forward, and delaying restart extends
+      the bound.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_EARLY_HOLE:
+    bug: boundary
+    when: At t accept config P0 while all 16 initially contend on P0. In independent runs move every contender to
+      another logical bank at t+1 or t+15, returning them to P0 the following cycle.
+    expect: Config wins the first free cycle and ACKs at t+4 or t+18, respectively. Waiting unconditionally until
+      the upper bound or restarting the count at the hole produces a late ACK.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_AFTER_BOUND_NEXT:
+    bug: back_to_back
+    when: Accept config P0 at t under all-source contention through its t+19 ACK. Keep cfg_req high for a new P7
+      read at t+20, where no source is requesting.
+    expect: The new request ACKs at t+23, with no duplicated t+19 access. Reusing the first request's served flag,
+      delay, bank or counters loses or postpones the new ACK.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_FORCED_WITH_EXECUTION:
+    bug: same_cycle
+    when: Under continuous D0 writing P0 row 5, accept a config P0 row 5 word 2 read at t. At t+16 leave D0 active
+      while its t+15 write executes and send D1 to P1. Give the t+15 D0 write a unique value in word 2.
+    expect: Config wins P0 at t+16 despite the prior write still executing, and D1 is accepted for P1. Config ACK
+      at t+19 returns the just-written word. Waiting for a macro-idle cycle postpones the bound even though the
+      execution slot is available.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_NOT_EXTENDED_BY_PEERS:
+    bug: isolate
+    when: Accept config P7 at t. Let D3 block continuously and at each of t+1..t+17 change the contender sets in
+      B0..B2 by adding and removing wide cores. Keep the P7 blocker constant.
+    expect: Config still wins at t+16 and ACKs at t+19. A counter keyed to global arbitration progress restarts
+      or advances as unrelated banks change.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_IDLE_MINIMUM:
+    bug: idle
+    when: Leave all requesters idle for 20 cycles while toggling inactive config addresses, then accept one config
+      P5 data read alone, held through ACK.
+    expect: No preacceptance ACK and no macro access. The first config read executes at +1 and ACKs at +3. A stale
+      counter or an unnecessary wait through +19 violates the idle-path timing.
+    cost: 2
+    part: 2
+  DMARB_CFG_BOUND_1_RESET_REBASE:
+    bug: reset
+    when: Accept a P0 read at t with D0 blocking. Reset and withdraw config at t+8. At t+9 release and issue a P7
+      read with D3 continuously blocking that bank.
+    expect: There is no old ACK or P0 access. The new request wins at t+25 and ACKs at t+28. Keeping all or part
+      of the old wait count makes the new bank force early.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_WRITES_TOO:
+    bug: config
+    when: Accept a P0 config write at t while all 16 contest P0 every cycle, with requests directed away from the
+      cfg row. Set cfg data nonzero and word index 3.
+    expect: The selected config lane writes once at t+17 and only that word changes. ACK is at t+19 with data zero.
+      A saturation path implemented only for reads leaves the write pending indefinitely.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_CORE_VOID:
+    bug: cancel
+    when: Accept a P0 config read at t while C0 continuously requests P0. Drive matching commits except cancel one
+      grant with commit=0 at t+8. Keep C0 active through t+16.
+    expect: At t+8 P0 has no CE but the arbitration still selects C0 for the next slot. The cfg access wins at t+16,
+      executes t+17 and ACKs t+19. A timer restarted or accelerated by the canceled blocker changes that limit.
+    cost: 3
+    part: 2
+  DMARB_CFG_BOUND_1_BANK_WALK:
+    bug: select
+    when: In eight independent runs accept a cfg read to P0..P7 at t, with D0 continuously occupying the same physical
+      bank at another row until t+17. Alternate the config word index across runs.
+    expect: The one-cycle force hole in D0 gnt is at t+16 for every bank. Config reads the intended bank at t+17
+      and ACKs t+19. Truncating the bank in the wait/force state makes force vanish or target a neighbor for selected
+      addresses.
+    cost: 3
+    part: 2
+  CFG_ENV_HOLD_1_WAIT:
+    bug: hold
+    when: Accept a data read at t behind a DMA blocker for four cycles. Keep cfg_req, we, addr and wdata unchanged
+      during the wait. In isolated negative variants alter one of those fields before ACK.
+    expect: The hold monitor accepts the legal wait and identifies the single changed field in each negative run.
+    cost: 2
+    part: 2
+  CFG_ENV_HOLD_1_ACK:
+    bug: once
+    when: Accept a control read at t, keep all four cfg inputs unchanged through ACK t+1, and change them only at
+      t+2. In a negative run alter one on t+1 while rst_n=1.
+    expect: The monitor requires stability on the ACK cycle too, and allows a changed transaction or req drop at
+      t+2.
+    cost: 1
+    part: 2
+  CFG_ENV_HOLD_2_RESET_ACK:
+    bug: reset
+    when: Accept a control read at t, assert reset at t+1 and withdraw cfg_req while changing cfg_addr and cfg_wdata.
+    expect: The monitor exempts that reset cycle from hold although the due ACK still occurs.
+    cost: 1
+    part: 2
+  CFG_ACK_1_IDLE_DISTURBANCE:
+    bug: idle
+    when: For eight cycles keep cfg_req low while D0 writes, C0 reads with commits and cfg_addr alternates between
+      control and data with cfg_we toggling.
+    expect: cfg_ack is constantly zero even alongside wdone, rvalid and changing addresses. Accidentally sharing
+      a nonconfig response-valid generates a spurious ACK.
+    cost: 1
+    part: 2
+  CFG_ACK_1_WRITES_AND_READS:
+    bug: config
+    when: Send a control read at t, a control write of 0 at t+2, and a data write at t+4 with no contenders, switching
+      payload only after each ACK.
+    expect: ACK at t+1,t+3,t+7 and nowhere else. A decoder that accounts for reads but forgets register or data
+      writes misses or misdelays an ACK.
+    cost: 2
+    part: 2
+  CFG_ACK_2_DELAYED:
+    bug: hold
+    when: At t accept a P0 config read and keep D0 blocking P0 through t+4. Drop D0 from t+5 onward, holding cfg
+      through ACK.
+    expect: ACK remains low through t+7, pulses at t+8 and is low again at t+9. Counting from acceptance or grant-to-ACK
+      with the wrong offset raises it on the wrong cycle.
+    cost: 2
+    part: 2
+  CFG_ACK_2_FORCE_EXACT:
+    bug: fair
+    when: At t accept a config read on P7 while D3 blocks every cycle t..t+16. Release D3 at t+17 and hold cfg through
+      ACK.
+    expect: No ACK t..t+18, one ACK at t+19, and no second ACK. Forcing one cycle late or ending the access before
+      SRAM read return moves the pulse.
+    cost: 3
+    part: 2
+  CFG_ACK_2_NEXT_IMMEDIATE:
+    bug: back_to_back
+    when: Accept a slow P0 read at t while D0 blocks for three cycles, then accept a control read immediately after
+      its ACK, with no low cfg_req cycle.
+    expect: ACK pulses at t+6 and t+8, with t+7 low. Losing the busy release or holding ACK into t+7 loses or merges
+      a response.
+    cost: 2
+    part: 2
+  CFG_ACK_2_ACK_WITH_DATA_RETURN:
+    bug: same_cycle
+    when: Accept config P0 read at t. At t+1 grant D0 and C0 reads on P2 and P6 and commit C0 at t+2.
+    expect: At t+3 cfg_ack and both nonconfig rvalids are simultaneously high, with no ACK at t+2 or t+4. An unrelated
+      response cannot preempt the config ACK.
+    cost: 2
+    part: 2
+  CFG_ACK_2_EDGE_ONCE:
+    bug: once
+    when: At t accept a config P0 read blocked for two cycles. Keep req and payload through t+5 ACK, then drop req
+      at t+6 while DMA traffic starts on P0.
+    expect: The one ACK at t+5 is followed by low in t+6 and the next eight cycles. Keeping ACK high until observing
+      req fall or rescheduling timed-out responses adds extra ACK cycles.
+    cost: 2
+    part: 2
+  CFG_ACK_2_QUIET_UNTIL_OWN_DATA:
+    bug: isolate
+    when: Accept config P0 read at t. Hold a D0 P0 blocker through t+5. In t+1..t+4 issue C0 P4 reads with matching
+      commits and D1 P6 writes.
+    expect: ACK remains low throughout their return and completion pulses and first rises at t+9. A config ACK keyed
+      off another port's rvalid or wdone ends the config prematurely.
+    cost: 2
+    part: 2
+  CFG_ACK_3_RESET_WHILE_WAITING:
+    bug: reset
+    when: Keep D0 blocking P0 and accept a config P0 read at t. At t+5 reset while waiting and withdraw cfg_req.
+      Release with cfg_req low for 20 cycles.
+    expect: No ACK for the canceled read during reset or after release. A stale timer or request raises a phantom
+      ACK.
+    cost: 2
+    part: 2
+  CFG_ACK_3_RESET_ON_GRANT_CYCLE:
+    bug: cancel
+    when: Accept a P0 config write with D0 blocking at t..t+4. Withdraw D0 at t+5, but assert reset then and keep
+      cfg_req high during that reset cycle. Drop cfg_req on release.
+    expect: There is no config write or ACK through the original would-be ACK t+8 or later. Reset must cancel ownership
+      even when the bank becomes available.
+    cost: 2
+    part: 2
+  CFG_ONCE_1_NEXT_CHANGED:
+    bug: back_to_back
+    when: At t accept a config write to P1 word 0. Keep cfg_req high through t+3 ACK and change only the word and
+      data at t+4 to start a second write to the same bank.
+    expect: Exactly two macro writes at t+1 and t+5 with different masks/data, and ACK at t+3 and t+7. Using the
+      ACK cycle to recapture the first or requiring a req-low gap loses or duplicates a side effect.
+    cost: 2
+    part: 2
+  CFG_ONCE_1_NEXT_IDENTICAL:
+    bug: once
+    when: At t accept a config P1 word 2 write and keep every cfg input bit unchanged through t+7 including t+4,
+      then drop req.
+    expect: Identical writes execute once each at t+1 and t+5, with ACK at t+3 and t+7. Suppressing repeated addresses/data
+      loses the second write, and rerunning the first on its ACK makes an extra CE.
+    cost: 2
+    part: 2
+  CFG_ONCE_1_WAIT_AND_ACK_HELD:
+    bug: hold
+    when: Accept a config word write at t under a five-cycle D0 blocker. Hold all cfg inputs through t+8 ACK and
+      drop req at t+9.
+    expect: The only config CE is a write at t+6 and the only ACK is t+8. Rearbitration during pipeline drain or
+      acceptance when ACK is already high adds a write or ACK.
+    cost: 2
+    part: 2
+  CFG_ONCE_1_CONTROL_HANDOFF:
+    bug: same_cycle
+    when: At t write 0 to MEMORY_CONTROL. Hold through t+1 ACK, then still with cfg_req high change wdata to 1 at
+      t+2 and hold through t+3 ACK.
+    expect: The sole clear pass starts writing at t+4, with one ACK per command. Accepting on the first ACK or edge-detecting
+      req moves or loses the clear.
+    cost: 3
+    part: 2
+  CFG_ONCE_1_PENDING_NOT_REPLACED:
+    bug: isolate
+    when: Accept a P3 config write at t while D0 blocks that bank for four cycles. Grant DMA accesses in P2 and
+      P7 on every wait cycle with different rows/data. Remove the P3 blocker at t+4.
+    expect: Only the original cfg write occurs at t+5 with ACK at t+7. DMA accesses independently proceed. A shared
+      request latch overwrites the waiting config address or data.
+    cost: 2
+    part: 2
+  CFG_ONCE_1_REGISTER_DONT_REPEAT:
+    bug: config
+    when: With zero active, accept a write 1 on the last clear write at z+513 and hold through ACK z+514. Drop req
+      in z+515. Keep D0 requesting a visible nonzero write at z+515.
+    expect: The busy write has one ACK and no effect even though the same request stays high while zero is inactive
+      at z+514. Resampling on ACK starts an extra pass and suppresses D0's grant.
+    cost: 3
+    part: 2
+  CFG_ONCE_1_ADJACENT_ACCEPTANCE:
+    bug: boundary
+    when: At t accept a control write of 0 and keep req high through its t+1 ACK. Place a P0 data write at t+2,
+      the first legal cycle for the new transaction, keep it through its ACK and withdraw.
+    expect: There is no config data CE at t+1 or t+2, then exactly one data write at t+3. Early release accepts
+      on the old ACK cycle while delayed release misses the new request.
+    cost: 2
+    part: 2
+  CFG_ONCE_2_RESET_AFTER_ACK:
+    bug: reset
+    when: Hold a config data write through ACK at t+3 and through reset at t+4 without changing its inputs. Drop
+      req on release at t+5.
+    expect: Only the old write at t+1 and ACK at t+3 occur. Reset t+4 prevents a new acceptance despite high req.
+      A second write or late ACK exposes stale ownership.
+    cost: 2
+    part: 2
+  CFG_ONCE_2_ABORT_THEN_IDENTICAL:
+    bug: cancel
+    when: Accept a P0 config write at t while blocked by D0. Reset at t+2 with cfg_req dropped. On release t+3 restart
+      the bit-identical cfg request with the blocker removed.
+    expect: The aborted access produces no write or ACK. The new one executes once at t+4 and ACKs once at t+6.
+      Replaying the aborted transaction or deduplicating its identical successor breaks single execution.
+    cost: 2
+    part: 2
+  CFG_ONCE_3_IDLE_AFTER_ACK:
+    bug: idle
+    when: Drop cfg_req immediately after a config write ACK and leave it low for at least 20 cycles while toggling
+      otherwise inactive cfg fields.
+    expect: There is no config CE or ACK after the completed transaction. A stale waiting flag, address decoder
+      or timer causes a second access.
+    cost: 2
+    part: 2
+  CFG_RAZ_WI_2_HIGH_BITS:
+    bug: select
+    when: From idle at t write 0xfffffffe to MEMORY_CONTROL and keep D0 active. At t+2 read control. At t+4 write
+      0xffffffff and at t+6 read control again.
+    expect: ACK at t+1,t+3,t+5,t+7 has data 0,0,0,1. The first write does not start clear. The second does. Latching
+      reserved bits or OR-reducing the data to start clear yields nonzero reserved bits or early macro writes.
+    cost: 3
+    part: 2
+  CFG_RAZ_WI_2_DURING_AND_AFTER:
+    bug: hold
+    when: Start clear at z using only bit 0, write 0xffffffff at z+256 and then read control immediately after that
+      ACK and again at z+514.
+    expect: The reads return 1 during clear and 0 after, with reserved bits zero in both. The all-ones busy write
+      takes no effect on progress. A register that holds reserved bits even while busy or queues the busy write
+      fails.
+    cost: 3
+    part: 2
+  CFG_RAZ_WI_2_RESET_NEXT_ACCESS:
+    bug: reset
+    when: Accept control write 0xffffffff at t, assert reset on t+1 with cfg_req withdrawn, then accept a new control
+      read at t+2.
+    expect: The due write ACK has data zero and the new read returns 0 at t+3. Reserved bits do not survive and
+      no clear commences after reset from the prior command.
+    cost: 2
+    part: 2
+  CFG_RAZ_WI_2_BACK_TO_BACK_FIELD:
+    bug: back_to_back
+    when: In t accept a write with only high bits set and issue a control read on the first possible cycle after
+      ACK. On the earliest cycle after the read ACK, write only bit 0 and then immediately issue another read after
+      that ACK.
+    expect: The first read returns 0, the second just 1, with no upper bits in either. Reusing stale cfg_wdata or
+      merging reserved and implemented fields corrupts the second transaction.
+    cost: 2
+    part: 2
+  CFG_RAZ_WI_2_DATA_MEMORY_FULL_WORD:
+    bug: isolate
+    when: Accept a cfg write of 0xfffffffe to P3 row 5 word 1, then read that same data word after ACK, then read
+      MEMORY_CONTROL at the next legal cycle.
+    expect: The data word retains the entire 32-bit value while the control read is zero and no clear starts. Applying
+      the control reserved-bit filter globally loses legitimate data bits or alters the control register.
+    cost: 2
+    part: 2
+  DMARB_ENV_CORE_1_COMMIT:
+    bug: select
+    when: Grant a core access at t and drive its matching commit at t+1.
+    expect: The commit is legal and the captured request executes at t+1.
+    cost: 2
+    part: 0
+  DMARB_ENV_CORE_1_IDLE_WIDE_ODD:
+    bug: isolate
+    when: Drive req=0, wide=1 and an odd address on a core port while DMA requests the same logical bank.
+    expect: The inactive address is legal. DMA grants and its own row executes and returns without an extra access.
+    cost: 2
+    part: 0
+  DMARB_ENV_CORE_1_OTHER_TAG:
+    bug: select
+    when: Grant a narrow core access, then assert commit with ctag different from that prior tag.
+    expect: The monitor permits the tag and the old access produces no CE on its bank.
+    cost: 2
+    part: 0
+  DMARB_ENV_CORE_1_REPLACE:
+    bug: select
+    when: Use the same core channel for three consecutive different requests, including a write followed by a read.
+    expect: Grants show each saved tag. Macro execution and the read return belong to the respective saved requests.
+    cost: 2
+    part: 0
+  DMARB_ENV_SRAM_1:
+    bug: isolate
+    when: Leave selected SRAM words unwritten so the external SRAM model supplies differing contents, then issue
+      reads through different banks and rows.
+    expect: Each read return follows the corresponding sram_rdata_i bank in its specified return cycle. Reads from
+      different banks can return different values; unchecked data from unselected banks cannot affect a response.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_0:
+    bug: select
+    when: Prime a logical bank with owner 15, then have all owners request its even bank at t.
+    expect: Only owner 0 (C0) wins, with C0 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_1:
+    bug: select
+    when: Prime a logical bank with owner 0, then have all owners request its even bank at t.
+    expect: Only owner 1 (C1) wins, with C1 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_2:
+    bug: select
+    when: Prime a logical bank with owner 1, then have all owners request its even bank at t.
+    expect: Only owner 2 (C2) wins, with C2 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_3:
+    bug: select
+    when: Prime a logical bank with owner 2, then have all owners request its even bank at t.
+    expect: Only owner 3 (C3) wins, with C3 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_4:
+    bug: select
+    when: Prime a logical bank with owner 3, then have all owners request its even bank at t.
+    expect: Only owner 4 (C4) wins, with C4 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_5:
+    bug: select
+    when: Prime a logical bank with owner 4, then have all owners request its even bank at t.
+    expect: Only owner 5 (C5) wins, with C5 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_6:
+    bug: select
+    when: Prime a logical bank with owner 5, then have all owners request its even bank at t.
+    expect: Only owner 6 (C6) wins, with C6 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_7:
+    bug: select
+    when: Prime a logical bank with owner 6, then have all owners request its even bank at t.
+    expect: Only owner 7 (C7) wins, with C7 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_8:
+    bug: select
+    when: Prime a logical bank with owner 7, then have all owners request its even bank at t.
+    expect: Only owner 8 (C8) wins, with C8 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_9:
+    bug: select
+    when: Prime a logical bank with owner 8, then have all owners request its even bank at t.
+    expect: Only owner 9 (C9) wins, with C9 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_10:
+    bug: select
+    when: Prime a logical bank with owner 9, then have all owners request its even bank at t.
+    expect: Only owner 10 (C10) wins, with C10 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_11:
+    bug: select
+    when: Prime a logical bank with owner 10, then have all owners request its even bank at t.
+    expect: Only owner 11 (C11) wins, with C11 gnt and captured tag at t+1 and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_12:
+    bug: select
+    when: Prime a logical bank with owner 11, then have all owners request its even bank at t.
+    expect: Only owner 12 (D0) wins, with D0 gnt at t and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_13:
+    bug: select
+    when: Prime a logical bank with owner 12, then have all owners request its even bank at t.
+    expect: Only owner 13 (D1) wins, with D1 gnt at t and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_14:
+    bug: select
+    when: Prime a logical bank with owner 13, then have all owners request its even bank at t.
+    expect: Only owner 14 (D2) wins, with D2 gnt at t and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_15:
+    bug: select
+    when: Prime a logical bank with owner 14, then have all owners request its even bank at t.
+    expect: Only owner 15 (D3) wins, with D3 gnt at t and its captured row executing at t+1.
+    cost: 2
+    part: 0
+  DMARB_PICK_4:
+    bug: back_to_back
+    when: In arbitration, have C0 request P0 while C1 requests B0 wide. Keep C1 requesting after C0 commits and
+      then drop the winner and both requests in a separate case.
+    expect: C0 wins its narrow half. C1 remains waiting until both halves are available, then wins both and executes;
+      a withdrawn old winner or wide candidate does not replay.
+    cost: 2
+    part: 0
+  DMARB_PICK_5:
+    bug: config
+    when: Accept a config data read to P1 while P0 is accessed by C0 and P6 by C9. Repeat with P1 already occupied
+      by D0.
+    expect: Config uses the free physical half while the unrelated accesses continue. If its target half is occupied,
+      the config access waits and no early macro access or ACK occurs.
+    cost: 2
+    part: 0
+  DMARB_FORCE_1:
+    bug: boundary
+    when: Hold a config P0 request and a P0 DMA blocker from acceptance through STARVE_LIMIT. Check the last ordinary
+      slot, forced slot, following grant, P0 config access, and ACK.
+    expect: The blocker grants through t+STARVE_LIMIT-1, loses exactly t+STARVE_LIMIT, returns the next cycle, and
+      config executes one cycle after grant and ACKs three cycles after grant.
+    cost: 2
+    part: 0
+  DMARB_FORCE_1_BEFORE:
+    bug: boundary
+    when: At t accept a config write to P0 while a wide core continuously requests that logical bank.
+    expect: At t+STARVE_LIMIT-1 the core still wins both banks, visible in gnt and macro access on the following
+      cycle.
+    cost: 3
+    part: 0
+  DMARB_FORCE_1_AFTER:
+    bug: boundary
+    when: With continuous traffic on the forced pair, let the waiting config take its forced slot at u.
+    expect: The requester wins again at u+1 and that request executes at u+2 while config still awaits ACK.
+    cost: 3
+    part: 0
+  DMARB_FORCE_1_CLEAR_WAIT:
+    bug: boundary
+    when: Accept a data config read during clear. Keep a wide core blocking its pair after the last row.
+    expect: The first counted cycle is z+DM_ROWS+1. Force is STARVE_LIMIT cycles later, and ACK follows force by
+      three cycles.
+    cost: 3
+    part: 0
+  DMARB_FORCE_2_ONLY_WIDE:
+    bug: isolate
+    when: Keep the same wide core blocking config P0 through its forced slot, with no narrow request on P1.
+    expect: At the following cycle P0 executes config and P1 is idle. The wide core misses that grant only.
+    cost: 3
+    part: 0
+  DMARB_FORCE_3:
+    bug: isolate
+    when: Accept a config P0 access under continuous P0 contention while C0 wide and independent requests target
+      B1..B3.
+    expect: Only the forced P0 slot is replaced by config. Independent logical banks keep their grants and execute
+      their own rows in parallel.
+    cost: 2
+    part: 0
+  DMARB_PTR_1_EXECUTE:
+    bug: fair
+    when: Grant C0 first on P0. Commit it and have C0 and C1 compete on P0 in its execution cycle.
+    expect: C1 wins the new request because the executed C0 advances the search to 1.
+    cost: 2
+    part: 0
+  DMARB_PTR_1_OTHER_TAG:
+    bug: fair
+    when: Grant C0 first on P0 and a narrow filler on P1. Commit C0 with the wrong tag as C0 and C1 compete on P0.
+    expect: Only the filler executes on the old grant. C0 wins the new request because the search start is unchanged.
+    cost: 2
+    part: 0
+  DMARB_PTR_1_IDLE:
+    bug: fair
+    when: Move the B0 pointer away from 0, leave B0 idle, then send two P0 contenders on opposite sides of the saved
+      position.
+    expect: The first at or after the saved position wins. Idle cycles preserve that position.
+    cost: 2
+    part: 0
+  DMARB_PTR_1_CLEAR_START:
+    bug: fair
+    when: On the cycle t accepting clear, grant a core write. Let it commit at t+1 and offer competing requests
+      when grants resume.
+    expect: The old write executes at t+1. The t+DM_ROWS+1 choice uses the pointer advanced by that write.
+    cost: 2
+    part: 0
+  DMARB_PTR_2:
+    bug: cancel
+    when: Make the first selected core wide request lose its commit while a narrow filler remains requested on one
+      half; also repeat with both narrow halves eligible.
+    expect: The void first winner does not advance the pointer. A valid filler can execute where the wide winner
+      would otherwise have occupied a half, and the next scan begins at the retained pointer.
+    cost: 2
+    part: 0
+  DMARB_PTR_3:
+    bug: boundary
+    when: Execute owner 15 on a logical bank, then request that bank from owner 0 and a later owner.
+    expect: After owner 15 executes, the next selection begins at owner 0. The macro row and returned tag belong
+      to owner 0.
+    cost: 2
+    part: 0
+  DMARB_GNT_1_0:
+    bug: select
+    when: From idle issue a request on C0 at t with a known tag.
+    expect: Only C0 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_1:
+    bug: select
+    when: From idle issue a request on C1 at t with a known tag.
+    expect: Only C1 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_2:
+    bug: select
+    when: From idle issue a request on C2 at t with a known tag.
+    expect: Only C2 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_3:
+    bug: select
+    when: From idle issue a request on C3 at t with a known tag.
+    expect: Only C3 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_4:
+    bug: select
+    when: From idle issue a request on C4 at t with a known tag.
+    expect: Only C4 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_5:
+    bug: select
+    when: From idle issue a request on C5 at t with a known tag.
+    expect: Only C5 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_6:
+    bug: select
+    when: From idle issue a request on C6 at t with a known tag.
+    expect: Only C6 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_7:
+    bug: select
+    when: From idle issue a request on C7 at t with a known tag.
+    expect: Only C7 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_8:
+    bug: select
+    when: From idle issue a request on C8 at t with a known tag.
+    expect: Only C8 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_9:
+    bug: select
+    when: From idle issue a request on C9 at t with a known tag.
+    expect: Only C9 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_10:
+    bug: select
+    when: From idle issue a request on C10 at t with a known tag.
+    expect: Only C10 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_GNT_1_11:
+    bug: select
+    when: From idle issue a request on C11 at t with a known tag.
+    expect: Only C11 pulses gnt at t+1 with its captured tag.
+    cost: 1
+    part: 0
+  DMARB_DMA_GNT_1_0_CONTINUOUS:
+    bug: back_to_back
+    when: Issue requests from D0 in consecutive cycles on free banks.
+    expect: D0 grants in every request cycle, and each captured request executes one cycle later.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_0_GAP:
+    bug: once
+    when: Issue a D0 request at t, leave it inactive at t+1, then request again at t+2.
+    expect: D0 grants at t and t+2 only, with macro accesses at t+1 and t+3.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_1_CONTINUOUS:
+    bug: back_to_back
+    when: Issue requests from D1 in consecutive cycles on free banks.
+    expect: D1 grants in every request cycle, and each captured request executes one cycle later.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_1_GAP:
+    bug: once
+    when: Issue a D1 request at t, leave it inactive at t+1, then request again at t+2.
+    expect: D1 grants at t and t+2 only, with macro accesses at t+1 and t+3.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_2_CONTINUOUS:
+    bug: back_to_back
+    when: Issue requests from D2 in consecutive cycles on free banks.
+    expect: D2 grants in every request cycle, and each captured request executes one cycle later.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_2_GAP:
+    bug: once
+    when: Issue a D2 request at t, leave it inactive at t+1, then request again at t+2.
+    expect: D2 grants at t and t+2 only, with macro accesses at t+1 and t+3.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_3_CONTINUOUS:
+    bug: back_to_back
+    when: Issue requests from D3 in consecutive cycles on free banks.
+    expect: D3 grants in every request cycle, and each captured request executes one cycle later.
+    cost: 2
+    part: 0
+  DMARB_DMA_GNT_1_3_GAP:
+    bug: once
+    when: Issue a D3 request at t, leave it inactive at t+1, then request again at t+2.
+    expect: D3 grants at t and t+2 only, with macro accesses at t+1 and t+3.
+    cost: 2
+    part: 0
+  DMARB_ACC_1_PARTIAL_CFG:
+    bug: select
+    when: Grant a config write to word j of a row. Read back the row afterward.
+    expect: At execution the macro presents mask 1<<j and its 32-bit word. The later read preserves the unselected
+      words.
+    cost: 2
+    part: 0
+  DMARB_ACC_1_PARTIAL_CORE:
+    bug: select
+    when: Grant a narrow core write with a partial mask in the addressed half, then commit it. Read back the row
+      afterward.
+    expect: At execution the macro presents the addressed half's mask and selected words. The later read preserves
+      the unselected words.
+    cost: 2
+    part: 0
+  DMARB_ACC_1_PARTIAL_DMA:
+    bug: select
+    when: Grant a DMA write with a mask that selects some words of its physical bank. Read back the row afterward.
+    expect: At execution the macro presents the DMA mask and its selected words. The later read preserves the unselected
+      words.
+    cost: 2
+    part: 0
+  DMARB_ACC_1_PARTIAL_WIDE:
+    bug: select
+    when: Grant a wide core write with distinct partial masks for the two halves, then commit it. Read back the
+      row afterward.
+    expect: At execution the macro presents both banks enabled, with their own four-bit masks and selected words.
+      The later read preserves the unselected words.
+    cost: 2
+    part: 0
+  DMARB_ACC_3:
+    bug: cancel
+    when: Grant a core access, then drive commit low on its access cycle while changing the current request payload.
+    expect: The prior grant pulse remains visible, but its access produces no CE and no read return. The changed
+      live request is considered independently for a later grant.
+    cost: 2
+    part: 0
+  DMARB_ACC_4:
+    bug: cancel
+    when: Grant a core access with tag T, then assert commit and drive ctag unequal to T on the next cycle.
+    expect: The grant reports T, but no macro access or response for T occurs. A same-cycle new grant may still
+      be captured separately.
+    cost: 2
+    part: 0
+  DMARB_RD_1:
+    bug: back_to_back
+    when: Read distinct rows from different banks on consecutive slots, then exercise both DMA and core response
+      paths.
+    expect: Each read response is valid at its fixed return offset and carries the SRAM data from that read’s bank,
+      not the current bank address or another source.
+    cost: 2
+    part: 0
+  DMARB_RD_2:
+    bug: back_to_back
+    when: Write a known full word to a row, then have a different requester read that same row on the next granted
+      access.
+    expect: The write updates only enabled words. The later read returns the written word on its defined response
+      cycle.
+    cost: 2
+    part: 0
+  DMARB_WDONE_1:
+    bug: back_to_back
+    when: Issue DMA writes on consecutive cycles and then a read between writes.
+    expect: Each accepted DMA write has wdone in its one-cycle completion slot. The read does not suppress or create
+      wdone.
+    cost: 2
+    part: 0
+  DMARB_CONF_1_0:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P0, with no demand for other banks.
+    expect: At t+1 conf_o is 0x01, with only P0 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_1:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P1, with no demand for other banks.
+    expect: At t+1 conf_o is 0x02, with only P1 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_2:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P2, with no demand for other banks.
+    expect: At t+1 conf_o is 0x04, with only P2 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_3:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P3, with no demand for other banks.
+    expect: At t+1 conf_o is 0x08, with only P3 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_4:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P4, with no demand for other banks.
+    expect: At t+1 conf_o is 0x10, with only P4 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_5:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P5, with no demand for other banks.
+    expect: At t+1 conf_o is 0x20, with only P5 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_6:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P6, with no demand for other banks.
+    expect: At t+1 conf_o is 0x40, with only P6 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_1_7:
+    bug: select
+    when: At t issue two narrow requests targeting physical bank P7, with no demand for other banks.
+    expect: At t+1 conf_o is 0x80, with only P7 reporting contention.
+    cost: 1
+    part: 0
+  DMARB_CONF_2:
+    bug: same_cycle
+    when: Drive two narrow requests to the same physical bank, then withdraw one while retaining the other.
+    expect: conf_o for that bank is high one cycle after both demands and clears one cycle after demand drops below
+      two.
+    cost: 2
+    part: 0
+  DMARB_CONF_3:
+    bug: same_cycle
+    when: Drive a wide request on one logical bank, add a narrow request to one half, then add a narrow request
+      to the other half.
+    expect: Conflict is reported independently per physical half on the cycle after each additional demand. The
+      wide request contributes one demand to each half.
+    cost: 2
+    part: 0
+  DMARB_CONF_4:
+    bug: config
+    when: Accept a data config access while exactly one unrelated requester contends on the target pair, including
+      a forced slot case.
+    expect: conf_o follows raw demand count, including the config footprint, one cycle later. A config grant does
+      not cause a second conflict pulse after its request is gone.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_0_READ:
+    bug: select
+    when: At t grant an uncontended config read of word 0 at byte offset 0.
+    expect: The row is read at t+1. ACK at t+3 returns the initialized value of word 0.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_0_WRITE:
+    bug: select
+    when: At t grant an uncontended config write of word 0 at byte offset 0.
+    expect: At t+1 the macro writes mask 0x1 and the supplied word. ACK at t+3 returns zero, and a later read returns
+      the new word 0.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_1_READ:
+    bug: select
+    when: At t grant an uncontended config read of word 1 at byte offset 4.
+    expect: The row is read at t+1. ACK at t+3 returns the initialized value of word 1.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_1_WRITE:
+    bug: select
+    when: At t grant an uncontended config write of word 1 at byte offset 4.
+    expect: At t+1 the macro writes mask 0x2 and the supplied word. ACK at t+3 returns zero, and a later read returns
+      the new word 1.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_2_READ:
+    bug: select
+    when: At t grant an uncontended config read of word 2 at byte offset 8.
+    expect: The row is read at t+1. ACK at t+3 returns the initialized value of word 2.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_2_WRITE:
+    bug: select
+    when: At t grant an uncontended config write of word 2 at byte offset 8.
+    expect: At t+1 the macro writes mask 0x4 and the supplied word. ACK at t+3 returns zero, and a later read returns
+      the new word 2.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_3_READ:
+    bug: select
+    when: At t grant an uncontended config read of word 3 at byte offset 12.
+    expect: The row is read at t+1. ACK at t+3 returns the initialized value of word 3.
+    cost: 2
+    part: 0
+  DMARB_CFG_1_3_WRITE:
+    bug: select
+    when: At t grant an uncontended config write of word 3 at byte offset 12.
+    expect: At t+1 the macro writes mask 0x8 and the supplied word. ACK at t+3 returns zero, and a later read returns
+      the new word 3.
+    cost: 2
+    part: 0
+  DMARB_CFG_REG_1_LAST_ROW_READ:
+    bug: boundary
+    when: Start clear at z. Accept a MEMORY_CONTROL read on the last row write at z+DM_ROWS+1.
+    expect: All banks finish that row and the next cycle ACK returns 1, the busy status at acceptance.
+    cost: 3
+    part: 0
+  DMARB_CFG_REG_2:
+    bug: once
+    when: Write zero to MEMORY_CONTROL with clear inactive and while clear is active.
+    expect: Both writes ACK one cycle after acceptance, return zero data, and neither starts, stops, nor restarts
+      clear.
+    cost: 2
+    part: 0
+  DMARB_ZERO_1:
+    bug: select
+    when: Initialize each bank’s boundary rows with nonzero data. Start clear, wait through all 512 rows, then read
+      every cleared row.
+    expect: Rows 0 through DM_ROWS-1 are written in order to all eight banks with mask 0xf and data 0. Reads after
+      completion return zero for every row.
+    cost: 2
+    part: 0
+  DMARB_ZERO_2:
+    bug: hold
+    when: Grant a write on the clear acceptance cycle z and request another access on the first stopped cycle.
+    expect: The granted write executes at z+1. New grants are suppressed from z+1 through z+DM_ROWS.
+    cost: 2
+    part: 0
+  DMARB_ZERO_3:
+    bug: boundary
+    when: Keep requesters active before clear, through each stopped cycle, and after the last clear write.
+    expect: No new authorization occurs from t+1 through t+DM_ROWS. The last clear write is t+DM_ROWS+1 and arbitration
+      resumes on that cycle.
+    cost: 2
+    part: 0
+  DMARB_ZERO_3_FIRST:
+    bug: boundary
+    when: Grant a write at the clear command acceptance z, with new requests on z+1.
+    expect: The granted write executes at z+1 and the new requests receive no grant.
+    cost: 3
+    part: 0
+  DMARB_ZERO_3_LAST_STOP:
+    bug: boundary
+    when: Present requests on the last stopped cycle z+DM_ROWS.
+    expect: All new grants are still suppressed. SRAM writes clear row DM_ROWS-2 in every bank.
+    cost: 3
+    part: 0
+  DMARB_ZERO_3_RESUME:
+    bug: boundary
+    when: Keep requests active on the last clear write at z+DM_ROWS+1.
+    expect: SRAM clears the last row while arbitration resumes. Those newly granted accesses execute on the next
+      cycle.
+    cost: 3
+    part: 0
+  DMARB_ZERO_4:
+    bug: once
+    when: Start clear, then write 1 again while the clear is in progress and hold the request through ACK. Keep
+      other requests active across the intervening clear rows.
+    expect: The busy write ACKs once with data zero and does not restart clear. Rows remain in the original monotonically
+      increasing pass, and arbitration resumes on the final row write.
+    cost: 2
+    part: 0
+  DMARB_ZERO_4_LAST_ROW_WRITE_DMA:
+    bug: once
+    when: Accept another write of 1 on clear row DM_ROWS-1, hold it through ACK, then issue D0's first read one
+      cycle after ACK.
+    expect: The busy write ACKs with zero and never restarts the sweep. D0 grants, executes and reads the cleared
+      zero.
+    cost: 3
+    part: 0
+  DMARB_ONE_1:
+    bug: same_cycle
+    when: Drive all sixteen requesters at once with a pattern of wide and narrow requests spanning all logical banks,
+      with a config request also active.
+    expect: No physical bank has more than one CE in a cycle. Every selected owner’s row, write enable, mask and
+      data match its own saved transaction.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_0:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 0 (C0), then idle.
+    expect: Every beat grants on C0 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_1:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 1 (C1), then idle.
+    expect: Every beat grants on C1 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_2:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 2 (C2), then idle.
+    expect: Every beat grants on C2 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_3:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 3 (C3), then idle.
+    expect: Every beat grants on C3 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_4:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 4 (C4), then idle.
+    expect: Every beat grants on C4 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_5:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 5 (C5), then idle.
+    expect: Every beat grants on C5 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_6:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 6 (C6), then idle.
+    expect: Every beat grants on C6 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_7:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 7 (C7), then idle.
+    expect: Every beat grants on C7 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_8:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 8 (C8), then idle.
+    expect: Every beat grants on C8 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_9:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 9 (C9), then idle.
+    expect: Every beat grants on C9 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_10:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 10 (C10), then idle.
+    expect: Every beat grants on C10 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_11:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 11 (C11), then idle.
+    expect: Every beat grants on C11 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_12:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 12 (D0), then idle.
+    expect: Every beat grants on D0 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_13:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 13 (D1), then idle.
+    expect: Every beat grants on D1 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_14:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 14 (D2), then idle.
+    expect: Every beat grants on D2 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FULL_RATE_1_15:
+    bug: back_to_back
+    when: Issue at least three consecutive uncontended accesses from owner 15 (D3), then idle.
+    expect: Every beat grants on D3 at its interface latency and every saved request executes at t+1 relative to
+      issue.
+    cost: 2
+    part: 0
+  DMARB_FAIR_1:
+    bug: fair
+    when: Keep all sixteen requesters continuously requesting one logical bank, including a held core winner whose
+      commit is void once.
+    expect: Every persistent requester gets a selected grant within the documented turn bound; the void winner does
+      not advance the pointer.
+    cost: 2
+    part: 0
+  DMARB_FAIR_2:
+    bug: fair
+    when: Keep one wide core request and narrow requesters on both physical halves. Include one case where a narrow
+      winner is canceled.
+    expect: The wide request waits while either half is occupied, is selected only when both halves are available,
+      and receives both halves together.
+    cost: 2
+    part: 0
+  DMARB_CFG_BOUND_1:
+    bug: boundary
+    when: Keep config data request plus all sixteen requester inputs active through STARVE_LIMIT and observe ACK.
+    expect: The config ACK occurs by the documented maximum offset, with stopped-clear cycles extending the limit
+      one-for-one and no early or duplicate ACK.
+    cost: 2
+    part: 0
+  DMARB_ORDER_1:
+    bug: back_to_back
+    when: Have two sources write the same row in successive authorized slots, then read it.
+    expect: Macro writes execute in authorization order. The read returns the value from the later write, proving
+      the data state after each slot.
+    cost: 2
+    part: 0
+  DMARB_RST_1_CFG_ACCESS:
+    bug: reset
+    when: Reset at u+2, the cycle after a granted config write executed at u+1.
+    expect: The previously written word survives, but no ACK arrives for that canceled access.
+    cost: 2
+    part: 0
+  DMARB_RST_1_CFG_GRANT:
+    bug: reset
+    when: Reset at u+1 after granting config on u, before it can write its SRAM word.
+    expect: There is no CE or later ACK for the old access, and a later read sees the original word.
+    cost: 2
+    part: 0
+  DMARB_RST_1_CFG_RETURN:
+    bug: reset
+    when: Reset at u+3 when a config data read's ACK is due and withdraw cfg_req.
+    expect: The due ACK and captured word remain visible in the first reset cycle, with no macro access.
+    cost: 2
+    part: 0
+  DMARB_RST_1_CORE_GRANT:
+    bug: reset
+    when: Grant a core access, then assert reset on the following cycle.
+    expect: The old core gnt and gtag remain visible, all CE are low, and there is no return for the canceled access.
+    cost: 2
+    part: 0
+  DMARB_RST_1_CORE_RETURN:
+    bug: reset
+    when: Reset one cycle after a core read accesses SRAM.
+    expect: The first reset cycle still has the due rvalid, tag and read data, with CE low.
+    cost: 2
+    part: 0
+  DMARB_RST_1_DMA_READ_GRANT:
+    bug: reset
+    when: Grant a DMA read, then reset on its scheduled macro access cycle.
+    expect: The first reset cycle has CE low and the canceled read never returns.
+    cost: 2
+    part: 0
+  DMARB_RST_1_DMA_RETURN:
+    bug: reset
+    when: Reset one cycle after a DMA read accesses SRAM.
+    expect: The first reset cycle still returns that read with rvalid high and CE low.
+    cost: 2
+    part: 0
+  DMARB_RST_1_DMA_WRITE:
+    bug: reset
+    when: Grant a DMA write, then reset on its scheduled macro access cycle.
+    expect: The first reset cycle has wdone high with CE low, and the prior contents remain.
+    cost: 2
+    part: 0
+  DMARB_RST_2:
+    bug: reset
+    when: Start clear with nonzero SRAM data and reset after row DM_ROWS/2-1 is written.
+    expect: Reset cancels subsequent clear writes. Rows on either side of the interruption read back zero and their
+      original values respectively.
+    cost: 2
+    part: 0
+  DMARB_RST_2_WAIT:
+    bug: reset
+    when: Accept a data config read during a clear, then reset while it is still waiting for a grant.
+    expect: Reset aborts both operations. The old read never ACKs, and a fresh post-reset request gets its own ACK.
+    cost: 3
+    part: 0
+  CFG_ENV_HOLD_2:
+    bug: reset
+    when: Present a config control request at t and assert reset on its fixed t+1 ACK cycle while withdrawing cfg_req
+      during reset.
+    expect: The monitor accepts withdrawal on the reset cycle and cfg_ack_o remains the specified pending ACK pulse.
+    cost: 2
+    part: 0
+  CFG_ENV_ADDR_1_CONTROL_FIRST:
+    bug: boundary
+    when: Read the first aligned address of the singleton control range, 0x16010, while idle.
+    expect: The address monitor accepts it, no SRAM access occurs, and ACK returns zero one cycle later.
+    cost: 1
+    part: 0
+  CFG_ENV_ADDR_1_CONTROL_LAST:
+    bug: boundary
+    when: Read the last aligned address of the singleton control range, 0x16010, while idle.
+    expect: The address monitor accepts it, no SRAM access occurs, and ACK returns zero one cycle later.
+    cost: 1
+    part: 0
+  CFG_ACK_1:
+    bug: boundary
+    when: Issue MEMORY_CONTROL read and write requests from idle and keep each stable through its response.
+    expect: cfg_ack_o is low on acceptance and high exactly on the next cycle. A control read returns the accepted-cycle
+      busy state.
+    cost: 2
+    part: 0
+  CFG_ACK_2:
+    bug: boundary
+    when: Accept an uncontended data-memory configuration access at t and hold its inputs through ACK.
+    expect: SRAM access occurs at t+1. ACK pulses at t+3 exactly, with ACK low on all earlier cycles.
+    cost: 2
+    part: 0
+  CFG_ACK_2_CONTENTION:
+    bug: hold
+    when: Accept a data read while DMA blocks its physical bank, then let the read acquire the freed bank at u.
+    expect: ACK stays low through u+2, pulses only at u+3, and returns the requested data word.
+    cost: 2
+    part: 0
+  CFG_ACK_3:
+    bug: reset
+    when: Accept a blocked data config request, then assert reset while still waiting. Keep cfg_req low after release.
+    expect: No ACK appears for the aborted request during reset or in any later cycle.
+    cost: 2
+    part: 0
+  CFG_ONCE_2:
+    bug: reset
+    when: Hold cfg_req and its payload through a completed config ACK, assert reset on the following cycle, then
+      drop request on release.
+    expect: The prior transaction has one ACK and reset prevents reaccepting the still-high request as a second
+      access.
+    cost: 2
+    part: 0
+  CFG_ONCE_3:
+    bug: idle
+    when: Drop cfg_req after a config ACK and leave it low while toggling inactive cfg payload fields for several
+      cycles.
+    expect: No later macro access or ACK occurs from stale address or pending state.
+    cost: 2
+    part: 0
+  CFG_RDATA_1:
+    bug: select
+    when: Initialize a data word to a distinct nonzero value, then read it through the config port.
+    expect: cfg_rdata_o is zero before ACK, equals the selected 32-bit word on ACK, and returns to zero on the next
+      cycle.
+    cost: 2
+    part: 0
+  CFG_RDATA_2:
+    bug: once
+    when: Write data and write reserved bits in MEMORY_CONTROL, then read the control register.
+    expect: Every write ACK has cfg_rdata_o zero. Reading control returns only implemented status bit 0 and never
+      echoes reserved write data.
+    cost: 2
+    part: 0
+  CFG_RDATA_3:
+    bug: reset
+    when: Accept a nonzero config read and assert reset on its due ACK cycle while cfg_req is withdrawn.
+    expect: The captured nonzero config data remains visible on the due ACK cycle, including reset, then is zero
+      on the next cycle.
+    cost: 2
+    part: 0
+  CFG_RAZ_WI_2:
+    bug: select
+    when: Write all reserved bits of MEMORY_CONTROL with bit 0 clear, read back, then write bit 0 with other bits
+      set.
+    expect: Reserved bits read as zero. The first write does not start clear; the second starts exactly one clear
+      pass.
+    cost: 2
+    part: 0
+  DMARB_PICK_1_ROTATED_FIRST:
+    bug: select
+    when: For each requester i=0..15 and each logical bank, prime the search by executing requester (i-1) modulo
+      16. On its execution cycle t have all 16 request the even bank of that pair, any core commit matching the
+      prime.
+    expect: Only i is selected at t across the contested bank, visible in same-cycle DMA gnt or next-cycle core
+      gnt and its tagged access. Fixed priority, a skipped index or the wrong bank's rotation changes the winner.
+    cost: 3
+    part: 1
+  DMARB_PICK_1_AFTER_RESET:
+    bug: reset
+    when: Execute C8 on P6 to move its search position. Assert reset with C11 and C0 competing on P6 and D0 on P7.
+      Keep them requesting on release and commit only the release winner on the following cycle.
+    expect: No new grant during reset, including D0. On release D0 gets gnt immediately and C0 gets gnt one cycle
+      later. A stale search state grants C11 instead of C0.
+    cost: 2
+    part: 1
+  DMARB_PICK_1_IDLE_TO_ACTIVE:
+    bug: idle
+    when: Following reset, leave two idle cycles with all req low and inactive fields presenting wide writes on
+      B0/B3. In t send only D2 to P7.
+    expect: All CEs and grants stay low before t. D2 grants in t and only P7 executes at t+1. A sentinel winner
+      aliased to requester 0, or invalid input admitted to selection, produces an access during idle.
+    cost: 1
+    part: 1
+  DMARB_PICK_2_WIDE:
+    bug: same_cycle
+    when: From position 0 at t send C0 wide to B2 and D0 and D1 narrow to P4 and P5, respectively. Commit C0 at
+      t+1. Keep only the two DMA requests at t+1.
+    expect: Both DMA grants are low at t. C0 alone is granted at t+1 and reads P4 and P5 then. Both DMA grants are
+      high at t+1. A split wide grant leaks a DMA grant or drops a CE.
+    cost: 2
+    part: 1
+  DMARB_PICK_2_NARROW:
+    bug: boundary
+    when: At t request P1 from C0 and P1 from D0, leaving P0 empty. Commit C0 at t+1.
+    expect: D0 has no grant at t. At t+1 C0 is granted and only P1 is read. Treating a narrow first winner as wide
+      erroneously enables P0.
+    cost: 1
+    part: 1
+  DMARB_PICK_3_FILL:
+    bug: fair
+    when: Prime B0 with D1 to start scanning at 14 on cycle t. At t send D3 to P0, C1 and D0 to P1, and C0 wide
+      to B0.
+    expect: D3 gets gnt at t and C1 gets gnt at t+1. C0 and D0 lose. A filler scan that fails to wrap, includes
+      wide requests or takes the last eligible narrow produces a different P1 winner.
+    cost: 2
+    part: 1
+  DMARB_PICK_3_NO_FILL:
+    bug: isolate
+    when: At t send C0 and C1 to P0, C2 wide to B0, and D0 to P3. Set all remaining req low with fields targeting
+      P1. Commit C0 and observe t+1.
+    expect: Only C0 wins B0 and only P0 executes in B0. D0 independently wins B1 and P3 executes. Phantom fillers
+      assert P1 or grant an ineligible requester.
+    cost: 2
+    part: 1
+  DMARB_PICK_3_WITHDRAW_LOSER:
+    bug: cancel
+    when: At t grant C0 wide on B0 against D0 targeting P1. At t+1 commit C0, withdraw D0 and change its row, and
+      request P1 from D1.
+    expect: Both P0 and P1 execute C0 while D1 gets the new DMA grant. D1 alone executes at t+2. A queued loser
+      would get gnt after withdrawal or corrupt the new P1 access.
+    cost: 2
+    part: 1
+  DMARB_PICK_4_RETRY_WIDE:
+    bug: back_to_back
+    when: At t C0 sends a narrow write to P0 and C1 a wide read to B0. Both are from the same core. Commit C0 at
+      t+1 and keep C1 requesting, with D0 newly requesting P1.
+    expect: C1 has no gnt at t+1 even with P1 free at t. It wins both halves at t+1 and has gnt and CE for P0/P1
+      at t+2 when committed. D0 has no gnt at t+1.
+    cost: 2
+    part: 1
+  DMARB_PICK_4_NO_REPLAY_WINNER:
+    bug: once
+    when: At t C0 holds P0 with a narrow request and defeats C1 wide. At t+1 commit C0 but drop both req, then introduce
+      a D0 P0 request at t+2.
+    expect: Exactly one old C0 grant at t+1, no C0 or C1 gnt at t+2, and D0 grants at t+2. A retained valid bit
+      replays the former winner or candidate into the idle slot.
+    cost: 2
+    part: 1
+  DMARB_PICK_5_FREE_HALF:
+    bug: config
+    when: At t accept a config data read in P1 while C0 requests P0 and C9 requests P6. Repeat with even and odd
+      swapped within B0. Commit both cores at t+1.
+    expect: The two selected cores and the config access execute at t+1. Config ACK is at t+3. Reuse of a whole-pair
+      busy bit delays the config read.
+    cost: 2
+    part: 1
+  DMARB_PICK_5_FILLED_HALF:
+    bug: same_cycle
+    when: At t C0 requests P0 and D0 requests P1, and a config read to P1 is accepted. D0 withdraws at t+1, when
+      C0 commits and sends another P0 request.
+    expect: D0 has gnt at t and P1 executes D0 at t+1. The config P1 access first executes at t+2 with ACK at t+4.
+      Premature config selection steals the filler or returns a cycle early.
+    cost: 2
+    part: 1
+  DMARB_PICK_5_ZERO_RESUME:
+    bug: hold
+    when: Start zero at z, accept a config read of P3 at z+512 and pulse D0 on P3 only in z+512. At z+513 send C0
+      to P2 and D1 to P6.
+    expect: On the last clear write cycle D1 grants and C0 and config acquire P2/P3 simultaneously. At z+514 exactly
+      P2,P3,P6 execute. A queued stopped contender or one-cycle delayed config eligibility loses the free half.
+    cost: 3
+    part: 1
+  DMARB_PTR_1_EXECUTES:
+    bug: same_cycle
+    when: At t grant C3 alone on P0. At t+1 commit it and have C0, C4 and C8 compete on P0.
+    expect: C4 alone gets the new grant at t+2. An update delayed to t+2 chooses C0, and advancing from old position
+      0 instead of from winner 3 can choose C0 as well.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_NO_COMMIT:
+    bug: cancel
+    when: At t grant C3 alone on P0. At t+1 drive commit=0 with matching ctag. Send C0 and C4 to P0.
+    expect: C3 gnt remains high in t+1, P0 CE is low, and C0 alone gets the grant for t+1 at t+2. A pointer advancing
+      on any grant picks C4.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_BAD_TAG:
+    bug: select
+    when: At t grant wide C3 on B0 with tag 0x14. At t+1 assert commit with ctag=0x34 and have C0 and C4 contend
+      on P1.
+    expect: Neither half executes in t+1 and C0 wins the new search. Ignoring a differing tag bit advances to C4.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_EMPTY:
+    bug: idle
+    when: Execute D0 on P2, then leave B1 idle for three cycles while B0 grants D3 then D1. On the next cycle request
+      P2 from C0 and D1.
+    expect: D1 receives gnt because B1 still starts at 13. Resetting or incrementing its idle position, or sharing
+      another pair's position, can favor C0.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_CFG_ONLY:
+    bug: config
+    when: Prime B0 with C4, commit it, and let a config write alone win P0 on that execution cycle. On the config
+      execution cycle request P0 from C0 and C5.
+    expect: C5 is selected and grants one cycle later since the config grant leaves the start at 5. A config-induced
+      restart selects C0.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_STOP_BOUNDARIES:
+    bug: hold
+    when: At t start zero and grant C4 alone on P0. Commit at t+1. In t+1..t+512 present C0 and C5 on P0 and alternate
+      other contenders on P1. Keep C0 and C5 on P0 at t+513.
+    expect: C4 executes on the first stopped cycle. No stopped request moves the pointer, so C5 wins at t+513 and
+      grants at t+514. Freezing before the retiring winner or advancing during the sweep changes the release winner.
+    cost: 3
+    part: 1
+  DMARB_PTR_1_RESET_EXECUTION:
+    bug: reset
+    when: At t win with C7 on P4. Assert reset at t+1 while its matching commit is high. On release t+2 contend
+      C0 and C8 on P4.
+    expect: C7 has its old gnt at t+1 but no CE. C0 wins at release, seen in gnt at t+3. Applying the old winner
+      update across reset chooses C8.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_CONSECUTIVE_WINS:
+    bug: back_to_back
+    when: At t grant C5 on P0. At t+1 commit it and grant D2 alone on P1. At t+2 contend on P0 with C6 and D3 while
+      D2 executes.
+    expect: The t+2 search starts at 15, so only D3 grants. A stale win record from the older C5 access or a pointer
+      bypass lag grants C6.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_SINGLE_UPDATE:
+    bug: once
+    when: Win C4 at t and commit it at t+1, leaving B0 free of new requests from t+1 through t+2. At t+3 contend
+      C5, C6 and D0 on P0.
+    expect: C5 wins, proving that exactly one advance to 5 survived two empty searches. A sticky advance or a duplicate
+      increment selects C6 or D0.
+    cost: 2
+    part: 1
+  DMARB_PTR_1_ADDRESS_CHANGES:
+    bug: isolate
+    when: Grant C3 on P0 at t. At t+1 commit C3 while it requests P2. Also send C0/C4 to P0 and C1/C8 to P2.
+    expect: Only C4 and C1 get gnt at t+2, since B0 advances to 4 but B1 still starts at 0. Applying C3's advance
+      to its new address gives C0 on P0 or C8 on P2 instead.
+    cost: 2
+    part: 1
+  DMARB_PTR_2_VOID_WITH_FILL:
+    bug: isolate
+    when: At t C3 wins P0 and D0 fills P1. At t+1 cancel C3 with commit=0 and request P0 from C0, C4 and D1.
+    expect: Only P1 executes at t+1 and C0 wins the new P0 competition. Advancing on the canceled first winner selects
+      C4, while advancing on the executed filler selects D1.
+    cost: 2
+    part: 1
+  DMARB_PTR_2_FIRST_AND_FILL_EXECUTE:
+    bug: fair
+    when: At t C3 wins P0 and D0 fills P1. At t+1 commit C3 and request P0 from C0, C4 and D1.
+    expect: Both prior accesses execute at t+1 but C4 alone wins the new arbitration. Advancing on the filler selects
+      D1. Advancing twice from the first winner skips C4.
+    cost: 2
+    part: 1
+  DMARB_PTR_2_FORCED_FILL:
+    bug: config
+    when: Keep D0 and D3 on P0 for the 16 waiting cycles of a P0 config read at t, alternating first wins from reset.
+      In the forced cycle t+16 offer C4 alone as P1 filler. Commit C4 at t+17 and contend on P1 with C0 and C5.
+    expect: C0 wins at t+17 and grants at t+18. The t+16 force and executed filler preserve the start at 0. Treating
+      the filler as first winner gives C5 the grant.
+    cost: 3
+    part: 1
+  DMARB_PTR_3_WRAP:
+    bug: boundary
+    when: At t only D3 requests P6. At t+1 have C0 and D3 compete on P6 while D3's initial access executes.
+    expect: D3 loses gnt at t+1 and C0 grants at t+2, revealing wrap to 0. A saturated or truncated wrong start
+      favors D3 or loses the new grant.
+    cost: 2
+    part: 1
+  DMARB_DMA_GNT_1_CONTIGUOUS:
+    bug: back_to_back
+    when: For each DMA channel in isolation, issue at t..t+2 a read to P0, a write to P3, then a read to P7 with
+      different rows. Drop req at t+3.
+    expect: Only that channel gets gnt at t..t+2 and none at t+3. Registering gnt shifts the window and treating
+      held req as one transfer creates bubbles.
+    cost: 2
+    part: 1
+  DMARB_DMA_GNT_1_GAPS:
+    bug: once
+    when: For each DMA channel issue the same narrow request at t and t+2. Drop req at t+1 and t+3 with all other
+      fields unchanged.
+    expect: Only t and t+2 have its gnt. Holding gnt over a gap or edge-detecting payload rather than req misses
+      a beat.
+    cost: 1
+    part: 1
+  DMARB_DMA_GNT_1_CONFLICT_AND_PARALLEL:
+    bug: same_cycle
+    when: At t send D0 and D1 to P0, D2 to P1 and D3 to P7. Keep all requests for t+1.
+    expect: The grant set at t is D0,D2,D3 and at t+1 is D1,D2,D3. A global winner, same-bank double grant or one-cycle-late
+      arbitration changes these sets.
+    cost: 2
+    part: 1
+  DMARB_DMA_GNT_1_ZERO_RELEASE:
+    bug: hold
+    when: Start zero at t with D0 requesting P0 and keep D0 on P0 through t+514. Pulse D1 on P1 only at t+512.
+    expect: D0 gnt is 1 at t, 0 at t+1..t+512 and 1 again at t+513 and t+514. D1 never grants. A stop one cycle
+      early or late or a queued stopped request is visible immediately.
+    cost: 3
+    part: 1
+  DMARB_DMA_GNT_1_WITHDRAW_LOSER:
+    bug: cancel
+    when: At t C0 and D1 request P0. At t+1 both drop req and C0 commits. At t+2 D1 returns with a P6 request.
+    expect: D1 gnt is low in both t and t+1, then high at t+2. Granting a buffered copy of the losing request would
+      assert gnt in the gap.
+    cost: 1
+    part: 1
+  DMARB_DMA_GNT_1_RESET_GATE:
+    bug: reset
+    when: With no outstanding accesses, present D2 on P3 throughout two reset cycles and the first release cycle.
+    expect: gnt is low during both reset cycles. D2 gets gnt on the release cycle itself. A synchronous-only grant
+      gate leaks during reset, and delayed restart misses release.
+    cost: 1
+    part: 1
+  DMARB_DMA_GNT_1_CONFIG_SCOPE:
+    bug: config
+    when: Force a P1 config read at t+16 after D0 blocks it for t..t+15. On t+16 also send D1 to P0 and D2 to P2.
+      Keep all DMA requests at t+17.
+    expect: At t+16 only D1 and D2 grant. At t+17 all three grant while config executes. Blocking all DMA channels
+      or keeping the forced grant through execution is observable.
+    cost: 3
+    part: 1
+  DMARB_DMA_GNT_1_IDLE_FIELDS:
+    bug: idle
+    when: Leave all req low for three cycles, vary DMA we, address, mask and data including all ones, and vary config
+      we/address with cfg_req low.
+    expect: All DMA grants remain low, and no SRAM access follows. A grant from inactive candidate fields produces
+      a pulse.
+    cost: 1
+    part: 1
+  DMARB_DMA_GNT_1_CHANNEL_WALK:
+    bug: select
+    when: From t to t+3 request D3,D0,D2,D1 one at a time on four different banks, then idle.
+    expect: The packed gnt masks in the same four cycles are 0x8,0x1,0x4,0x2. Register leakage and channel transpositions
+      shift that sequence.
+    cost: 1
+    part: 1
+  DMARB_DMA_GNT_1_LIVE_PRIORITY:
+    bug: isolate
+    when: At t before sampling, keep a D0 P0 request asserted and first set C0 req low, then high targeting P0,
+      then low again, with no intervening clock edge. Keep only D0 active for the closing edge.
+    expect: D0 gnt follows 1,0,1 in t. There is no new core gnt within t and no C0 grant at t+1. A registered DMA
+      grant or combinational core grant produces the wrong same-cycle sequence.
+    cost: 2
+    part: 1
+  DMARB_DMA_GNT_1_WRAP_BOUNDARY:
+    bug: boundary
+    when: Prime B0 to position 15 with D2. At t offer D3, D0 and C0 on P0, then remove D3 and keep the others at
+      t+1.
+    expect: Only D3 grants in t. When its access executes in t+1, rotation wraps and C0 wins, so D0 gnt stays low
+      and C0 gnt arrives at t+2. A four-bit scan that skips index 15 or the wrap changes a grant.
+    cost: 2
+    part: 1
+  DMARB_RD_1_CORE_BANK_STREAM:
+    bug: back_to_back
+    when: From t through t+7 send C0 reads of P0..P7 with alternating rows 0 and 511 and distinct tags, followed
+      at t+8 by a wide read of B2. Commit each on the following cycle.
+    expect: C0 returns at t+2..t+10 in request order. Each narrow result appears in its addressed half with the
+      original tag, and the final wide result has P4 low and P5 high. Current bank, tag, width or parity selection
+      corrupts the overlapping returns.
+    cost: 3
+    part: 1
+  DMARB_RD_1_DMA_BANK_STREAM:
+    bug: back_to_back
+    when: At t..t+7 send D3 narrow reads of P7..P0 in descending bank order, alternating rows 511 and 0, then drop
+      req.
+    expect: At t+2..t+9 D3 returns those exact 128-bit signatures, then rvalid drops. Using current or last-granted
+      bank instead of the executed read misroutes contiguous returns.
+    cost: 2
+    part: 1
+  DMARB_RD_1_SIMULTANEOUS_READS:
+    bug: isolate
+    when: At t grant C0 narrow on P1, C3 wide on B1, D0 on P4 and D1 on P5. Commit cores at t+1, while a config
+      P7 read granted at t-1 is returning internally and D2 newly requests P6.
+    expect: At t+2 C0 high contains P1, C3 low/high contain P2/P3, D0 and D1 return P4/P5, and config ACK and its
+      selected P7 word are correct. D2 returns only at t+3. Shared return selection or invalid idle-bank SRAM data
+      changes these responses.
+    cost: 3
+    part: 1
+  DMARB_RD_1_CANCELED_AMONG_READS:
+    bug: cancel
+    when: At t and t+2 grant C0 reads of P1 and P7, respectively, with different tags. At t+1 grant a third C0 wide
+      read on B0 while D0 reads P6. Commit the t and t+2 requests, and cancel the wide one at t+2 using a mismatching
+      ctag.
+    expect: C0 rvalid is 1 at t+2, 0 at t+3 and 1 at t+4 with the respective successful tags. D0 still returns at
+      t+3. A grant-based return pipeline reports the canceled read or cancels D0 too.
+    cost: 2
+    part: 1
+  DMARB_RD_1_WRITE_GAP_IDLE:
+    bug: idle
+    when: At t grant C2 and D0 reads on P0 and P1. At t+1 grant both writes on the same banks, commit C2 at t+1
+      and t+2, then idle t+2..t+5.
+    expect: The only rvalid pulses are at t+2 for the original reads, including the DMA return while wdone is high.
+      Register retention or qualifying return with write or gnt respectively adds or drops a pulse.
+    cost: 2
+    part: 1
+  DMARB_RD_1_ZERO_DRAIN_RETURN:
+    bug: hold
+    when: Start zero at t and grant a C0 wide read and D0 narrow read in separate pairs that cycle. Commit C0 at
+      t+1. Keep requesting on both through t+3.
+    expect: The two old reads return with their initialized data at t+2, the same cycle all banks write zero to
+      row 0. Neither port returns on t+3 or t+4. A clear-mode return mute suppresses the valid old data.
+    cost: 3
+    part: 1
+  DMARB_RD_1_BANK_SELECT_NOW:
+    bug: select
+    when: For each core and DMA channel in isolation, issue one read on the highest indexed bank or pair it can
+      address. At return, model the defined SRAM outputs for the read bank(s) and set all nonreading banks to distinct
+      arbitrary values in repeated runs.
+    expect: The valid bank(s) and tag are identical across runs despite changed idle-bank values. Wrong-width or
+      wrong-bank muxes expose one of those unrelated inputs.
+    cost: 2
+    part: 1
+  DMARB_RD_1_ISOLATED_PULSE:
+    bug: once
+    when: Grant C0 wide at t and commit at t+1, with all other req low until t+6. Drive unrelated external SRAM
+      values on nonreading cycles.
+    expect: Only one rvalid at t+2 for both halves combined, followed by zeros, even if idle data retains the last
+      read. Treating the two banks as separate completions or retaining the valid bit gives an extra pulse.
+    cost: 1
+    part: 1
+  DMARB_RD_1_RESET_NEXT_STREAM:
+    bug: reset
+    when: Grant consecutive D0 reads on P0 and P7 at t and t+1 with distinct known data. Reset at t+2, withdraw
+      req and release at t+3 with a new D0 read of P3.
+    expect: The P0 return survives at t+2. The unexecuted P7 read never returns. D0's next valid at t+5 carries
+      P3. Clearing return early or selecting the queued P7 bank for the old return changes data.
+    cost: 2
+    part: 1
+  DMARB_RD_1_CFG_WORD_LANES:
+    bug: config
+    when: Accept a config P1 word 3 read at t while C0 requests the complementary P0 as a narrow read. At t+1 commit
+      C0 and grant a new D0 P1 read to a different row.
+    expect: C0's P0 return at t+2 is unaffected by config word selection. At t+3 D0 returns its full P1 row while
+      cfg_rdata carries the captured config word from the previous row. Sharing a config word latch or current DMA
+      return misroutes data.
+    cost: 2
+    part: 1
+  DMARB_RD_1_ROW_BOUNDARY:
+    bug: boundary
+    when: Grant P7 row 511 read on D3 at t and P7 row 0 read on C0 at t+1, then commit C0 at t+2. Initialize row
+      0 and 511 with distinct nonzero signatures.
+    expect: The first return t+2 is P7 row 511 on D3 and the second t+3 is P7 row 0 in C0's high half. Reusing address
+      bits across two reads to the same bank gives the wrong row even with correct bank selection.
+    cost: 2
+    part: 1
+  DMARB_RD_2_WRITE_THEN_READ:
+    bug: same_cycle
+    when: At t grant a C2 wide write at B0 row 5 using mask 0xa5. At t+1 commit it and grant D0 and D1 reads of
+      P0 and P1 row 5.
+    expect: At t+2 the macros read the merged row, and at t+3 both DMAs return their updated words plus untouched
+      words. Stale SRAM capture or a one-cycle read hazard returns the old signature.
+    cost: 2
+    part: 1
+  DMARB_CONF_1_WALK:
+    bug: select
+    when: At t..t+7 send D0 and D1 narrow reads to P0..P7 in ascending bank order, with rows 0 and 511 respectively,
+      then idle.
+    expect: conf_o is exactly 1 shifted left by p at t+p+1, for p=0..7. Conflicting rows need not match. A swapped
+      bit, row-sensitive compare or stale bank select produces a different walk.
+    cost: 2
+    part: 1
+  DMARB_CONF_1_RESET_EDGE:
+    bug: reset
+    when: At t contend on P7. Reset at t+1 while keeping contenders, hold reset at t+2, then release at t+3 with
+      contention on P0 only.
+    expect: P7 conflict reports at t+1, conf_o is zero at t+2 and t+3, and only P0 reports at t+4. Same-cycle reset
+      gating suppresses the old report and stale contenders produce a post-reset report.
+    cost: 2
+    part: 1
+  DMARB_CONF_2_TWO_NARROW:
+    bug: boundary
+    when: In t request P1 from D0 alone. At t+1 add C0 on P1 and D1 on P0. At t+2 move C0 to P0 and remove D1. Commit
+      C0 for both requests if granted.
+    expect: conf_o is zero at t+1, only P1 at t+2, then zero at t+3. The threshold is two requesters for the same
+      physical bank, independent of hits on its partner.
+    cost: 2
+    part: 1
+  DMARB_CONF_2_ZERO_EDGE:
+    bug: hold
+    when: At t accept the start-zero write while two DMA requests contend for P0. Keep both active through t+514
+      and accept a config P0 read at t+2, holding until ACK.
+    expect: P0 conflict is high at t+1, zero from t+2 through t+513 despite pending config, and high again at t+514.
+      Retaining a conflict under stop, suppressing the old report at t+1 or restarting one cycle late changes the
+      result.
+    cost: 3
+    part: 1
+  DMARB_CONF_2_CONTIGUOUS_THEN_GAP:
+    bug: back_to_back
+    when: In t and t+1 contend on exactly P2. In t+2 keep P2 contention and add P3 contention with two other requesters.
+      Remove all requests at t+3.
+    expect: The conflict masks at t+1..t+4 are 0x04,0x04,0x0c,0x00. A conflict reported as a rising-edge pulse misses
+      the repeated bit, and an accumulating register fails to clear.
+    cost: 2
+    part: 1
+  DMARB_CONF_2_PULSE_AND_REISSUE:
+    bug: once
+    when: Send D0 and D1 requests to P4 at t and again at t+2 with identical fields. Both req are low at t+1 and
+      from t+3 onward.
+    expect: conf_o[4] is high at t+1 and t+3, low at t+2 and t+4. Latching conflict as a transaction event can merge
+      both episodes, while accumulating it sticks through the gaps.
+    cost: 1
+    part: 1
+  DMARB_CONF_3_WIDE_NARROW:
+    bug: same_cycle
+    when: In t send C0 wide on B2 only. In t+1 add D0 on P5. In t+2 also add D1 on P4. Use matching commits for
+      C0.
+    expect: The B2 conflict bits at t+1,t+2,t+3 are respectively 00,10,11, high bit for P5. A wide request counts
+      once on each half, even when it wins both, and does not itself cause a conflict.
+    cost: 2
+    part: 1
+  DMARB_CONF_3_CANCELED_WINNER:
+    bug: cancel
+    when: At t C0 wide on B0 contends with D0 on P1. At t+1 withdraw both req and drive C0 commit=0.
+    expect: Only the P1 conflict bit is high at t+1 even though no SRAM access executes. It clears at t+2. Computing
+      conflict from accepted or executed requests misses the pulse.
+    cost: 1
+    part: 1
+  DMARB_CONF_4_CFG_AND_ONE:
+    bug: config
+    when: Accept a config P0 read at t while D0 requests P0 at t and t+1. Remove D0 just for t+2, then restore it
+      through the config ACK, which is t+5.
+    expect: Only P0 conflicts at t+1 and t+2. conf_o is zero at t+3 and stays zero through t+6 while config is already
+      granted. Ignoring config or counting it until ACK changes this waveform.
+    cost: 2
+    part: 1
+  DMARB_CONF_4_FORCED_AND_UNRELATED:
+    bug: isolate
+    when: Accept a P0 config read at t while D0 continually blocks P0. At t+16 add C0 wide to B0, D1 to P1, and
+      D2 and D3 to P7.
+    expect: At t+17 exactly P0,P1,P7 conflict. The forced selection still counts the losing wide request and the
+      config winner. Conflicts do not spread to P6 or disappear under force.
+    cost: 3
+    part: 1
+  DMARB_CONF_4_CONTROL_AND_IDLE:
+    bug: idle
+    when: At t accept a MEMORY_CONTROL read with D0 requesting P0. After its ACK leave cfg_req low and toggle cfg_addr
+      between data addresses and control. Keep only D0 active and set every inactive address to P0.
+    expect: All conflict bits stay zero. Treating control reads or inactive fields as data contenders asserts phantom
+      conflicts.
+    cost: 1
+    part: 1
+  DMARB_CFG_1_WORDS:
+    bug: select
+    when: Across P0..P7 at row 5, read each byte offset 0,4,8,12 in separate config transactions with four different
+      initialized words per bank. Hold each request through its ACK.
+    expect: At t+1 the addressed bank and row read and at t+3 ACK returns the selected 32-bit word, offset 0 lowest.
+      Swapped parity, byte/word decode or capturing the wrong word fails.
+    cost: 3
+    part: 1
+  DMARB_CFG_1_ACK_LIVE_INPUTS:
+    bug: config
+    when: Accept a cfg P7 word 3 read at t. At the first reset cycle t+3, legally withdraw cfg_req and change we,
+      addr and wdata both before and after settling, without a rising edge between checks.
+    expect: The cfg ACK and data still give the captured old P7 word during t+3. A combinational path from any live
+      cfg field to the registered outputs can corrupt the due response.
+    cost: 2
+    part: 1
+  DMARB_CFG_2_FIRST:
+    bug: boundary
+    when: At t accept a config P0 read at 0x00000, with P0 row 0 and row 1 initialized differently.
+    expect: At t+1 only P0 row 0 reads. At t+3 return its low word with ACK. Rejecting base zero, offsetting the
+      row or selecting the wrong lane gives no ACK or a mismatch.
+    cost: 1
+    part: 1
+  DMARB_CFG_2_LAST:
+    bug: boundary
+    when: At t accept a config write at 0x0fffc. Use nonzero data and distinct old words in P7 rows 510 and 511,
+      and read them back after ACK.
+    expect: P7 row 511 executes with mask 1000 and the value in the highest lane at t+1, ACK at t+3. Only that word
+      changes. End-range decode, row truncation or sign extension targets the wrong place.
+    cost: 2
+    part: 1
+  DMARB_CFG_3_READ:
+    bug: once
+    when: At t accept an uncontested config read to P4 row 257 offset 4. Keep the stable request through t+3 and
+      then drop it and change inactive cfg_addr.
+    expect: Exactly one read at t+1, no write, no CE on other cycles, and single ACK with correct data at t+3. Resampling
+      held cfg_req repeats the macro access or ACK.
+    cost: 1
+    part: 1
+  DMARB_CFG_3_WRITE:
+    bug: isolate
+    when: At t accept a config write to P3 row 5 while granting D0 a P2 row 5 write. Across variants sweep all four
+      config word offsets, using different old values in both halves and choosing a DMA mask different from the
+      config mask.
+    expect: On config execution t+1 its bank gets exactly mask 1 shifted by cfg_addr[3:2] and correct data there,
+      while the DMA half obeys its own mask/data. At t+3 ACK has cfg_rdata=0. Byte-mask or cross-bank decode errors
+      modify another word.
+    cost: 2
+    part: 1
+  DMARB_CFG_3_SAME_BANK_ORDER:
+    bug: same_cycle
+    when: At t accept a config P0 word 2 read while D0 wins a write to that word. At t+1 remove D0 and let config
+      win. At t+2 reintroduce D0 writing a third value to the same word.
+    expect: The SRAM operations are DMA write t+1, config read t+2, DMA write t+3. At t+4 ACK returns the first
+      DMA value, neither the initialized value nor the later overwrite.
+    cost: 2
+    part: 1
+  DMARB_CFG_3_HELD_BLOCKED:
+    bug: hold
+    when: Accept a config P3 row 257 word 3 write at t while D0 blocks P3 through t+4, probing other banks with
+      different DMA addresses and mask values. Remove the blocker starting t+5.
+    expect: Exactly one config write to the captured bank, row, word and data at t+6 and ACK at t+8. Config input
+      remains constant throughout. Losing ownership or latching a live DMA field corrupts the write.
+    cost: 2
+    part: 1
+  DMARB_CFG_3_RESET_PENDING_STAGES:
+    bug: reset
+    when: Accept an uncontested config read or write at t. In separate runs assert reset at t+1 or t+2 with cfg_req
+      withdrawn, release one cycle later and perform a new config read of another word.
+    expect: Reset at t+1 cancels the old macro access. Reset at t+2 keeps any t+1 write visible but cancels the
+      old ACK regardless of SRAM return. The new request follows its own +1 execution and +3 ACK. No old ACK may
+      be attributed to it.
+    cost: 3
+    part: 1
+  DMARB_CFG_3_NEXT_WORD:
+    bug: back_to_back
+    when: Accept a config read of P3 row 5 word 0 at t. Keep cfg_req high through ACK and on t+4 switch to a config
+      read of P6 row 511 word 3.
+    expect: P3 then P6 execute at t+1 and t+5, ACKs at t+3 and t+7 carry the corresponding words. A held-across-ACK
+      edge detector drops the second read. Retaining the previous bank or lane returns the wrong word.
+    cost: 2
+    part: 1
+  DMARB_CFG_3_REREQUEST_DENIED:
+    bug: cancel
+    when: Accept a config read of P0 at t while C0 requests P0 and wins. At t+1 drop C0 req and cancel its execution
+      with commit=0.
+    expect: P0 has no CE at t+1. The waiting config read grants at t+1, executes at t+2 and ACKs t+4. A bypass that
+      grants config retroactively into the canceled cycle shifts read and ACK early.
+    cost: 2
+    part: 1
+  DMARB_CFG_3_INACTIVE_CONFIG_FIELDS:
+    bug: idle
+    when: With cfg_req=0 keep cfg_we=1 and change cfg_addr among 0x00000, 0x0fffc and 0x16010. On each cycle issue
+      only D0 reads on P2 and alternate their row.
+    expect: Only those DMA reads execute. There is no config ACK, write, conflict or clear. An unqualified cfg decoder
+      can initiate a data write or command despite an inactive request.
+    cost: 1
+    part: 1
+  DMARB_ZERO_1_ALL_ROWS:
+    bug: boundary
+    when: Initialize every SRAM word to a distinct nonzero value by bank, row and lane. Accept the start write at
+      z. From z+514, for each row in ascending order read its four even banks with D0..D3, then its four odd banks
+      using the same channels on the next cycle.
+    expect: From z+2 through z+513 every bank writes row cycle-z-2 with CE=WE=1, mask 0xf and zero data. In particular
+      rows 0 and 511 occur once. Every returned bank/row is all zero. Skipping, wrapping, repeating or using a partial
+      mask leaves a pin or readback mismatch.
+    cost: 3
+    part: 1
+  DMARB_ZERO_1_RESET_CUTS_PASS:
+    bug: reset
+    when: Prefill rows 0 and 511 in each bank with distinct nonzero data. Start zero at z and assert reset at z+2,
+      when row 0 would write. Release next cycle and read back both rows.
+    expect: There is no CE on reset, both rows retain old contents, and no sweep continues after release. A reset
+      after the write mux or uncleared progress corrupts untouched rows.
+    cost: 3
+    part: 1
+  DMARB_ZERO_1_RESET_LAST:
+    bug: reset
+    when: Prefill rows 510 and 511 of all banks, start zero at z, then reset at z+513 instead of letting the last
+      row write. Drive requests on release at z+514.
+    expect: No CE on the reset cycle. Row 510 remains zero and row 511 remains unchanged. Grants resume immediately
+      on release. Clearing row 511 despite reset or suppressing post-reset grants reveals incorrect precedence.
+    cost: 3
+    part: 1
+  DMARB_ZERO_1_PER_BANK_MASK:
+    bug: select
+    when: Fill every word of row 511 with nonzero data. Start zero at z. At z+513 grant C2 wide write with mask
+      0x12 on B0 row 0 and two DMA writes with masks 0x1 and 0x8 on P4/P5 row 0. Commit C2 and read back row 511
+      after the pass.
+    expect: Row 511 still writes on all eight banks with full masks and zero data at z+513. Only at z+514 do the
+      new writes' bank masks, word masks and data take over. A clear WE or mask selected from new grants leaves
+      specific words of the final row nonzero.
+    cost: 3
+    part: 1
+  DMARB_ZERO_1_NO_START_ON_READ:
+    bug: idle
+    when: Keep cfg_req low for five cycles with cfg_we=1, addr=0x16010, and wdata=1. Then accept a control read
+      with the same addr and wdata, followed by five idle cycles, with D0 continuously reading P0.
+    expect: The control read returns 0 at +1, D0 grants continuously, and every CE is the D0 read. A held command
+      interpretation of cfg_wdata starts a phantom pass.
+    cost: 2
+    part: 1
+  DMARB_ZERO_2_DRAIN_WRITES:
+    bug: same_cycle
+    when: At z start zero while C2 wide writes row 0 on B0 and D0 narrow writes row 511 on P7. Commit C2 at z+1.
+    expect: At z+1 precisely those granted writes execute with their original masks/data and D0 wdone remains valid.
+      Clear writes row 0 at z+2 and row 511 at z+513, overriding the two writes. Starting clear a cycle early loses
+      one or both writes.
+    cost: 3
+    part: 1
+  DMARB_ZERO_2_DRAIN_CANCELED_CORE:
+    bug: isolate
+    when: On z start zero and grant C2 wide write on B0 and D0 write on P7. In z+1 give C2 commit=1 with a mismatching
+      ctag and keep D0 writing.
+    expect: Only P7 executes at z+1 and D0 wdone is high. Clear still starts on every bank at z+2. Treating drain
+      as unconditional executes the canceled wide access. A global cancel drops P7.
+    cost: 3
+    part: 1
+  DMARB_ZERO_3_CONTINUOUS_REQUESTS:
+    bug: hold
+    when: At z start zero. Drive C0 narrow reads on P0, C2 wide writes on B1, D0 reads on P4 and D1 writes on P7
+      continuously at z..z+515, with matching core commits after requests.
+    expect: Core gnt and DMA wdone for z remain visible at z+1, and old reads return at z+2. No grant is made in
+      z+1..z+512. New DMA gnt resumes at z+513 on the last clear write, core gnt and new writes show at z+514, and
+      new reads return at z+515. Bubbles or extra pulses locate a stop boundary or drain error.
+    cost: 3
+    part: 1
+  DMARB_ZERO_3_TRANSIENT_REQUESTS:
+    bug: cancel
+    when: Start zero at z. In separate runs pulse C0 wide, C2 narrow, D0 read and D1 write at each of z+1,z+256,z+512,
+      using disjoint banks and matching core commits. On z+513 request different rows from C3 and D2 only.
+    expect: All stopped-cycle proposals are absent from gnt and return pipelines. Only the new requests execute
+      from z+514, with no stale access by the pulsed channels. Queuing stopped core or DMA requests corrupts release.
+    cost: 3
+    part: 1
+  DMARB_ZERO_3_CFG_READ_WAIT:
+    bug: config
+    when: Start zero at z. Accept a config read of P7 row 511 offset 12 at z+2,z+256,z+512,z+513 or z+514 in separate
+      runs, without competing requests.
+    expect: For all except z+514 acceptance the first arbitration is z+513, macro read z+514 and ACK z+516. The
+      z+514 acceptance executes z+515 and ACKs z+517. All return 0, exposing an early grant, delayed restart or
+      stale last-row data.
+    cost: 3
+    part: 1
+  DMARB_ZERO_3_CFG_WRITE_WAIT:
+    bug: config
+    when: Start zero at z. Accept a config write of a nonzero value to P7 row 511 offset 12 at z+2,z+256,z+512,z+513
+      or z+514 independently. Read the word back at the earliest cycle after its ACK.
+    expect: There is one config write at z+514 for the first four variants, or z+515 for the last. Its ACK is two
+      cycles after execution. Readback observes the written word and its three neighbors stay zero. An early write
+      is overwritten by the last clear write or never executes.
+    cost: 3
+    part: 1
+  DMARB_ZERO_4_REWRITE_DURING:
+    bug: once
+    when: Accept start-zero at z. In separate runs accept a second write of 1 at z+2 or z+256. While sweeping, request
+      D0 continuously, then accept a status read at z+514.
+    expect: Each control write ACKs at +1, clear proceeds through its original rows without restart, D0 resumes
+      at z+513, and the final status is 0. Restarting or queuing the second command changes row order or extends
+      the stop.
+    cost: 3
+    part: 1
+  DMARB_ZERO_4_REWRITE_AFTER:
+    bug: back_to_back
+    when: Start zero at z. Accept another write of 1 at z+514, exactly one cycle after the final write. D0 requests
+      P0 continuously from z+512 onward.
+    expect: D0 grants at z+513 and z+514, and the latter grant executes z+515. The second pass starts with row 0
+      at z+516, stops grants z+515..z+1026 and writes row 511 at z+1027 while granting resumes. Sticky busy or failure
+      to restart omits or shifts the second pass.
+    cost: 3
+    part: 1
+  DMARB_ONE_1_ALL_REQUEST:
+    bug: same_cycle
+    when: At t accept a config P1 write, request C0 wide B0, C3/C4 narrow P2/P3, C6/C7 narrow P4/P5 and C9 wide
+      B3. Send C1/C2 to P0, C5 to P2, C8 to P4, C10 to P6, and D0..D3 to P0,P2,P4,P6. Use distinct rows and commit
+      all cores.
+    expect: The only owners are C0,C3,C4,C6,C7,C9 and both halves for each wide owner. Exactly these operands appear
+      on the eight macro interfaces at t+1 and no other grants occur. A double selection can surface as an extra
+      gnt or wrong winning payload despite the one-bit CE.
+    cost: 3
+    part: 1
+  DMARB_ONE_1_FORCE_SLOT:
+    bug: config
+    when: Accept a P0 config write at t with all 16 sources active. Put D0/D1 on P0, D2/D3 on P1, and all cores
+      on B1..B3, mixing wide and narrow. At t+16 move C0 to B0 with a wide request.
+    expect: At t+16 config owns P0 and only D2 owns P1, while no core in B0 grants. At t+17 P0 carries the config
+      mask and word and P1 the D2 read. Leaking a normal winner onto a forced bank changes grants or payload.
+    cost: 3
+    part: 1
+  DMARB_ONE_1_CANCEL_NO_FALLBACK:
+    bug: cancel
+    when: At t C0 wide beats both D0 P0 and D1 P1. At t+1 cancel C0, hold both DMA requests and let them win new
+      grants.
+    expect: P0/P1 CE are both zero at t+1 and each executes its DMA at t+2. Retrofitting losing requests into the
+      vacant execution slot causes premature CE.
+    cost: 2
+    part: 1
+  DMARB_ONE_1_SEPARATE_PAIRS:
+    bug: isolate
+    when: In t send C0 wide to B0 and C3 narrow to P3. At t+1 commit both and request D0 P1, D1 P3 and D2 P7 only.
+    expect: At t+1 P0,P1,P3 execute and all three new DMA requests grant, with D0,D1,D2 executing their own banks
+      at t+2. Using another pair's occupied halves or carrying prior occupancy into selection denies a legal DMA
+      access.
+    cost: 2
+    part: 1
+  DMARB_ONE_1_SINGLE_OWNER_STOP:
+    bug: hold
+    when: At z start zero while granting D0 and D1 writes to P0 and P1. Keep both issuing distinct same-bank writes
+      up to z+514.
+    expect: P0/P1 carry the last requester writes at z+1, every bank carries only clear row data at z+2..z+513,
+      and requester writes first execute again at z+514. Overlapping drain, clear and normal payload muxes exposes
+      a wrong row or data.
+    cost: 3
+    part: 1
+  DMARB_ONE_1_RESET_HIGHEST_PAIR:
+    bug: reset
+    when: Before reset grant C0 wide write on B3 while D0 and D1 contend for its halves. Assert reset on its execution
+      cycle, keep the DMA requests active, then release one cycle later.
+    expect: C0's old gnt survives but both CE stay zero on reset. On release both DMA requesters grant P6/P7 and
+      execute one cycle later with independent row and data. Stale reservations or allowing the old wide writer
+      corrupts the reset boundary.
+    cost: 2
+    part: 1
+  DMARB_ONE_1_NARROW_WIDE_NARROW:
+    bug: back_to_back
+    when: For three cycles on B0 grant respectively C0 P0 and C1 P1 at t, C2 wide at t+1, then D0 P0 and D1 P1 at
+      t+2. Commit every granted core access and use distinct rows.
+    expect: The macro owner pairs at t+1..t+3 are C0/C1, C2/C2, D0/D1 with their original rows. A leftover owner
+      or a partial wide update drives P1 from the preceding or following cycle instead.
+    cost: 2
+    part: 1
+  DMARB_ONE_1_BANK_EDGE:
+    bug: boundary
+    when: At t send C0 wide to B0 and C1 wide to B3, with D0 on P1 and D3 on P6. Commit both cores at t+1 and use
+      wide rows 0 and 511 respectively.
+    expect: Both DMAs lose and the CE mask at t+1 is exactly 0xc3, with rows 0 on P0/P1 and 511 on P6/P7. Logic
+      using an out-of-range neighbor instead of the paired bank drops or shifts an edge bank.
+    cost: 2
+    part: 1
+  DMARB_ONE_1_POLARITY:
+    bug: select
+    when: From position 0 send C0 narrow to P5, C1 narrow and D0 narrow to P4, and C2 wide to B2. Use distinct rows
+      for each request and commit the three cores following their requests.
+    expect: C0/C1 alone get gnt. P5 executes C0, P4 executes C1. Writing both selections to the even slot, aliasing
+      sub-bank parity, or letting the wide candidate share the occupied pair loses or corrupts a macro access.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_WRITE_THEN_READ:
+    bug: back_to_back
+    when: Prime B0 with C11 at t-1 and commit at t. At t D0 writes 0xa5a5a5a5 to P0 row 5 word 1 while C0 requests
+      that row and loses. At t+1 withdraw D0 and repeat the C0 read. Commit C0 at t+2.
+    expect: The write executes t+1 and the read t+2. At t+3 C0 returns the updated word and old untouched words.
+      Sorting pending accesses by requester or using the pre-write snapshot fails.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_READ_THEN_WRITE:
+    bug: same_cycle
+    when: At t grant C0 read of P3 row 5. At t+1 commit it and grant D0 a write of different data to the same row.
+      At t+2 grant D1 a read after the write.
+    expect: Core returns the original row at t+2, when D0 writes. D1 returns the changed row at t+4. Bypassing the
+      later write into the earlier return produces the wrong old value.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_OVERLAP_WRITES:
+    bug: select
+    when: At t grant a C2 wide write on B0 row 5 with masks 0x5 and 0x6 for P0 and P1. At t+1 commit it and grant
+      D0 and D1 writes to the same rows with masks 0x3 and 0x8, then read both banks.
+    expect: At execution t+1 and t+2 each mask/data belongs to its original winner. Readback uses D0 for the overlapping
+      P0 word 0, preserves the first writer's nonoverlapping words and retains the initialized untouched words.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_VOID_IN_MIDDLE:
+    bug: cancel
+    when: Grant D0 P0 row 5 write at t, C2 a different P0 write at t+1 and D1 a P0 read at t+2. At t+2 cancel C2
+      with commit=0.
+    expect: P0 writes at t+1, has no CE at t+2 and reads at t+3. D1 returns the first write at t+4. Compacting away
+      the canceled slot or executing it changes timing or readback.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_CFG_AND_DMA:
+    bug: config
+    when: At t accept an uncontested config P0 row 5 word 1 write. At t+1 grant D0 a read of that row. At t+2 grant
+      D1 a write to words 1 and 2.
+    expect: P0 executes config write, DMA read and DMA write at t+1,t+2,t+3. D0 returns the config update at t+3
+      along with config ACK. Final readback reflects D1's overwrite. Ordering by config ACK instead of grant would
+      return the pre-config word.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_OTHER_BANKS:
+    bug: isolate
+    when: At t grant D0 a P2 row 5 write and D1 a concurrent P3 row 5 read. At t+1 grant D0 a P2 read and D1 a P3
+      row 5 write. Initialize both rows differently.
+    expect: At t+2 D1 returns old P3 as its write executes, and at t+3 D0 returns new P2. Selecting by equal row
+      number across a pair leaks the wrong write or return.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_ZERO_RELEASE_SLOT:
+    bug: hold
+    when: Before clear, execute C0 on P0 so the next P0 scan starts at C1. Start clear at z. At z+513 request D0
+      to write P0 row 511 and C0 to read the same row. Keep both through z+514, then withdraw D0.
+    expect: The clear writes row 511 at z+513. D0 is selected and its write executes at z+514. C0 is then selected,
+      its read executes at z+515, and the return at z+516 contains the D0 value.
+    cost: 3
+    part: 1
+  DMARB_ORDER_1_RESET_BETWEEN_WRITES:
+    bug: reset
+    when: At t grant D0 P0 row 5 write, at t+1 grant C2 P0 row 5 write, and at t+2 reset with C2 commit matching.
+      On release D1 reads the row.
+    expect: The completed D0 write persists while the later granted C2 write leaves no trace. D1's return equals
+      the DMA result. Clearing memory on reset or executing the pending write changes it.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_FINAL_WORD_NEXT_ROW:
+    bug: boundary
+    when: In t grant D0 write to P7 row 511, in t+1 grant D1 write to P7 row 0, then in t+2 and t+3 grant C0 reads
+      of those rows in the same order with matching commits.
+    expect: The two ordered reads return at t+4 and t+5, each with its matching row value in the high half. A wrapped
+      or truncated row in the staged write targets the other row and corrupts readback.
+    cost: 2
+    part: 1
+  DMARB_ORDER_1_NO_DUPLICATE_SLOT:
+    bug: once
+    when: On P0 row 5 grant C2 word 0 write at t and D0 a different word 0 write at t+1, then stop both requesters.
+      Commit C2 at t+1 and grant a D1 read at t+3.
+    expect: The writes execute at t+1 and t+2 with a genuine idle slot t+3, then the read executes t+4 and returns
+      D0 data at t+5. A sticky write-enable replays a write into the idle slot or replaces the last winning value.
+    cost: 2
+    part: 1
+  DMARB_RST_1_CORE_GRANTED_READ:
+    bug: reset
+    when: Grant C0 a wide read at t. At t+1 assert reset with matching commit and another C0 request. Release at
+      t+2 and send a fresh read with a different tag to P7.
+    expect: At t+1 the old tagged gnt is visible with all CE zero. No old rvalid occurs at t+2. The fresh request
+      grants at t+3 and returns at t+4 with only its own tag and data.
+    cost: 2
+    part: 1
+  DMARB_RST_1_CORE_GRANTED_WRITE:
+    bug: cancel
+    when: Grant a C2 write on P0 row 5 at t, reset at t+1 with matching commit, then after release read back the
+      initialized row.
+    expect: The old grant is visible despite reset, but CE is zero and original P0 words survive. A reset gate below
+      the CE register leaks the canceled write.
+    cost: 2
+    part: 1
+  DMARB_RST_1_DMA_ACCEPTED_WRITE:
+    bug: reset
+    when: Grant D3 write at t. At t+1 assert reset while keeping its req high, then reset once more before release
+      with req low. Read the written row after release.
+    expect: At t+1 wdone is high with DMA gnt and CE low. At t+2 wdone is zero. Readback retains the old value.
+      Treating wdone as execution-qualified on reset or performing the canceled write violates the waveform.
+    cost: 2
+    part: 1
+  DMARB_RST_1_EXECUTED_READ:
+    bug: same_cycle
+    when: At t grant C0 wide on B0 and D0 narrow on P4, so the reads execute at t+1. In t+1 also grant C3 write
+      and D1 read in other banks. Assert reset at t+2 with the C3 commit high.
+    expect: At t+2 C0 and D0 return the previous read data, C3 has its old gnt but no macro executes, and D1 gets
+      no rvalid either then or after reset. Reset must preserve responses due now while canceling queued executions.
+    cost: 2
+    part: 1
+  DMARB_RST_1_CONSECUTIVE_RESETS:
+    bug: back_to_back
+    when: With an initialized SRAM model, reset in t, release for one cycle t+1 with a D0 write and C0 read, and
+      reset again at t+2 while C0 commits. Release at t+3 and issue an independent D1 read.
+    expect: Only t+1 D0 gnt, then old D0 wdone and C0 gnt at t+2 with CE=0, all old returns inactive t+3 onward.
+      D1 gnt is high at t+3 and returns at t+5. A reset recovery state surviving the second reset loses new service
+      or replays old work.
+    cost: 2
+    part: 1
+  DMARB_RST_1_CFG_ACK_AND_CAPTURE:
+    bug: config
+    when: Accept start-zero at z with a simultaneous D0 write grant. In z+1 assert reset and withdraw cfg_req. Release
+      at z+2 and issue a control read.
+    expect: The command ACK due at z+1 remains high, and D0 has the old wdone while CE stays zero. There are no
+      sweep writes. The new control read at z+2 returns 0 at z+3. Reset must both preserve due responses and cancel
+      the scheduled drain and sweep.
+    cost: 2
+    part: 1
+  DMARB_RST_1_IDLE_MULTI_CYCLE:
+    bug: idle
+    when: After known idle cycles assert reset for three cycles. While held, vary active requester addresses, cfg
+      control writes of 1 and SRAM read inputs on nonreading banks, then drop requests on release.
+    expect: After the first reset cycle all grant, valid, CE, conflict and config ACK/data outputs stay zero. Exercising
+      stale or ignored reset-state inputs must yield neither a new access nor a clear.
+    cost: 1
+    part: 1
+  DMARB_RST_1_COMB_CE:
+    bug: isolate
+    when: With C0 and D0 accesses granted at t, at t+1 provide C0's matching commit and settle. Before the closing
+      edge lower rst_n while changing unselected req fields. Keep rst_n low for the edge.
+    expect: CEs for both queued accesses fall with rst_n, but registered grants and valid tags due in t+1 remain
+      as before. Gating registered core outputs with the reset input or registering the CE reset gate creates a
+      detectable path error.
+    cost: 2
+    part: 1
+  DMARB_RST_1_RESET_DOES_NOT_ERASE_CONF:
+    bug: select
+    when: At t contend on P1 and P6 using different DMA pairs. Assert reset at t+1 while adding a new pair of requests
+      on P2. Release at t+2.
+    expect: conf_o at t+1 is 0x42, the old registered bank bits. At t+2 conf_o is zero. Reset must neither mask
+      selected old bits nor let new reset-cycle addresses replace them.
+    cost: 2
+    part: 1
+  DMARB_RST_2_PARTIAL_ZERO:
+    bug: hold
+    when: Fill all rows nonzero, start zero at z and reset during two cycles starting z+258. D0 is requesting throughout,
+      and an outstanding config data read from z+256 is dropped on reset.
+    expect: At reset CE and D0 gnt are zero, and the config read never ACKs. On release fresh requests may grant
+      immediately and the control state reads zero. The rows already cleared are 0..255 and rows 256..511 retain
+      their old values across every bank.
+    cost: 3
+    part: 1
+  DMARB_RST_2_AFTER_LAST_WRITE:
+    bug: boundary
+    when: Start zero at z. At z+513 allow the last clear write and grant D0 an overwrite of P7 row 511. Assert reset
+      at z+514. Read the last row after release.
+    expect: All last rows remain zero and the D0 overwrite is canceled, although wdone is due at z+514. A reset
+      one cycle too early loses the final zero write, and one cycle too late corrupts its completed result.
+    cost: 3
+    part: 1
+  CFG_ENV_ADDR_1_DATA_FIRST:
+    bug: boundary
+    when: With no contenders, request an aligned cfg read at 0x00000. In separate negative runs request aligned
+      0x10000 or an unaligned low-end address 0x00001 with rst_n=1.
+    expect: The address monitor accepts the data base and rejects the gap or misalignment.
+    cost: 1
+    part: 1
+  CFG_ENV_ADDR_1_DATA_LAST:
+    bug: boundary
+    when: With no contenders, request an aligned cfg read at 0x0fffc. In separate negative runs request 0x0ffff
+      or 0x16014 with rst_n=1.
+    expect: The monitor accepts the last aligned data word and rejects the misaligned offset and the address just
+      beyond the control register.
+    cost: 1
+    part: 1
+  CFG_ENV_ADDR_1_CONTROL:
+    bug: select
+    when: Request the singleton aligned control address 0x16010. In a separate negative run use the aligned address
+      0x1600c. Repeat that address with cfg_req=0 or reset asserted.
+    expect: 0x16010 is legal at both ends of its range. The monitor rejects 0x1600c only on an active nonreset request.
+    cost: 1
+    part: 1
+  CFG_RDATA_1_NONZERO:
+    bug: select
+    when: At t accept a config P5 row 5 word 2 read with that word initialized to 0xa55a8001 and all neighboring
+      words distinct.
+    expect: cfg_rdata_o is 0xa55a8001 only at t+3 ACK. Earlier cycles including SRAM data arrival t+2 and the idle
+      cycle after ACK are zero. Wrong lane or unregistered passthrough changes value or timing.
+    cost: 2
+    part: 1
+  CFG_RDATA_1_CONTROL_TRANSITION:
+    bug: boundary
+    when: Accept a MEMORY_CONTROL read during the last zero write at z+513, then a second at z+515, the first legal
+      acceptance after the first ACK.
+    expect: At z+514 ACK data is 1, at z+516 ACK data is 0, and at z+515 data is 0. Using live busy or stale state
+      misreads a boundary, while holding output through the gap leaks data.
+    cost: 3
+    part: 1
+  CFG_RDATA_1_SOURCE_ISOLATION:
+    bug: isolate
+    when: Accept config P1 row 5 word 3 read at t. Grant a DMA P6 read and C0 P0 read at t+1 and commit C0 at t+2.
+      Give all three sources distinct values.
+    expect: At t+3 all three outputs contain their respective data and the config ACK is high. Simultaneous core
+      and DMA rvalid cannot overwrite cfg_rdata or change its selected word.
+    cost: 2
+    part: 1
+  CFG_RDATA_1_IDLE:
+    bug: idle
+    when: After a nonzero read ACK, idle cfg_req for four cycles. During the gap exercise SRAM read returns on all
+      banks and change cfg_we, cfg_addr and cfg_wdata.
+    expect: cfg_rdata remains zero until another valid read ACK. Leaking stored read data or another input into
+      idle data breaks the all-cycle zero check.
+    cost: 1
+    part: 1
+  CFG_RDATA_1_HELD_PENDING:
+    bug: hold
+    when: Start zero at z. At z+2 accept a control read, then at z+4 accept a config P7 row 511 word 3 read. Hold
+      through its ACK with no other contenders.
+    expect: cfg_rdata=1 only at z+3, then it remains zero throughout the wait and at z+516 ACK. Using pending as
+      a read-valid gate leaks the old status.
+    cost: 3
+    part: 1
+  CFG_RDATA_1_CONTROL_AND_SRAM:
+    bug: same_cycle
+    when: Accept a MEMORY_CONTROL read at t while a nonzero D0 read previously granted at t-1 executes at t. C0
+      also has an unrelated read return in t+1.
+    expect: The cfg ACK at t+1 has data 0 despite the simultaneous DMA and core nonzero returns. Reusing a generic
+      read-valid or data mux can incorrectly report a nonzero status word.
+    cost: 2
+    part: 1
+  CFG_RDATA_1_IDENTICAL_READ_PULSES:
+    bug: once
+    when: Start zero at z and let t=z+256. From t hold a MEMORY_CONTROL read for four cycles with unchanged cfg
+      inputs, so it is newly accepted at t and t+2. Drop req at t+4.
+    expect: The [ACK,data] sequence at t..t+4 is [0,0],[1,1],[0,0],[1,1],[0,0]. Retaining read data in the intervening
+      acceptance cycle or detecting only the first req edge breaks it.
+    cost: 2
+    part: 1
+  CFG_RDATA_2_WRITE_ACK:
+    bug: back_to_back
+    when: Follow a nonzero config data read accepted at t immediately after its ACK with a config write at t+4,
+      using different nonzero wdata and simultaneous DMA returns at t+7.
+    expect: cfg_rdata_o is 0 at t+7 ACK and during the wait. Retained read data, echoed write data or incorrectly
+      routed DMA data produces nonzero cfg_rdata.
+    cost: 2
+    part: 1
+  CFG_RDATA_3_NO_ACK_AFTER_ABORT:
+    bug: cancel
+    when: Accept a nonzero config P0 read at t, execute at t+1 and reset at t+2 as its SRAM read result arrives.
+      Withdraw cfg_req and then idle four cycles.
+    expect: cfg_rdata stays zero throughout because no read ACK is due on the reset cycle. An unconditional SRAM
+      capture leaking the aborted value into an idle output violates this.
+    cost: 2
+    part: 1
+  DMARB_ZERO_4_REWRITE_LAST:
+    bug: boundary
+    when: Start clear at z and accept another write of 1 at z+513 while row 511 is being cleared. Keep cfg_req stable
+      through ACK at z+514. Request D0 from z+513 through z+518 and write nonzero data in its first granted access.
+    expect: D0 first grants at z+513 while the final clear row is written, and its first write executes at z+514
+      with the busy-write ACK and cfg_rdata_o=0. D0 keeps granting through z+518. A later read of the DMA row returns
+      the nonzero data, proving there was no second sweep.
+    cost: 3
+    part: 1
+  DMARB_ORDER_1_ZERO_MASK_BETWEEN_WRITERS:
+    bug: same_cycle
+    when: Initialize P7 row 511, then grant D0 a word 3 write to that row at t, D3 a zero-mask write at t+1, and
+      C0 a read at t+2. Commit C0 at t+3.
+    expect: The macro executes both writes at t+1 and t+2, with masks 8 and 0. D0 and D3 each complete one cycle
+      after grant. C0 returns at t+4 with the D0 word and the three original words. Skipping the zero-mask slot
+      changes CE or completion, while using its write data changes readback.
+    cost: 2
+    part: 1
+none:
+  boundary:
+    CFG_RAZ_WI: All aligned addresses in both advertised ranges are implemented. There is no hole endpoint. Every
+      reserved bit of the single fielded register has the same behavior regardless of its position.
+  same_cycle:
+    CFG_RAZ_WI: Only one cfg access can be accepted in a cycle. A reserved bit creates no event to prioritize against
+      an implemented bit or any simultaneous SRAM access.
+    DMARB_CFG_REG: The one-cycle register response has no shared SRAM slot or competing cfg request. Its simultaneous
+      clear write is checked as a captured status boundary.
+  once:
+    DMARB_ONE: The invariant is cardinality within one physical bank and execution cycle. It defines no transaction
+      identity across cycles. Identical accesses can legitimately occupy successive slots.
+    DMARB_CFG_BOUND: The bound concerns the time to the requested ACK and has no per-request repetition allowance
+      or replay state. An additional ACK would be an extra transaction event, outside the definition of this latency
+      bound.
+    DMARB_RST: A reset cycle causes synchronous reset even if adjacent to another reset cycle. There is no reset-event
+      receipt, counter or one-shot command that can be issued more than once for a held level.
+    CFG_RAZ_WI: No state update or side effect is defined for a reserved-bit write, so there is no legal reserved-bit
+      effect that must be counted exactly once.
+  cancel:
+    CFG_RAZ_WI: Reserved bits create no access or deferred state of their own. An aborted whole cfg transaction
+      has no reserved-bit work to cancel.
+  config:
+    CFG_RAZ_WI: The reserved-bit mask is fixed by the register layout. No other configuration can enable those bits,
+      and writes to them never affect future reads or accesses.
+    CFG_RDATA: Read data is selected from the requested memory word and captured for ACK. There is no programmable
+      source or stored config field that can change this data path.
+  select:
+    CFG_ACK: ACK is a single untagged bit for the one outstanding config access. There is no ACK lane, identifier
+      or returned field to select.
+    CFG_ONCE: Acceptance distinguishes transactions by ACK and cycle, not address, field, mask, or tag equality.
+      There is no selectable transaction slot on this interface.
+  fair:
+    DMARB_GNT: After selection a core grant is reported exactly one cycle later. It has no wait condition, fairness
+      state or acknowledgment backpressure.
+    DMARB_DMA_GNT: A DMA grant reflects selection in the same cycle. It is not arbitrated again before being reported.
+    DMARB_ACC: Each granted access is already assigned to its macro slot one cycle later. The execution stage cannot
+      queue it for a later turn or choose among queued slots.
+    DMARB_RD: Each executed read has a fixed next-cycle return to its source. There is no arbitration among simultaneous
+      returns or configurable delay.
+    DMARB_WDONE: DMA writes acknowledge in their predetermined next cycle. A completion does not compete for a response
+      slot with another channel or with a read.
+    DMARB_CONF: Conflict is a prior-cycle count predicate on raw demand per physical bank and does not depend on
+      how long any requester has waited or whether it won.
+    DMARB_CFG: Once granted, a data config access has fixed offsets for macro operation and ACK. There is no second
+      waiting or rotation stage after grant.
+    DMARB_CFG_REG: A register access bypasses bank arbitration and takes one cycle to respond. No data-memory wait
+      count or pointer is applied to it.
+    DMARB_ZERO: Clear takes a fixed sequence through increasing rows and writes every physical bank per cycle. No
+      bank or row can win an arbitration ahead of another.
+    DMARB_ONE: The single-access constraint applies independently to each physical bank and cycle, with no requirement
+      about which requester is due next.
+    DMARB_FULL_RATE: The premise allows only one contender on the resource. It cannot wait its turn behind another
+      eligible requester.
+    DMARB_ORDER: The ordering relation starts after grant has determined the exact execution cycle. No post-grant
+      competition can change that order.
+    DMARB_RST: Synchronous reset is an input level with unconditional priority over execution and new grants, not
+      an arbitrated requester.
+    CFG_ONCE: There is only one cfg port with one outstanding transaction. Side-effect uniqueness has no turns among
+      simultaneous cfg requests.
+    CFG_RDATA: Data visibility follows the ACK of the sole outstanding transaction. There is no arbitration among
+      simultaneous cfg read responses.
+    CFG_RAZ_WI: A reserved-bit write introduces no pending work, and reserved bits read zero independent of how
+      long a cfg access has waited.
+  idle:
+    DMARB_ONE: With no queued execution or active clear there is no macro owner, so a violation consisting of two
+      legitimate owners requires activity. A phantom idle CE by itself cannot violate the cardinality limit.
+    DMARB_FULL_RATE: The antecedent requires a request from the source on every cycle in the interval. An idle cycle
+      explicitly ends that interval.
+    DMARB_FAIR: The turn bound requires a continuously valid waiting request. When all requesters are inactive,
+      no one can be bypassed.
+    DMARB_ORDER: An idle slot has no executed access to order relative to another slot. The order relation is between
+      distinct granted accesses on the same bank.
+    CFG_RAZ_WI: Reserved bits are visible only on an accepted register read at ACK. There is no continuously visible
+      reserved-bit output to test while idle.
+excluded:
+  CFG_RAZ_WI_1: All aligned data words and the singleton MEMORY_CONTROL address are implemented. Other offsets violate
+    CFG_ENV_ADDR.
