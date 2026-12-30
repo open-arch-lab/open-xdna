@@ -1,0 +1,53 @@
+[tasks]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+sbyflow.tasks("ct_casc_if", output)
+--pycode-end--
+
+[options]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.TIMEOUT = 39
+    sbyflow.options("ct_casc_if", task, output)
+--pycode-end--
+
+[engines]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.engines("ct_casc_if", task, output)
+--pycode-end--
+
+[script]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    table = sbyflow.Table("ct_casc_if")
+    sbyflow.script("ct_casc_if", task, "@PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv cfg_port.sv checks.sv", output)
+    if task != "tx_data" and not task.startswith("cover_"):
+        output("chformal -assume -remove c:*PIPE_ENV_OPND_DATA")
+    if task in table.covers:
+        output("chformal -assert -remove")
+    if task in table.proofs:
+        # Payload stability on the incoming link is unnecessary once a transfer
+        # is qualified by its handshake. Prove even with arbitrary offered data.
+        output("chformal -assume -remove c:*HS_HOLD_N_DATA c:*HS_HOLD_W_DATA")
+    if task.startswith(("rx_lane_", "cover_")):
+        output("setundef -undriven -anyseq w:*choose_word")
+    output("opt_clean")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/lib/formal/cfg_port.sv
+tb/ct_casc_if/formal/checks.sv
