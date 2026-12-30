@@ -15,6 +15,10 @@ version has to be detected by at least one of the two environments, and the ones
 that only one of them detects are listed. Every edit has to match the RTL exactly
 once, so a change of the RTL shows which entries need work.
 
+One environment may be unable to build a version that the other one detects. A valid
+that waits for ready, for example, closes a combinational loop with a driver whose
+ready waits for valid. With "all" such a version counts as detected.
+
 skip names versions that one environment cannot reach in any reasonable time, with the
 reason: {"formal": {name: reason}}. The other environment has to detect them.
 """
@@ -107,7 +111,8 @@ def main(mutants, stages=None, skip=None):
                            skip.get(kind, {})) for kind in kinds}
     for kind in kinds:
         print(f"Not detected by {kind}: {', '.join(n for n in names if n not in results[kind][0]) or 'none'}")
-    broken = sorted({n for _, bad in results.values() for n in bad})
+    broken = sorted({n for _, bad in results.values() for n in bad}
+                    - {n for found, _ in results.values() for n in found})
     # A version that every selected environment skips is not judged in this run.
     missed = [n for n in names if not any(n in found for found, _ in results.values())
               and not all(n in skip.get(kind, {}) for kind in kinds)]
