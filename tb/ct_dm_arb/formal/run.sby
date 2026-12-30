@@ -1,0 +1,95 @@
+[tasks]
+--pycode-begin--
+import os
+import sys
+# The driver already runs four independent tasks.
+os.environ.setdefault("YOSYS_MAX_THREADS", "1")
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+sbyflow.tasks("ct_dm_arb", output)
+--pycode-end--
+
+[options]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.options("ct_dm_arb", task, output)
+    output("vcd off")
+--pycode-end--
+
+[engines]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    table = sbyflow.Table("ct_dm_arb")
+    if task in table.proofs and task not in table.bounded:
+        # Sweep equivalent state before PDR on the combined design and checker.
+        output("abc &get; &scorr; &put; pdr")
+    elif task in ("resume", "cover_resume", "last_control", "cover_last_control",
+                  "cfg_pipeline", "cfg_after_sweep", "clear_abort", "rotation", "cfg_data", "cfg_bound",
+                  "cfg_ack_early", "force_service", "force_supplement", "conflict",
+                  "cover_readback", "cover_sweep_end", "cover_abort"):
+        output("btor btormc")
+    else:
+        sbyflow.engines("ct_dm_arb", task, output)
+--pycode-end--
+
+[script]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import runpy
+import sbyflow
+if task:
+    table = sbyflow.Table("ct_dm_arb")
+    direct = task in runpy.run_path(str(table.folder / "tasks.py"))["DIRECT"]
+    # Reuse the unbounded ACK facts in the ordered read proof. No order
+    # assertion participates in establishing any of these facts.
+    ack_facts = ("DMARB_CFG_ACK_WAIT", "CFG_ONCE") if task == "order_cfg" else ()
+    def script_line(line):
+        if line.startswith("prep "):
+            return
+        if task in table.proofs:
+            # Include the hierarchy separator when matching a bound assertion's local name.
+            line = line.replace("c:*", "c:*.")
+        if task == "cover_resume" and line.startswith("select -set target "):
+            line += " c:*.DMARB_ZERO_RESUME*"
+        if ack_facts and line.startswith("select -set target "):
+            line += " " + " ".join(f"c:*.{name}" for name in ack_facts)
+        output(line.replace("-top ct_dm_arb", "-top ct_dm_arb_direct") if direct else line)
+    sources = "@PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv cfg_port.sv checks.sv"
+    if direct:
+        sources += " direct.sv"
+    sbyflow.script("ct_dm_arb", task, sources, script_line)
+    for name in ack_facts:
+        output(f"chformal -assert -assert2assume c:*.{name}")
+    if task in ("resume", "cover_resume"):
+        # The stimulus holds each configuration request through acknowledgement.
+        # The only change before reset follows the independently proven control ACK.
+        output("chformal -assume -remove c:*.CFG_ENV_HOLD")
+    if task in ("last_control", "cfg_pipeline", "cfg_after_sweep", "clear_abort", "forced_priority"):
+        # The driver holds requests through their scheduled ACK or reset.
+        # An incorrect ACK must not invalidate subsequent input.
+        output("chformal -assume -remove c:*.CFG_ENV_HOLD")
+    if task == "cover_resume":
+        output("chformal -assert -coverenable")
+    if task in table.covers:
+        output("chformal -assert -remove")
+    # Keep the observed ports in the assertions and trim unused output cones.
+    output("delete -output")
+    output("prep -top " + ("ct_dm_arb_direct" if direct else "ct_dm_arb"))
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/lib/formal/cfg_port.sv
+tb/ct_dm_arb/formal/checks.sv
+tb/ct_dm_arb/formal/coverage.svh
+tb/ct_dm_arb/formal/cfg_schedule.svh
+tb/ct_dm_arb/formal/clear_abort.svh
+tb/ct_dm_arb/formal/direct.sv
