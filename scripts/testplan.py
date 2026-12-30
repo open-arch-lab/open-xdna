@@ -28,9 +28,13 @@ in "none", either for the whole module or for this rule.
 about the same cost, and keeps the points of a rule together where possible. Part 0 marks
 points that the environment covered before the plan was extended.
 
+Comment lines at the start of the file hold what all situations have in common, for
+example the names of the requesters and the cycle that t stands for. They are kept.
+
 "list" prints the points of one part, or all of them.
 """
 
+import itertools
 import os
 import sys
 from pathlib import Path
@@ -84,6 +88,15 @@ def load(module):
     except (ValueError, yaml.YAMLError) as error:
         sys.exit(f"{path.name}: {error}")
     return {key: plan.get(key) or {} for key in ("points", "none", "excluded")}
+
+
+def save(path, plan):
+    """Write a plan and keep the comment lines that the file starts with."""
+    lines = path.read_text().splitlines() if path.is_file() else []
+    head = list(itertools.takewhile(lambda line: line.startswith("#") or not line.strip(), lines))
+    text = yaml.safe_dump({key: value for key, value in plan.items() if value},
+                          allow_unicode=True, sort_keys=False, width=110)
+    path.write_text("".join(f"{line}\n" for line in head) + text)
 
 
 def rule_of(name, situations):
@@ -178,8 +191,7 @@ def main():
         sys.exit(1)
     if command == "split":
         load_of = split(plan["points"], situations, argument or 2)
-        plan_path(module).write_text(yaml.safe_dump({key: value for key, value in plan.items() if value},
-                                                    allow_unicode=True, sort_keys=False, width=110))
+        save(plan_path(module), plan)
         print("cost per part: " + ", ".join(f"{part}: {cost}" for part, cost in load_of.items()))
 
 

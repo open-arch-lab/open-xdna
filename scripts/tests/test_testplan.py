@@ -4,6 +4,7 @@ import copy
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -69,6 +70,16 @@ class Split(unittest.TestCase):
         testplan.split(points, SITUATIONS)
         self.assertEqual(points["X_C_1"]["part"], 0)
         self.assertEqual({p["part"] for n, p in points.items() if n != "X_C_1"}, {1, 2})
+
+
+class Save(unittest.TestCase):
+    def test_comments_at_the_start(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder, "plan.yaml")
+            path.write_text("# t is the first request\n\npoints: {}\n# lost\n")
+            testplan.save(path, plan())
+            self.assertTrue(path.read_text().startswith("# t is the first request\n\npoints:\n"))
+            self.assertEqual(yaml.load(path.read_text(), testplan.Loader)["points"], plan()["points"])
 
 
 if __name__ == "__main__":
