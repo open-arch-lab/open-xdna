@@ -1,4 +1,6 @@
-"""Stimulus for oxd_starve. One list entry holds the values of all inputs in one cycle.
+"""Stimulus for oxd_starve that both parts of the plan use, and what mixes everything.
+
+One list entry holds the values of all inputs in one cycle.
 
 ports.idle(name=value, ...) gives all other inputs 0, ports.noise(rng, name=value, ...)
 gives them random values. ports.names has the values of the enumerators.
@@ -12,24 +14,10 @@ def reset(ports, rng, cycles=1):
     return [ports.noise(rng, **{name: 0 for name in ports.resets}) for _ in range(cycles)]
 
 
-def directed(ports):
-    """Return [(label, [inputs, ...]), ...]. Each trace starts with a reset."""
-    rng = random.Random(1)
-    limit = ports.params["LIMIT"]
-    idle, wait = ports.idle(), ports.idle(wait_i=1)
-    served = ports.idle(wait_i=1, served_i=1)
-    # A complete wait shows on force_o whether the count started from 0.
-    full = [wait] * (limit + 1)
-    return [
-        ("reset", reset(ports, rng, 2) + full),
-        ("reset while waiting", reset(ports, rng) + [wait] * 5 + [ports.idle(rst_n=0, wait_i=1)] + full),
-        ("wait beyond the limit", reset(ports, rng) + [wait] * (limit + 4) + [idle] + full),
-        ("served in the first cycle", reset(ports, rng) + [served] + full),
-        ("served in the cycle before the limit", reset(ports, rng) + [wait] * (limit - 2) + [served] + full),
-        ("served at the limit", reset(ports, rng) + [wait] * limit + [served] + full),
-        ("withdrawn before the limit", reset(ports, rng) + [wait] * (limit - 1) + [idle] + full),
-        ("withdrawn at the limit", reset(ports, rng) + [wait] * limit + [idle] + full),
-    ]
+def complete_wait(ports):
+    """A wait up to the limit. From a count of 0, force_o rises only after LIMIT cycles."""
+    wait = ports.idle(wait_i=1)
+    return [(wait, {"force_o": 0})] * ports.params["LIMIT"] + [(wait, {"force_o": 1})]
 
 
 def random_trace(ports, rng):

@@ -3,12 +3,13 @@
 usage: python -B scripts/skeleton.py {sim,formal} ...
 
 Everything that follows from the spec is filled in: the port connections, the test, the
-list of test points, the tasks and the assertion of the reset values. The rest is marked
-TODO and is written by hand: the reference model, the stimulus, the coverage conditions,
-the assertions and the stand-in with its faults. Existing files are never changed.
+tasks and the assertion of the reset values. The rest is marked TODO and is written by
+hand: the reference model, the stimulus, the coverage conditions, the assertions and the
+stand-in, which takes the place of the module until the RTL exists. The simulation also
+needs plan.yaml, see scripts/testplan.py. Existing files are never changed.
 
 The parts that all environments share are in tb/lib/sim (testflow.py, ports.py,
-oxd_sva_pkg.sv, faults.py) and in tb/lib/formal (sbyflow.py, faults.py).
+oxd_sva_pkg.sv) and in tb/lib/formal (sbyflow.py).
 """
 
 import os
@@ -141,10 +142,13 @@ def test(m):
 
 import cocotb
 
+import {m.name}_part1
+import {m.name}_part2
 import testflow
-from {m.name}_coverage import EXCLUDED, POINTS, sample
 from {m.name}_model import Model
-from {m.name}_stimulus import directed, random_trace, violations
+from {m.name}_stimulus import random_trace, violations
+
+PARTS = ({m.name}_part1, {m.name}_part2)
 
 # The rules that a mismatch of each output points to, separated by spaces.
 RULES = {{
@@ -153,7 +157,7 @@ RULES = {{
 
 @cocotb.test()
 async def test_{m.name}(dut):
-    await testflow.run(dut, Model, RULES, directed, random_trace, violations, sample, POINTS, EXCLUDED)
+    await testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations)
 '''
 
 
@@ -185,7 +189,9 @@ class Model:
 
 def stimulus(m):
     env = "".join(f'        # "{rule}": [...],\n' for rule in m.rules if "_ENV_" in rule)
-    return f'''"""Stimulus for {m.name}. One list entry holds the values of all inputs in one cycle.
+    return f'''"""Stimulus for {m.name} that both parts of the plan use, and what mixes everything.
+
+One list entry holds the values of all inputs in one cycle.
 
 ports.idle(name=value, ...) gives all other inputs 0, ports.noise(rng, name=value, ...)
 gives them random values. ports.names has the values of the enumerators.
@@ -197,15 +203,6 @@ import random
 def reset(ports, rng, cycles=1):
     """Reset cycles in which all other inputs are random."""
     return [ports.noise(rng, **{{name: 0 for name in ports.resets}}) for _ in range(cycles)]
-
-
-def directed(ports):
-    """Return [(label, [inputs, ...]), ...]. Each trace starts with a reset."""
-    rng = random.Random(1)
-    return [
-        ("reset", reset(ports, rng) + [ports.idle()] * 4),
-        # TODO: every test point of {m.name}_coverage.py
-    ]
 
 
 def random_trace(ports, rng):
@@ -224,21 +221,29 @@ def violations(ports):
 '''
 
 
-def coverage(m):
-    lines = []
-    for name, (_, method, text) in m.points.items():
-        lines.append(f'    # {method}：{text}\n    "{name}",\n')
-    return f'''"""Cover points of {m.name}.
+def part(number):
+    """The file of one part of the plan."""
+    def text(m):
+        return f'''"""Part {number} of the plan of {m.name}: directed stimulus and coverage.
 
-Every situation in the verification table of the spec has an ID. A cover point has this ID
-as its name, or the ID with a suffix if a situation needs several points.
+"python -B scripts/testplan.py list {number}" prints the points of this part.
 """
 
-POINTS = [
-{"".join(lines)}]
+import random
 
-# Situations that this module cannot meet: {{ID: reason}}. Remove them from POINTS.
-EXCLUDED = {{}}
+from {m.name}_stimulus import reset
+
+
+def directed(ports):
+    """Return [(label, trace), ...]. Each trace starts with a reset.
+
+    A cycle is the inputs, or (inputs, {{output: value}}) with values derived by hand from the
+    spec. Every point needs a trace with such values where an error would show. A trace may
+    be a generator, which gets the outputs of each cycle from its yield.
+    """
+    rng = random.Random({number})
+    # TODO: every point of this part
+    return [("reset", reset(ports, rng) + [ports.idle()] * 4)]
 
 
 def sample(cycles, hit):
@@ -247,48 +252,21 @@ def sample(cycles, hit):
     A cycle is {{"label": str, "index": int, "in": inputs, "out": actual outputs}}.
     """
     # TODO
+
+
+def random_trace(ports, rng):
+    """Return cycles that mix the situations of this part and keep all environment rules."""
+    return reset(ports, rng)    # TODO
 '''
+    return text
 
 
-def sim_negative(m):
-    rules = "".join(f"    # {rule}\n" for rule in m.rules if "_ENV_" not in rule)
-    return f'''"""Check that the environment reports every fault of the stand-in."""
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "sim"))
-from faults import check_module
-
-# {{fault: rule}}, or {{fault: (assertion, False)}} if the assertion has to report it alone.
-CASES = {{
-    # TODO: at least one fault for each of these rules
-{rules}}}
-
-if __name__ == "__main__":
-    check_module("{m.name}", CASES)
-'''
-
-
-def standin(m, text):
+def standin(m):
     lines = "".join(f"    assign {p['name']} = {p.get('reset') or chr(39) + '0'};\n"
                     for p in m.ports if p["dir"] == "out")
-    return ("/* verilator lint_off UNUSEDSIGNAL */\n/* verilator lint_off UNUSEDPARAM */\n" + m.stub().rstrip() + "\n\n" + text
+    return ("/* verilator lint_off UNUSEDSIGNAL */\n/* verilator lint_off UNUSEDPARAM */\n" + m.stub().rstrip() + "\n\n"
             + "    // TODO: the behavior of the spec. Registers get no initial value.\n" + lines
             + "endmodule\n/* verilator lint_on UNUSEDPARAM */\n/* verilator lint_on UNUSEDSIGNAL */\n")
-
-
-def sim_standin(m):
-    return standin(m, f"""    int fault = 0;
-`ifdef {m.name.upper()}_FAULT_BANK
-    initial void'($value$plusargs("fault=%d", fault));
-`endif
-
-""")
-
-
-def formal_standin(m):
-    return standin(m, "    // Every fault has a macro BUG_<NAME>, see negative.py.\n")
 
 
 def rule_table(m):
@@ -302,17 +280,18 @@ def sim_readme(m):
 
 ```sh
 make sim MODULE={m.name} SEEDS=20
-make check-negative MODULE={m.name}
+make plan MODULE={m.name}
 ```
 
 ## 文件
 
 - `{m.name}_model.py`：按 spec 写的参考模型。
-- `{m.name}_stimulus.py`：定向激励、随机激励和违反环境假设的激励。
-- `{m.name}_coverage.py`：覆盖点，名字以 spec 验证对应表的情形编号开头。
+- `plan.yaml`：验证清单，列出要覆盖的情形，名字以 spec 验证对应表的情形编号开头；格式见 `scripts/testplan.py`。
+- `{m.name}_part1.py`、`{m.name}_part2.py`：清单中各一半情形的定向激励、手工推出的期望值、覆盖条件和随机激励。
+- `{m.name}_stimulus.py`：两份共用的激励函数、混合全部情形的随机激励和违反环境假设的激励。
 - `{m.name}_sva.sv`：端口断言和环境假设的监视。
 - `{m.name}_tb.sv`、`test_{m.name}.py`：端口连线和测试入口。
-- `standin/{m.name}.sv`、`negative.py`：带植入错误的替身，以及它们应当触发的规则。
+- `standin/{m.name}.sv`：按 spec 写的替身，没有 RTL 时用来运行环境。
 
 ## 规则与检查
 
@@ -397,29 +376,6 @@ tb/{m.name}/formal/checks.sv
 """
 
 
-def formal_negative(m):
-    files = [str(gen_spec.package_path(source, name)) for source, (name, _) in m.packages.items()
-             if name in gen_spec.used_packages(m.packages, m.types, m.ports)]
-    rules = "".join(f"    # {rule}\n" for rule in m.rules if "_ENV_" not in rule)
-    return f'''"""Check that every fault of the stand-in gives a counterexample for its assertion."""
-
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "formal"))
-from faults import run_faults
-
-# {{name: (assertion, macro)}}, or {{name: (assertion, macro, parameters, no assumptions)}}
-MUTANTS = {{
-    # TODO: at least one fault for each of these rules
-{rules}}}
-
-if __name__ == "__main__":
-    sys.exit(not run_faults("{m.name}", MUTANTS, "build/{m.name}/negative_formal",
-                            public_files={files}))
-'''
-
-
 def formal_readme(m):
     return f"""# `{m.name}` 形式验证环境
 
@@ -427,14 +383,14 @@ def formal_readme(m):
 
 ```sh
 make formal MODULE={m.name}
-make check-negative MODULE={m.name}
+make points MODULE={m.name} SIDE=formal
 ```
 
 ## 文件
 
 - `checks.sv`：只引用端口的参考模型、断言、环境假设和覆盖点。
 - `tasks.py`、`run.sby`：任务表，以及由任务表展开的 SBY 配置。
-- `standin/{m.name}.sv`、`negative.py`：带植入错误的替身，以及它们应当违反的断言。
+- `standin/{m.name}.sv`：按 spec 写的替身，没有 RTL 时用来运行环境。
 
 ## 规则与检查
 
@@ -445,10 +401,9 @@ make check-negative MODULE={m.name}
 
 FILES = {
     "sim": {"{m}_tb.sv": testbench, "{m}_sva.sv": assertions, "test_{m}.py": test, "{m}_model.py": model,
-            "{m}_stimulus.py": stimulus, "{m}_coverage.py": coverage, "negative.py": sim_negative,
-            "standin/{m}.sv": sim_standin, "README.md": sim_readme},
-    "formal": {"checks.sv": checks, "tasks.py": tasks, "run.sby": sby, "negative.py": formal_negative,
-               "standin/{m}.sv": formal_standin, "README.md": formal_readme},
+            "{m}_stimulus.py": stimulus, "{m}_part1.py": part(1), "{m}_part2.py": part(2),
+            "standin/{m}.sv": standin, "README.md": sim_readme},
+    "formal": {"checks.sv": checks, "tasks.py": tasks, "run.sby": sby, "standin/{m}.sv": standin, "README.md": formal_readme},
 }
 
 

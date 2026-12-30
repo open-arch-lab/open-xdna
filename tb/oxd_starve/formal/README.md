@@ -4,14 +4,14 @@
 
 ```sh
 make formal MODULE=oxd_starve
-make check-negative MODULE=oxd_starve
+make points MODULE=oxd_starve SIDE=formal
 ```
 
 ## 文件
 
 - `checks.sv`：只引用端口的参考模型、断言、环境假设和覆盖点。
 - `tasks.py`、`run.sby`：任务表，以及由任务表展开的 SBY 配置。
-- `standin/oxd_starve.sv`、`negative.py`：带植入错误的替身，以及它们应当违反的断言。
+- `standin/oxd_starve.sv`：按 spec 写的替身，没有 RTL 时用来运行环境。
 
 ## 规则与检查
 
