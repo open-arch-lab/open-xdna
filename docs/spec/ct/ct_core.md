@@ -201,6 +201,7 @@
 | 信号 | 位宽 | 取自 | 逻辑 |
 | --- | --- | --- | --- |
 | `stall_vec` | `1b` | `u_vmv.stall_o`、`u_vmac.stall_o`、`u_vcvt.stall_o` | 三者的或 |
+| `core_rst_n` | `1b` | `rst_n`、`u_ctrl.core_rst_n_o` | 两者的与 |
 
 <!-- /gen -->
 
@@ -212,7 +213,7 @@
 | --- | --- | --- |
 | `clk` | `*.clk` |  |
 | `rst_n` | `u_pm.rst_n`、`u_ctrl.rst_n`、`u_strm.tile_rst_n`、`u_casc.tile_rst_n` | tile 复位 |
-| `u_ctrl.core_rst_n_o` | `u_ifetch.rst_n`、`u_rfs.rst_n`、`u_alu.rst_n`、`u_mov.rst_n`、`u_agu[0].rst_n`、`u_agu[1].rst_n`、`u_agu[2].rst_n`、`u_lsu.rst_n`、`u_lockq.rst_n`、`u_strm.rst_n`、`u_casc.rst_n`、`u_csr.rst_n`、`u_pbus.rst_n`、`u_rfv.rst_n`、`u_vmv.rst_n`、`u_vmac.rst_n`、`u_vcvt.rst_n` | core 复位 |
+| `core_rst_n` | `u_ifetch.rst_n`、`u_rfs.rst_n`、`u_alu.rst_n`、`u_mov.rst_n`、`u_agu[0].rst_n`、`u_agu[1].rst_n`、`u_agu[2].rst_n`、`u_lsu.rst_n`、`u_lockq.rst_n`、`u_strm.rst_n`、`u_casc.rst_n`、`u_csr.rst_n`、`u_pbus.rst_n`、`u_rfv.rst_n`、`u_vmv.rst_n`、`u_vmac.rst_n`、`u_vcvt.rst_n` | core 复位 |
 | `u_ctrl.pipe_o` | `*.pipe_i` |  |
 | `u_ctrl.pipe_o.iss` | `u_ifetch.iss_i` |  |
 | `u_ctrl.quiesce_o` | `*.quiesce_i` |  |
@@ -431,7 +432,7 @@
 
 ## 5. 复位与异常
 
-`rst_n` 复位整个 core，包括程序存储的控制逻辑、cascade 缓冲和 core 寄存器，不改变程序存储的内容。`CORE_CONTROL.reset` 只复位由 `core_rst_n_o` 驱动的单元，过程见 [`ct_ctrl`](ct_ctrl.md#42-启动暂停和软复位)。
+`rst_n` 复位整个 core，包括程序存储的控制逻辑、cascade 缓冲和 core 寄存器，不改变程序存储的内容。`CORE_CONTROL.reset` 只复位由 `core_rst_n` 驱动的单元，过程见 [`ct_ctrl`](ct_ctrl.md#42-启动暂停和软复位)。
 
 - **`CCORE_RST`**：`rst_n` 的复位拍的下一拍，端口表中的全部输出等于复位值。此后没有配置访问、对方也没有发起传输时，只有两位会改变：复位结束后的第 2 拍起，`casc_n_ready_o` 为 1，因为缓冲为空并且默认选中北邻；`cevt_o.disabled` 为 1，因为 core 没有运行。写明“随 X 有效”的输出只在 X 为 1 时比较，`ms_o` 的 `tlast` 和 `tdata` 只在 `tvalid` 为 1 时比较。
 
