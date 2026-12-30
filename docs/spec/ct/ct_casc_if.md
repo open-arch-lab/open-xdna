@@ -124,13 +124,15 @@
 
 <!-- /gen -->
 
+地址范围是 `0x36060` 到 `0x36063`。
+
 ## 3. 环境假设
 
 `pipe_i` 和 D 级控制字遵守[流水线约定 §8](pipeline.md#8-单元测试的环境假设)。 `data_i`、`mcd_en_i` 是 E1 级的值，`scd_en_i` 是当前值，只在推进拍之后改变。
 
 - `casc_n_valid_i`、`casc_w_valid_i` 及其数据遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 - **`CASC_ENV_READY`**：`casc_s_ready_i`、`casc_e_ready_i` 不组合依赖本模块的输出。没有邻居的方向，`valid` 和 `ready` 输入恒为 0。
-- **`CASC_ENV_RST`**：`tile_rst_n` 为 0 的拍，`rst_n` 也为 0。
+- **`CASC_ENV_RST`**：`tile_rst_n` 为 0 的拍，`rst_n` 也为 0。上电之后的第一个复位拍，两者都为 0。对 cascade 口和配置口的假设用 `tile_rst_n`，对其他输入的假设用 `rst_n`。
 - **`CASC_ENV_DIR`**：受理改变方向的写的那一拍，被换掉的输入方向上 `valid` 为 0，E1 级没有尚未送出的 cascade 写。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。配置口的复位是 `tile_rst_n`，core 软复位期间照常受理和应答。
 
@@ -173,7 +175,7 @@
 ## 5. 复位与异常
 
 - **`CASC_RST`**：`rst_n` 的复位拍的下一拍，E1 到 E11 为空包，停顿、写回和输出 `valid` 为 0，`idle_o` 为 1。
-- **`CASC_TILE_RST`**：`tile_rst_n` 的复位拍的下一拍，接收缓冲为空，`ACCUMULATOR_CONTROL` 为 0。只有 `rst_n` 为 0 时，两者保持不变，接收和配置访问照常进行。
+- **`CASC_TILE_RST`**：`tile_rst_n` 的复位拍的下一拍，接收缓冲为空，`ACCUMULATOR_CONTROL` 为 0。只有 `rst_n` 为 0 时，两者不被清除，接收和配置访问照常进行。
 
 阵列边缘没有邻居的方向上，使能的 cascade 读或写会一直停顿。软件应当把对应的使能清 0，或者不使用这个方向。
 
@@ -185,7 +187,7 @@
 | 取到数据到 `stall_scd_o` 变为 0 | 1 拍 |
 | cascade 写进入 E1 到送出 | 同一拍 |
 
-- **`CASC_RATE`**：缓冲中有数据并且没有其他停顿时，连续的 cascade 读每拍取一项；上游每拍送一项、下游每拍取一项时，接收侧没有气泡。
+- **`CASC_RATE`**：缓冲中有数据并且没有其他停顿时，连续的、使能为 1 的 cascade 读每拍取一项。缓冲中恰好有一项，并且从这一拍起，选中方向的 `valid` 每拍为 1，每拍都按 `CASC_RD_POP` 取走一项时，它的 `ready` 一直为 1，每拍接收一项。
 - **`CASC_COMB`**：允许的组合路径只有下表列出的。
 
 <!-- gen:comb -->
@@ -200,7 +202,7 @@
 
 ## 7. 未定义行为
 
-- 违反 `CASC_ENV_DIR` 时，从下一拍起到下一次 tile 复位为止，cascade 口和 cascade 读写的结果未定义。
+- 违反 `CASC_ENV_DIR` 时，从下一拍起到下一次 tile 复位为止，配置口以外的全部输出未定义。配置口照常应答。
 - 违反其他环境假设时，从下一拍起到下一次 tile 复位为止，全部输出和状态未定义。
 - 上电之后，到第一个复位拍为止，全部输出和状态未定义。
 

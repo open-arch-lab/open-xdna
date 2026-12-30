@@ -99,7 +99,7 @@
 
 `pipe_i` 和 D 级控制字遵守[流水线约定 §8](pipeline.md#8-单元测试的环境假设)。 `a_i`、`b_i`、`r26_i` 属于 E1 级的包。
 
-- **`LKQ_ENV_GNT`**：第 t + 1 拍 `lk_gnt_i[d]` 为 1 时，第 t 拍 `lk_req_o[d].req` 必须为 1。`req` 连续为 1 期间最多有一次应答。对应 `ct_lock` 的应答规则。
+- **`LKQ_ENV_GNT`**：第 t + 1 拍 `lk_gnt_i[d]` 为 1 时，第 t 拍 `lk_req_o[d].req` 必须为 1。`req` 连续为 1 期间最多有一次应答。对应 `ct_lock` 的应答规则。复位时对方可能没有一起复位：第一个复位拍发出的请求，下一拍仍可能得到应答，本模块丢弃它。
 - **`LKQ_ENV_PEND`**：`st_pend_i` 遵守 [`LSU_ST_PEND`](ct_lsu.md#46-与其他单元的配合)。
 - **`LKQ_ENV_NBR`**：`nbr_i` 从第一个复位拍起保持不变。
 

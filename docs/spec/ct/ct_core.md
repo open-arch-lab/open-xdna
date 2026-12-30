@@ -8,7 +8,7 @@
 
 读图提示：从左到右是取指、译码、寄存器堆和执行单元，下方一排是对外接口单元。`ct_ctrl` 在上方，向全部单元广播推进信号，并收集停顿和空闲；这两类连线到达每个单元，图中没有逐条画出。标量寄存器堆与接口单元之间的读写口也没有画出。全部连线见 §2.5。
 
-`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的一个或门。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
+`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的内部逻辑。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
 
 `ct_core` 包含程序存储宏，不包含数据存储和锁，它们在 `ct_mem` 中。
 
@@ -201,6 +201,7 @@
 | 信号 | 位宽 | 取自 | 逻辑 |
 | --- | --- | --- | --- |
 | `stall_vec` | `1b` | `u_vmv.stall_o`、`u_vmac.stall_o`、`u_vcvt.stall_o` | 三者的或 |
+| `core_rst_n` | `1b` | `rst_n`、`u_ctrl.core_rst_n_o` | 两者的与 |
 
 <!-- /gen -->
 
@@ -212,7 +213,7 @@
 | --- | --- | --- |
 | `clk` | `*.clk` |  |
 | `rst_n` | `u_pm.rst_n`、`u_ctrl.rst_n`、`u_strm.tile_rst_n`、`u_casc.tile_rst_n` | tile 复位 |
-| `u_ctrl.core_rst_n_o` | `u_ifetch.rst_n`、`u_rfs.rst_n`、`u_alu.rst_n`、`u_mov.rst_n`、`u_agu[0].rst_n`、`u_agu[1].rst_n`、`u_agu[2].rst_n`、`u_lsu.rst_n`、`u_lockq.rst_n`、`u_strm.rst_n`、`u_casc.rst_n`、`u_csr.rst_n`、`u_pbus.rst_n`、`u_rfv.rst_n`、`u_vmv.rst_n`、`u_vmac.rst_n`、`u_vcvt.rst_n` | core 复位 |
+| `core_rst_n` | `u_ifetch.rst_n`、`u_rfs.rst_n`、`u_alu.rst_n`、`u_mov.rst_n`、`u_agu[0].rst_n`、`u_agu[1].rst_n`、`u_agu[2].rst_n`、`u_lsu.rst_n`、`u_lockq.rst_n`、`u_strm.rst_n`、`u_casc.rst_n`、`u_csr.rst_n`、`u_pbus.rst_n`、`u_rfv.rst_n`、`u_vmv.rst_n`、`u_vmac.rst_n`、`u_vcvt.rst_n` | core 复位 |
 | `u_ctrl.pipe_o` | `*.pipe_i` |  |
 | `u_ctrl.pipe_o.iss` | `u_ifetch.iss_i` |  |
 | `u_ctrl.quiesce_o` | `*.quiesce_i` |  |
@@ -422,16 +423,16 @@
 - **`CCORE_LOCK_MEM`**：`rel` 在它所在的包和更早的包的全部存储都写入之后才执行。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
 - **`CCORE_CYCLES`**：从启动命令到停机的拍数，等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍只来自[流水线约定](pipeline.md#5-停顿)规定的停顿、前端气泡、`jl` 的等待，以及改写 `ls`、`le`、`lc` 之后的重新取指。
 - **`CCORE_LOOP_FREE`**：内部没有组合环。由 `PIPE_STALL_PATH` 和各单元列出的组合路径推出。
-- **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次，没有被接受的不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
+- **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次。没有被接受的，只有已经给出 `valid` 的阻塞流写和 cascade 写保持到握手，对方一直不接收时，软复位一直等待；其余不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
 
-对程序的下列要求来自事务的顺序执行，违反时可能自锁，但不影响软复位：
+对程序的下列要求来自事务的顺序执行，违反时可能自锁。自锁之后可以软复位，但如果有已经给出 `valid` 的阻塞流写或 cascade 写，软复位要先等对方接收：
 
 1. 存储与 `rel` 之间、锁指令与流或 cascade 指令之间，遵守[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。
 2. 非阻塞流读的同一个包和之后 5 个包内，cascade 读的同一个包和之后 3 个包内，阻塞流读的同一个包内，不放这样的阻塞流写或 cascade 写：它的接收方要等这个读先完成。
 
 ## 5. 复位与异常
 
-`rst_n` 复位整个 core，包括程序存储的控制逻辑、cascade 缓冲和 core 寄存器，不改变程序存储的内容。`CORE_CONTROL.reset` 只复位由 `core_rst_n_o` 驱动的单元，过程见 [`ct_ctrl`](ct_ctrl.md#42-启动暂停和软复位)。
+`rst_n` 复位整个 core，包括程序存储的控制逻辑、cascade 缓冲和 core 寄存器，不改变程序存储的内容。`CORE_CONTROL.reset` 只复位由 `core_rst_n` 驱动的单元，过程见 [`ct_ctrl`](ct_ctrl.md#42-启动暂停和软复位)。
 
 - **`CCORE_RST`**：`rst_n` 的复位拍的下一拍，端口表中的全部输出等于复位值。此后没有配置访问、对方也没有发起传输时，只有两位会改变：复位结束后的第 2 拍起，`casc_n_ready_o` 为 1，因为缓冲为空并且默认选中北邻；`cevt_o.disabled` 为 1，因为 core 没有运行。写明“随 X 有效”的输出只在 X 为 1 时比较，`ms_o` 的 `tlast` 和 `tdata` 只在 `tvalid` 为 1 时比较。
 

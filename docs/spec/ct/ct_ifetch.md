@@ -86,7 +86,7 @@
 ## 3. 环境假设
 
 - **`IF_ENV_ISS`**：`iss_i` 只在 `d_pkt_o.valid` 为 1，并且 `fcmd_i.flush` 为 0 的拍为 1。
-- **`IF_ENV_PM`**：`pm_req_o` 和 `pm_rdy_i` 都为 1 的拍受理一次取指，`pm_rvalid_i` 在下一拍为 1，`pm_rdata_i` 是所请求的行。其他拍 `pm_rvalid_i` 为 0。`rst_n` 每次至少保持 2 拍为 0。
+- **`IF_ENV_PM`**：`pm_req_o` 和 `pm_rdy_i` 都为 1 的拍受理一次取指，`pm_rvalid_i` 在下一拍为 1，`pm_rdata_i` 是所请求的行。其他拍 `pm_rvalid_i` 为 0。`rst_n` 每次至少保持 2 拍为 0。core 软复位时 `ct_pm` 不复位，第一个复位拍受理的取指，数据在下一拍仍会到达；tile 复位时不会到达。
 - **`IF_ENV_JUMP`**：`jump` 为 1 时 `slots` 是 1 到 4，等于还没有发射的延迟槽个数，本拍 D 级的包计算在内。一次转移的延迟槽全部发射之前，不出现只有 `jump` 的新命令；带 `flush` 的命令随时可以出现。
 - **`IF_ENV_ZOL`**：`ls_i` 或 `le_i` 在第 t 拍变为新值时，第 t + 1 拍必须给出 `flush`，并且第 t、t + 1 两拍 `iss_i` 为 0。复位后第一次 `flush` 之前不受此限制。
 - **`IF_ENV_SLOT`**：延迟槽和转移指令所在的包都不是循环末包，即起始地址不等于 `le_i`。
@@ -144,7 +144,7 @@
 
 ## 5. 复位与异常
 
-- **`IF_RST`**：复位拍的下一拍，`d_pkt_o.valid`、`link_valid_o` 和 `pm_req_o` 为 0，此后直到第一次 `flush` 都保持为 0。复位之前受理的取指，数据到达后丢弃。
+- **`IF_RST`**：复位拍的下一拍，`d_pkt_o.valid`、`link_valid_o` 和 `pm_req_o` 为 0，此后直到第一次 `flush` 都保持为 0。复位之前和第一个复位拍受理的取指，数据到达后丢弃。
 
 | 情形 | 行为 | 依据 |
 |---|---|---|

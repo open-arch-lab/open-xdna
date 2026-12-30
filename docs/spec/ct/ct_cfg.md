@@ -67,7 +67,7 @@
 
 ## 3. 环境假设
 
-三个来源的端口都遵守 [`CFG_ENV_HOLD`](../conventions.md#模块配置口)，处理器总线和控制包处理器的 `req`、`we`、`addr`、`wdata`、`ack` 对应配置口的同名信号。地址可以是任意值，低 2 位忽略。
+三个来源的端口都遵守 [`CFG_ENV_HOLD`](../conventions.md#模块配置口)，处理器总线和控制包处理器的 `req`、`we`、`addr`、`wdata`、`ack` 对应配置口的同名信号。地址可以是任意值；低 2 位不参与译码，但同样要按 `CFG_ENV_HOLD` 保持不变。
 
 - **`CFGM_ENV_T`**：每个目标模块遵守配置口的 [`CFG_ACK`、`CFG_ONCE` 和 `CFG_RDATA`](../conventions.md#模块配置口)。
 
@@ -111,7 +111,7 @@
 - **`CFGM_NONE`**：选中的访问没有目标时，第 t + 1 拍的 `st` 为 `NONE`，第 t + 2 拍的 `st` 为 `IDLE`，来源的 `ack` 为 1，`rdata` 为 0。写没有作用。
 - **`CFGM_ACK`**：除上面两条之外，三个来源的 `ack` 都为 0。`ack` 为 0 的拍，对应的 `rdata` 为 0。
 - **`CFGM_ERR`**：`cfg_err_o` 和 `cp_err_o` 恒为 0。Compute Tile 的寄存器访问不会出错。
-- **`CFGM_IDLE_OUT`**：`t_req_o` 为 0 的拍，`t_we_o`、`t_addr_o`、`t_wdata_o` 保持上一次访问的值。
+- **`CFGM_IDLE_OUT`**：`t_req_o` 为 0 的拍，`t_we_o`、`t_addr_o`、`t_wdata_o` 保持上一次转发给目标的访问的值，复位之后还没有转发过时为 0。没有目标的访问不改变它们。
 
 ### 4.4 推论
 

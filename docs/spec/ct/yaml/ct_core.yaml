@@ -80,11 +80,12 @@ instances:
 
 nets:
   - {name: stall_vec, width: 1, uses: ["u_vmv.stall_o", "u_vmac.stall_o", "u_vcvt.stall_o"], desc: 三者的或}
+  - {name: core_rst_n, width: 1, uses: ["rst_n", "u_ctrl.core_rst_n_o"], desc: 两者的与}
 
 connect:
   - {from: "clk", to: ["*.clk"]}
   - {from: "rst_n", to: ["u_pm.rst_n", "u_ctrl.rst_n", "u_strm.tile_rst_n", "u_casc.tile_rst_n"], desc: tile 复位}
-  - {from: "u_ctrl.core_rst_n_o", to: ["u_ifetch.rst_n", "u_rfs.rst_n", "u_alu.rst_n", "u_mov.rst_n", "u_agu[0].rst_n", "u_agu[1].rst_n", "u_agu[2].rst_n", "u_lsu.rst_n", "u_lockq.rst_n", "u_strm.rst_n", "u_casc.rst_n", "u_csr.rst_n", "u_pbus.rst_n", "u_rfv.rst_n", "u_vmv.rst_n", "u_vmac.rst_n", "u_vcvt.rst_n"], desc: core 复位}
+  - {from: "core_rst_n", to: ["u_ifetch.rst_n", "u_rfs.rst_n", "u_alu.rst_n", "u_mov.rst_n", "u_agu[0].rst_n", "u_agu[1].rst_n", "u_agu[2].rst_n", "u_lsu.rst_n", "u_lockq.rst_n", "u_strm.rst_n", "u_casc.rst_n", "u_csr.rst_n", "u_pbus.rst_n", "u_rfv.rst_n", "u_vmv.rst_n", "u_vmac.rst_n", "u_vcvt.rst_n"], desc: core 复位}
   - {from: "u_ctrl.pipe_o", to: ["*.pipe_i"]}
   - {from: "u_ctrl.pipe_o.iss", to: ["u_ifetch.iss_i"]}
   - {from: "u_ctrl.quiesce_o", to: ["*.quiesce_i"]}
