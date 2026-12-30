@@ -151,7 +151,7 @@
 
 - `ss_i` 遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 - **`STRM_ENV_READY`**：`ms_ready_i` 不组合依赖 `ms_o`。
-- **`STRM_ENV_RST`**：`tile_rst_n` 为 0 的拍，`rst_n` 也为 0。`rst_n` 可以单独为 0，即 core 软复位。上电之后的第一个复位拍，两者都为 0。
+- **`STRM_ENV_RST`**：`tile_rst_n` 为 0 的拍，`rst_n` 也为 0。`rst_n` 可以单独为 0，即 core 软复位。上电之后的第一个复位拍，两者都为 0。对 `ss_i` 和 `ms_ready_i` 的假设用 `tile_rst_n`，对其他输入的假设用 `rst_n`。
 
 ## 4. 行为
 

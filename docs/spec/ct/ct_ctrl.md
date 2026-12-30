@@ -287,7 +287,7 @@
 
 - **`CTRL_ENV_FETCH`**：`d_pkt_i`、`link_valid_i` 和 `link_pc_i` 是 [`ct_ifetch`](ct_ifetch.md) 在收到 `fcmd_o` 和 `pipe_o.iss` 之后给出的值。单元测试中测试平台按 `ct_ifetch` 的规则产生它们，延迟可以任意变化。
 - **`CTRL_ENV_DEC`**：`br_i`、`sys_i` 和 `iev_i` 是 [`ct_decode`](ct_decode.md) 对 `d_pkt_i.bits` 的译码结果。
-- **`CTRL_ENV_OPND`**：`a_i`、`bp_i`、`lr_i` 和 `wr_i` 中对 `ls`、`le`、`lc` 的写属于 E1 级的包，遵守 [`PIPE_OPND_HOLD`](pipeline.md#3-结果什么时候可见)。
+- **`CTRL_ENV_OPND`**：`a_i`、`bp_i`、`lr_i` 和 `wr_i` 中对 `ls`、`le`、`lc` 的写属于 E1 级的包，遵守 [`PIPE_OPND_HOLD`](pipeline.md#3-结果什么时候可见)。`phase` 为 RESET 时没有这个要求，这些输入不起作用；调试寄存器读到的 `lr` 仍是当前的输入。
 - **`CTRL_ENV_STALL`**：`stall_i` 不组合依赖本模块的输出。每个停顿原因最终都会消失，除非它等待的外部事件一直不发生。
 - **`CTRL_ENV_IDLE`**：`idle_i` 的每一位遵守 [`PIPE_IDLE`](pipeline.md#6-排空) 和 [`PIPE_QUIESCE`](pipeline.md#7-复位和软复位)。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
@@ -307,7 +307,7 @@
 | `done_cnt` | — | 无 | `done` 之后还可以发射的包数 |
 | `halted` | 1b | 0 | 已经停机 |
 
-另外，本模块跟踪 E1 到 E4 每一级的包：是否为空包、起始地址、包长、控制转移和事件。`phase`、`enable`、`reset` 和 `pbus` 寄存器只由 tile 复位清除，上表的其余状态和各级的包在 `phase` 为 RESET 时也保持复位值。§4.7 的 `long_wait_o`、`cevt_o`、`core_stall_o` 和配置口的应答不属于这些状态，RESET 和 QUIESCE 期间照常更新，例如 `cevt_o.disabled` 为 1。
+另外，本模块跟踪 E1 到 E4 每一级的包：是否为空包、起始地址、包长、控制转移和事件。`phase`、`enable`、`reset` 和 `pbus` 寄存器只由 tile 复位清除，上表的其余状态和各级的包，从 `phase` 为 RESET 的第一拍起等于复位值，并保持到 RESET 结束。§4.7 的 `long_wait_o`、`cevt_o`、`core_stall_o` 和配置口的应答不属于这些状态，RESET 和 QUIESCE 期间照常更新，例如 `cevt_o.disabled` 为 1。
 
 `lc` 的复位值是 1：`le` 和 `ls` 复位后都是 0，等于起始地址，`lc` 为 1 才不会让第一个包被当成循环末包而反复执行。
 
