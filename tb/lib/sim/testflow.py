@@ -5,7 +5,8 @@ follows, and then stimulus that breaks one environment rule at a time, which exa
 assertion of this rule has to report. The model and the assertions check every cycle.
 Afterwards every test point of the spec needs a cover point that was hit, and every
 assertion must have been triggered. If a check fails, failure.json holds the last cycles
-of all ports. SCOREBOARD=0 leaves the checks to the assertions.
+of all ports. SCOREBOARD=0 leaves the checks to the assertions. COVER=0 skips what is
+checked afterwards, for an environment whose cover points are not written yet.
 """
 
 import json
@@ -120,6 +121,9 @@ async def run(dut, model, rules, directed, random_trace, violations, sample, poi
     if os.environ.get("SCOREBOARD", "1") == "0":
         return
     test.bench.assert_all_outputs_compared()
+    if os.environ.get("COVER", "1") == "0":
+        print(f"Coverage not checked, compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")
+        return
     situations = testpoints(os.environ["MODULE"])
     problems = missing(situations, points, excluded)
     problems += [f"no violation of {rule}" for rule in dict.fromkeys(r for r, _, _ in situations.values())
