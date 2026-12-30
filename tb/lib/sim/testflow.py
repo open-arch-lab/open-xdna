@@ -7,15 +7,26 @@ Afterwards every test point of the spec needs a cover point that was hit, and ev
 assertion must have been triggered. If a check fails, failure.json holds the last cycles
 of all ports. SCOREBOARD=0 leaves the checks to the assertions. COVER=0 skips what is
 checked afterwards, for an environment whose cover points are not written yet.
+
+run_plan() takes the cover points from plan.yaml (scripts/testplan.py). Several parts then
+bring the directed stimulus and the conditions of their points, and every point must be
+hit in a trace that also compares outputs with values derived by hand from the spec.
+
+A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
+{output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
+part of an output. A generator gets the actual outputs of each cycle from its yield, for
+stimulus that has to react to them.
 """
 
 import json
 import os
 import random
+from functools import reduce
 
 from bench import Bench
 from cover import Coverage
-from ports import Ports
+from ports import Ports  # also finds the scripts directory
+import testplan
 from testpoints import missing, testpoints
 
 HISTORY = 64
@@ -52,26 +63,67 @@ class Test:
         self.sva = dut.dut.sva if ports.clock else dut.sva
         self.model = model(ports)
         self.bench = Bench(dut, Packed(self.model, ports), ports.drive, rules, ports.clock or "clk")
+        self.wanted = {}        # outputs of this cycle that were derived by hand
+        self.by_hand = 0        # how many of them have been compared
 
     def counters(self, kind):
         """Values of the hits_ or violations_ counters of the assertions."""
         return {name.removeprefix(kind + "_"): int(getattr(self.sva, name).value)
                 for name in dir(self.sva) if name.startswith(kind + "_")}
 
+    def feed(self, trace):
+        """Yield the inputs of a trace and note the outputs that it expects."""
+        trace = iter(trace)
+        send = getattr(trace, "send", None)
+        try:
+            cycle = next(trace)
+            while True:
+                values, self.wanted = cycle if isinstance(cycle, tuple) else (cycle, {})
+                yield values
+                # The bench has finished this cycle when it asks for the next one.
+                cycle = send(self.cycle(self.bench.records[-1])["out"]) if send else next(trace)
+        except StopIteration:
+            return
+
+    def compare_by_hand(self, label, record):
+        if not self.bench.scoreboard:
+            return
+        for path, want in self.wanted.items():
+            name, *rest = path if isinstance(path, tuple) else (path,)
+            port = self.ports.outputs[name]
+            _, mask = record["expected"][name] or (0, 0)
+            full = (1 << self.ports.width(port)) - 1
+            got, known, every = (reduce(lambda value, key: value[key], rest, self.ports.unpack(port, bits))
+                                 for bits in (record["actual"][name], mask, full))
+            where = f"by hand {self.bench.output_rules[name]} at {label} t={record['index']}"
+            if got != want:
+                raise AssertionError(f"{where}: expected {path}={want}, got {got}")
+            if known != every:
+                raise AssertionError(f"{where}: the model leaves {path} undefined")
+            self.by_hand += 1
+
     async def run(self, label, trace):
-        """Drive a list of input values and return what the coverage functions look at."""
+        """Drive a trace and return what the coverage functions look at."""
         start = len(self.bench.records)
 
         async def after_edge(values, record):
             if int(self.sva.failed.value):
                 raise AssertionError(f"an assertion failed at {label} t={record['index']}")
+            self.compare_by_hand(label, record)
 
         try:
-            await self.bench.run(trace, label, after_edge)
+            await self.bench.run(self.feed(trace), label, after_edge)
         except AssertionError as error:
             self.report(str(error))
             raise
         return [self.cycle(record) for record in self.bench.records[start:]]
+
+    async def legal(self, label, trace):
+        """Like run, for a trace that has to keep all environment rules."""
+        cycles = await self.run(label, trace)
+        counts = {name: count for name, count in self.counters("violations").items() if count}
+        assert not counts, f"the stimulus violates environment rules at {label}: {counts}"
+        return cycles
 
     def cycle(self, record):
         out = {n: self.ports.unpack(p, record["actual"][n]) for n, p in self.ports.outputs.items()}
@@ -104,14 +156,47 @@ async def run(dut, model, rules, directed, random_trace, violations, sample, poi
     excluded      {test point: reason} for test points that make no sense for this module
     """
     test = Test(dut, model, rules)
-    seed = int(os.environ.get("SEED", "1234"), 0)
     coverage = Coverage(points)
     for label, trace in directed(test.ports):
-        sample(await test.run(label, trace), coverage.hit)
-    await test.run(f"random seed={seed}", random_trace(test.ports, random.Random(seed)))
+        sample(await test.legal(label, trace), coverage.hit)
+    await finish(test, {"random": random_trace}, violations, coverage, excluded)
+
+
+async def run_plan(dut, model, rules, parts, random_trace, violations):
+    """
+    parts         modules that share out the points of the plan, each with
+                  directed(ports), which returns [(label, trace), ...],
+                  sample(cycles, hit) as in run, called for the traces of this part, and
+                  random_trace(ports, rng), which mixes the situations of this part
+    The other arguments are those of run. random_trace mixes everything.
+    """
+    test = Test(dut, model, rules)
+    plan = testplan.load(os.environ["MODULE"]) if os.environ.get("COVER", "1") != "0" else {"points": {}, "excluded": {}}
+    coverage = Coverage(plan["points"])
+    unproven = set(plan["points"])
+    for number, part in enumerate(parts, 1):
+        for label, trace in part.directed(test.ports):
+            before, hits = test.by_hand, set()
+            cycles = await test.legal(f"part{number} {label}", trace)
+            if plan["points"]:
+                part.sample(cycles, hits.add)
+            for name in hits:
+                coverage.hit(name)
+            if test.by_hand != before:
+                unproven -= hits
+    traces = {"random": random_trace} | {f"part{n} random": part.random_trace for n, part in enumerate(parts, 1)}
+    await finish(test, traces, violations, coverage, plan["excluded"],
+                 [f"no trace with values derived by hand hits {name}" for name in sorted(unproven)])
+
+
+async def finish(test, random_traces, violations, coverage, excluded, problems=()):
+    """Drive the random stimulus and the violations, then check what was reached."""
+    seed = int(os.environ.get("SEED", "1234"), 0)
+    points = coverage.counts
+    for label, trace in random_traces.items():
+        await test.legal(f"{label} seed={seed}", trace(test.ports, random.Random(seed)))
 
     counts = test.counters("violations")
-    assert not any(counts.values()), f"the stimulus violates environment rules: {counts}"
     broken = violations(test.ports)
     for rule, trace in broken.items():
         await test.run(f"violation of {rule}", trace)
@@ -125,7 +210,7 @@ async def run(dut, model, rules, directed, random_trace, violations, sample, poi
         print(f"Coverage not checked, compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")
         return
     situations = testpoints(os.environ["MODULE"])
-    problems = missing(situations, points, excluded)
+    problems = missing(situations, points, excluded) + list(problems)
     problems += [f"no violation of {rule}" for rule in dict.fromkeys(r for r, _, _ in situations.values())
                  if "_ENV_" in rule and rule not in broken]
     coverage.finish("functional.json", {"compared": test.bench.compared, "undefined": test.bench.skipped,
