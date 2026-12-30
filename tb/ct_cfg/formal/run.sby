@@ -1,0 +1,39 @@
+[tasks]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+sbyflow.tasks("ct_cfg", output)
+--pycode-end--
+
+[options]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.options("ct_cfg", task, output)
+--pycode-end--
+
+[engines]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.engines("ct_cfg", task, output)
+--pycode-end--
+
+[script]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.script("ct_cfg", task, "@PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv", output)
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/ct_cfg/formal/checks.sv
