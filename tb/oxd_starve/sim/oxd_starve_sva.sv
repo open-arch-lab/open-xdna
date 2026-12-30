@@ -1,3 +1,6 @@
+// Assertions on the ports. The macros are described in tb/lib/sim/oxd_sva_pkg.sv.
+/* verilator lint_off UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDPARAM */
 module oxd_starve_sva #(
     parameter int LIMIT = 16
 ) (
@@ -7,51 +10,28 @@ module oxd_starve_sva #(
     input logic served_i,
     input logic force_o
 );
-    logic [LIMIT-1:0] wait_hist;
-    logic [LIMIT-1:0] served_hist;
-    logic [LIMIT-1:0] active_hist;
-    logic defined_q;
-    logic [63:0] hits;
-    logic [31:0] errors;
-    wire env_fire = rst_n && served_i;
-    wire force_fire = defined_q;
-    // At the sampling edge these histories contain the preceding LIMIT beats.
-    wire force_expected = (&wait_hist) && !(|served_hist) && (&active_hist);
-
-    initial begin
-        wait_hist = '0;
-        served_hist = '0;
-        active_hist = '0;
-        defined_q = 1'b0;
-        hits = '0;
-        errors = '0;
-    end
-
-    always_ff @(posedge clk) begin
-        if (force_fire)
-            hits[31:0] <= hits[31:0] + 1;
-        if (env_fire)
-            hits[63:32] <= hits[63:32] + 1;
-        wait_hist <= {wait_hist[LIMIT-2:0], rst_n && wait_i};
-        served_hist <= {served_hist[LIMIT-2:0], rst_n && served_i};
-        active_hist <= {active_hist[LIMIT-2:0], rst_n};
+    bit failed = 1'b0;
+    // The outputs are defined from the first reset on, until the stimulus breaks a rule.
+    bit defined;
+    initial defined = 1'b0;
+    wire violated = 1'b0;   // A broken environment rule leaves every output defined.
+    always @(posedge clk) begin
         if (!rst_n)
-            defined_q <= 1'b1;
+            defined <= 1'b1;
+        else if (violated)
+            defined <= 1'b0;
     end
 
-    a_STARVE_ENV_SERVED: assert property (@(posedge clk)
-        (rst_n && served_i) |-> wait_i)
-        else begin
-            $display("SVA ERROR STARVE_ENV_SERVED served_i asserted while wait_i is low");
-            errors <= errors + 1;
-        end
+    // One bit for each of the last LIMIT cycles: the request waited and was not served.
+    bit [LIMIT-1:0] waited;
+    initial waited = '0;
+    always @(posedge clk)
+        waited <= {waited[LIMIT-2:0], rst_n && wait_i && !served_i};
 
-    a_STARVE_FORCE: assert property (@(posedge clk)
-        defined_q |-> (force_o == force_expected))
-        else begin
-            $display("SVA STARVE_FORCE force_o does not equal input history");
-            $fatal(1, "SVA STARVE_FORCE force_o does not equal input history");
-        end
+    `OXD_ASSERT(STARVE_FORCE, 1'b1, force_o == &waited)
+    `OXD_ENV(STARVE_ENV_SERVED, rst_n && served_i, wait_i)
 endmodule
 
-bind oxd_starve oxd_starve_sva #(.LIMIT(LIMIT)) pin_checks (.*);
+bind oxd_starve oxd_starve_sva #(.LIMIT(LIMIT)) sva (.*);
+/* verilator lint_on UNUSEDPARAM */
+/* verilator lint_on UNUSEDSIGNAL */

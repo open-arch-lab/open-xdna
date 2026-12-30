@@ -46,7 +46,7 @@ export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVE
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help tools tools-ready ready spec docs-check spec-test lint sim synth sta struct formal check check-configs check-negative mutants clean
+.PHONY: help tools tools-ready ready spec skeleton points docs-check spec-test lint sim synth sta struct formal check check-configs check-negative mutants clean
 help:
 	@echo "make tools          Install verified binaries, OpenSTA and the Python environment"
 	echo "make spec           Regenerate module tables and SystemVerilog packages"
@@ -57,6 +57,8 @@ help:
 	echo "make check-negative Verify that injected faults fail with the right diagnostics"
 	echo "make mutants        Check that each faulty version of the RTL is detected"
 	echo "make lint           Treat Verilator warnings as errors, also in the formal checkers"
+	echo "make skeleton       Write the files of a new verification environment, SIDE=sim or SIDE=formal for one"
+	echo "make points         List the test points of the spec, SIDE=formal checks that the environment covers them"
 	echo "make sim            Run cocotb, bound assertions, DPI and coverage"
 	echo "make synth / sta    Map to standard cells / report paths and fail on negative slack"
 	echo "make struct         Check in the netlist that outputs come from registers"
@@ -92,6 +94,14 @@ spec-test: tools-ready
 
 ready: tools-ready
 	@test -f "$(RTL)" || { echo "MODULE=$(MODULE): missing $(RTL)" >&2; exit 1; }
+
+skeleton: tools-ready
+	@source scripts/env.sh
+	python -B scripts/skeleton.py $(or $(SIDE),sim formal)
+
+points: tools-ready
+	@source scripts/env.sh
+	python -B scripts/testpoints.py $(if $(SIDE),check $(SIDE),list)
 
 lint: ready
 	@source scripts/env.sh

@@ -1,22 +1,24 @@
-# oxd_starve 形式验证
+# `oxd_starve` 形式验证环境
 
-本目录按 `docs/spec/util/oxd_starve.md` 和 YAML 接口规范检查 `oxd_starve` 的端口行为。检查器只读取端口信号和由端口历史计算的参考计数器，使用同步上升沿立即断言。
-
-## 运行
+运行：
 
 ```sh
 make formal MODULE=oxd_starve
-make formal MODULE=oxd_starve RTL=tb/oxd_starve/formal/standin/oxd_starve.sv
-python -B tb/oxd_starve/formal/negative.py
-python -B tb/lib/formal/check_reg_out_examples.py
+make check-negative MODULE=oxd_starve
 ```
-
-`run.sby` 的 `prove` 任务对两条行为规则使用 ABC PDR，均为无界证明，并用 `NO_ENV_ASSUME` 让所有输入保持自由。`cover` 任务用 Boolector 深度 22 检查第 8 节的三个服务拍、`STARVE_COUNT` 的三种清零条件、计满后连续保持、服务后下一拍重启和复位覆盖。`STARVE_ENV_SERVED` 作为复位解除后的环境假设只约束 `rst_n=1`，也可用监视宏检查，负向回归确认非法输入会被它检出。
 
 ## 文件
 
-- `checks.sv` 逐拍参考模型、规则断言、环境假设和覆盖点。
-- `run.sby` 无界证明和覆盖任务，使用 `@SOURCES@`、`@PARAMS@` 与 `@DEFINES@`。
-- `standin/oxd_starve.sv` 可综合替身，提供计数、复位和强制输出植错宏。
-- `negative.py` 列出十一个植错，公共运行逻辑在 `tb/lib/formal/faults.py`。
-- `tb/lib/formal/reset_history.sv` 共用同步复位历史逻辑。
+- `checks.sv`：只引用端口的参考模型、断言、环境假设和覆盖点。
+- `tasks.py`、`run.sby`：任务表，以及由任务表展开的 SBY 配置。
+- `standin/oxd_starve.sv`、`negative.py`：带植入错误的替身，以及它们应当违反的断言。
+
+## 规则与检查
+
+写明每条规则是无界证明还是有界检查，有界的写出深度。
+
+| 规则 | 检查 |
+|---|---|
+| `STARVE_ENV_SERVED` | 假设，只用于覆盖任务。行为规则的证明不需要它 |
+| `STARVE_COUNT` | 断言 `STARVE_COUNT`，无界证明 |
+| `STARVE_FORCE` | 断言 `STARVE_FORCE`，无界证明 |
