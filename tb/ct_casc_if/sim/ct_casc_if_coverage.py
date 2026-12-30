@@ -20,10 +20,10 @@ EXCLUDED = {
 
 # A suffix is a separately counted condition of the corresponding table row.
 SUFFIXES = {
-    "CASC_ENV_READY_1": ("high", "random", "low"),
+    "CASC_ENV_READY_1": ("high", "random", "low", "violation_during_core_reset"),
     "CASC_ENV_READY_2": ("north_south", "west_east"),
     "CASC_ENV_RST_1": ("",),
-    "CASC_ENV_RST_2": ("",),
+    "CASC_ENV_RST_2": ("", "invalid_first_reset"),
     "CASC_ENV_DIR_1": ("input", "output"),
     "CASC_RX_SEL_1": ("n", "w"),
     "CASC_RX_SEL_2": ("n", "w"),
@@ -45,7 +45,7 @@ SUFFIXES = {
     "CASC_WR_STALL_1": ("", "read_released_first", "write_released_first", "released_together"),
     "CASC_WR_OFF_1": ("s", "e"),
     "CASC_CFG_1": ("", "issue_on_accept", "direction_with_waiting_read"),
-    "CASC_CFG_2": ("read", "write"),
+    "CASC_CFG_2": ("read", "write", "core_control_ignored"),
     "CASC_QUIESCE_1": ("waiting_read", "waiting_write", "pop_on_entry", "push_on_entry",
                        "send_on_entry"),
     "CASC_QUIESCE_2": ("",),
@@ -54,8 +54,8 @@ SUFFIXES = {
     "CASC_IDLE_3": ("",),
     "CASC_RST_1": ("",),
     "CASC_TILE_RST_1": ("",),
-    "CASC_TILE_RST_2": ("", "ready_recovers"),
-    "CASC_RATE_1": ("n", "w"),
+    "CASC_TILE_RST_2": ("", "ready_recovers", "waiting_read", "read_before_writeback", "waiting_write"),
+    "CASC_RATE_1": ("n", "w", "refill_while_read_stalled"),
     "PIPE_STEP_1": ("one", "multiple", *(f"e{n}" for n in range(1, 12))),
     "PIPE_STEP_2": ("",),
     "PIPE_STEP_3": ("",),
@@ -87,7 +87,7 @@ SUFFIXES = {
                             for kind, size in zip(("none", *READ_CLASSES), (1, 12, 9, 9, 9, 9))
                             for idx in range(size) for mcd in range(2)),
     "PIPE_ENV_OPND_1": ("e1_one", "e1_multiple", "e1_change", "e5_one", "e5_multiple", "e5_change"),
-    "PIPE_ENV_QUIESCE_1": ("four", "more"),
+    "PIPE_ENV_QUIESCE_1": ("four", "more", "early_soft_reset", "released_during_reset"),
     "HS_HOLD_1": tuple(f"{port}_{run}" for port in PORTS for run in ("one", "multiple")),
     "HS_HOLD_2": tuple(PORTS),
     "HS_NO_WAIT_1": tuple(PORTS),
@@ -294,7 +294,7 @@ def flow_coverage(beats, mark):
         if any(len(run) >= 8 for run in groups(beats, lambda b: b.active and b.rx != side
                                              and b.valid(side) and not b.ready(side))):
             mark("CASC_RX_SEL_2", side)
-        if any(len(run) >= 16 for run in groups(beats, lambda b: b.advancing and b.rx == side
+        if any(len(run) >= 16 for run in groups(beats, lambda b: b.advancing and b.rx == side and b.count == 1
                                               and b.push and b.pop and b.pop.written is not None)):
             mark("CASC_RATE_1", side)
 
@@ -309,6 +309,8 @@ def flow_coverage(beats, mark):
             mark("CASC_RX_PUSH_1", "full")
         if b.push and b.pop and b.pop.written is not None:
             mark("CASC_RX_PUSH_2")
+            if b.active and b.count == 1 and b.o["stall_scd_o"]:
+                mark("CASC_RATE_1", "refill_while_read_stalled")
 
 
 def config_coverage(beats, mark):
@@ -329,6 +331,10 @@ def config_coverage(beats, mark):
                 mark("CFG_ENV_ADDR_1", "last")
                 if b.i["quiesce_i"] and not b.i["rst_n"]:
                     mark("CASC_CFG_2", desc)
+                    if b.i["pipe_i"]["step"] and b.i["pipe_i"]["iss"] and (
+                        b.i["scd_i"]["valid"] and not b.i["scd_i"]["dst"]["mask"]
+                    ):
+                        mark("CASC_CFG_2", "core_control_ignored")
                 if write and b.o["idle_o"]:
                     writes_when_idle.add((b.direction, data & 3))
                 if write and b.i["pipe_i"]["iss"] and b.i["mcd_i"] and a.o[f"casc_{a.tx}_valid_o"]:
@@ -600,6 +606,20 @@ def quiesce_coverage(beats, packets, mark):
             if any(p.written is not None and p.issue > last and p.popped and p.popped[0] < reset[0].n
                    for p in packets):
                 mark("CASC_QUIESCE_2")
+            edge = reset[0]
+            if (edge.n > first.n and len(reset) >= 4 and not edge.o["idle_o"]
+                    and all(not b.i["tile_rst_n"] for b in interval[edge.n - first.n:])
+                    and beats[edge.n - 1].o["stall_mcd_o"]
+                    and any(p.issue == last + 1 and p.sent == last + 2 and p.written is not None
+                            and p.popped and p.popped[0] > last for p in packets)):
+                e7 = edge.pipe[6]
+                if e7 and e7.read and edge.o["vwr_o"]["we"]:
+                    if edge.o["stall_scd_o"] and e7.pop_at is None:
+                        mark("CASC_TILE_RST_2", "waiting_read")
+                    if e7.pop_at is not None and e7.pop_at < edge.n and e7.written is None:
+                        mark("CASC_TILE_RST_2", "read_before_writeback")
+                elif edge.tx_pending and not edge.ready(edge.tx):
+                    mark("CASC_TILE_RST_2", "waiting_write")
         if any(b.active and not b.o["idle_o"] for b in interval):
             mark("CASC_IDLE_2", "busy")
         if any(b.active and b.o["idle_o"] for b in interval):

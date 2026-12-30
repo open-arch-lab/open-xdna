@@ -80,10 +80,11 @@ class Model:
 
     def step(self, inputs):
         """Take the clock edge at the end of the current cycle."""
-        if not inputs["tile_rst_n"] and not inputs["rst_n"]:
-            self.undefined_scope = None
         if "violation" in inputs:
             self.undefined_scope = "cascade" if inputs["violation"] == "CASC_ENV_DIR" else "all"
+        if not inputs["tile_rst_n"] and not inputs["rst_n"]:
+            self.defined = True
+            self.undefined_scope = None
 
         rx = "w" if self.direction & 1 else "n"
         push = (self.rx_started and len(self.fifo) < self.depth
@@ -117,7 +118,6 @@ class Model:
                     self.write_pending = False
 
         if not inputs["tile_rst_n"]:
-            self.defined = True
             self.fifo.clear()
             self.direction = 0
             self.rx_started = False

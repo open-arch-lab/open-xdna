@@ -8,7 +8,7 @@ import cocotb
 import testflow
 from ct_casc_if_coverage import EXCLUDED, POINTS, sample
 from ct_casc_if_model import Model
-from ct_casc_if_stimulus import directed, random_trace, violations
+from ct_casc_if_stimulus import directed, random_trace, startup_violation, violations
 
 # The rules that a mismatch of each output points to, separated by spaces.
 RULES = {
@@ -45,22 +45,33 @@ RULES = {
 }
 
 
-def check_undefined_window(rule, records):
+def check_undefined_window(rule, records, power_up):
     """Require the offending beat, reset beat and first recovered beat to be sampled."""
     edge = next(index for index, rec in enumerate(records) if "violation" in rec["inputs"])
     recovery = next(index for index in range(edge + 1, len(records))
                     if not records[index]["inputs"]["tile_rst_n"])
-    offending = records[edge]
-    required = RULES.keys() - {"casc_s_data_o", "casc_e_data_o"} - set(
-        offending["inputs"].get("undefined_now", ())
-    )
-    assert required <= set(offending["compared_names"]), rule
+    if not power_up:
+        offending = records[edge]
+        required = RULES.keys() - {"casc_s_data_o", "casc_e_data_o"} - set(
+            offending["inputs"].get("undefined_now", ())
+        )
+        assert required <= set(offending["compared_names"]), rule
     expected = {"cfg_ack_o", "cfg_rdata_o"} if rule == "CASC_ENV_DIR" else set()
-    for record in records[edge + 1:recovery + 1]:
+    for record in records[0 if power_up else edge + 1:recovery + 1]:
         assert set(record["compared_names"]) == expected, (rule, record["index"])
     assert {"cfg_ack_o", "cfg_rdata_o", "casc_n_ready_o", "idle_o"} <= set(
         records[recovery + 1]["compared_names"]
     )
+
+
+async def check_violation(test, rule, trace, power_up=False):
+    previous = test.counters("violations")
+    await test.run(f"violation of {rule}", trace)
+    check_undefined_window(rule, test.bench.records[-len(trace):], power_up)
+    counts = test.counters("violations")
+    changes = {name: count - previous[name] for name, count in counts.items() if count != previous[name]}
+    assert changes == {rule: 1}, f"SVA {rule} violation reported as {changes}"
+    return counts
 
 
 @cocotb.test()
@@ -75,20 +86,24 @@ async def test_ct_casc_if(dut):
     test.bench.drive = drive
     seed = int(os.environ.get("SEED", "1234"), 0)
     coverage = testflow.Coverage(POINTS)
+    counts = await check_violation(test, "CASC_ENV_RST", startup_violation(test.ports), power_up=True)
+    coverage.hit("CASC_ENV_RST_2_invalid_first_reset")
     for label, trace in directed(test.ports):
         sample(await test.run(label, trace), coverage.hit)
     await test.run(f"random seed={seed}", random_trace(test.ports, random.Random(seed)))
 
-    counts = test.counters("violations")
-    assert not any(counts.values()), f"the stimulus violates environment rules: {counts}"
+    actual = test.counters("violations")
+    assert actual == counts, f"the stimulus violates environment rules: {counts} -> {actual}"
     broken = violations(test.ports)
-    for rule, trace in broken.items():
-        await test.run(f"violation of {rule}", trace)
-        check_undefined_window(rule, test.bench.records[-len(trace):])
-        previous, counts = counts, test.counters("violations")
-        changes = {name: count - previous[name] for name, count in counts.items()
-                   if count != previous[name]}
-        assert changes == {rule: 1}, f"SVA {rule} violation reported as {changes}"
+    for rule, trace in broken:
+        counts = await check_violation(test, rule, trace)
+        inputs = next(beat for beat in trace if "violation" in beat)
+        if not inputs["rst_n"] and inputs["tile_rst_n"]:
+            if rule == "CASC_ENV_READY":
+                coverage.hit("CASC_ENV_READY_1_violation_during_core_reset")
+            if rule == "PIPE_ENV_QUIESCE":
+                phase = "early_soft_reset" if inputs["quiesce_i"] else "released_during_reset"
+                coverage.hit(f"PIPE_ENV_QUIESCE_1_{phase}")
     if os.environ.get("SCOREBOARD", "1") == "0":
         return
 
@@ -97,7 +112,7 @@ async def test_ct_casc_if(dut):
         return
     situations = testflow.testpoints(os.environ["MODULE"])
     problems = testflow.missing(situations, POINTS, EXCLUDED)
-    problems += [f"no violation of {rule}" for rule in counts if rule not in broken]
+    problems += [f"no violation of {rule}" for rule, count in counts.items() if not count]
     coverage.finish("functional.json", {"compared": test.bench.compared, "undefined": test.bench.skipped,
                                         "test_points": problems}, test.counters("hits"))
     assert not problems, "\n".join(problems)
