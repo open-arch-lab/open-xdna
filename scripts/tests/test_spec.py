@@ -278,6 +278,14 @@ connect:
         self.assertEqual(check_docs.check(), [])
         rtl.write_text(rtl.read_text().replace("req[1:0]", "req[2:1]"))
         self.assert_errors("stale generated content")
+        top.write_text(base.replace('from: "req[3].data"', 'from: "5"').replace("array: 4,", "array: 3,")
+                       .replace('{from: req, to: ["u_demo[0].req"]}', '{from: "9", to: ["u_demo[0].req"]}')
+                       .replace('from: "req[1:0]"', 'from: "req[2:1]"').replace('from: "req[2]"', 'from: "req[0]"'))
+        self.regenerate()
+        for line in ("assign u_demo_req[0] = 16'd9;", "assign u_demo_req[1][0].data = 3'd5;"):
+            self.assertIn(line, rtl.read_text())
+        top.write_text(base)
+        self.regenerate()
         rtl.unlink()
         ranged = base.replace('{from: req, to: ["u_demo[0].req"]}',
                               '{from: "req[<i>]", to: ["u_demo[0].req[<i>]"], for: "i=0..3", desc: each}')
@@ -300,6 +308,9 @@ connect:
             ('"u_demo[1].ack"]', '"u_demo[1].ack[2:0]"]', "u_demo[1].ack must be used or listed as open (bits 3:3"),
             ("from: any", "from: other", "unknown instance or port"),
             ("op: or", "op: xor", "op must be one of or, and"),
+            ('from: "0"', 'from: "2"', "2 does not fit into the 1 bits of u_demo[1].req[0].op"),
+            ("ports:", "parameters:\n  - {name: DEMO_N, type: int, default: 8, allowed: [8], desc: lanes}\nports:",
+             "req has 16 bits but u_demo[0].req has 32"),
             ('from: "req[2]"', 'from: "req[4]"', "index out of range"),
             ('from: "u_demo[0].ack"', 'from: "u_demo[0].req"', "is not a source"),
             ("module: demo,", "module: gone,", "unknown module 'gone'"),

@@ -419,6 +419,8 @@ class Netlist:
                 kind, owner, port, lsb, width = self.resolve(ref)
                 if kind == "net" or (port["dir"] == "out") != (kind == "port"):
                     raise ValueError(f"'{ref}' is not a target")
+                if source.isdigit() and int(source) >> width:
+                    self.error(link, f"{source} does not fit into the {width} bits of {ref}")
                 if size not in (None, width):
                     self.error(link, f"{source} has {size} bits but {ref} has {width}")
                 mark(link, self.driven, kind, owner, port, lsb, width, True)
@@ -427,12 +429,14 @@ class Netlist:
 
     def check(self):
         data = self.data
+        # A parameter that this module has too is handed down to its instances.
+        own = {p["name"]: p["default"] for p in data.get("parameters", [])}
         for item in self.validator.items(data, "instances", "module desc", "count params"):
             module = self.modules.get(item["module"])
             if module is None:
                 self.error(item, f"unknown module '{item['module']}'")
                 continue
-            params = {p["name"]: p["default"] for p in module.get("parameters", [])}
+            params = {p["name"]: own.get(p["name"], p["default"]) for p in module.get("parameters", [])}
             params |= item.get("params", {})
             if len(params) > len(module.get("parameters", [])) or not supported(module, params):
                 self.error(item, f"unsupported parameters of {item['module']}: {params}")
@@ -769,6 +773,8 @@ class Integration:
         self.modules = {d["module"]: d for d in modules.values()}
         self.instances = {i["name"]: i for i in data["instances"]}
         self.own = {p["name"] for p in data.get("parameters", [])}
+        self.netlist = Netlist(source, data, types, self.modules, [])
+        self.netlist.check()
 
     def params(self, instance):
         """Values of the parameters of an instance. A parameter that this module has too is handed down."""
@@ -808,7 +814,10 @@ class Integration:
                                    for index in ([f"[{n}]" for n in range(i["count"])] if "count" in i else [""])]
                     for target in targets:
                         wire, select = self.expression(target)
-                        found[wire, select] = source if source.isdigit() else "".join(self.expression(source))
+                        if source.isdigit():
+                            found[wire, select] = f"{self.netlist.resolve(target)[4]}'d{source}" if int(source) else "'0"
+                        else:
+                            found[wire, select] = "".join(self.expression(source))
         return found
 
     def render(self):
@@ -827,10 +836,10 @@ class Integration:
                 else:
                     whole = {drivers.get((w, "")) for w in each}
                     if len(whole) == 1 and None not in whole:       # one source for the whole input
-                        pin = self.constant(whole.pop(), port.get("width"))
+                        pin = whole.pop()
                     else:
                         joined.append(self.declare(instance, port))
-                        joined += [f"    assign {w}{select} = {self.constant(source, None)};"
+                        joined += [f"    assign {w}{select} = {source};"
                                    for w in each for (target, select), source in drivers.items() if target == w]
                 pins.append(f".{port['name']}({pin})")
             values = ", ".join(f".{k}({v})" for k, v in self.params(instance).items()
@@ -845,7 +854,7 @@ class Integration:
         nets += [f"    assign {n['name']} = {REDUCE[n['op']]}{{"
                  + ", ".join("".join(self.expression(u)) for u in n["uses"]) + "};" for n in data.get("nets", [])]
         ports = {p["name"]: p for p in data["ports"] if p["dir"] == "out"}
-        outputs = [f"    assign {wire}{select} = {self.constant(source, None)};"
+        outputs = [f"    assign {wire}{select} = {source};"
                    for (wire, select), source in drivers.items() if wire in ports]
         if spare:
             spare = ["    /* verilator lint_off UNUSEDSIGNAL */", *spare, "    /* verilator lint_on UNUSEDSIGNAL */"]
@@ -861,12 +870,6 @@ class Integration:
                 f"// Instances and wires only. A wire is named after the instance and the port that it belongs to.\n{head}\n"
                 + "".join(f"\n    // {title}.\n" + "\n".join(lines) + "\n" for title, lines in parts if lines)
                 + "\n" + "\n\n".join(bodies) + "\nendmodule\n")
-
-    @staticmethod
-    def constant(source, width):
-        if not source.isdigit():
-            return source
-        return "'0" if source == "0" else f"{width}'d{source}" if width else f"'d{source}"
 
 
 def generate(packages, types, modules, errors, check, integrate=None):
