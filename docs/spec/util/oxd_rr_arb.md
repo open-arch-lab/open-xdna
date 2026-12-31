@@ -43,7 +43,7 @@
 
 ## 3. 环境假设
 
-- **`RR_ENV_ADV`**：`adv_i` 只能在 `any_o` 为 1 的拍为 1。
+- **`RR_ENV_ADV`**：`adv_i` 只能在 `any_o` 为 1 的拍为 1。复位拍没有这个要求。
 
 ## 4. 行为
 
@@ -65,7 +65,7 @@
 
 ## 5. 复位与异常
 
-复位拍的 `gnt_o`、`idx_o`、`any_o` 仍按 `RR_ANY` 和 `RR_PICK` 由这一拍的 `ptr` 和 `req_i` 得到，使用方不得据此受理请求。复位拍的 `adv_i` 不影响 `ptr`，因为 `RR_PTR` 中复位优先，但它仍然遵守 `RR_ENV_ADV`。
+复位拍的 `gnt_o`、`idx_o`、`any_o` 仍按 `RR_ANY` 和 `RR_PICK` 由这一拍的 `ptr` 和 `req_i` 得到，使用方不得据此受理请求。复位拍的 `adv_i` 不影响 `ptr`，因为 `RR_PTR` 中复位优先。
 
 ## 6. 时序
 
