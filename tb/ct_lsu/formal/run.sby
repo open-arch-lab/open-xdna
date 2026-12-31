@@ -1,0 +1,45 @@
+[tasks]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+sbyflow.tasks("ct_lsu", output)
+--pycode-end--
+
+[options]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.options("ct_lsu", task, output)
+--pycode-end--
+
+[engines]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    table = sbyflow.Table("ct_lsu")
+    if task.startswith("idle_drain_subword_e1_"):
+        output("abc bmc3 -g -P 50000")
+    elif task in table.bounded:
+        output("abc bmc3")
+    else:
+        sbyflow.engines("ct_lsu", task, output)
+--pycode-end--
+
+[script]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.script("ct_lsu", task, "@PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv", output)
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/ct_lsu/formal/checks.sv
