@@ -316,7 +316,8 @@ async def run_model(dut, model, rules, cases, environment, design=None):
     environment   as in run_plan, without DEFINED_AFTER
     design        only for make dry, see above
     The directed stimulus is the same for every seed, so only the first seed drives it and
-    only its coverage counts. scripts/sim.py sets REPEAT for the others.
+    only its coverage counts. scripts/sim.py sets REPEAT for the others. Every seed starts
+    from other power-on values.
     """
     test = Test(dut, model, rules, environment, assertions=False, design=design)
     coverage = Coverage(cases.POINTS)
@@ -329,6 +330,8 @@ async def run_model(dut, model, rules, cases, environment, design=None):
         raise ValueError(f"random_trace returns {len(cycles)} cycles, at least {RANDOM_CYCLES} are needed")
     cases.sample(cycles, coverage.hit)
     done = f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles"
+    if not test.bench.compared:
+        raise AssertionError("no output was compared")
     if not repeat:
         test.bench.assert_all_outputs_compared(free={name for name, rule in rules.items() if not rule})
     if repeat or os.environ.get("COVER", "1") == "0":
