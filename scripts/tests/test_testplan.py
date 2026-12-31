@@ -1,4 +1,4 @@
-"""Check what scripts/testplan.py accepts and how it shares the points out."""
+"""Check what scripts/testplan.py accepts."""
 
 import copy
 import sys
@@ -56,20 +56,45 @@ class Problems(unittest.TestCase):
             yaml.load("points: {X_1: 1, X_1: 2}", testplan.Loader)
 
 
-class Split(unittest.TestCase):
-    def test_even(self):
-        points = plan()["points"]
-        load = testplan.split(points, SITUATIONS)
-        self.assertLessEqual(abs(load[1] - load[2]), 1)
-        for part in (1, 2):
-            self.assertEqual(sum(p["cost"] for p in points.values() if p["part"] == part), load[part])
+class Batches(unittest.TestCase):
+    """The rules that a limit adds: part 1 has every test point, part 2 stays small."""
 
-    def test_only_new_points(self):
-        points = plan()["points"]
-        points["X_C_1"]["part"] = 0
-        testplan.split(points, SITUATIONS)
-        self.assertEqual(points["X_C_1"]["part"], 0)
-        self.assertEqual({p["part"] for n, p in points.items() if n != "X_C_1"}, {1, 2})
+    def reported(self, change=lambda points: None, limit=3, side=None):
+        batches = copy.deepcopy(plan())
+        for number, point in enumerate(batches["points"].values()):
+            point["part"] = 1 if number < 2 or "_B_" not in f"{point}" and point.get("bug") in (None, "idle") else 2
+        change(batches["points"])
+        return "\n".join(testplan.problems(batches, SITUATIONS, limit, side))
+
+    def test_complete(self):
+        self.assertEqual(self.reported(), "")
+
+    def test_first_part(self):
+        self.assertIn("X_C_1: no point in part 1", self.reported(lambda p: p["X_C_1"].update(part=2)))
+
+    def test_limit(self):
+        self.assertIn("at most 4 are allowed", self.reported(limit=1))
+
+    def test_proven_rules(self):
+        side = {"X_B_1": "formal", "X_B_2": "formal"}
+        self.assertIn("simulation only needs part 1", self.reported(side=side))
+        self.assertEqual(self.reported(lambda p: [p.pop(n) for n in [*p] if p[n]["part"] == 2], side=side), "")
+
+    def test_by_hand(self):
+        self.assertIn("not in part 1", self.reported(lambda p: p["X_C_1"].update(by_hand=False)))
+
+
+class Each(unittest.TestCase):
+    def test_names(self):
+        points = {"X_C_1": {"each": "0..2", "part": 1}, "X_B_1": {"each": ["READ", "WRITE"], "part": 2}, "X_B_2": {"part": 3}}
+        self.assertEqual([*testplan.cover_points(points)], ["X_C_1_0", "X_C_1_1", "X_C_1_2", "X_B_1_READ", "X_B_1_WRITE", "X_B_2"])
+        self.assertEqual([*testplan.cover_points(points, (1,))], ["X_C_1_0", "X_C_1_1", "X_C_1_2"])
+
+    def test_problems(self):
+        for each in ("0", "3..1", [], ["A", "A"], ["A B"]):
+            self.assertEqual(len([*testplan.malformed("X", {"each": each})]), 1, each)
+        for each in ("0..15", ["A", "B"], [0, 7]):
+            self.assertEqual([*testplan.malformed("X", {"each": each})], [], each)
 
 
 class Save(unittest.TestCase):

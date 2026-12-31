@@ -11,6 +11,8 @@ checked afterwards, for an environment whose cover points are not written yet.
 run_plan() takes the cover points from plan.yaml (scripts/testplan.py). Several parts then
 bring the directed stimulus and the conditions of their points, and every point must be
 hit in a trace that also compares outputs with values derived by hand from the spec.
+PARTS=1 runs part 1 alone, before the others are written, and does not ask for every
+assertion to be triggered.
 
 A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
 {output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
@@ -172,24 +174,29 @@ async def run_plan(dut, model, rules, parts, random_trace, violations):
     """
     test = Test(dut, model, rules)
     plan = testplan.load(os.environ["MODULE"]) if os.environ.get("COVER", "1") != "0" else {"points": {}, "excluded": {}}
-    coverage = Coverage(plan["points"])
-    unproven = set(plan["points"])
-    for number, part in enumerate(parts, 1):
+    wanted = {int(number) for number in (os.environ.get("PARTS") or "1,2").split(",")}
+    points = testplan.cover_points(plan["points"], wanted | {0})
+    others = testplan.cover_points(plan["points"]).keys() - points.keys()
+    coverage = Coverage(points)
+    unproven = {name for name, point in points.items() if point.get("by_hand", True)}
+    parts = {number: part for number, part in enumerate(parts, 1) if number in wanted}
+    for number, part in parts.items():
         for label, trace in part.directed(test.ports):
             before, hits = test.by_hand, set()
             cycles = await test.legal(f"part{number} {label}", trace)
             if plan["points"]:
                 part.sample(cycles, hits.add)
-            for name in hits:
+            for name in hits - others:
                 coverage.hit(name)
             if test.by_hand != before:
                 unproven -= hits
-    traces = {"random": random_trace} | {f"part{n} random": part.random_trace for n, part in enumerate(parts, 1)}
+    traces = {"random": random_trace} | {f"part{n} random": part.random_trace for n, part in parts.items()}
     await finish(test, traces, violations, coverage, plan["excluded"],
-                 [f"no trace with values derived by hand hits {name}" for name in sorted(unproven)])
+                 [f"no trace with values derived by hand hits {name}" for name in sorted(unproven)],
+                 every_assertion=2 in wanted)
 
 
-async def finish(test, random_traces, violations, coverage, excluded, problems=()):
+async def finish(test, random_traces, violations, coverage, excluded, problems=(), every_assertion=True):
     """Drive the random stimulus and the violations, then check what was reached."""
     seed = int(os.environ.get("SEED", "1234"), 0)
     points = coverage.counts
@@ -214,7 +221,8 @@ async def finish(test, random_traces, violations, coverage, excluded, problems=(
     problems += [f"no violation of {rule}" for rule in dict.fromkeys(r for r, _, _ in situations.values())
                  if "_ENV_" in rule and rule not in broken]
     coverage.finish("functional.json", {"compared": test.bench.compared, "undefined": test.bench.skipped,
-                                        "test_points": problems}, test.counters("hits"))
+                                        "test_points": problems},
+                    test.counters("hits") if every_assertion else None)
     assert not problems, "\n".join(["test points:", *problems])
     print(f"Coverage {len(points)}/{len(points)}, assertions {len(test.counters('hits'))}, "
           f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")

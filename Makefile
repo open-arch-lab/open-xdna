@@ -71,6 +71,7 @@ help:
 	echo "RTL=$(RTL) DEFINES='$(DEFINES)' (names or NAME=value, for simulation and formal)"
 	echo "TASKS='$(TASKS)' (tasks of make formal, the default ones if empty)"
 	echo "COVER=0 leaves out the cover tasks of make formal and the coverage check of make sim"
+	echo "PARTS=1 runs make sim with part 1 of the plan alone"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
 
