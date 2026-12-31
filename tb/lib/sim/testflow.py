@@ -315,20 +315,23 @@ async def run_model(dut, model, rules, cases, environment, design=None):
                   sample(cycles, hit), called with the cycles of every trace
     environment   as in run_plan, without DEFINED_AFTER
     design        only for make dry, see above
-    The coverage counts for the first seed only. scripts/sim.py sets REPEAT for the others.
+    The directed stimulus is the same for every seed, so only the first seed drives it and
+    only its coverage counts. scripts/sim.py sets REPEAT for the others.
     """
     test = Test(dut, model, rules, environment, assertions=False, design=design)
     coverage = Coverage(cases.POINTS)
     seed = int(os.environ.get("SEED", "1234"), 0)
-    for label, trace in cases.directed(test.ports):
+    repeat = bool(os.environ.get("REPEAT"))
+    for label, trace in () if repeat else cases.directed(test.ports):
         cases.sample(await test.legal(label, trace), coverage.hit)
     cycles = await test.legal(f"random seed={seed}", cases.random_trace(test.ports, random.Random(seed)))
     if len(cycles) < RANDOM_CYCLES:
         raise ValueError(f"random_trace returns {len(cycles)} cycles, at least {RANDOM_CYCLES} are needed")
     cases.sample(cycles, coverage.hit)
-    test.bench.assert_all_outputs_compared(free={name for name, rule in rules.items() if not rule})
     done = f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles"
-    if os.environ.get("COVER", "1") == "0" or os.environ.get("REPEAT"):
+    if not repeat:
+        test.bench.assert_all_outputs_compared(free={name for name, rule in rules.items() if not rule})
+    if repeat or os.environ.get("COVER", "1") == "0":
         print(f"Coverage not checked, {done}")
         return
     situations = testpoints(os.environ["MODULE"])
