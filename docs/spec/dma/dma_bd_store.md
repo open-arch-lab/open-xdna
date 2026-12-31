@@ -99,7 +99,7 @@
 
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。
 
-- **`BDST_ENV_REQ`**：`req_i[c]` 为 1 而 `gnt_o[c]` 为 0 的拍之后，下一拍必须保持 `req_i[c]` 和 `id_i[c]` 不变。复位拍和通道软复位的请求拍除外，这时可以撤销。
+- **`BDST_ENV_REQ`**：第 t 拍 `req_i[c]` 为 1 而 `gnt_o[c]` 为 0 时，第 t + 1 拍的 `req_i[c]` 仍为 1，`id_i[c]` 不变；或者 `req_i[c]` 变为 0，这是通道收到软复位而撤销请求，可以出现在任何一拍。第 t 拍是复位拍时没有这个要求。
 
 ## 4. 行为
 
