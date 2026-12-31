@@ -14,6 +14,7 @@ hit in a trace that also compares outputs with values derived by hand from the s
 PARTS=1 runs part 1 alone, before the others are written, and does not ask for every
 assertion to be triggered. The assertions may still be missing in both of these runs, so
 stimulus that breaks an environment rule without an assertion is left out there.
+violations() may give the reason, as a string, for a rule that no stimulus can break.
 
 A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
 {output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
@@ -208,6 +209,10 @@ async def finish(test, random_traces, violations, coverage, excluded, problems=(
     broken = violations(test.ports)
     unfinished = os.environ.get("COVER", "1") == "0" or not every_assertion
     for rule, trace in broken.items():
+        if isinstance(trace, str):
+            assert trace.strip(), f"{rule}: a reason is needed"
+            print(f"{rule} cannot be broken: {trace}")
+            continue
         if unfinished and rule not in counts:
             print(f"No assertion for {rule} yet")
             continue
