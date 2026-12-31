@@ -793,8 +793,10 @@ class Integration:
                 for p in module.get("parameters", [])} | instance.get("params", {})
 
     def expression(self, ref):
-        """The wire for a reference, with the select that follows: u_a[1].req_o.id is u_a_req_o[1].id."""
-        match = re.fullmatch(r"(\w+)(?:\[(\d+)\])?\.(\w+)(.*)", ref)
+        """The wire for a reference, with the select that follows: u_a[1].req_o.id is u_a_req_o[1].id.
+        An index such as <i+1> of a connection with a range becomes i + 1."""
+        ref = INDEX.sub(lambda m: " ".join([m[1], *(f"{step[0]} {step[1:]}" for step in m.groups()[1:] if step)]), ref)
+        match = re.fullmatch(r"(\w+)(?:\[([^]]+)\])?\.(\w+)(.*)", ref)
         if not match or match[1] not in self.instances:
             return re.fullmatch(r"(\w+)(.*)", ref).groups()
         return f"{match[1]}_{match[3]}" + (f"[{match[2]}]" if match[2] else ""), match[4]
@@ -812,11 +814,12 @@ class Integration:
         return f"    {sv_type(item, count)} {name};"
 
     def drivers(self):
-        """(wire of an input or output, select) -> source, in the order of the connections."""
-        found = {}
-        for link in self.data["connect"]:
+        """(wire of an input or output, select) -> source, in the order of the connections. self.origin says
+        which connection each of them comes from, and which target of it."""
+        found, self.origin = {}, {}
+        for number, link in enumerate(self.data["connect"]):
             for source, refs in expand(link):
-                for ref in refs:
+                for position, ref in enumerate(refs):
                     targets = [ref]
                     if ref.startswith("*."):
                         targets = [f"{name}{index}.{ref[2:]}" for name, i in self.instances.items()
@@ -824,11 +827,35 @@ class Integration:
                                    for index in ([f"[{n}]" for n in range(i["count"])] if "count" in i else [""])]
                     for target in targets:
                         wire, select = self.expression(target)
+                        self.origin[wire, select] = number, position
                         if source.isdigit():
                             found[wire, select] = f"{self.netlist.resolve(target)[4]}'d{source}" if int(source) else "'0"
                         else:
                             found[wire, select] = "".join(self.expression(source))
         return found
+
+    def assignments(self, drivers, wanted):
+        """The assignments of the wanted wires. A connection with a range of more than three becomes a loop."""
+        groups, lines, count = {}, [], {}
+        for key in filter(lambda key: wanted(key[0]), drivers):
+            groups.setdefault(self.origin[key], []).append(key)
+        for (number, position), keys in groups.items():
+            link = self.data["connect"][number]
+            if len(keys) <= 3 or "for" not in link:
+                lines += [f"    assign {wire}{select} = {drivers[wire, select]};" for wire, select in keys]
+                continue
+            target = "".join(self.expression(link["to"][position]))
+            source = drivers[keys[0]] if link["from"].isdigit() else "".join(self.expression(link["from"]))
+            label = "gen_" + re.match(r"\w+", target)[0]
+            count[label] = count.get(label, 0) + 1
+            label += f"_{count[label]}" if count[label] > 1 else ""
+            ranges = [re.fullmatch(r"(\w+)=(\d+)\.\.(\d+)", part) for part in link["for"].replace(" ", "").split(",")]
+            for depth, (name, low, high) in enumerate((m.groups() for m in ranges), 1):
+                lines.append(f"{'    ' * depth}for (genvar {name} = {low}; {name} < {int(high) + 1}; {name}++) "
+                             f"begin : {label if depth == 1 else 'gen_' + name}")
+            lines.append(f"{'    ' * (depth + 1)}assign {target} = {source};")
+            lines += [f"{'    ' * level}end" for level in range(depth, 0, -1)]
+        return lines
 
     def render(self):
         data, drivers, opened = self.data, self.drivers(), {}
@@ -849,8 +876,7 @@ class Integration:
                         pin = whole.pop()
                     else:
                         joined.append(self.declare(instance, port))
-                        joined += [f"    assign {w}{select} = {source};"
-                                   for w in each for (target, select), source in drivers.items() if target == w]
+                        joined += self.assignments(drivers, set(each).__contains__)
                 pins.append(f".{port['name']}({pin})")
             values = ", ".join(f".{k}({v})" for k, v in self.params(instance).items()
                                if v == k or k in instance.get("params", {}))
@@ -864,8 +890,7 @@ class Integration:
         nets += [f"    assign {n['name']} = {REDUCE[n['op']]}{{"
                  + ", ".join("".join(self.expression(u)) for u in n["uses"]) + "};" for n in data.get("nets", [])]
         ports = {p["name"]: p for p in data["ports"] if p["dir"] == "out"}
-        outputs = [f"    assign {wire}{select} = {source};"
-                   for (wire, select), source in drivers.items() if wire in ports]
+        outputs = self.assignments(drivers, ports.__contains__)
         if spare:
             spare = ["    /* verilator lint_off UNUSEDSIGNAL */", *spare, "    /* verilator lint_on UNUSEDSIGNAL */"]
         parts = [("Outputs of the instances", wires), ("Outputs that nothing or only a part of the design uses", spare),

@@ -61,68 +61,36 @@ module ct_mem import oxd_pkg::*, dma_pkg::*; (
 
     // Inputs that come from several sources.
     logic [7:0][127:0] u_arb_sram_rdata_i;
-    assign u_arb_sram_rdata_i[0] = u_ram_rdata_o[0];
-    assign u_arb_sram_rdata_i[1] = u_ram_rdata_o[1];
-    assign u_arb_sram_rdata_i[2] = u_ram_rdata_o[2];
-    assign u_arb_sram_rdata_i[3] = u_ram_rdata_o[3];
-    assign u_arb_sram_rdata_i[4] = u_ram_rdata_o[4];
-    assign u_arb_sram_rdata_i[5] = u_ram_rdata_o[5];
-    assign u_arb_sram_rdata_i[6] = u_ram_rdata_o[6];
-    assign u_arb_sram_rdata_i[7] = u_ram_rdata_o[7];
+    for (genvar k = 0; k < 8; k++) begin : gen_u_arb_sram_rdata_i
+        assign u_arb_sram_rdata_i[k] = u_ram_rdata_o[k];
+    end
     logic [7:0] u_ram_ce_i;
-    assign u_ram_ce_i[0] = u_arb_sram_ce_o[0];
-    assign u_ram_ce_i[1] = u_arb_sram_ce_o[1];
-    assign u_ram_ce_i[2] = u_arb_sram_ce_o[2];
-    assign u_ram_ce_i[3] = u_arb_sram_ce_o[3];
-    assign u_ram_ce_i[4] = u_arb_sram_ce_o[4];
-    assign u_ram_ce_i[5] = u_arb_sram_ce_o[5];
-    assign u_ram_ce_i[6] = u_arb_sram_ce_o[6];
-    assign u_ram_ce_i[7] = u_arb_sram_ce_o[7];
+    for (genvar k = 0; k < 8; k++) begin : gen_u_ram_ce_i
+        assign u_ram_ce_i[k] = u_arb_sram_ce_o[k];
+    end
     logic [7:0] u_ram_we_i;
-    assign u_ram_we_i[0] = u_arb_sram_we_o[0];
-    assign u_ram_we_i[1] = u_arb_sram_we_o[1];
-    assign u_ram_we_i[2] = u_arb_sram_we_o[2];
-    assign u_ram_we_i[3] = u_arb_sram_we_o[3];
-    assign u_ram_we_i[4] = u_arb_sram_we_o[4];
-    assign u_ram_we_i[5] = u_arb_sram_we_o[5];
-    assign u_ram_we_i[6] = u_arb_sram_we_o[6];
-    assign u_ram_we_i[7] = u_arb_sram_we_o[7];
+    for (genvar k = 0; k < 8; k++) begin : gen_u_ram_we_i
+        assign u_ram_we_i[k] = u_arb_sram_we_o[k];
+    end
     logic [7:0][8:0] u_ram_addr_i;
-    assign u_ram_addr_i[0] = u_arb_sram_addr_o[0];
-    assign u_ram_addr_i[1] = u_arb_sram_addr_o[1];
-    assign u_ram_addr_i[2] = u_arb_sram_addr_o[2];
-    assign u_ram_addr_i[3] = u_arb_sram_addr_o[3];
-    assign u_ram_addr_i[4] = u_arb_sram_addr_o[4];
-    assign u_ram_addr_i[5] = u_arb_sram_addr_o[5];
-    assign u_ram_addr_i[6] = u_arb_sram_addr_o[6];
-    assign u_ram_addr_i[7] = u_arb_sram_addr_o[7];
+    for (genvar k = 0; k < 8; k++) begin : gen_u_ram_addr_i
+        assign u_ram_addr_i[k] = u_arb_sram_addr_o[k];
+    end
     logic [7:0][3:0] u_ram_wmask_i;
-    assign u_ram_wmask_i[0] = u_arb_sram_wmask_o[0];
-    assign u_ram_wmask_i[1] = u_arb_sram_wmask_o[1];
-    assign u_ram_wmask_i[2] = u_arb_sram_wmask_o[2];
-    assign u_ram_wmask_i[3] = u_arb_sram_wmask_o[3];
-    assign u_ram_wmask_i[4] = u_arb_sram_wmask_o[4];
-    assign u_ram_wmask_i[5] = u_arb_sram_wmask_o[5];
-    assign u_ram_wmask_i[6] = u_arb_sram_wmask_o[6];
-    assign u_ram_wmask_i[7] = u_arb_sram_wmask_o[7];
+    for (genvar k = 0; k < 8; k++) begin : gen_u_ram_wmask_i
+        assign u_ram_wmask_i[k] = u_arb_sram_wmask_o[k];
+    end
     logic [7:0][127:0] u_ram_wdata_i;
-    assign u_ram_wdata_i[0] = u_arb_sram_wdata_o[0];
-    assign u_ram_wdata_i[1] = u_arb_sram_wdata_o[1];
-    assign u_ram_wdata_i[2] = u_arb_sram_wdata_o[2];
-    assign u_ram_wdata_i[3] = u_arb_sram_wdata_o[3];
-    assign u_ram_wdata_i[4] = u_arb_sram_wdata_o[4];
-    assign u_ram_wdata_i[5] = u_arb_sram_wdata_o[5];
-    assign u_ram_wdata_i[6] = u_arb_sram_wdata_o[6];
-    assign u_ram_wdata_i[7] = u_arb_sram_wdata_o[7];
+    for (genvar k = 0; k < 8; k++) begin : gen_u_ram_wdata_i
+        assign u_ram_wdata_i[k] = u_arb_sram_wdata_o[k];
+    end
     oxd_lock_req_t [7:0] u_lock_lk_req_i;
-    assign u_lock_lk_req_i[0] = lk_req_i[0];
-    assign u_lock_lk_req_i[1] = lk_req_i[1];
-    assign u_lock_lk_req_i[2] = lk_req_i[2];
-    assign u_lock_lk_req_i[3] = lk_req_i[3];
-    assign u_lock_lk_req_i[4] = u_dma_lk_req_o[0];
-    assign u_lock_lk_req_i[5] = u_dma_lk_req_o[1];
-    assign u_lock_lk_req_i[6] = u_dma_lk_req_o[2];
-    assign u_lock_lk_req_i[7] = u_dma_lk_req_o[3];
+    for (genvar g = 0; g < 4; g++) begin : gen_u_lock_lk_req_i
+        assign u_lock_lk_req_i[g] = lk_req_i[g];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_lock_lk_req_i_2
+        assign u_lock_lk_req_i[c + 4] = u_dma_lk_req_o[c];
+    end
 
     // Outputs of this module.
     assign dm_rsp_o = u_arb_core_rsp_o;
