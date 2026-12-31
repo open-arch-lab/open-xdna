@@ -49,10 +49,11 @@ export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVE
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help tools tools-ready ready spec skeleton points plan docs-check spec-test lint dry sim synth constant sta struct formal check check-configs check-negative mutants clean
+.PHONY: help tools tools-ready ready spec integrate skeleton points plan docs-check spec-test lint dry sim synth constant sta struct formal check check-configs check-negative mutants clean
 help:
 	@echo "make tools          Install verified binaries, OpenSTA and the Python environment"
-	echo "make spec           Regenerate module tables and SystemVerilog packages"
+	echo "make spec           Regenerate module tables, SystemVerilog packages and integration modules"
+	echo "make integrate      Write the RTL of an integration module from its connections for the first time"
 	echo "make docs-check     Verify docs, rules and generated files without regenerating"
 	echo "make spec-test      Run generator and documentation checker regression tests"
 	echo "make check          Check docs, scripts, lint, simulation, synthesis and timing"
@@ -90,6 +91,10 @@ tools-ready:
 spec: tools-ready
 	@source scripts/env.sh
 	python -B scripts/gen_spec.py
+
+integrate: tools-ready
+	@source scripts/env.sh
+	python -B scripts/gen_spec.py --integrate $(MODULE)
 
 docs-check: tools-ready
 	@source scripts/env.sh

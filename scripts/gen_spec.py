@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 import comb_paths
-from module_info import evaluate, supported
+from module_info import configs, evaluate, supported
 
 SPEC = Path("docs/spec")
 COMMON = SPEC / "yaml" / "common.yaml"
@@ -281,11 +281,18 @@ def load_specs(errors):
     names = {data["module"]: data for data in modules.values()}
     for path, data in modules.items():
         if "instances" in data:
-            before = len(errors)
-            net = Netlist(path, data, types, names, errors)
-            net.check()
-            if len(errors) == before:
-                comb_paths.check_netlist(net, expand, net.error)
+            found, constants = [], {}
+            for values in configs(data):
+                net = Netlist(path, data, types, names, [], values)
+                net.check()
+                if not net.errors:
+                    comb_paths.check_netlist(net, expand, net.error)
+                for ref, (width, link) in net.constants.items():
+                    if constants.setdefault(ref, width) != width:
+                        net.error(link, f"the width of {ref} depends on a parameter, so only 0 can drive it")
+                new = [e for e in net.errors if e not in found]
+                found += new
+                errors += [e + " with " + ", ".join(f"{k}={v}" for k, v in values.items()) if values else e for e in new]
     return packages, types, modules
 
 
@@ -319,13 +326,17 @@ def expand(link):
         yield INDEX.sub(value, str(link["from"])), [INDEX.sub(value, str(r)) for r in link["to"]]
 
 
+REDUCE = {"or": "|", "and": "&"}    # how a net combines all bits of the signals it uses
+
+
 class Netlist:
     """Check bit by bit that an integration module connects all ports of its instances."""
 
-    def __init__(self, path, data, types, modules, errors):
-        self.data, self.types, self.modules = data, types, modules
+    def __init__(self, path, data, types, modules, errors, values=None):
+        self.data, self.types, self.modules, self.errors = data, types, modules, errors
         self.validator = Validator(path, errors)
-        self.instances, self.nets, self.driven = {}, {}, {}
+        self.instances, self.nets, self.driven, self.constants = {}, {}, {}, {}
+        self.values = {p["name"]: p["default"] for p in data.get("parameters", [])} | (values or {})
 
     def error(self, obj, message):
         self.validator.error(obj, message)
@@ -347,7 +358,7 @@ class Netlist:
         if not match:
             raise ValueError(f"malformed reference '{ref}'")
         head, rest = match[0], ref[match.end():]
-        params = {p["name"]: p["default"] for p in self.data.get("parameters", [])}
+        params = self.values
         if head in self.nets:
             kind, owner, port = "net", head, self.nets[head]
         else:
@@ -416,6 +427,10 @@ class Netlist:
                 kind, owner, port, lsb, width = self.resolve(ref)
                 if kind == "net" or (port["dir"] == "out") != (kind == "port"):
                     raise ValueError(f"'{ref}' is not a target")
+                if source.isdigit() and int(source) >> width:
+                    self.error(link, f"{source} does not fit into the {width} bits of {ref}")
+                if source.isdigit() and int(source):
+                    self.constants[ref] = width, link
                 if size not in (None, width):
                     self.error(link, f"{source} has {size} bits but {ref} has {width}")
                 mark(link, self.driven, kind, owner, port, lsb, width, True)
@@ -429,14 +444,19 @@ class Netlist:
             if module is None:
                 self.error(item, f"unknown module '{item['module']}'")
                 continue
-            params = {p["name"]: p["default"] for p in module.get("parameters", [])}
+            # A parameter that this module has too is handed down to its instances.
+            params = {p["name"]: self.values.get(p["name"], p["default"]) for p in module.get("parameters", [])}
             params |= item.get("params", {})
             if len(params) > len(module.get("parameters", [])) or not supported(module, params):
                 self.error(item, f"unsupported parameters of {item['module']}: {params}")
             for i in range(item.get("count", 1)):
                 self.instances[item["name"] + (f"[{i}]" if "count" in item else "")] = module, params
-        for net in self.validator.items(data, "nets", "desc uses", "array type width"):
+        if self.errors:     # the widths are not known
+            return
+        for net in self.validator.items(data, "nets", "desc uses op", "array type width"):
             self.validator.signal(net, self.types)
+            if net["op"] not in REDUCE:
+                self.error(net, f"op must be one of {', '.join(REDUCE)}")
             self.nets[net["name"]] = net
         driven, used = self.driven, {}
 
@@ -495,13 +515,12 @@ class Netlist:
                     self.error(data, f"input {owner}.{port['name']} is not fully driven")
                 if port["dir"] == "out":
                     read_once(data, f"output {owner}.{port['name']}", key, port, params)
-        params = {p["name"]: p["default"] for p in data.get("parameters", [])}
         for port in data["ports"]:
             key = "port", "", port["name"]
-            if port["dir"] == "out" and not full(driven, key, port, params):
+            if port["dir"] == "out" and not full(driven, key, port, self.values):
                 self.error(port, f"output {port['name']} is not fully driven")
             if port["dir"] == "in":
-                read_once(port, f"input {port['name']}", key, port, params)
+                read_once(port, f"input {port['name']}", key, port, self.values)
         for name, net in self.nets.items():
             if ("net", name, name) not in used:
                 self.error(net, f"net {name} is not used")
@@ -755,7 +774,115 @@ def stub(data, packages, types):
     return header + " (\n" + ",\n".join(ports) + "\n);\n" + "\n".join(checks) + "\nendmodule"
 
 
-def generate(packages, types, modules, errors, check):
+class Integration:
+    """The RTL of a module that only connects its instances: one wire per output of an instance,
+    named after both, and one more per input that is put together from several sources."""
+
+    def __init__(self, source, data, modules, packages, types):
+        self.source, self.data, self.packages, self.types = source, data, packages, types
+        self.modules = {d["module"]: d for d in modules.values()}
+        self.instances = {i["name"]: i for i in data["instances"]}
+        self.own = {p["name"] for p in data.get("parameters", [])}
+        self.netlist = Netlist(source, data, types, self.modules, [])
+        self.netlist.check()
+
+    def params(self, instance):
+        """Values of the parameters of an instance. A parameter that this module has too is handed down."""
+        module = self.modules[instance["module"]]
+        return {p["name"]: p["name"] if p["name"] in self.own else p["default"]
+                for p in module.get("parameters", [])} | instance.get("params", {})
+
+    def expression(self, ref):
+        """The wire for a reference, with the select that follows: u_a[1].req_o.id is u_a_req_o[1].id."""
+        match = re.fullmatch(r"(\w+)(?:\[(\d+)\])?\.(\w+)(.*)", ref)
+        if not match or match[1] not in self.instances:
+            return re.fullmatch(r"(\w+)(.*)", ref).groups()
+        return f"{match[1]}_{match[3]}" + (f"[{match[2]}]" if match[2] else ""), match[4]
+
+    def declare(self, instance, port):
+        """The declaration of the wire at a port of an instance."""
+        params = self.params(instance)
+        item = {k: params.get(v, v) if k in ("array", "width") else v for k, v in port.items()}
+        name, count = f"{instance['name']}_{port['name']}", instance.get("count")
+        if not count:
+            return f"    {sv_type(item, item.get('array'))} {name};"
+        if "type" in item or "array" in item or item["width"] == 1:
+            head, _, tail = sv_type(item, item.get("array")).partition(" ")
+            return f"    {head} [{count - 1}:0]{tail} {name};"
+        return f"    {sv_type(item, count)} {name};"
+
+    def drivers(self):
+        """(wire of an input or output, select) -> source, in the order of the connections."""
+        found = {}
+        for link in self.data["connect"]:
+            for source, refs in expand(link):
+                for ref in refs:
+                    targets = [ref]
+                    if ref.startswith("*."):
+                        targets = [f"{name}{index}.{ref[2:]}" for name, i in self.instances.items()
+                                   if any(p["name"] == ref[2:] for p in self.modules[i["module"]]["ports"])
+                                   for index in ([f"[{n}]" for n in range(i["count"])] if "count" in i else [""])]
+                    for target in targets:
+                        wire, select = self.expression(target)
+                        if source.isdigit():
+                            found[wire, select] = f"{self.netlist.resolve(target)[4]}'d{source}" if int(source) else "'0"
+                        else:
+                            found[wire, select] = "".join(self.expression(source))
+        return found
+
+    def render(self):
+        data, drivers, opened = self.data, self.drivers(), {}
+        for item in data.get("open", []):
+            opened.setdefault(re.sub(r"\[\d+\]$", "", self.expression(item["port"])[0]), item["desc"])
+        wires, spare, joined, bodies = [], [], [], []
+        for name, instance in self.instances.items():
+            module, count, pins = self.modules[instance["module"]], instance.get("count"), []
+            for port in module["ports"]:
+                wire = f"{name}_{port['name']}"
+                each = [f"{wire}[{n}]" for n in range(count)] if count else [wire]
+                pin = wire + ("[i]" if count else "")
+                if port["dir"] == "out":
+                    (spare if wire in opened else wires).append(self.declare(instance, port))
+                else:
+                    whole = {drivers.get((w, "")) for w in each}
+                    if len(whole) == 1 and None not in whole:       # one source for the whole input
+                        pin = whole.pop()
+                    else:
+                        joined.append(self.declare(instance, port))
+                        joined += [f"    assign {w}{select} = {source};"
+                                   for w in each for (target, select), source in drivers.items() if target == w]
+                pins.append(f".{port['name']}({pin})")
+            values = ", ".join(f".{k}({v})" for k, v in self.params(instance).items()
+                               if v == k or k in instance.get("params", {}))
+            pad = "        " if count else "    "
+            text = (f"{pad}{module['module']} {f'#({values}) ' if values else ''}{name} (\n"
+                    + ",\n".join(f"{pad}    {pin}" for pin in pins) + f"\n{pad});")
+            if count:
+                text = f"    for (genvar i = 0; i < {count}; i++) begin : gen_{name}\n{text}\n    end"
+            bodies.append(text)
+        nets = [f"    {sv_type(n, n.get('array'))} {n['name']};" for n in data.get("nets", [])]
+        nets += [f"    assign {n['name']} = {REDUCE[n['op']]}{{"
+                 + ", ".join("".join(self.expression(u)) for u in n["uses"]) + "};" for n in data.get("nets", [])]
+        ports = {p["name"]: p for p in data["ports"] if p["dir"] == "out"}
+        outputs = [f"    assign {wire}{select} = {source};"
+                   for (wire, select), source in drivers.items() if wire in ports]
+        if spare:
+            spare = ["    /* verilator lint_off UNUSEDSIGNAL */", *spare, "    /* verilator lint_on UNUSEDSIGNAL */"]
+        parts = [("Outputs of the instances", wires), ("Outputs that nothing or only a part of the design uses", spare),
+                 ("Logic of this module", nets), ("Inputs that come from several sources", joined),
+                 ("Outputs of this module", outputs)]
+        head = stub(data, self.packages, self.types).removesuffix("\nendmodule")
+        used = used_packages(self.packages, self.types, [p for i in self.instances.values()
+                                                        for p in self.modules[i["module"]]["ports"]] + data["ports"])
+        head = re.sub(r"^(module \w+)(?: import [^;]*;)?", lambda m: m[1] + (
+            " import " + ", ".join(f"{p}::*" for p in used) + ";" if used else ""), head)
+        return (f"// Generated from {self.source} by scripts/gen_spec.py. Do not edit.\n"
+                f"// Instances and wires only. A wire is named after the instance and the port that it belongs to.\n{head}\n"
+                + "".join(f"\n    // {title}.\n" + "\n".join(lines) + "\n" for title, lines in parts if lines)
+                + "\n" + "\n\n".join(bodies) + "\nendmodule\n")
+
+
+def generate(packages, types, modules, errors, check, integrate=None):
     outputs = {}
     for source, (name, own) in packages.items():
         fields = [f for item in own.values() for f in item.get("fields", [])]
@@ -768,6 +895,9 @@ def generate(packages, types, modules, errors, check):
             name = data["module"] + "_pkg"
             target = Path("rtl", block_dir(source).name, name + ".sv")
             outputs[target] = sv_package(source, name, constants(data["registers"]))
+        target = Path("rtl", block_dir(source).name, data["module"] + ".sv")
+        if "instances" in data and not errors and (target.exists() or data["module"] == integrate):
+            outputs[target] = Integration(source, data, modules, packages, types).render()
     if errors and not check:
         return
     for path, expected in outputs.items():
@@ -791,6 +921,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--stub", metavar="MODULE")
+    mode.add_argument("--integrate", metavar="MODULE", help="also write the RTL of this integration module")
     args = parser.parse_args()
     errors = []
     packages, types, modules = load_specs(errors)
@@ -801,7 +932,9 @@ def main():
                 parser.error(f"unknown module '{args.stub}'")
             print(stub(module, packages, types))
         else:
-            generate(packages, types, modules, errors, args.check)
+            if args.integrate and not any("instances" in d and p.stem == args.integrate for p, d in modules.items()):
+                parser.error(f"'{args.integrate}' is not an integration module")
+            generate(packages, types, modules, errors, args.check, args.integrate)
     for error in errors:
         print(error, file=sys.stderr)
     return int(bool(errors))

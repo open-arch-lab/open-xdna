@@ -38,8 +38,8 @@ instances:
   - {name: u_perf_m, module: oxd_perf, params: {NUM_CNT: 2}, desc: memory 模块的性能计数器}
 
 nets:
-  - {name: tok_stall, width: 1, uses: ["dma_evt_i[0].tok_stall", "dma_evt_i[1].tok_stall", "dma_evt_i[2].tok_stall", "dma_evt_i[3].tok_stall"], desc: 四者的或}
-  - {name: irq, width: 1, uses: ["dma_err_i", "lk_err_i", "cpkt_err_i", "core_done_i", "core_error_halt_i"], desc: 全部位的或}
+  - {name: tok_stall, width: 1, uses: ["dma_evt_i[0].tok_stall", "dma_evt_i[1].tok_stall", "dma_evt_i[2].tok_stall", "dma_evt_i[3].tok_stall"], op: or, desc: 四者的或}
+  - {name: irq, width: 1, uses: ["dma_err_i", "lk_err_i", "cpkt_err_i", "core_done_i", "core_error_halt_i"], op: or, desc: 全部位的或}
 
 connect:
   - {from: "clk", to: ["*.clk"]}
