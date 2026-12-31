@@ -33,8 +33,10 @@ DESIGN_SOURCES := $(shell MODULE=$(MODULE) python3 -B scripts/module_info.py sou
 # Shared assertion modules are compiled with every module and act only where they are bound.
 SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) $(wildcard tb/lib/sim/*.sv) \
     $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
+# A module without a simulation environment has to be a placeholder whose outputs are constants.
+# struct compares each of them with its reset value, so there is nothing to simulate and no path to time.
 # Not every module has formal proofs.
-CHECKS := lint sim sta struct $(if $(wildcard $(FORMAL_TB)/*.sby),formal) docs-check spec-test
+CHECKS := lint $(if $(wildcard $(SIM_TB)),sim sta,constant) struct $(if $(wildcard $(FORMAL_TB)/*.sby),formal) docs-check spec-test
 else
 RTL := $(TB)/$(MODULE).sv
 SIM_TB := $(TB)
@@ -47,7 +49,7 @@ export MODULE OXD_TOOLS ISA_SPEC_DIR LIBERTY SRAM_LIBERTY PERIOD SEED SEEDS WAVE
 export DESIGN_SOURCES SIM_SOURCES OUT SIM_TB FORMAL_TB
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help tools tools-ready ready spec skeleton points plan docs-check spec-test lint dry sim synth sta struct formal check check-configs check-negative mutants clean
+.PHONY: help tools tools-ready ready spec skeleton points plan docs-check spec-test lint dry sim synth constant sta struct formal check check-configs check-negative mutants clean
 help:
 	@echo "make tools          Install verified binaries, OpenSTA and the Python environment"
 	echo "make spec           Regenerate module tables and SystemVerilog packages"
@@ -140,7 +142,12 @@ synth: ready
 	test -r "$(LIBERTY)" || { echo "Missing LIBERTY=$(LIBERTY)" >&2; exit 1; }
 	yosys -Q -m slang -c scripts/synth.tcl >"$(OUT)/synth.log" 2>&1 || \
 	    { tail -30 "$(OUT)/synth.log"; exit 1; }
-	grep "Chip area for module" "$(OUT)/synth.log"
+	grep "Chip area for module" "$(OUT)/synth.log" || echo "No cells in module $(MODULE)"
+
+constant: synth
+	@if grep -q "Chip area for module" "$(OUT)/synth.log"; then
+	    echo "MODULE=$(MODULE): there is no $(SIM_TB), so all outputs have to be constants" >&2; exit 1
+	fi
 
 sta: synth
 	@source scripts/env.sh
