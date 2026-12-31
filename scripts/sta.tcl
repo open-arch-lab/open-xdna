@@ -19,7 +19,8 @@ set_output_delay -clock clk -max [expr {$period - $io_budget}] [all_outputs]
 # Outputs that depend on inputs in the same cycle may use the cycle up to the budget
 # of the receiver. The module that contains the whole path checks its real length.
 proc port_bits {name} {
-    set bits [concat [get_ports -quiet $name] [get_ports -quiet "$name\[*\]"]]
+    set bits [get_ports -quiet $name]
+    if {![llength $bits]} { set bits [get_ports -quiet "$name\[*\]"] }
     if {![llength $bits]} { error "No port $name" }
     return $bits
 }
@@ -31,7 +32,8 @@ if {[info exists budgets($::env(MODULE))]} {
     foreach {name budget} $budgets($::env(MODULE)) {
         set bits [port_bits $name]
         if {[get_property [lindex $bits 0] direction] eq "input"} {
-            set_input_delay -clock clk $budget $bits
+            set_input_delay -clock clk -max $budget $bits
+            set_input_delay -clock clk -min 0.00 $bits
         } else {
             set_output_delay -clock clk -max [expr {$period - $budget}] $bits
         }
