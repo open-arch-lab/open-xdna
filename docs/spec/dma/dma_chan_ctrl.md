@@ -172,8 +172,8 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_ENV_SEG`**：`seg_i` 由遵守 [`dma_agen`](dma_agen.md) 规则的地址生成器给出，它的 `load_i`、`rec_i`、`run_i`、`clr_i`、`seg_ready_i` 依次接 `load_o`、`load_rec_o`、`run_o`、`flush_o`、`seg_ready_i`。
 - **`CHCT_ENV_DONE`**：每个被接收的段，在接收之后得到恰好一次 `seg_done_i`，`seg_rec_i` 等于这个段的 `rec`。软复位期间丢弃的段可以没有。
 - **`CHCT_ENV_STRM`**：MM2S 的每个 BD，在它的全部段被接收并完成之后，得到恰好一次 `strm_done_i`。软复位期间丢弃的 BD 可以没有。
-- **`CHCT_ENV_LOCK`**：第 t 拍 `lk_req_o.req` 为 1，并且这个请求在第 t 拍执行时，第 t + 1 拍的 `lk_gnt_i` 为 1；其他情形 `lk_gnt_i` 为 0。`lk_pend_i` 等于上一拍的 `lk_req_o.req`。
-- **`CHCT_ENV_TOK`**：`tok_set_o` 为 1 的下一拍起 `tok_pend_i` 为 1，直到 `tok_done_i` 为 1 的下一拍。
+- **`CHCT_ENV_LOCK`**：第 t 拍 `lk_req_o.req` 为 1，并且这个请求在第 t 拍执行时，第 t + 1 拍的 `lk_gnt_i` 为 1；其他情形 `lk_gnt_i` 为 0。一个请求从发出到撤销最多执行一次，执行之后继续保持也不再执行，见 [`LOCK_ONCE`](../ct/ct_lock.md#4-行为)。`lk_pend_i` 等于上一拍的 `lk_req_o.req`。
+- **`CHCT_ENV_TOK`**：复位拍的下一拍 `tok_pend_i` 为 0。其他拍的下一拍，如果这一拍的 `tok_set_o` 为 1，或者 `tok_pend_i` 为 1 而 `tok_done_i` 为 0，`tok_pend_i` 为 1，否则为 0。`tok_done_i` 只能在 `tok_pend_i` 为 1 的拍为 1。
 - **`CHCT_ENV_RST`**：`rst_req_i` 为单拍脉冲。`flush_o` 一直为 1 时，`dp_idle_i` 是否变为 1 取决于下游是否接收，没有时间上限。
 
 ## 4. 行为
@@ -255,7 +255,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 
 记录 r **存储侧完成**，是指 `val`、`sd` 都为 1，并且 `pend` 为 0。
 
-- **`CHCT_REL`**：记录 `rp` 存储侧完成时：`rel_val` 为 0，则下一拍 `rel` 为 1、`rp` 加 1；`rel_val` 不为 0，则发出 release 请求，得到应答的下一拍 `rel` 为 1、`rp` 加 1。
+- **`CHCT_REL`**：记录 `rp` 存储侧完成并且它的 `rel` 为 0 时：`rel_val` 为 0，则下一拍 `rel` 为 1、`rp` 加 1；`rel_val` 不为 0，则发出 release 请求，得到应答的下一拍 `rel` 为 1、`rp` 加 1。`DMA_INFLIGHT` 条记录都在使用并且 `rel` 都为 1 时，`rp` 等于 `cp`，停在那里，直到这条记录完成、重新分配并且再次满足上面的条件。
 - **`CHCT_ACQ`**：`st` 为 `ACQ` 并且 `rp` 等于 `cur` 时，发出 acquire 请求。`rp` 等于 `cur` 表示更早的 BD 都已经放锁。
 - **`CHCT_LKREQ`**：`lk_req_o.req` 为 1，当且仅当 `gap` 为 0，并且 `CHCT_REL` 或 `CHCT_ACQ` 要求发出请求。两者不会同时成立。有效时的字段由下表决定，无效时未定义：
 
@@ -275,7 +275,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_FLUSH`**：`flush_o` 等于 `rst_req_i` 或 `rbusy`。
 - **`CHCT_RST`**：第 t 拍 `rst_req_i` 为 1 时，这一拍的取出、受理、应答和完成照常生效，第 t + 1 拍起：`st` 为 `IDLE`，全部记录的 `val` 为 0，`wp`、`rp`、`cp`、`tw`、`gap` 为 0，`rbusy` 为 1。
 - **`CHCT_RST_END`**：第 t 拍 `rbusy` 为 1、`rst_req_i` 为 0、`lk_pend_i` 为 0、`dp_idle_i` 为 1、`tok_pend_i` 为 0 时，第 t + 1 拍的 `rbusy` 和 `inv` 为 0。
-- **`CHCT_ERR`**：`CHCT_FRONT` 中“置错误位”的拍，下一拍起 `inv` 为 1，直到 `CHCT_RST_END` 或 `rst_n` 复位。
+- **`CHCT_ERR`**：`CHCT_FRONT` 中“置错误位”的拍，下一拍起 `inv` 为 1，直到 `CHCT_RST_END` 或 `rst_n` 复位。`rst_req_i` 为 1 的拍取表中第一行，所以这一拍不置错误位，原来的 `inv` 不变。
 
 ### 4.7 状态输出
 
@@ -297,7 +297,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_LOCK_ORDER`**：同一通道的锁操作严格按 BD 的先后执行：所有更早 BD 的 release 都得到应答之后，才发出一个 BD 的 acquire。由 `CHCT_ACQ` 和 `CHCT_REL` 推出。
 - **`CHCT_SAFE_REL`**：一个 BD 的 release 发出时，它和更早的 BD 的存储访问全部完成。由 `CHCT_REL` 推出。
 - **`CHCT_NO_EARLY`**：获得 acquire 之前，不接收这个 BD 的任何段。由 `CHCT_RUN` 推出。
-- **`CHCT_ONCE`**：每个 BD 只装载一次、只做一次 acquire 和一次 release。由 `CHCT_FRONT` 和 `CHCT_LKACK` 推出。
+- **`CHCT_ONCE`**：每个 BD 只装载一次、只做一次 acquire 和一次 release。由 `CHCT_FRONT`、`CHCT_REL` 和 `CHCT_LKACK` 推出。
 - **`CHCT_TOK_ORDER`**：令牌发出时，任务的数据已经搬完，锁已经放开。由 `CHCT_DONE` 推出。
 
 ## 5. 复位与异常
@@ -312,13 +312,16 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 
 ## 6. 时序
 
-| 路径 | 拍数 | 说明 |
-|---|---|---|
-| 队列非空到装载受理 | 同一拍，没有争用时 | `CHCT_BDREQ` |
-| 装载受理到第一个段 | 2 拍（没有 acquire），4 拍（acquire 立即成功） | `CHCT_FRONT` |
-| 最后一个段到后继 BD 的第一个段 | 3 拍，没有 acquire 时 | `CHCT_FRONT` |
-| 存储侧完成到 release 请求 | 同一拍 | `CHCT_REL` |
-| release 应答到下一个 acquire 请求 | 2 拍 | `CHCT_LKACK` |
+下表各行的前提是没有复位和软复位、任务成立、BD 有效，另外还要满足行中的条件：
+
+| 路径 | 拍数 | 条件 | 依据 |
+|---|---|---|---|
+| 队列非空到装载受理 | 同一拍 | `st` 为 `IDLE`，`tw` 和 `rbusy` 为 0，有空闲记录，没有争用 | `CHCT_BDREQ` |
+| 装载受理到第一个段，没有 acquire | 2 拍 | — | `CHCT_FRONT` |
+| 装载受理到第一个段，有 acquire | 4 拍 | 进入 `ACQ` 的第一拍 `rp` 等于 `cur` 并且 `gap` 为 0，锁请求立即执行 | `CHCT_FRONT`、`CHCT_ACQ` |
+| 最后一个段的握手到后继 BD 的第一个段 | 3 拍 | 后继没有 acquire，有空闲记录，装载立即受理 | `CHCT_FRONT` |
+| 存储侧完成到 release 请求 | 同一拍 | 这条记录就是 `rp`，`rel` 为 0，`rel_val` 不为 0，`gap` 为 0 | `CHCT_REL` |
+| release 应答到下一个 acquire 请求 | 2 拍 | 紧随其后的 BD 已经在 `ACQ` 等待 | `CHCT_LKACK` |
 
 允许的组合路径只有下表列出的。
 
@@ -361,7 +364,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | `CHCT_FILL` | 参考模型 | 中间的 BD、最后一个 BD |
 | `CHCT_PEND` | 参考模型 | 接收与完成同拍，同一条记录和不同记录 |
 | `CHCT_STRM` | 参考模型 | 与下一个 BD 的段同拍 |
-| `CHCT_REL` | 参考模型 | `rel_val` 为 0、正、负；连续两个 BD 都不放锁 |
+| `CHCT_REL` | 参考模型 | `rel_val` 为 0、正、负；连续两个 BD 都不放锁；全部记录都已经放锁，最老的 BD 还没有发完最后一个字 |
 | `CHCT_ACQ` | 参考模型 | 更早的 BD 有 release、没有 release；中间隔着没有锁的 BD |
 | `CHCT_LKREQ` | 参考模型 | release 与 acquire 紧接 |
 | `CHCT_LKACK` | 断言 | 应答之后撤销一拍；复位后的迟到应答 |
@@ -372,7 +375,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | `CHCT_FLUSH` | 断言 | 请求的那一拍和之后 |
 | `CHCT_RST` | 参考模型 | 在每个状态请求；与受理、应答、完成同拍 |
 | `CHCT_RST_END` | 参考模型 | 三个条件各自最后满足；期间再次请求 |
-| `CHCT_ERR` | 参考模型 | 两种原因；复位后清除 |
+| `CHCT_ERR` | 参考模型 | 两种原因；复位后清除；两种原因各与软复位的请求同拍 |
 | `CHCT_ST` | 参考模型 | 每个字段、每种 `status` |
 | `CHCT_LOCK_ORDER` | 断言 | 随机的 BD 链 |
 | `CHCT_SAFE_REL` | 断言 | 完成延迟随机 |

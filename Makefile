@@ -126,6 +126,9 @@ lint: ready
 	    2>&1 | tee "$(OUT)/packages.log"
 	verilator --lint-only -Wall --top-module $(MODULE) $(addprefix -G,$(PARAMS)) scripts/lint.vlt \
 	    $(DESIGN_SOURCES) 2>&1 | tee "$(OUT)/design.log"
+	# Signals stay whole, as in the simulation, so that a port that reads its own fields is a loop.
+	verilator --lint-only -Wall --public-flat-rw --top-module $(MODULE) $(addprefix -G,$(PARAMS)) scripts/lint.vlt \
+	    $(DESIGN_SOURCES) 2>&1 | tee "$(OUT)/design_flat.log"
 	python -B scripts/formal.py lint 2>&1 | tee "$(OUT)/formal_lint.log"
 	if [[ ! -f "$(SIM_TB)/$(MODULE)_tb.sv" ]]; then exit 0; fi
 	verilator --lint-only -Wall --assert -Werror-USERFATAL --top-module $(MODULE)_tb \
