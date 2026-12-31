@@ -39,6 +39,8 @@ if {[info exists budgets($::env(MODULE))]} {
         }
     }
 }
+# The chip ties static inputs to fixed values, so no path starts there.
+foreach name $::env(STATIC_INPUTS) { set_false_path -from [port_bits $name] }
 set_output_delay -clock clk -min 0.00 [all_outputs]
 check_setup -verbose
 puts "Clock period $period ns"
