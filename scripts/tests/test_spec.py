@@ -304,6 +304,8 @@ connect:
         whole = base.replace("ports:", lanes).replace("from: req,", 'from: "9",')
         top.write_text(whole)
         self.assert_errors("the width of u_demo[0].req depends on a parameter, so only 0 can drive it with DEMO_N=8")
+        top.write_text(base.replace("ports:", lanes.replace("[4, 8]", "[4, 0]")))
+        self.assert_errors("unsupported parameters of demo: {'DEMO_N': 0} with DEMO_N=0")
         top.write_text(whole.replace("default: 4", "default: 8").replace('"9"', '"65536"'))
         self.assert_errors("65536 does not fit into the 16 bits of u_demo[0].req with DEMO_N=4")
         top.write_text(base)

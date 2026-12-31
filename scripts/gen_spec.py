@@ -451,6 +451,8 @@ class Netlist:
                 self.error(item, f"unsupported parameters of {item['module']}: {params}")
             for i in range(item.get("count", 1)):
                 self.instances[item["name"] + (f"[{i}]" if "count" in item else "")] = module, params
+        if self.errors:     # the widths are not known
+            return
         for net in self.validator.items(data, "nets", "desc uses op", "array type width"):
             self.validator.signal(net, self.types)
             if net["op"] not in REDUCE:
