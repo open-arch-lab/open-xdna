@@ -12,7 +12,7 @@ import testplan
 from bench import Bench
 from cover import Coverage
 from ct_dm_arb_env import Environment
-from ct_dm_arb_model import Bits, Model
+from ct_dm_arb_model import Model
 from ct_dm_arb_stimulus import Driver, Sram, random_trace, violations
 from ports import Ports
 from testpoints import missing, testpoints
@@ -33,35 +33,6 @@ RULES = {
 
 
 class MaskedPorts(Ports):
-    def __init__(self, module):
-        super().__init__(module)
-        self.widths = {}
-        self.layouts = {}
-        self.elements = {}
-
-    def width(self, item):
-        key = id(item)
-        if key not in self.widths:
-            self.widths[key] = item, super().width(item)
-        return self.widths[key][1]
-
-    def fields(self, item):
-        key = id(item)
-        if key not in self.layouts:
-            self.layouts[key] = item, super().fields(item)
-        return self.layouts[key][1]
-
-    def element(self, item):
-        key = id(item)
-        if key not in self.elements:
-            self.elements[key] = item, super().element(item)
-        return self.elements[key][1]
-
-    def pack(self, item, value):
-        if isinstance(value, Bits):
-            return value.value, value.mask
-        return super().pack(item, value)
-
     def expected(self, item, value):
         # The model marks every invalid field explicitly, including partial words.
         return self.pack(item, value)

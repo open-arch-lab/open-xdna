@@ -15,6 +15,7 @@ clk                               Ends the current cycle.
 """
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from ct_dm_arb_env import CONTROL, WORD_MASK
 
@@ -22,8 +23,7 @@ HALF_MASK = (1 << 128) - 1
 CFG = 16
 
 
-@dataclass(frozen=True)
-class Bits:
+class Bits(NamedTuple):
     value: int
     mask: int
 
