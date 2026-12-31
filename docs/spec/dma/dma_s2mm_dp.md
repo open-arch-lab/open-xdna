@@ -102,7 +102,7 @@
 - **`S2DP_ENV_SEG`**：`seg_i` 有效时，`len` 为 1 到 4，`lane` + `len` 不大于 4。
 - **`S2DP_ENV_MEM`**：`mem_rsp_i.gnt` 只能在 `mem_req_o.req` 为 1 的拍为 1。每次受理的写，在受理之后 1 到 8 拍内得到恰好一次 `wdone`，次序与受理相同；其他拍 `wdone` 为 0。
 
-`mem_rsp_i` 的 `rvalid` 和 `rdata` 忽略。
+`mem_rsp_i` 的 `rvalid` 和 `rdata` 忽略。`seg_i` 没有保持的要求：没有握手的段，下一拍可以改变或撤销，和 `flush_i` 无关。
 
 ## 4. 行为
 
