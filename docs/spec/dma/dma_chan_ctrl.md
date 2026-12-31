@@ -172,8 +172,8 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_ENV_SEG`**：`seg_i` 由遵守 [`dma_agen`](dma_agen.md) 规则的地址生成器给出，它的 `load_i`、`rec_i`、`run_i`、`clr_i`、`seg_ready_i` 依次接 `load_o`、`load_rec_o`、`run_o`、`flush_o`、`seg_ready_i`。
 - **`CHCT_ENV_DONE`**：每个被接收的段，在接收之后得到恰好一次 `seg_done_i`，`seg_rec_i` 等于这个段的 `rec`。软复位期间丢弃的段可以没有。
 - **`CHCT_ENV_STRM`**：MM2S 的每个 BD，在它的全部段被接收并完成之后，得到恰好一次 `strm_done_i`。软复位期间丢弃的 BD 可以没有。
-- **`CHCT_ENV_LOCK`**：第 t 拍 `lk_req_o.req` 为 1，并且这个请求在第 t 拍执行时，第 t + 1 拍的 `lk_gnt_i` 为 1；其他情形 `lk_gnt_i` 为 0。`lk_pend_i` 等于上一拍的 `lk_req_o.req`。
-- **`CHCT_ENV_TOK`**：`tok_set_o` 为 1 的下一拍起 `tok_pend_i` 为 1，直到 `tok_done_i` 为 1 的下一拍。
+- **`CHCT_ENV_LOCK`**：第 t 拍 `lk_req_o.req` 为 1，并且这个请求在第 t 拍执行时，第 t + 1 拍的 `lk_gnt_i` 为 1；其他情形 `lk_gnt_i` 为 0。一个请求从发出到撤销最多执行一次，执行之后继续保持也不再执行，见 [`LOCK_ONCE`](../ct/ct_lock.md#4-行为)。`lk_pend_i` 等于上一拍的 `lk_req_o.req`。
+- **`CHCT_ENV_TOK`**：`tok_set_o` 为 1 的下一拍起 `tok_pend_i` 为 1，直到 `tok_done_i` 为 1 的那一拍，再下一拍为 0。`tok_done_i` 只能在 `tok_pend_i` 为 1 的拍为 1。
 - **`CHCT_ENV_RST`**：`rst_req_i` 为单拍脉冲。`flush_o` 一直为 1 时，`dp_idle_i` 是否变为 1 取决于下游是否接收，没有时间上限。
 
 ## 4. 行为
@@ -311,6 +311,8 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | 中止之后写入新任务 | 任务留在队列中，不执行 | `CHCT_TAKE` |
 
 ## 6. 时序
+
+下表是没有等待时的拍数：有空闲记录，装载立即受理，更早的记录都已经放锁，锁请求立即执行。
 
 | 路径 | 拍数 | 说明 |
 |---|---|---|
