@@ -241,7 +241,7 @@ ports:
 instances:
   - {name: u_demo, module: demo, count: 2, desc: two users}
 nets:
-  - {name: any, width: 1, uses: ["u_demo[0].ack", "u_demo[1].ack"], desc: or of all}
+  - {name: any, width: 1, op: or, uses: ["u_demo[0].ack", "u_demo[1].ack"], desc: or of all}
 connect:
   - {from: clk, to: ["*.clk"]}
   - {from: rst_n, to: ["*.rst_n"]}
@@ -262,6 +262,23 @@ connect:
         self.regenerate()
         self.assertEqual(check_docs.check(), [])
         self.assertIn("| `u_demo` × 2 | `demo` |", (BLOCK / "top.md").read_text())
+        rtl = Path("rtl/ct/top.sv")
+        self.assertFalse(rtl.exists())
+        self.assertIn("'demo' is not an integration module", self.run_cli("gen_spec.py", "--integrate", "demo").stderr)
+        self.assertEqual(self.run_cli("gen_spec.py", "--integrate", "top").returncode, 0)
+        lines = [line.strip().rstrip(",") for line in rtl.read_text().splitlines()]
+        for line in ("module top import oxd_pkg::*; (", "logic [1:0][3:0] u_demo_ack;", "logic any;",
+                     "assign any = |{u_demo_ack[0], u_demo_ack[1]};", "demo_t [1:0][3:0] u_demo_req;",
+                     "assign u_demo_req[0] = req;", "assign u_demo_req[1][3:2] = req[1:0];",
+                     "assign u_demo_req[1][0].data = req[3].data;", "assign u_demo_req[1][0].op = '0;",
+                     "assign ack[3:0] = u_demo_ack[0];", "assign ack[4] = any;",
+                     "for (genvar i = 0; i < 2; i++) begin : gen_u_demo", "demo u_demo (",
+                     ".clk(clk)", ".req(u_demo_req[i])", ".ack(u_demo_ack[i])"):
+            self.assertEqual(lines.count(line), 1, line)
+        self.assertEqual(check_docs.check(), [])
+        rtl.write_text(rtl.read_text().replace("req[1:0]", "req[2:1]"))
+        self.assert_errors("stale generated content")
+        rtl.unlink()
         ranged = base.replace('{from: req, to: ["u_demo[0].req"]}',
                               '{from: "req[<i>]", to: ["u_demo[0].req[<i>]"], for: "i=0..3", desc: each}')
         top.write_text(ranged)
@@ -282,6 +299,7 @@ connect:
             ('"u_demo[0].ack", "u_demo[1].ack"', '"u_demo[0].ack"', "u_demo[1].ack must be used"),
             ('"u_demo[1].ack"]', '"u_demo[1].ack[2:0]"]', "u_demo[1].ack must be used or listed as open (bits 3:3"),
             ("from: any", "from: other", "unknown instance or port"),
+            ("op: or", "op: xor", "op must be one of or, and"),
             ('from: "req[2]"', 'from: "req[4]"', "index out of range"),
             ('from: "u_demo[0].ack"', 'from: "u_demo[0].req"', "is not a source"),
             ("module: demo,", "module: gone,", "unknown module 'gone'"),

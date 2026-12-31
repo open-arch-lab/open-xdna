@@ -79,8 +79,8 @@ instances:
   - {name: u_vcvt, module: ct_vcvt, desc: 访存附带的格式转换（tier2）}
 
 nets:
-  - {name: stall_vec, width: 1, uses: ["u_vmv.stall_o", "u_vmac.stall_o", "u_vcvt.stall_o"], desc: 三者的或}
-  - {name: core_rst_n, width: 1, uses: ["rst_n", "u_ctrl.core_rst_n_o"], desc: 两者的与}
+  - {name: stall_vec, width: 1, uses: ["u_vmv.stall_o", "u_vmac.stall_o", "u_vcvt.stall_o"], op: or, desc: 三者的或}
+  - {name: core_rst_n, width: 1, uses: ["rst_n", "u_ctrl.core_rst_n_o"], op: and, desc: 两者的与}
 
 connect:
   - {from: "clk", to: ["*.clk"]}
