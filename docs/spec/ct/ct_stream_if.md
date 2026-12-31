@@ -128,7 +128,7 @@
 | `st_i` | 入 | `32b` | — | — | 流写的数据字，或包头中的流 ID，E1 级的值 |
 | `cm_i` | 入 | `20b` | — | — | 控制包头中的地址，E1 级的值 |
 | `r28_i` | 入 | `1b` | — | — | `r28` 的最低位，E1 级的值 |
-| `core_id_i` | 入 | `32b` | — | — | `CORE_ID` |
+| `core_id_i` | 入 | `32b` | — | — | `CORE_ID`。静态输入 |
 | `quiesce_i` | 入 | `1b` | — | — | core 软复位等待期 |
 | `ss_i` | 入 | `oxd_axis32_t` | — | — | 来自 stream switch 的字 |
 | `ss_ready_o` | 出 | `1b` | 寄存器的组合 | `0` | 本拍取走 `ss_i` 的字 |
@@ -218,7 +218,7 @@
 
 | 输出 | 同一拍可以依赖的输入 |
 | --- | --- |
-| `ms_o` 的 `tdata`、`tlast` | `st_i`、`cm_i`、`r28_i`、`core_id_i` |
+| `ms_o` 的 `tdata`、`tlast` | `st_i`、`cm_i`、`r28_i` |
 | `ms_o` 的 `tvalid` | `pipe_i.step`、`ms_ready_i` |
 | `wr_o` 的 `data` | `ss_i` |
 | `stall_ms_o` | `ms_ready_i` |
