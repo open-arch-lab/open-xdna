@@ -132,7 +132,7 @@ BD 要求时，它在数据之前插入一个包头；BD 的最后一个字带 T
 - **`M2DP_ENV_SEG`**：`seg_i` 有效时，`len` 为 1 到 4，`lane` + `len` 不大于 4；它的 `rec` 对应的 BD 已经在此之前经 `load_i` 装入，并且在这个 BD 的最后一个字握手之前，不再装入记录号相同的 BD。被 `flush_i` 丢弃的 BD 不等最后一个字：`flush_i` 恢复为 0 并且 `idle_o` 为 1 之后，它的记录号可以再用。
 - **`M2DP_ENV_MEM`**：`mem_rsp_i.gnt` 只能在 `mem_req_o.req` 为 1 的拍为 1。每次受理的读，在受理之后 1 到 8 拍内得到恰好一次 `rvalid`，次序与受理相同；其他拍 `rvalid` 为 0。
 - **`M2DP_ENV_CLOSE`**：`close_i` 只能在没有占用的行槽时为 1。
-- **`M2DP_ENV_STATIC`**：`col_i` 和 `row_i` 从第一个复位拍起保持不变。
+- **`M2DP_ENV_STATIC`**：`col_i` 和 `row_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。
 
 `out_ready_i` 没有假设。
 

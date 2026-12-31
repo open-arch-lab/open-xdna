@@ -191,7 +191,7 @@
 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 stream 输入遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 
 - **`MEM_ENV_CORE`**：每组 `dm_req_i` 遵守 [`DMARB_ENV_CORE`](ct_dm_arb.md#3-环境假设)，每个 `lk_req_i` 遵守 [`ct_lock` 的环境假设](ct_lock.md#3-环境假设)。
-- **`MEM_ENV_STATIC`**：`col_i` 和 `row_i` 从第一个复位拍起保持不变。没有邻居的方向，`dm_req_i` 的 `req`、`commit` 和 `lk_req_i` 的 `req` 恒为 0。
+- **`MEM_ENV_STATIC`**：`col_i`、`row_i` 和每个方向有没有邻居，从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。没有邻居的方向，`dm_req_i` 的 `req`、`commit` 和 `lk_req_i` 的 `req` 为 0。
 
 ## 4. 行为
 

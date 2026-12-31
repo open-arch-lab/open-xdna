@@ -50,7 +50,7 @@
 ## 3. 环境假设
 
 - **`DTOK_ENV_SET`**：`set_i` 只能在 `pend_o` 为 0 的拍为 1。
-- **`DTOK_ENV_STATIC`**：`col_i`、`row_i`、`mm2s_i`、`ch_i` 从第一个复位拍起保持不变。
+- **`DTOK_ENV_STATIC`**：`col_i`、`row_i`、`mm2s_i`、`ch_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。
 
 `tok_ready_i` 没有假设。
 

@@ -238,7 +238,7 @@
 
 - **`DMAE_ENV_MEM`**：存储的应答遵守 [`S2DP_ENV_MEM`](dma_s2mm_dp.md#3-环境假设) 和 [`M2DP_ENV_MEM`](dma_mm2s_dp.md#3-环境假设)。
 - **`DMAE_ENV_LOCK`**：锁的应答遵守 [`CHCT_ENV_LOCK`](dma_chan_ctrl.md#3-环境假设)。
-- **`DMAE_ENV_STATIC`**：`col_i` 和 `row_i` 从第一个复位拍起保持不变。
+- **`DMAE_ENV_STATIC`**：`col_i` 和 `row_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。
 - **`DMAE_ENV_BD`**：软件不改写排队或正在执行的任务会用到的 BD。
 
 ## 4. 行为

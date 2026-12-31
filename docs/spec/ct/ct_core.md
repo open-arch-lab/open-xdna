@@ -410,7 +410,7 @@
 ## 3. 环境假设
 
 - **`CCORE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。
-- **`CCORE_ENV_STRAP`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍起保持不变。`nbr_i` 为 0 的方向，`dm_rsp_i`、`lk_gnt_i`、cascade 的 `valid` 和 `ready` 输入都恒为 0。
+- **`CCORE_ENV_STRAP`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。`nbr_i` 为 0 的方向，`dm_rsp_i`、`lk_gnt_i`、cascade 的 `valid` 和 `ready` 输入都为 0。
 - **`CCORE_ENV_PROG`**：程序遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)，并且转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）。
 - 各对外接口分别遵守 `LSU_ENV_GNT`、`LSU_ENV_RD`、`LKQ_ENV_GNT`、`STRM_ENV_READY`、`CASC_ENV_READY`、`CASC_ENV_DIR`、`PBUS_ENV_ACK`，以及 [`HS_` 规则](../conventions.md#validready-握手)。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 三个配置口各自独立遵守。`cfg_req_i` 最多有一位为 1。
