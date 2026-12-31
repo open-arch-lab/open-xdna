@@ -1,0 +1,58 @@
+# Which side answers for a test point: formal, sim or both (scripts/testpoints.py). What is not listed is for both.
+
+# Control rules whose failure would hang the core or lose or repeat an access. Simulation keeps one situation for each test point
+LSU_DONE: formal
+LSU_RETRY: formal
+LSU_COMMIT: formal
+LSU_VOID: formal
+LSU_ORDER_1: formal
+LSU_ONE_REQ: formal
+LSU_STALL: formal
+LSU_WB_IDLE: formal
+LSU_QUIESCE: formal
+LSU_IDLE: formal
+LSU_RST: formal
+PIPE_NO_SPEC: formal
+PIPE_STALL: formal
+
+# Everything else: addresses, data, long sequences, and rules that follow from the ones above
+LSU_ENV_GNT: sim
+LSU_ENV_RD: sim
+LSU_ENV_NBR: sim
+LSU_REQ_VALID: sim
+LSU_DROP: sim
+LSU_ALIGN: sim
+LSU_DIR: sim
+LSU_UNAVAIL: sim
+LSU_BANK: sim
+LSU_EVT: sim
+LSU_FIRST: sim
+LSU_ORDER_2: sim
+LSU_ORDER_3: sim
+LSU_ORDER_4: sim
+LSU_VISIBLE: sim
+LSU_REQ: sim
+LSU_WDATA: sim
+LSU_SUBWORD: sim
+LSU_RDATA: sim
+LSU_WB_S: sim
+LSU_WB_V: sim
+LSU_RAW: sim
+LSU_ST_PEND: sim
+PIPE_STEP: sim
+PIPE_ISS: sim
+PIPE_SEQ: sim
+PIPE_CTL: sim
+PIPE_EMPTY: sim
+PIPE_WB: sim
+PIPE_RBW: sim
+PIPE_YOUNGEST: sim
+PIPE_OPND_HOLD: sim
+PIPE_ONCE: sim
+PIPE_IDLE: sim
+PIPE_RST: sim
+PIPE_QUIESCE: sim
+PIPE_ENV_STEP: sim
+PIPE_ENV_CTL: sim
+PIPE_ENV_OPND: sim
+PIPE_ENV_QUIESCE: sim
