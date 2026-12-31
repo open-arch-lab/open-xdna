@@ -33,7 +33,8 @@ DESIGN_SOURCES := $(shell MODULE=$(MODULE) python3 -B scripts/module_info.py sou
 # Shared assertion modules are compiled with every module and act only where they are bound.
 SIM_SOURCES := $(DESIGN_SOURCES) $(wildcard $(SIM_TB)/*_pkg.sv) $(wildcard tb/lib/sim/*.sv) \
     $(filter-out %_pkg.sv,$(wildcard $(SIM_TB)/*.sv))
-CHECKS := lint sim sta struct formal docs-check spec-test
+# Not every module has formal proofs.
+CHECKS := lint sim sta struct $(if $(wildcard $(FORMAL_TB)/*.sby),formal) docs-check spec-test
 else
 RTL := $(TB)/$(MODULE).sv
 SIM_TB := $(TB)
