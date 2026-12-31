@@ -33,6 +33,9 @@ def report_coverage(out):
                 design = Path(row[3:]) in sources
             if design and row.startswith(prefix):
                 hits.append(int(row.split(",")[-1]) > 0)
+        if not hits and kind == "line":     # the toggle points still show that the design was found
+            print("DUT has no line coverage points, only continuous assignments")
+            continue
         if not hits:
             sys.exit(f"No {kind} coverage points in design sources")
         print(f"DUT {kind} coverage {sum(hits)}/{len(hits)} ({100 * sum(hits) / len(hits):.1f}%)")
