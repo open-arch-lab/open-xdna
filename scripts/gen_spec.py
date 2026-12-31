@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 import comb_paths
-from module_info import evaluate, supported
+from module_info import configs, evaluate, supported
 
 SPEC = Path("docs/spec")
 COMMON = SPEC / "yaml" / "common.yaml"
@@ -281,11 +281,18 @@ def load_specs(errors):
     names = {data["module"]: data for data in modules.values()}
     for path, data in modules.items():
         if "instances" in data:
-            before = len(errors)
-            net = Netlist(path, data, types, names, errors)
-            net.check()
-            if len(errors) == before:
-                comb_paths.check_netlist(net, expand, net.error)
+            found, constants = [], {}
+            for values in configs(data):
+                net = Netlist(path, data, types, names, [], values)
+                net.check()
+                if not net.errors:
+                    comb_paths.check_netlist(net, expand, net.error)
+                for ref, (width, link) in net.constants.items():
+                    if constants.setdefault(ref, width) != width:
+                        net.error(link, f"the width of {ref} depends on a parameter, so only 0 can drive it")
+                new = [e for e in net.errors if e not in found]
+                found += new
+                errors += [e + " with " + ", ".join(f"{k}={v}" for k, v in values.items()) if values else e for e in new]
     return packages, types, modules
 
 
@@ -325,10 +332,11 @@ REDUCE = {"or": "|", "and": "&"}    # how a net combines all bits of the signals
 class Netlist:
     """Check bit by bit that an integration module connects all ports of its instances."""
 
-    def __init__(self, path, data, types, modules, errors):
-        self.data, self.types, self.modules = data, types, modules
+    def __init__(self, path, data, types, modules, errors, values=None):
+        self.data, self.types, self.modules, self.errors = data, types, modules, errors
         self.validator = Validator(path, errors)
-        self.instances, self.nets, self.driven = {}, {}, {}
+        self.instances, self.nets, self.driven, self.constants = {}, {}, {}, {}
+        self.values = {p["name"]: p["default"] for p in data.get("parameters", [])} | (values or {})
 
     def error(self, obj, message):
         self.validator.error(obj, message)
@@ -350,7 +358,7 @@ class Netlist:
         if not match:
             raise ValueError(f"malformed reference '{ref}'")
         head, rest = match[0], ref[match.end():]
-        params = {p["name"]: p["default"] for p in self.data.get("parameters", [])}
+        params = self.values
         if head in self.nets:
             kind, owner, port = "net", head, self.nets[head]
         else:
@@ -421,6 +429,8 @@ class Netlist:
                     raise ValueError(f"'{ref}' is not a target")
                 if source.isdigit() and int(source) >> width:
                     self.error(link, f"{source} does not fit into the {width} bits of {ref}")
+                if source.isdigit() and int(source):
+                    self.constants[ref] = width, link
                 if size not in (None, width):
                     self.error(link, f"{source} has {size} bits but {ref} has {width}")
                 mark(link, self.driven, kind, owner, port, lsb, width, True)
@@ -429,14 +439,13 @@ class Netlist:
 
     def check(self):
         data = self.data
-        # A parameter that this module has too is handed down to its instances.
-        own = {p["name"]: p["default"] for p in data.get("parameters", [])}
         for item in self.validator.items(data, "instances", "module desc", "count params"):
             module = self.modules.get(item["module"])
             if module is None:
                 self.error(item, f"unknown module '{item['module']}'")
                 continue
-            params = {p["name"]: own.get(p["name"], p["default"]) for p in module.get("parameters", [])}
+            # A parameter that this module has too is handed down to its instances.
+            params = {p["name"]: self.values.get(p["name"], p["default"]) for p in module.get("parameters", [])}
             params |= item.get("params", {})
             if len(params) > len(module.get("parameters", [])) or not supported(module, params):
                 self.error(item, f"unsupported parameters of {item['module']}: {params}")
@@ -504,13 +513,12 @@ class Netlist:
                     self.error(data, f"input {owner}.{port['name']} is not fully driven")
                 if port["dir"] == "out":
                     read_once(data, f"output {owner}.{port['name']}", key, port, params)
-        params = {p["name"]: p["default"] for p in data.get("parameters", [])}
         for port in data["ports"]:
             key = "port", "", port["name"]
-            if port["dir"] == "out" and not full(driven, key, port, params):
+            if port["dir"] == "out" and not full(driven, key, port, self.values):
                 self.error(port, f"output {port['name']} is not fully driven")
             if port["dir"] == "in":
-                read_once(port, f"input {port['name']}", key, port, params)
+                read_once(port, f"input {port['name']}", key, port, self.values)
         for name, net in self.nets.items():
             if ("net", name, name) not in used:
                 self.error(net, f"net {name} is not used")

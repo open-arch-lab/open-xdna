@@ -297,6 +297,15 @@ connect:
         self.assert_errors("u_demo[0].req is not fully driven")
         top.write_text(ranged.replace("i=0..3", "i=0-3"))
         self.assert_errors("invalid index range")
+        # The checks run on every supported parameter set. A demo with 4 lanes fits, one with 8 does not.
+        lanes = "parameters:\n  - {name: DEMO_N, type: int, default: 4, allowed: [4, 8], desc: lanes}\nports:"
+        top.write_text(base.replace("ports:", lanes))
+        self.assert_errors("req has 16 bits but u_demo[0].req has 32 with DEMO_N=8")
+        whole = base.replace("ports:", lanes).replace("from: req,", 'from: "9",')
+        top.write_text(whole)
+        self.assert_errors("the width of u_demo[0].req depends on a parameter, so only 0 can drive it with DEMO_N=8")
+        top.write_text(whole.replace("default: 4", "default: 8").replace('"9"', '"65536"'))
+        self.assert_errors("65536 does not fit into the 16 bits of u_demo[0].req with DEMO_N=4")
         top.write_text(base)
         self.regenerate()
         for before, after, message in [
