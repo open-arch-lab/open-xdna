@@ -411,7 +411,7 @@
 
 - **`CCORE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。
 - **`CCORE_ENV_STRAP`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。`nbr_i` 为 0 的方向，`dm_rsp_i`、`lk_gnt_i`、cascade 的 `valid` 和 `ready` 输入都为 0。
-- **`CCORE_ENV_PROG`**：程序遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)，并且转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）。
+- **`CCORE_ENV_PROG`**：程序遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)（锁与访存的间隔除外，见 `CCORE_LOCK_MEM` 和 §4 末尾）、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)，并且转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）。
 - 各对外接口分别遵守 `LSU_ENV_GNT`、`LSU_ENV_RD`、`LKQ_ENV_GNT`、`STRM_ENV_READY`、`CASC_ENV_READY`、`CASC_ENV_DIR`、`PBUS_ENV_ACK`，以及 [`HS_` 规则](../conventions.md#validready-握手)。
 - 配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 三个配置口各自独立遵守。`cfg_req_i` 最多有一位为 1。
 
@@ -420,8 +420,15 @@
 - **`CCORE_NET`**：实例、参数和连线与 §2.4、§2.5 完全相同，除此之外没有别的逻辑。
 - **`CCORE_ISA`**：遵守 `CCORE_ENV_PROG` 的程序，执行之后的寄存器、存储、锁和流的内容，与指令集手册规定的结果相同。`TIER2` 为 0 时，只对[译码 spec](ct_decode.md) 列出的 tier1 指令成立。
 - **`CCORE_TIMING_FREE`**：访存、锁、流、cascade 和处理器总线的应答快慢，以及取指的气泡，都不改变程序中任何一条指令读到的寄存器值。它们只能通过下面三种途径影响结果：阻塞操作等待外部数据；非阻塞流操作是否成功；读定时器。
-- **`CCORE_LOCK_MEM`**：`rel` 在它所在的包和更早的包的全部存储都写入之后才执行。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
-- **`CCORE_CYCLES`**：从启动命令到停机的拍数，等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍只来自[流水线约定](pipeline.md#5-停顿)规定的停顿、前端气泡、`jl` 的等待，以及改写 `ls`、`le`、`lc` 之后的重新取指。
+- **`CCORE_LOCK_MEM`**：`rel` 所在的包和更早的包对数据存储的写全部完成之后，`rel` 才向锁模块发出请求，不论它们相隔几个包。`st.tm` 写的是配置寄存器，不算在内。访问不存在的锁模块的 `rel` 不发请求，也不等待（`LKQ_UNAVAIL`）。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
+- **`CCORE_CYCLES`**：没有暂停和复位时，从启动命令的那一拍起，到 `core_done_o` 或 `core_error_halt_o` 变为 1 的前一拍为止，总拍数等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍是 `pipe_o.step` 为 0 的拍，只有下面几种原因，同一拍有几种时只计一次：
+  - [流水线约定](pipeline.md#5-停顿)规定的停顿，以及 `jl` 的等待；
+  - 前端气泡，即 D 级没有包，包括启动之后等待第一个包；
+  - 改写 `ls`、`le`、`lc` 之后禁止发射的拍（`CTRL_ZOL_REFETCH`）；
+  - 遇到没有实现的编码的那一拍（`CTRL_ERR`）；
+  - 11 个排空拍之后等待各单元空闲的拍，包括判断停机的那一拍（`CTRL_HALT`），所以至少有 1 拍。
+
+  由此推出，`done` 之后的第 4 个包在第 t 拍发射，此后没有停顿，各单元也早已空闲时，`core_done_o` 在第 t + 13 拍变为 1。
 - **`CCORE_LOOP_FREE`**：内部没有组合环。由 `PIPE_STALL_PATH` 和各单元列出的组合路径推出。
 - **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次。没有被接受的，只有已经给出 `valid` 的阻塞流写和 cascade 写保持到握手，对方一直不接收时，软复位一直等待；其余不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
 
@@ -461,6 +468,7 @@
 
 ## 7. 未定义行为
 
+- 锁与访存的间隔不满足时，结果由 `CCORE_LOCK_MEM` 规定，不属于未定义行为，但可能自锁，见 §4 末尾。
 - 违反 `CCORE_ENV_PROG` 时，后果由[流水线约定](pipeline.md#9-未定义行为)、[`ct_ctrl`](ct_ctrl.md#7-未定义行为)和[`ct_ifetch`](ct_ifetch.md#7-未定义行为)规定：受影响的寄存器和存储内容、之后发射哪些包未定义，软复位不受影响。
 - 违反 `CCORE_ENV_RST`、`CCORE_ENV_STRAP` 时，从下一拍起到下一次符合要求的复位为止，全部输出和状态未定义。
 - 违反某个对外接口的环境假设时，后果由相应单元的 spec 规定，并可能通过 `step` 影响整个 core。
@@ -478,8 +486,8 @@
 | `CCORE_NET` | 连线检查 | 每一条连线 |
 | `CCORE_ISA` | 参考模型 | 每条 tier1 指令的定向程序；遵守 `CCORE_ENV_PROG` 的随机程序；编译器生成的程序。逐个写回与指令集参考模型比较 |
 | `CCORE_TIMING_FREE` | 参考模型 | 同一个程序在外部立即应答、随机推迟、长时间推迟下各运行一次，写回序列相同 |
-| `CCORE_LOCK_MEM` | 参考模型 | `acq` 之后第 0 到 5 个包为加载、存储，`acq` 立即成功、长时间等待；`rel` 与三类存储同包、在其后 1 到 10 个包，存储立即完成、被推迟 |
-| `CCORE_CYCLES` | 参考模型 | 没有停顿的程序；每种停顿原因单独出现的程序；循环嵌套和函数调用 |
+| `CCORE_LOCK_MEM` | 参考模型 | `acq` 之后第 0 到 5 个包为加载、存储，`acq` 立即成功、长时间等待，其中第 0 到 3 个包只核对每个事务恰好一次；`rel` 与每一类存储（写入级为 E5、E11，`TIER2` 为 1 时还有 E7）同包、在其后 1 到 10 个包，存储立即完成、被推迟 |
+| `CCORE_CYCLES` | 参考模型 | 没有停顿的程序，核对停机的确切拍数；每种停顿原因单独出现的程序；循环嵌套和函数调用；以没有实现的编码停机；排空推进满之后过一段时间才全部空闲 |
 | `CCORE_LOOP_FREE` | 综合检查 | 综合和静态时序分析没有报告组合环 |
 | `CCORE_SOFT_RST` | 参考模型 | 随机程序在随机时刻软复位，外部各接口的事务逐笔核对；复位之后重新运行 |
 | `CCORE_RST` | 断言 | 运行中、停机后复位；复位之后几十拍没有配置访问和外部传输 |
