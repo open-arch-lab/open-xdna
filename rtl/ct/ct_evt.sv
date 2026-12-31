@@ -85,38 +85,18 @@ module ct_evt import ct_pkg::*, dma_pkg::*, noc_pkg::*; (
     assign u_evt_c_src_i[68] = cevt_i.instr[2];
     assign u_evt_c_src_i[69] = cevt_i.instr[3];
     assign u_evt_c_src_i[8:5] = u_perf_c_match_o;
-    assign u_evt_c_src_i[74] = pevt_i[0].idle;
-    assign u_evt_c_src_i[78] = pevt_i[1].idle;
-    assign u_evt_c_src_i[82] = pevt_i[2].idle;
-    assign u_evt_c_src_i[86] = pevt_i[3].idle;
-    assign u_evt_c_src_i[90] = pevt_i[4].idle;
-    assign u_evt_c_src_i[94] = pevt_i[5].idle;
-    assign u_evt_c_src_i[98] = pevt_i[6].idle;
-    assign u_evt_c_src_i[102] = pevt_i[7].idle;
-    assign u_evt_c_src_i[75] = pevt_i[0].running;
-    assign u_evt_c_src_i[79] = pevt_i[1].running;
-    assign u_evt_c_src_i[83] = pevt_i[2].running;
-    assign u_evt_c_src_i[87] = pevt_i[3].running;
-    assign u_evt_c_src_i[91] = pevt_i[4].running;
-    assign u_evt_c_src_i[95] = pevt_i[5].running;
-    assign u_evt_c_src_i[99] = pevt_i[6].running;
-    assign u_evt_c_src_i[103] = pevt_i[7].running;
-    assign u_evt_c_src_i[76] = pevt_i[0].stalled;
-    assign u_evt_c_src_i[80] = pevt_i[1].stalled;
-    assign u_evt_c_src_i[84] = pevt_i[2].stalled;
-    assign u_evt_c_src_i[88] = pevt_i[3].stalled;
-    assign u_evt_c_src_i[92] = pevt_i[4].stalled;
-    assign u_evt_c_src_i[96] = pevt_i[5].stalled;
-    assign u_evt_c_src_i[100] = pevt_i[6].stalled;
-    assign u_evt_c_src_i[104] = pevt_i[7].stalled;
-    assign u_evt_c_src_i[77] = pevt_i[0].tlast;
-    assign u_evt_c_src_i[81] = pevt_i[1].tlast;
-    assign u_evt_c_src_i[85] = pevt_i[2].tlast;
-    assign u_evt_c_src_i[89] = pevt_i[3].tlast;
-    assign u_evt_c_src_i[93] = pevt_i[4].tlast;
-    assign u_evt_c_src_i[97] = pevt_i[5].tlast;
-    assign u_evt_c_src_i[101] = pevt_i[6].tlast;
-    assign u_evt_c_src_i[105] = pevt_i[7].tlast;
+    for (genvar k = 0; k < 8; k++) begin : gen_u_evt_c_src_i
+        assign u_evt_c_src_i[k * 4 + 74] = pevt_i[k].idle;
+    end
+    for (genvar k = 0; k < 8; k++) begin : gen_u_evt_c_src_i_2
+        assign u_evt_c_src_i[k * 4 + 75] = pevt_i[k].running;
+    end
+    for (genvar k = 0; k < 8; k++) begin : gen_u_evt_c_src_i_3
+        assign u_evt_c_src_i[k * 4 + 76] = pevt_i[k].stalled;
+    end
+    for (genvar k = 0; k < 8; k++) begin : gen_u_evt_c_src_i_4
+        assign u_evt_c_src_i[k * 4 + 77] = pevt_i[k].tlast;
+    end
     assign u_evt_c_src_i[4:0] = '0;
     assign u_evt_c_src_i[22:9] = '0;
     assign u_evt_c_src_i[27] = '0;
@@ -128,34 +108,27 @@ module ct_evt import ct_pkg::*, dma_pkg::*, noc_pkg::*; (
     assign u_evt_c_src_i[127:106] = '0;
     logic [127:0] u_evt_m_src_i;
     assign u_evt_m_src_i[6:5] = u_perf_m_match_o;
-    assign u_evt_m_src_i[19] = dma_evt_i[0].start_task;
-    assign u_evt_m_src_i[20] = dma_evt_i[1].start_task;
-    assign u_evt_m_src_i[21] = dma_evt_i[2].start_task;
-    assign u_evt_m_src_i[22] = dma_evt_i[3].start_task;
-    assign u_evt_m_src_i[23] = dma_evt_i[0].bd_done;
-    assign u_evt_m_src_i[24] = dma_evt_i[1].bd_done;
-    assign u_evt_m_src_i[25] = dma_evt_i[2].bd_done;
-    assign u_evt_m_src_i[26] = dma_evt_i[3].bd_done;
-    assign u_evt_m_src_i[27] = dma_evt_i[0].task_done;
-    assign u_evt_m_src_i[28] = dma_evt_i[1].task_done;
-    assign u_evt_m_src_i[29] = dma_evt_i[2].task_done;
-    assign u_evt_m_src_i[30] = dma_evt_i[3].task_done;
-    assign u_evt_m_src_i[31] = dma_evt_i[0].lock_stall;
-    assign u_evt_m_src_i[32] = dma_evt_i[1].lock_stall;
-    assign u_evt_m_src_i[33] = dma_evt_i[2].lock_stall;
-    assign u_evt_m_src_i[34] = dma_evt_i[3].lock_stall;
-    assign u_evt_m_src_i[35] = dma_evt_i[0].strm_stall;
-    assign u_evt_m_src_i[36] = dma_evt_i[1].strm_stall;
-    assign u_evt_m_src_i[37] = dma_evt_i[2].strm_stall;
-    assign u_evt_m_src_i[38] = dma_evt_i[3].strm_stall;
-    assign u_evt_m_src_i[39] = dma_evt_i[0].mem_stall;
-    assign u_evt_m_src_i[40] = dma_evt_i[1].mem_stall;
-    assign u_evt_m_src_i[41] = dma_evt_i[2].mem_stall;
-    assign u_evt_m_src_i[42] = dma_evt_i[3].mem_stall;
-    assign u_evt_m_src_i[97] = dma_evt_i[0].error;
-    assign u_evt_m_src_i[98] = dma_evt_i[1].error;
-    assign u_evt_m_src_i[99] = dma_evt_i[2].error;
-    assign u_evt_m_src_i[100] = dma_evt_i[3].error;
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i
+        assign u_evt_m_src_i[c + 19] = dma_evt_i[c].start_task;
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i_2
+        assign u_evt_m_src_i[c + 23] = dma_evt_i[c].bd_done;
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i_3
+        assign u_evt_m_src_i[c + 27] = dma_evt_i[c].task_done;
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i_4
+        assign u_evt_m_src_i[c + 31] = dma_evt_i[c].lock_stall;
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i_5
+        assign u_evt_m_src_i[c + 35] = dma_evt_i[c].strm_stall;
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i_6
+        assign u_evt_m_src_i[c + 39] = dma_evt_i[c].mem_stall;
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_u_evt_m_src_i_7
+        assign u_evt_m_src_i[c + 97] = dma_evt_i[c].error;
+    end
     assign u_evt_m_src_i[84:77] = conf_i;
     assign u_evt_m_src_i[101] = lk_err_i;
     assign u_evt_m_src_i[102] = tok_stall;

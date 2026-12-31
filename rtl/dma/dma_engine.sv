@@ -94,30 +94,25 @@ module dma_engine import oxd_pkg::*, dma_pkg::*; (
 
     // Inputs that come from several sources.
     logic [3:0] u_bd_req_i;
-    assign u_bd_req_i[0] = u_ctl_bd_req_o[0];
-    assign u_bd_req_i[1] = u_ctl_bd_req_o[1];
-    assign u_bd_req_i[2] = u_ctl_bd_req_o[2];
-    assign u_bd_req_i[3] = u_ctl_bd_req_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_bd_req_i
+        assign u_bd_req_i[c] = u_ctl_bd_req_o[c];
+    end
     logic [3:0][3:0] u_bd_id_i;
-    assign u_bd_id_i[0] = u_ctl_bd_id_o[0];
-    assign u_bd_id_i[1] = u_ctl_bd_id_o[1];
-    assign u_bd_id_i[2] = u_ctl_bd_id_o[2];
-    assign u_bd_id_i[3] = u_ctl_bd_id_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_bd_id_i
+        assign u_bd_id_i[c] = u_ctl_bd_id_o[c];
+    end
     logic [3:0] u_cfg_tq_ready_i;
-    assign u_cfg_tq_ready_i[0] = u_tq_in_ready_o[0];
-    assign u_cfg_tq_ready_i[1] = u_tq_in_ready_o[1];
-    assign u_cfg_tq_ready_i[2] = u_tq_in_ready_o[2];
-    assign u_cfg_tq_ready_i[3] = u_tq_in_ready_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_cfg_tq_ready_i
+        assign u_cfg_tq_ready_i[c] = u_tq_in_ready_o[c];
+    end
     logic [3:0][4:0] u_cfg_tq_count_i;
-    assign u_cfg_tq_count_i[0] = u_tq_count_o[0];
-    assign u_cfg_tq_count_i[1] = u_tq_count_o[1];
-    assign u_cfg_tq_count_i[2] = u_tq_count_o[2];
-    assign u_cfg_tq_count_i[3] = u_tq_count_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_cfg_tq_count_i
+        assign u_cfg_tq_count_i[c] = u_tq_count_o[c];
+    end
     dma_st_t [3:0] u_cfg_st_i;
-    assign u_cfg_st_i[0] = u_ctl_st_o[0];
-    assign u_cfg_st_i[1] = u_ctl_st_o[1];
-    assign u_cfg_st_i[2] = u_ctl_st_o[2];
-    assign u_cfg_st_i[3] = u_ctl_st_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_cfg_st_i
+        assign u_cfg_st_i[c] = u_ctl_st_o[c];
+    end
     logic [3:0] u_cfg_strm_stall_i;
     assign u_cfg_strm_stall_i[0] = u_s2_starve_o[0];
     assign u_cfg_strm_stall_i[1] = u_s2_starve_o[1];
@@ -132,60 +127,50 @@ module dma_engine import oxd_pkg::*, dma_pkg::*; (
     assign u_cfg_count_i[0] = u_s2_count_o[0];
     assign u_cfg_count_i[1] = u_s2_count_o[1];
     logic [3:0] u_tq_clr_i;
-    assign u_tq_clr_i[0] = u_cfg_rst_req_o[0];
-    assign u_tq_clr_i[1] = u_cfg_rst_req_o[1];
-    assign u_tq_clr_i[2] = u_cfg_rst_req_o[2];
-    assign u_tq_clr_i[3] = u_cfg_rst_req_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_tq_clr_i
+        assign u_tq_clr_i[c] = u_cfg_rst_req_o[c];
+    end
     logic [3:0] u_tq_in_valid_i;
-    assign u_tq_in_valid_i[0] = u_cfg_tq_push_o[0];
-    assign u_tq_in_valid_i[1] = u_cfg_tq_push_o[1];
-    assign u_tq_in_valid_i[2] = u_cfg_tq_push_o[2];
-    assign u_tq_in_valid_i[3] = u_cfg_tq_push_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_tq_in_valid_i
+        assign u_tq_in_valid_i[c] = u_cfg_tq_push_o[c];
+    end
     logic [3:0] u_tq_out_ready_i;
-    assign u_tq_out_ready_i[0] = u_ctl_tq_pop_o[0];
-    assign u_tq_out_ready_i[1] = u_ctl_tq_pop_o[1];
-    assign u_tq_out_ready_i[2] = u_ctl_tq_pop_o[2];
-    assign u_tq_out_ready_i[3] = u_ctl_tq_pop_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_tq_out_ready_i
+        assign u_tq_out_ready_i[c] = u_ctl_tq_pop_o[c];
+    end
     logic [3:0] u_ctl_mm2s_i;
     assign u_ctl_mm2s_i[0] = '0;
     assign u_ctl_mm2s_i[1] = '0;
     assign u_ctl_mm2s_i[2] = 1'd1;
     assign u_ctl_mm2s_i[3] = 1'd1;
     dma_ctl_t [3:0] u_ctl_ctl_i;
-    assign u_ctl_ctl_i[0] = u_cfg_ctl_o[0];
-    assign u_ctl_ctl_i[1] = u_cfg_ctl_o[1];
-    assign u_ctl_ctl_i[2] = u_cfg_ctl_o[2];
-    assign u_ctl_ctl_i[3] = u_cfg_ctl_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_ctl_i
+        assign u_ctl_ctl_i[c] = u_cfg_ctl_o[c];
+    end
     logic [3:0] u_ctl_rst_req_i;
-    assign u_ctl_rst_req_i[0] = u_cfg_rst_req_o[0];
-    assign u_ctl_rst_req_i[1] = u_cfg_rst_req_o[1];
-    assign u_ctl_rst_req_i[2] = u_cfg_rst_req_o[2];
-    assign u_ctl_rst_req_i[3] = u_cfg_rst_req_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_rst_req_i
+        assign u_ctl_rst_req_i[c] = u_cfg_rst_req_o[c];
+    end
     logic [3:0] u_ctl_tq_valid_i;
-    assign u_ctl_tq_valid_i[0] = u_tq_out_valid_o[0];
-    assign u_ctl_tq_valid_i[1] = u_tq_out_valid_o[1];
-    assign u_ctl_tq_valid_i[2] = u_tq_out_valid_o[2];
-    assign u_ctl_tq_valid_i[3] = u_tq_out_valid_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_tq_valid_i
+        assign u_ctl_tq_valid_i[c] = u_tq_out_valid_o[c];
+    end
     dma_task_t [3:0] u_ctl_tq_task_i;
-    assign u_ctl_tq_task_i[0] = u_tq_out_data_o[0];
-    assign u_ctl_tq_task_i[1] = u_tq_out_data_o[1];
-    assign u_ctl_tq_task_i[2] = u_tq_out_data_o[2];
-    assign u_ctl_tq_task_i[3] = u_tq_out_data_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_tq_task_i
+        assign u_ctl_tq_task_i[c] = u_tq_out_data_o[c];
+    end
     logic [3:0] u_ctl_bd_gnt_i;
-    assign u_ctl_bd_gnt_i[0] = u_bd_gnt_o[0];
-    assign u_ctl_bd_gnt_i[1] = u_bd_gnt_o[1];
-    assign u_ctl_bd_gnt_i[2] = u_bd_gnt_o[2];
-    assign u_ctl_bd_gnt_i[3] = u_bd_gnt_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_bd_gnt_i
+        assign u_ctl_bd_gnt_i[c] = u_bd_gnt_o[c];
+    end
     logic [3:0] u_ctl_bd_valid_i;
-    assign u_ctl_bd_valid_i[0] = u_bd_valid_o[0];
-    assign u_ctl_bd_valid_i[1] = u_bd_valid_o[1];
-    assign u_ctl_bd_valid_i[2] = u_bd_valid_o[2];
-    assign u_ctl_bd_valid_i[3] = u_bd_valid_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_bd_valid_i
+        assign u_ctl_bd_valid_i[c] = u_bd_valid_o[c];
+    end
     dma_seg_t [3:0] u_ctl_seg_i;
-    assign u_ctl_seg_i[0] = u_ag_seg_o[0];
-    assign u_ctl_seg_i[1] = u_ag_seg_o[1];
-    assign u_ctl_seg_i[2] = u_ag_seg_o[2];
-    assign u_ctl_seg_i[3] = u_ag_seg_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_seg_i
+        assign u_ctl_seg_i[c] = u_ag_seg_o[c];
+    end
     logic [3:0] u_ctl_seg_ready_i;
     assign u_ctl_seg_ready_i[0] = u_s2_seg_ready_o[0];
     assign u_ctl_seg_ready_i[1] = u_s2_seg_ready_o[1];
@@ -212,50 +197,42 @@ module dma_engine import oxd_pkg::*, dma_pkg::*; (
     assign u_ctl_strm_rec_i[2] = u_m2_strm_rec_o[0];
     assign u_ctl_strm_rec_i[3] = u_m2_strm_rec_o[1];
     logic [3:0] u_ctl_lk_gnt_i;
-    assign u_ctl_lk_gnt_i[0] = lk_gnt_i[0];
-    assign u_ctl_lk_gnt_i[1] = lk_gnt_i[1];
-    assign u_ctl_lk_gnt_i[2] = lk_gnt_i[2];
-    assign u_ctl_lk_gnt_i[3] = lk_gnt_i[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_lk_gnt_i
+        assign u_ctl_lk_gnt_i[c] = lk_gnt_i[c];
+    end
     logic [3:0] u_ctl_lk_pend_i;
-    assign u_ctl_lk_pend_i[0] = lk_pend_i[0];
-    assign u_ctl_lk_pend_i[1] = lk_pend_i[1];
-    assign u_ctl_lk_pend_i[2] = lk_pend_i[2];
-    assign u_ctl_lk_pend_i[3] = lk_pend_i[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_lk_pend_i
+        assign u_ctl_lk_pend_i[c] = lk_pend_i[c];
+    end
     logic [3:0] u_ctl_tok_pend_i;
-    assign u_ctl_tok_pend_i[0] = u_tok_pend_o[0];
-    assign u_ctl_tok_pend_i[1] = u_tok_pend_o[1];
-    assign u_ctl_tok_pend_i[2] = u_tok_pend_o[2];
-    assign u_ctl_tok_pend_i[3] = u_tok_pend_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_tok_pend_i
+        assign u_ctl_tok_pend_i[c] = u_tok_pend_o[c];
+    end
     logic [3:0] u_ctl_tok_done_i;
-    assign u_ctl_tok_done_i[0] = u_tok_done_o[0];
-    assign u_ctl_tok_done_i[1] = u_tok_done_o[1];
-    assign u_ctl_tok_done_i[2] = u_tok_done_o[2];
-    assign u_ctl_tok_done_i[3] = u_tok_done_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ctl_tok_done_i
+        assign u_ctl_tok_done_i[c] = u_tok_done_o[c];
+    end
     logic [3:0] u_ctl_dp_idle_i;
     assign u_ctl_dp_idle_i[0] = u_s2_idle_o[0];
     assign u_ctl_dp_idle_i[1] = u_s2_idle_o[1];
     assign u_ctl_dp_idle_i[2] = u_m2_idle_o[0];
     assign u_ctl_dp_idle_i[3] = u_m2_idle_o[1];
     logic [3:0] u_ag_clr_i;
-    assign u_ag_clr_i[0] = u_ctl_flush_o[0];
-    assign u_ag_clr_i[1] = u_ctl_flush_o[1];
-    assign u_ag_clr_i[2] = u_ctl_flush_o[2];
-    assign u_ag_clr_i[3] = u_ctl_flush_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ag_clr_i
+        assign u_ag_clr_i[c] = u_ctl_flush_o[c];
+    end
     logic [3:0] u_ag_load_i;
-    assign u_ag_load_i[0] = u_ctl_load_o[0];
-    assign u_ag_load_i[1] = u_ctl_load_o[1];
-    assign u_ag_load_i[2] = u_ctl_load_o[2];
-    assign u_ag_load_i[3] = u_ctl_load_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ag_load_i
+        assign u_ag_load_i[c] = u_ctl_load_o[c];
+    end
     logic [3:0][1:0] u_ag_rec_i;
-    assign u_ag_rec_i[0] = u_ctl_load_rec_o[0];
-    assign u_ag_rec_i[1] = u_ctl_load_rec_o[1];
-    assign u_ag_rec_i[2] = u_ctl_load_rec_o[2];
-    assign u_ag_rec_i[3] = u_ctl_load_rec_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ag_rec_i
+        assign u_ag_rec_i[c] = u_ctl_load_rec_o[c];
+    end
     logic [3:0] u_ag_run_i;
-    assign u_ag_run_i[0] = u_ctl_run_o[0];
-    assign u_ag_run_i[1] = u_ctl_run_o[1];
-    assign u_ag_run_i[2] = u_ctl_run_o[2];
-    assign u_ag_run_i[3] = u_ctl_run_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_ag_run_i
+        assign u_ag_run_i[c] = u_ctl_run_o[c];
+    end
     logic [3:0] u_ag_seg_ready_i;
     assign u_ag_seg_ready_i[0] = u_s2_seg_ready_o[0];
     assign u_ag_seg_ready_i[1] = u_s2_seg_ready_o[1];
@@ -301,24 +278,21 @@ module dma_engine import oxd_pkg::*, dma_pkg::*; (
     assign u_tok_mm2s_i[3] = 1'd1;
     logic [3:0] u_tok_ch_i;
     assign u_tok_ch_i[0] = '0;
-    assign u_tok_ch_i[1] = 1'd1;
     assign u_tok_ch_i[2] = '0;
+    assign u_tok_ch_i[1] = 1'd1;
     assign u_tok_ch_i[3] = 1'd1;
     logic [3:0] u_tok_set_i;
-    assign u_tok_set_i[0] = u_ctl_tok_set_o[0];
-    assign u_tok_set_i[1] = u_ctl_tok_set_o[1];
-    assign u_tok_set_i[2] = u_ctl_tok_set_o[2];
-    assign u_tok_set_i[3] = u_ctl_tok_set_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_tok_set_i
+        assign u_tok_set_i[c] = u_ctl_tok_set_o[c];
+    end
     logic [3:0][7:0] u_tok_cid_i;
-    assign u_tok_cid_i[0] = u_ctl_tok_cid_o[0];
-    assign u_tok_cid_i[1] = u_ctl_tok_cid_o[1];
-    assign u_tok_cid_i[2] = u_ctl_tok_cid_o[2];
-    assign u_tok_cid_i[3] = u_ctl_tok_cid_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_tok_cid_i
+        assign u_tok_cid_i[c] = u_ctl_tok_cid_o[c];
+    end
     logic [3:0] u_tok_tok_ready_i;
-    assign u_tok_tok_ready_i[0] = tok_ready_i[0];
-    assign u_tok_tok_ready_i[1] = tok_ready_i[1];
-    assign u_tok_tok_ready_i[2] = tok_ready_i[2];
-    assign u_tok_tok_ready_i[3] = tok_ready_i[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_u_tok_tok_ready_i
+        assign u_tok_tok_ready_i[c] = tok_ready_i[c];
+    end
 
     // Outputs of this module.
     assign cfg_ack_o[0] = u_bd_cfg_ack_o;
@@ -333,47 +307,37 @@ module dma_engine import oxd_pkg::*, dma_pkg::*; (
     assign mem_req_o[1] = u_s2_mem_req_o[1];
     assign mem_req_o[2] = u_m2_mem_req_o[0];
     assign mem_req_o[3] = u_m2_mem_req_o[1];
-    assign lk_req_o[0] = u_ctl_lk_req_o[0];
-    assign lk_req_o[1] = u_ctl_lk_req_o[1];
-    assign lk_req_o[2] = u_ctl_lk_req_o[2];
-    assign lk_req_o[3] = u_ctl_lk_req_o[3];
-    assign tok_o[0] = u_tok_tok_o[0];
-    assign tok_o[1] = u_tok_tok_o[1];
-    assign tok_o[2] = u_tok_tok_o[2];
-    assign tok_o[3] = u_tok_tok_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_lk_req_o
+        assign lk_req_o[c] = u_ctl_lk_req_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_tok_o
+        assign tok_o[c] = u_tok_tok_o[c];
+    end
     assign err_o = u_cfg_err_o;
-    assign evt_o[0].start_task = u_ctl_evt_start_o[0];
-    assign evt_o[1].start_task = u_ctl_evt_start_o[1];
-    assign evt_o[2].start_task = u_ctl_evt_start_o[2];
-    assign evt_o[3].start_task = u_ctl_evt_start_o[3];
-    assign evt_o[0].bd_done = u_ctl_evt_bd_o[0];
-    assign evt_o[1].bd_done = u_ctl_evt_bd_o[1];
-    assign evt_o[2].bd_done = u_ctl_evt_bd_o[2];
-    assign evt_o[3].bd_done = u_ctl_evt_bd_o[3];
-    assign evt_o[0].task_done = u_ctl_evt_task_o[0];
-    assign evt_o[1].task_done = u_ctl_evt_task_o[1];
-    assign evt_o[2].task_done = u_ctl_evt_task_o[2];
-    assign evt_o[3].task_done = u_ctl_evt_task_o[3];
-    assign evt_o[0].lock_stall = u_cfg_evt_lock_o[0];
-    assign evt_o[1].lock_stall = u_cfg_evt_lock_o[1];
-    assign evt_o[2].lock_stall = u_cfg_evt_lock_o[2];
-    assign evt_o[3].lock_stall = u_cfg_evt_lock_o[3];
-    assign evt_o[0].strm_stall = u_cfg_evt_strm_o[0];
-    assign evt_o[1].strm_stall = u_cfg_evt_strm_o[1];
-    assign evt_o[2].strm_stall = u_cfg_evt_strm_o[2];
-    assign evt_o[3].strm_stall = u_cfg_evt_strm_o[3];
-    assign evt_o[0].mem_stall = u_cfg_evt_mem_o[0];
-    assign evt_o[1].mem_stall = u_cfg_evt_mem_o[1];
-    assign evt_o[2].mem_stall = u_cfg_evt_mem_o[2];
-    assign evt_o[3].mem_stall = u_cfg_evt_mem_o[3];
-    assign evt_o[0].error = u_cfg_evt_err_o[0];
-    assign evt_o[1].error = u_cfg_evt_err_o[1];
-    assign evt_o[2].error = u_cfg_evt_err_o[2];
-    assign evt_o[3].error = u_cfg_evt_err_o[3];
-    assign evt_o[0].tok_stall = u_cfg_evt_tok_o[0];
-    assign evt_o[1].tok_stall = u_cfg_evt_tok_o[1];
-    assign evt_o[2].tok_stall = u_cfg_evt_tok_o[2];
-    assign evt_o[3].tok_stall = u_cfg_evt_tok_o[3];
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o
+        assign evt_o[c].start_task = u_ctl_evt_start_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_2
+        assign evt_o[c].bd_done = u_ctl_evt_bd_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_3
+        assign evt_o[c].task_done = u_ctl_evt_task_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_4
+        assign evt_o[c].lock_stall = u_cfg_evt_lock_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_5
+        assign evt_o[c].strm_stall = u_cfg_evt_strm_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_6
+        assign evt_o[c].mem_stall = u_cfg_evt_mem_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_7
+        assign evt_o[c].error = u_cfg_evt_err_o[c];
+    end
+    for (genvar c = 0; c < 4; c++) begin : gen_evt_o_8
+        assign evt_o[c].tok_stall = u_cfg_evt_tok_o[c];
+    end
 
     dma_bd_store u_bd (
         .clk(clk),
