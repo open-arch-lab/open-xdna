@@ -82,7 +82,7 @@
 | `seg_ready_o` | 出 | `1b` | 寄存器的组合 | `1` | 有空闲的行槽 |
 | `in_i` | 入 | `oxd_axis32_t` | — | — | 来自 stream switch 的字 |
 | `in_ready_o` | 出 | `1b` | 寄存器输出 | `0` | 可以接收 |
-| `mem_req_o` | 出 | `oxd_bank_req_t` | 寄存器的组合 | `0` | 写存储的请求。`we` 恒为 1，`addr`、`wmask` 随 `req` 有效，`wdata` 随 `wmask` 有效 |
+| `mem_req_o` | 出 | `oxd_bank_req_t` | 寄存器的组合 | `0` | 写存储的请求。`we` 等于 `req`，`addr`、`wmask` 随 `req` 有效，`wdata` 随 `wmask` 有效 |
 | `mem_rsp_i` | 入 | `oxd_bank_rsp_t` | — | — | 存储的应答 |
 | `seg_done_o` | 出 | `1b` | 组合输出 | `0` | 一个段已经写入存储，单拍脉冲 |
 | `seg_rec_o` | 出 | `2b` | 寄存器的组合 | `0` | 这个段所属的记录号，随 `seg_done_o` 有效 |
@@ -93,7 +93,7 @@
 
 <!-- /gen -->
 
-- **`S2DP_VALID`**：`mem_req_o` 的 `we` 恒为 1；`addr` 和 `wmask` 随 `req` 有效；`wdata` 中只有 `wmask` 选中的字有效。
+- **`S2DP_VALID`**：`mem_req_o` 的 `we` 等于 `req`；`addr` 和 `wmask` 随 `req` 有效；`wdata` 中只有 `wmask` 选中的字有效。
 
 ## 3. 环境假设
 
