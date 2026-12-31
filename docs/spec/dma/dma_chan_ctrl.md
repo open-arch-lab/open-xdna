@@ -255,7 +255,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 
 记录 r **存储侧完成**，是指 `val`、`sd` 都为 1，并且 `pend` 为 0。
 
-- **`CHCT_REL`**：记录 `rp` 存储侧完成并且它的 `rel` 为 0 时：`rel_val` 为 0，则下一拍 `rel` 为 1、`rp` 加 1；`rel_val` 不为 0，则发出 release 请求，得到应答的下一拍 `rel` 为 1、`rp` 加 1。全部记录都已经放锁时，`rp` 指向最老的记录，停在那里，直到这条记录完成并重新分配。
+- **`CHCT_REL`**：记录 `rp` 存储侧完成并且它的 `rel` 为 0 时：`rel_val` 为 0，则下一拍 `rel` 为 1、`rp` 加 1；`rel_val` 不为 0，则发出 release 请求，得到应答的下一拍 `rel` 为 1、`rp` 加 1。`DMA_INFLIGHT` 条记录都在使用并且 `rel` 都为 1 时，`rp` 等于 `cp`，停在那里，直到这条记录完成、重新分配并且再次满足上面的条件。
 - **`CHCT_ACQ`**：`st` 为 `ACQ` 并且 `rp` 等于 `cur` 时，发出 acquire 请求。`rp` 等于 `cur` 表示更早的 BD 都已经放锁。
 - **`CHCT_LKREQ`**：`lk_req_o.req` 为 1，当且仅当 `gap` 为 0，并且 `CHCT_REL` 或 `CHCT_ACQ` 要求发出请求。两者不会同时成立。有效时的字段由下表决定，无效时未定义：
 
@@ -297,7 +297,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_LOCK_ORDER`**：同一通道的锁操作严格按 BD 的先后执行：所有更早 BD 的 release 都得到应答之后，才发出一个 BD 的 acquire。由 `CHCT_ACQ` 和 `CHCT_REL` 推出。
 - **`CHCT_SAFE_REL`**：一个 BD 的 release 发出时，它和更早的 BD 的存储访问全部完成。由 `CHCT_REL` 推出。
 - **`CHCT_NO_EARLY`**：获得 acquire 之前，不接收这个 BD 的任何段。由 `CHCT_RUN` 推出。
-- **`CHCT_ONCE`**：每个 BD 只装载一次、只做一次 acquire 和一次 release。由 `CHCT_FRONT` 和 `CHCT_LKACK` 推出。
+- **`CHCT_ONCE`**：每个 BD 只装载一次、只做一次 acquire 和一次 release。由 `CHCT_FRONT`、`CHCT_REL` 和 `CHCT_LKACK` 推出。
 - **`CHCT_TOK_ORDER`**：令牌发出时，任务的数据已经搬完，锁已经放开。由 `CHCT_DONE` 推出。
 
 ## 5. 复位与异常
