@@ -21,9 +21,16 @@ is reported as such and not as a wrong output. After a rule is broken on purpose
 is compared and the model is left alone until the next cycle in which every reset is active,
 unless the rule is in Environment.DEFINED_AFTER.
 
+run_model() is the short form for a module whose reference model has been checked against
+the spec before. The model alone judges the outputs: there is no plan.yaml, nothing is
+derived by hand and there are no assertions. The test points of the spec are the list of
+what has to happen, and directed stimulus is only needed for what the random stimulus does
+not reach.
+
 make dry runs the same without the design and without the assertions: the model takes its
 place, and outputs that it leaves undefined are random. This finds values derived by hand
 that disagree with the model, stimulus that breaks a rule and points that are not hit.
+With run_model() every trace agrees by itself, so only the last two remain.
 
 A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
 {output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
@@ -44,6 +51,7 @@ import testplan
 from testpoints import missing, testpoints
 
 HISTORY = 64
+RANDOM_CYCLES = 5000    # run_model() wants at least this much random stimulus
 
 
 class Packed:
@@ -98,7 +106,7 @@ class DryBench(Bench):
 class Test:
     checker = None      # the Environment, if there is one
 
-    def __init__(self, dut, model, rules, environment=None):
+    def __init__(self, dut, model, rules, environment=None, assertions=True):
         self.dut = dut
         self.ports = ports = Ports(os.environ["MODULE"])
         if rules.keys() != ports.outputs.keys():
@@ -110,7 +118,7 @@ class Test:
             self.bench = DryBench(self.packed, rules)
         else:
             # Without a clock the module cannot be bound, and the testbench holds the assertions.
-            self.sva = dut.dut.sva if ports.clock else dut.sva
+            self.sva = None if not assertions else dut.dut.sva if ports.clock else dut.sva
             self.bench = Bench(dut, self.packed, ports.drive, rules, ports.clock or "clk")
         ports.now = lambda: self.unpacked(self.bench.read())
         if environment:
@@ -171,7 +179,7 @@ class Test:
                 if broken and not label.startswith("violation of "):
                     raise AssertionError(f"the stimulus violates environment rules at {label} "
                                          f"t={record['index']}: {sorted(broken)}")
-                self.packed.blind = bool(broken - set(self.checker.DEFINED_AFTER))
+                self.packed.blind = bool(broken - set(getattr(self.checker, "DEFINED_AFTER", ())))
                 self.broken |= broken
 
         try:
@@ -264,6 +272,42 @@ async def run_plan(dut, model, rules, parts, random_trace, violations, environme
     await finish(test, traces, violations, coverage, plan["excluded"],
                  [f"no trace with values derived by hand hits {name}" for name in sorted(unproven)],
                  every_assertion=2 in wanted)
+
+
+async def run_model(dut, model, rules, cases, environment):
+    """
+    model         as in run. It has been checked against the spec before
+    cases         module with
+                  POINTS, {cover point: what has to happen}, named after the test points of the
+                  spec (scripts/testpoints.py), with a suffix where one of them needs several,
+                  EXCLUDED, {test point: reason} for those that make no sense for this module,
+                  random_trace(ports, rng), which mixes everything in RANDOM_CYCLES cycles or more,
+                  directed(ports), which returns [(label, trace), ...] for points that the random
+                  stimulus does not reach reliably, and
+                  sample(cycles, hit), called with the cycles of every trace
+    environment   as in run_plan, without DEFINED_AFTER
+    The coverage counts for the first seed only. scripts/sim.py sets REPEAT for the others.
+    """
+    test = Test(dut, model, rules, environment, assertions=False)
+    coverage = Coverage(cases.POINTS)
+    seed = int(os.environ.get("SEED", "1234"), 0)
+    for label, trace in cases.directed(test.ports):
+        cases.sample(await test.legal(label, trace), coverage.hit)
+    cycles = await test.legal(f"random seed={seed}", cases.random_trace(test.ports, random.Random(seed)))
+    if len(cycles) < RANDOM_CYCLES:
+        raise ValueError(f"random_trace returns {len(cycles)} cycles, at least {RANDOM_CYCLES} are needed")
+    cases.sample(cycles, coverage.hit)
+    test.bench.assert_all_outputs_compared()
+    done = f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles"
+    if os.environ.get("COVER", "1") == "0" or os.environ.get("REPEAT"):
+        print(f"Coverage not checked, {done}")
+        return
+    situations = testpoints(os.environ["MODULE"])
+    problems = missing(situations, coverage.counts, cases.EXCLUDED)
+    coverage.finish("functional.json", {"compared": test.bench.compared, "undefined": test.bench.skipped,
+                                        "test_points": problems})
+    assert not problems, "\n".join(["test points:", *problems])
+    print(f"Coverage {len(cases.POINTS)}/{len(cases.POINTS)} for {len(situations)} test points, {done}")
 
 
 async def finish(test, random_traces, violations, coverage, excluded, problems=(), every_assertion=True):

@@ -1,12 +1,16 @@
 """Write the files that a new verification environment of MODULE starts from.
 
-usage: python -B scripts/skeleton.py {sim,formal,empty} ...
+usage: python -B scripts/skeleton.py {sim,judged,formal,empty} ...
 
 Everything that follows from the spec is filled in: the port connections, the test, the
 tasks and the assertion of the reset values. The rest is marked TODO and is written by
 hand: the reference model, the environment rules, the stimulus, the coverage conditions
 and the assertions. The simulation also needs plan.yaml, see scripts/testplan.py. Existing
 files are never changed.
+
+"judged" writes tb/<module>/sim in the short form for a module whose reference model has been
+checked against the spec before: the model alone judges the outputs, see run_model() in
+tb/lib/sim/testflow.py. There are no assertions, no plan and no values derived by hand.
 
 "empty" writes build/<module>/empty/<module>.sv, the module with its ports and constant
 outputs. It serves as RTL for make lint while the RTL does not exist.
@@ -162,6 +166,71 @@ RULES = {{
 @cocotb.test()
 async def test_{m.name}(dut):
     await testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations, Environment)
+'''
+
+
+def judged_test(m):
+    text = test(m)
+    text = text.replace(f"import {m.name}_part1\nimport {m.name}_part2\nimport testflow\n",
+                        f"import {m.name}_cases as CASES\nimport testflow\n")
+    text = text.replace(f"from {m.name}_stimulus import random_trace, violations\n\nPARTS = ({m.name}_part1, {m.name}_part2)\n", "")
+    return text.replace("testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations, Environment)",
+                        "testflow.run_model(dut, Model, RULES, CASES, Environment)")
+
+
+def judged_environment(m):
+    text = environment(m).replace("    DEFINED_AFTER = ()      # rules after which the spec still defines every output\n\n", "")
+    return text.replace("""        Called once per cycle, in order. outputs are the actual outputs of this cycle. After a
+        broken rule that is not in DEFINED_AFTER, the next call is for a cycle in which every
+        reset is active.
+""", """        Called once per cycle, in order. outputs are the actual outputs of this cycle.
+""")
+
+
+def cases(m):
+    points = "".join(f"    # {name}: {text}\n" for name, (_, _, text) in m.points.items())
+    return f'''"""Stimulus and coverage of {m.name}. The reference model judges every cycle.
+
+One cycle is a dictionary with the values of all inputs. ports.idle(name=value, ...) gives
+all other inputs 0, ports.noise(rng, name=value, ...) gives them random values. ports.names
+has the values of the enumerators. A trace is a list of cycles or a generator, which gets the
+actual outputs of each cycle from its yield. ports.now() gives the outputs after the last
+clock edge, for inputs that depend on them in the same cycle.
+"""
+
+import random
+
+# What has to happen, named after the test points of the spec, with a suffix of your own where
+# one of them stands for several situations: {{"NAME_1_HELD": "what the ports show"}}
+POINTS = {{
+    # TODO: at least one for each of these
+{points}}}
+
+# Test points that make no sense for this module: {{"NAME_2": "reason"}}
+EXCLUDED = {{}}
+
+
+def reset(ports, rng, cycles=1):
+    """Reset cycles in which all other inputs are random."""
+    return [ports.noise(rng, **{{name: 0 for name in ports.resets}}) for _ in range(cycles)]
+
+
+def random_trace(ports, rng):
+    """At least 5000 cycles that keep all environment rules and mix everything."""
+    return reset(ports, rng)    # TODO
+
+
+def directed(ports):
+    """Return [(label, trace), ...] for points that random_trace does not reach reliably."""
+    return [("reset", reset(ports, random.Random(1)) + [ports.idle()] * 4)]     # TODO
+
+
+def sample(cycles, hit):
+    """Call hit(name) for every point that the cycles of one trace meet.
+
+    A cycle is {{"label": str, "index": int, "in": inputs, "out": actual outputs}}.
+    """
+    # TODO
 '''
 
 
@@ -333,6 +402,29 @@ make plan MODULE={m.name}
 {rule_table(m)}"""
 
 
+def judged_readme(m):
+    return f"""# `{m.name}` 仿真验证环境
+
+参考模型逐拍判断全部有定义的输出。运行：
+
+```sh
+make sim MODULE={m.name} SEEDS=20
+make dry MODULE={m.name}
+```
+
+## 文件
+
+- `{m.name}_model.py`：参考模型。
+- `{m.name}_env.py`：环境假设，逐拍检查激励是否合法。
+- `{m.name}_cases.py`：要出现的情形和它们的判断条件、随机激励，以及随机激励不容易碰到的定向激励。情形的名字以 spec 验证对应表的情形编号开头。
+- `{m.name}_tb.sv`、`test_{m.name}.py`：端口连线和测试入口。
+
+## 激励
+
+TODO：随机激励混合了什么，哪些情形由定向激励产生，哪些没有覆盖。
+"""
+
+
 def checks(m):
     rst = next((r for r in m.rules if r.endswith("_RST")), f"{m.data['rule_prefix']}_RST")
     text = "// Reference model and assertions on the ports.\n/* verilator lint_off UNUSEDSIGNAL */\n"
@@ -437,6 +529,8 @@ FILES = {
     "sim": {"{m}_tb.sv": testbench, "{m}_sva.sv": assertions, "test_{m}.py": test, "{m}_model.py": model, "{m}_env.py": environment,
             "{m}_stimulus.py": stimulus, "{m}_part1.py": part(1), "{m}_part2.py": part(2),
             "README.md": sim_readme},
+    "judged": {"{m}_tb.sv": testbench, "test_{m}.py": judged_test, "{m}_model.py": model, "{m}_env.py": judged_environment,
+               "{m}_cases.py": cases, "README.md": judged_readme},
     "formal": {"checks.sv": checks, "tasks.py": tasks, "run.sby": sby, "README.md": formal_readme},
     "empty": {"{m}.sv": empty},
 }
@@ -449,7 +543,8 @@ def main():
         sys.exit(__doc__)
     for kind in kinds:
         for name, write in FILES[kind].items():
-            folder = Path("build", module.name, kind) if kind == "empty" else Path("tb", module.name, kind)
+            folder = (Path("build", module.name, kind) if kind == "empty" else
+                      Path("tb", module.name, {"judged": "sim"}.get(kind, kind)))
             path = folder / name.format(m=module.name)
             if path.exists():
                 print(f"kept    {path}")

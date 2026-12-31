@@ -62,6 +62,7 @@ def simulate(top, tests, out, seed, work=None, waves=False):
 def replay(top, tests, out, seeds):
     # The runner puts the process environment above extra_env.
     os.environ.pop("SEED", None)
+    os.environ["REPEAT"] = "1"
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(
             lambda seed: simulate(top, tests, out, seed, out / f"seed_{seed}"), seeds))

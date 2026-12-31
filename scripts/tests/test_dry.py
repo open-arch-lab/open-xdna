@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tb/lib/sim"), str(ROOT / "tb/oxd_starve/sim")]
 import oxd_starve_stimulus as stimulus
 import testflow
+import testpoints
 from oxd_starve_env import Environment
 from oxd_starve_model import Model
 
@@ -71,6 +72,34 @@ class DryRunTest(unittest.TestCase):
         self.run_part(self.reset, lambda ports: {rule: trace(ports) for rule, trace in broken.items()})
         with self.assertRaisesRegex(AssertionError, "reports the violation of STARVE_ENV_SERVED as .."):
             self.run_part(self.reset, lambda ports: {"STARVE_ENV_SERVED": self.reset(ports)})
+
+    def run_judged(self, cycles=testflow.RANDOM_CYCLES, excluded=None, **environment):
+        """Run the short form, in which the random stimulus reaches point 1 of each rule."""
+        def sample(trace, hit):
+            for cycle in trace:
+                hit("STARVE_FORCE_1" if cycle["out"]["force_o"] else "STARVE_FORCE_2")
+
+        names = testpoints.testpoints("oxd_starve")
+        kept = ("STARVE_FORCE_1", "STARVE_FORCE_2")
+        cases = types.SimpleNamespace(
+            POINTS=dict.fromkeys(kept, "x"), sample=sample, directed=lambda ports: [("reset", self.reset(ports))],
+            EXCLUDED={name: "x" for name in names if name not in kept} if excluded is None else excluded,
+            random_trace=lambda ports, rng: self.reset(ports) + [ports.idle(wait_i=rng.random() < 0.9) for _ in range(cycles - 1)])
+        run = testflow.run_model(None, Model, {"force_o": "STARVE_FORCE"}, cases, Environment)
+        printed = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder), contextlib.redirect_stdout(printed), \
+                mock.patch.dict(os.environ, {"MODULE": "oxd_starve", "PARAMS": ""} | environment):
+            with self.assertRaises(StopIteration):
+                run.send(None)
+        return printed.getvalue()
+
+    def test_judged_by_the_model(self):
+        self.assertRegex(self.run_judged(), r"Coverage 2/2 for \d+ test points, compared \d+ outputs in 5001 cycles")
+        with self.assertRaisesRegex(AssertionError, "no cover point for"):
+            self.run_judged(excluded={})
+        self.assertIn("Coverage not checked", self.run_judged(excluded={}, REPEAT="1"))
+        with self.assertRaisesRegex(ValueError, "at least 5000"):
+            self.run_judged(cycles=4999)
 
     def test_nothing_is_compared_after_a_broken_rule(self):
         class Undefined(Environment):

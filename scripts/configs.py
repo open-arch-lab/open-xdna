@@ -1,6 +1,7 @@
 """Run the checks of MODULE on every supported parameter set.
 
-usage: python -B scripts/configs.py [target ...]   (default: lint sim sta struct formal)
+usage: python -B scripts/configs.py [target ...]
+The default targets are lint, sim, sta, struct and, if the module has proofs, formal.
 
 JOBS parameter sets run at the same time. The log of each one is in
 build/<module>/configs/.
@@ -18,7 +19,8 @@ from module_info import configs, spec
 
 def main():
     module = os.environ["MODULE"]
-    targets = sys.argv[1:] or ["lint", "sim", "sta", "struct", "formal"]
+    proofs = ["formal"] if any(Path("tb", module, "formal").glob("*.sby")) else []
+    targets = sys.argv[1:] or ["lint", "sim", "sta", "struct", *proofs]
     sets = [" ".join(f"{k}={v}" for k, v in c.items()) for c in configs(spec(module))]
     if not sets:
         sys.exit(f"{module}: no supported parameter set")
