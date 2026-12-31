@@ -8,7 +8,13 @@
 # and use the budget for that, ct_core times the whole path from the register file.
 set cascade_out {casc_s_data_o 1.25 casc_e_data_o 1.25}
 set cascade_in {casc_n_data_i 1.25 casc_w_data_i 1.25}
+# A DMA channel asks for a release in the cycle in which the last access of a BD is known
+# to be finished, so the request settles late. The lock module has margin at this input.
+set lock_out {lk_req_o 0.60}
 array set budgets [list \
     ct_casc_if $cascade_in \
+    dma_chan_ctrl $lock_out \
+    dma_engine $lock_out \
+    ct_lock {lk_req_i 0.60} \
     ct_core [concat $cascade_out $cascade_in] \
     ct_tile [concat $cascade_out $cascade_in]]
