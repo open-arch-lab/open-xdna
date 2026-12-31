@@ -85,7 +85,7 @@
 
 - **`SARB_WORD`**：`gnt[s]` 为 1 时，`word_o` 等于 `head_i[s]`；`gnt` 为 0 时，`word_o.tvalid` 为 0，其余位未定义。
 - **`SARB_ADV`**：`adv_o` 等于 `word_o.tvalid` 且 `sub_ready_i`。
-- **`SARB_REL`**：第 t 拍 `adv_o` 和 `word_o.tlast` 都为 1 时，第 t + 1 拍的 `gnt` 为 0。其他情形下 `gnt` 保持，直到复位。
+- **`SARB_REL`**：第 t 拍 `adv_o` 和 `word_o.tlast` 都为 1 时，第 t + 1 拍的 `gnt` 为 0。`gnt` 不为 0 的其他情形下，下一拍的 `gnt` 不变，复位拍除外。
 - **`SARB_OUT`**：`gnt_o` 等于 `gnt`，`msel_o` 等于 `msel`。`gnt` 为 0 时 `msel` 保持上一个包的值。
 
 ### 4.4 推论
@@ -98,7 +98,7 @@
 | 情形 | 行为 | 依据 |
 |---|---|---|
 | 复位时包转发到一半 | 授权撤销，包的剩余部分不再转发 | `SARB_PICK` 的复位值 |
-| 转发期间队首变空，或这个 slave 口被关闭使能 | `adv_o` 为 0，授权保持；队首再次有效时接着转发 | `SARB_ADV`、`SARB_REL` |
+| 转发期间队首变空，或这个 slave 口被关闭使能 | `adv_o` 为 0，授权保持；队首再次有效并且 `sub_ready_i` 为 1 时接着转发 | `SARB_ADV`、`SARB_REL` |
 | 转发期间改写配置，使没有 master 口接收当前 msel | `sub_ready_i` 为 1，包的剩余部分被取走而不送往任何出口 | `SARB_ADV` |
 
 ## 6. 时序
@@ -106,7 +106,7 @@
 | 路径 | 拍数 | 说明 |
 |---|---|---|
 | 请求到授权 | 1 拍，仲裁器空闲并且胜出时 | `SARB_PICK` |
-| 包尾离开到下一次授权 | 2 拍 | `SARB_GAP` |
+| 包尾离开到下一次授权 | 2 拍，包尾离开的下一拍有请求时 | `SARB_GAP` |
 
 允许的组合路径只有下表列出的，`req_i` 和 `msel_i` 到任何输出都没有组合路径。
 
@@ -136,7 +136,7 @@
 | `SARB_REL` | 参考模型 | 单字包；包尾被反压多拍 |
 | `SARB_OUT` | 断言 | 每一拍 |
 | `SARB_GAP` | 断言 | 同一个 slave 口、不同 slave 口的背靠背包 |
-| `SARB_FAIR` | 断言 | 全部 slave 口一直请求 |
+| `SARB_FAIR` | 断言 | 每个 slave 口在没有得到授权的每一拍都请求 |
 
 ## 9. 示例
 
