@@ -1,10 +1,11 @@
 """Print what the Makefile and the scripts need to know about MODULE.
 
-usage: python -B scripts/module_info.py {sources RTL,configs,comb}
+usage: python -B scripts/module_info.py {sources RTL,configs,comb,static}
 
 sources  design files in compile order: packages, instantiated modules, RTL
 configs  one line per supported parameter set, the default set first
 comb     outputs that the spec allows to depend on inputs in the same cycle
+static   inputs that the chip ties to a fixed value
 """
 
 import ast
@@ -104,6 +105,9 @@ def main():
             print(" ".join(f"{k}={v}" for k, v in values.items()))
     elif command == "comb":
         print(" ".join(p["name"] for p in spec(module)["ports"] if p.get("timing") == "comb"))
+    elif command == "static":
+        from comb_paths import is_static
+        print(" ".join(p["name"] for p in spec(module)["ports"] if p["dir"] == "in" and is_static(p)))
     else:
         sys.exit(__doc__)
 

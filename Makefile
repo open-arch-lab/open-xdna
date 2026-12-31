@@ -157,6 +157,7 @@ constant: synth
 sta: synth
 	@source scripts/env.sh
 	export COMB_OUTPUTS="$$(python -B scripts/module_info.py comb)"
+	export STATIC_INPUTS="$$(python -B scripts/module_info.py static)"
 	sta -no_init -exit scripts/sta.tcl 2>&1 | tee "$(OUT)/sta.log"
 
 struct: synth

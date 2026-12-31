@@ -172,12 +172,13 @@ def combinational_fanin(spec, net, params, macros=frozenset()):
     return None
 
 
-def bit_checker(net, macros=frozenset()):
+def bit_checker(net, macros=frozenset(), static=frozenset()):
     drivers = defaultdict(list)
     for name, port in net["ports"].items():
         if port["direction"] == "input":
             for i, bit in enumerate(port["bits"]):
-                drivers[bit].append((f"input {name}[{i}]", ()))
+                kind = "static input" if name in static else "input"
+                drivers[bit].append((f"{kind} {name}[{i}]", ()))
     for cell in net["cells"].values():
         pins = cell["connections"]
         directions = cell["port_directions"]
@@ -192,7 +193,8 @@ def bit_checker(net, macros=frozenset()):
     @cache
     def trace(bit, direct):
         # Return a constant value for a tie (possibly through inversion),
-        # None for a registered source. Reject unknown or ambiguous cones.
+        # None for a registered source or a static input behind gates.
+        # Reject unknown or ambiguous cones.
         if bit in ("0", "1"):
             return int(bit)
         if bit in visiting:
@@ -202,7 +204,9 @@ def bit_checker(net, macros=frozenset()):
         kind, inputs = drivers[bit][0]
         if kind in ("$_DFF_P_", "$_DFF_N_") or kind in macros:
             return None
-        if kind.startswith("input "):
+        if kind.startswith("static input ") and not direct:
+            return None
+        if kind.startswith(("input ", "static input ")):
             raise ValueError(f"combinational path from {kind}")
         visiting.add(bit)
         try:
@@ -231,7 +235,7 @@ def bit_checker(net, macros=frozenset()):
 
 
 def check(spec, net, rule, macros=frozenset()):
-    trace = bit_checker(net, macros)
+    trace = bit_checker(net, macros, {p["name"] for p in spec["ports"] if is_static(p)})
     values = parameter_values(spec)
     expected = {p["name"]: p for p in spec["ports"]}
     count = 0
