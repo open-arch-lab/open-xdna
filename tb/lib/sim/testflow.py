@@ -27,10 +27,18 @@ derived by hand and there are no assertions. The test points of the spec are the
 what has to happen, and directed stimulus is only needed for what the random stimulus does
 not reach.
 
+The spec of some modules leaves open when an output comes, within limits. The reference model
+of such a module follows the design: it has FOLLOWS = True, and its comb and step get the
+actual outputs of the cycle as a second argument. comb returns what is certain by now, 1 for
+a valid that has reached its limit, 0 for one that cannot be there yet, and None otherwise.
+A field that is valid with X has a value only if the actual X is 1.
+
 make dry runs the same without the design and without the assertions: the model takes its
 place, and outputs that it leaves undefined are random. This finds values derived by hand
 that disagree with the model, stimulus that breaks a rule and points that are not hit.
-With run_model() every trace agrees by itself, so only the last two remain.
+With run_model() every trace agrees by itself, so only the last two remain. A model that
+follows the design cannot take its place, so a class Design(ports) with comb(inputs) and
+step(inputs) does, which is one implementation that the spec allows.
 
 A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
 {output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
@@ -60,12 +68,22 @@ class Packed:
     def __init__(self, model, ports):
         self.model, self.ports = model, ports
         self.blind = False      # an environment rule is broken, until every reset is active
+        self.follows = getattr(model, "FOLLOWS", False)
+        self.read = None        # the actual output bits of this cycle, for a model that follows them
+
+    def actual(self):
+        """The arguments of a model that follows the design, after the inputs."""
+        if not self.follows:
+            return ()
+        bits = self.read()
+        return ({name: self.ports.unpack(port, bits[name]) for name, port in self.ports.outputs.items()},)
 
     def in_reset(self, values):
         return not any(values[name] for name in self.ports.resets)
 
     def comb(self, values):
-        expected = {} if self.blind else self.model.comb(values)
+        self.seen = self.actual()
+        expected = {} if self.blind else self.model.comb(values, *self.seen)
         unknown = expected.keys() - self.ports.outputs.keys()
         if unknown:
             raise ValueError(f"the model returns no output {sorted(unknown)}")
@@ -79,34 +97,42 @@ class Packed:
         if self.in_reset(values):
             self.blind = False
         if not self.blind:
-            self.model.step(values)
+            self.model.step(values, *self.seen)
 
 
 class DryBench(Bench):
-    """The model takes the place of the design."""
+    """The model takes the place of the design, or an implementation if the model follows the design."""
 
-    def __init__(self, model, rules):
+    def __init__(self, model, rules, design=None):
         super().__init__(None, model, None, rules)
+        if model.follows and not design:
+            raise ValueError("the model follows the design, so make dry needs a class Design")
+        self.design = Packed(design(model.ports), model.ports) if model.follows else model
         self.values = model.ports.idle()
         self.rng = random.Random(0)
+        self.shown = None       # the outputs of this cycle, so that undefined ones stay the same
 
     async def clock_to(self, level, values=None):
         if values is not None:
             self.values = dict(values)
+        elif self.design is not self.model:
+            self.design.step(self.values)
+        self.shown = None
 
     def read(self):
-        result = {}
-        for name, value in self.model.comb(self.values).items():
-            bits, mask = value or (0, 0)
-            noise = self.rng.getrandbits(self.model.ports.width(self.model.ports.outputs[name]))
-            result[name] = bits & mask | noise & ~mask
-        return result
+        if self.shown is None or self.design is self.model:
+            self.shown = {}
+            for name, value in self.design.comb(self.values).items():
+                bits, mask = value or (0, 0)
+                noise = self.rng.getrandbits(self.model.ports.width(self.model.ports.outputs[name]))
+                self.shown[name] = bits & mask | noise & ~mask
+        return self.shown
 
 
 class Test:
     checker = None      # the Environment, if there is one
 
-    def __init__(self, dut, model, rules, environment=None, assertions=True):
+    def __init__(self, dut, model, rules, environment=None, assertions=True, design=None):
         self.dut = dut
         self.ports = ports = Ports(os.environ["MODULE"])
         if rules.keys() != ports.outputs.keys():
@@ -115,11 +141,12 @@ class Test:
         self.packed = Packed(self.model, ports)
         if dut is None:
             self.sva = None
-            self.bench = DryBench(self.packed, rules)
+            self.bench = DryBench(self.packed, rules, design)
         else:
             # Without a clock the module cannot be bound, and the testbench holds the assertions.
             self.sva = None if not assertions else dut.dut.sva if ports.clock else dut.sva
             self.bench = Bench(dut, self.packed, ports.drive, rules, ports.clock or "clk")
+        self.packed.read = self.bench.read
         ports.now = lambda: self.unpacked(self.bench.read())
         if environment:
             self.checker = environment(ports)
@@ -274,9 +301,10 @@ async def run_plan(dut, model, rules, parts, random_trace, violations, environme
                  every_assertion=2 in wanted)
 
 
-async def run_model(dut, model, rules, cases, environment):
+async def run_model(dut, model, rules, cases, environment, design=None):
     """
     model         as in run. It has been checked against the spec before
+    rules         as in run, with "" for an output that the spec leaves open altogether
     cases         module with
                   POINTS, {cover point: what has to happen}, named after the test points of the
                   spec (scripts/testpoints.py), with a suffix where one of them needs several,
@@ -286,9 +314,10 @@ async def run_model(dut, model, rules, cases, environment):
                   stimulus does not reach reliably, and
                   sample(cycles, hit), called with the cycles of every trace
     environment   as in run_plan, without DEFINED_AFTER
+    design        only for make dry, see above
     The coverage counts for the first seed only. scripts/sim.py sets REPEAT for the others.
     """
-    test = Test(dut, model, rules, environment, assertions=False)
+    test = Test(dut, model, rules, environment, assertions=False, design=design)
     coverage = Coverage(cases.POINTS)
     seed = int(os.environ.get("SEED", "1234"), 0)
     for label, trace in cases.directed(test.ports):
@@ -297,7 +326,7 @@ async def run_model(dut, model, rules, cases, environment):
     if len(cycles) < RANDOM_CYCLES:
         raise ValueError(f"random_trace returns {len(cycles)} cycles, at least {RANDOM_CYCLES} are needed")
     cases.sample(cycles, coverage.hit)
-    test.bench.assert_all_outputs_compared()
+    test.bench.assert_all_outputs_compared(free={name for name, rule in rules.items() if not rule})
     done = f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles"
     if os.environ.get("COVER", "1") == "0" or os.environ.get("REPEAT"):
         print(f"Coverage not checked, {done}")

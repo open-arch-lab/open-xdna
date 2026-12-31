@@ -25,7 +25,7 @@ def main():
     if missing:
         sys.exit(f"test_{module}.py has no {', '.join(missing)}, so it cannot run without the design")
     if judged:
-        run = testflow.run_model(None, test.Model, test.RULES, test.CASES, test.Environment)
+        run = testflow.run_model(None, test.Model, test.RULES, test.CASES, test.Environment, getattr(test, "Design", None))
     else:
         run = testflow.run_plan(None, test.Model, test.RULES, test.PARTS, test.random_trace, test.violations,
                                 test.Environment)

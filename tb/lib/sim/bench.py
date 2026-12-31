@@ -72,7 +72,7 @@ class Bench:
                 await after_edge(values, record)
             self.model.step(values)
 
-    def assert_all_outputs_compared(self):
-        missing = [name for name, count in self.output_compared.items() if not count]
+    def assert_all_outputs_compared(self, free=()):
+        missing = [name for name, count in self.output_compared.items() if not count and name not in free]
         if missing:
             raise AssertionError(f"no defined samples for outputs {missing}")
