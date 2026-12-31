@@ -2,6 +2,7 @@
 
 A scalar port has an integer as its value, a struct port a dictionary of its fields and
 an array port a list whose element i is index i. Fields may be left out and are 0 then.
+Where only some bits of an expected integer are known, it is a tuple of the bits and a mask.
 """
 
 import os
@@ -16,6 +17,86 @@ sys.path.append(str(ROOT / "scripts"))
 VALID = re.compile(r"随 (`\w+`(?: 或 `\w+`)*) 有效")
 
 
+class Layout:
+    """Where the bits of one item are. Every cycle needs it, so Ports builds it once per item."""
+
+    def __init__(self, ports, item):
+        self.name = item.get("name")
+        self.element = self.fields = None
+        if "array" in item:
+            self.element = ports.layout(ports.element(item))
+            self.count = ports.number(item["array"])
+            self.width = self.count * self.element.width
+        elif "type" not in item:
+            self.width = ports.number(item["width"])
+        elif ports.types[item["type"]]["kind"] == "enum":
+            self.width = ports.types[item["type"]]["width"]
+        else:
+            fields = [(field, ports.layout(field)) for field in ports.types[item["type"]]["fields"]]
+            low = self.width = sum(layout.width for _, layout in fields)
+            self.fields = []
+            for field, layout in fields:
+                low -= layout.width
+                match = VALID.search(field["desc"])
+                valid = re.findall(r"`(\w+)`", match[1]) if match else []
+                self.fields.append((field["name"], layout, low, valid))
+            self.names = {name for name, *_ in self.fields}
+        self.full = (1 << self.width) - 1
+        self.least = -(1 << self.width) // 2
+
+    def pack(self, value):
+        if value is None:
+            return 0, 0
+        bits = mask = 0
+        if self.element:
+            if len(value) != self.count:
+                raise ValueError(f"{self.name} has {self.count} elements")
+            low = 0
+            for one in value:
+                b, m = self.element.pack(one)
+                bits |= b << low
+                mask |= m << low
+                low += self.element.width
+            return bits, mask
+        if self.fields is None:
+            if isinstance(value, tuple):
+                return value[0] & self.full, value[1] & self.full
+            if not self.least <= value <= self.full:
+                raise ValueError(f"{self.name} = {value} does not fit into {self.width} bits")
+            return value & self.full, self.full
+        if not value.keys() <= self.names:
+            raise ValueError(f"{self.name} has no field {sorted(value.keys() - self.names)}")
+        for name, layout, low, _ in self.fields:
+            if name in value:
+                b, m = layout.pack(value[name])
+                bits |= b << low
+                mask |= m << low
+            else:
+                mask |= layout.full << low
+        return bits, mask
+
+    def expected(self, value):
+        bits, mask = self.pack(value)
+        if value is None:
+            return bits, mask
+        if self.element:
+            mask = low = 0
+            for one in value:
+                mask |= self.element.expected(one)[1] << low
+                low += self.element.width
+        for _, layout, low, valid in self.fields or ():
+            if valid and not any(value.get(n) or n in value and value[n] is None for n in valid):
+                mask &= ~(layout.full << low)
+        return bits, mask
+
+    def unpack(self, bits):
+        if self.element:
+            return [self.element.unpack(bits >> low) for low in range(0, self.width, self.element.width)]
+        if self.fields is None:
+            return bits & self.full
+        return {name: layout.unpack(bits >> low) for name, layout, low, _ in self.fields}
+
+
 class Ports:
     def __init__(self, module, params=None):
         path = next((ROOT / "docs/spec").glob(f"*/yaml/{module}.yaml"))
@@ -24,6 +105,7 @@ class Ports:
         for item in (os.environ.get("PARAMS", "") if params is None else params).split():
             name, _, value = item.partition("=")
             self.params[name] = int(value, 0)
+        self.layouts = {}
         self.types = {}
         for source in [ROOT / "docs/spec/yaml/common.yaml", *(ROOT / "docs/spec").glob("*/yaml/types.yaml")]:
             self.types |= {item["name"]: item for item in yaml.safe_load(source.read_text())["types"]}
@@ -42,76 +124,33 @@ class Ports:
     def element(self, item):
         return {k: v for k, v in item.items() if k != "array"}
 
+    def layout(self, item):
+        """The Layout of an item. Two items with the same description share it."""
+        key = tuple(map(item.get, ("name", "type", "width", "array", "desc")))
+        if key not in self.layouts:
+            self.layouts[key] = Layout(self, item)
+        return self.layouts[key]
+
     def width(self, item):
-        if "array" in item:
-            return self.number(item["array"]) * self.width(self.element(item))
-        if "type" not in item:
-            return self.number(item["width"])
-        kind = self.types[item["type"]]
-        return kind["width"] if kind["kind"] == "enum" else sum(map(self.width, kind["fields"]))
+        return self.layout(item).width
 
     def fields(self, item):
         """Fields of a struct with the position of their lowest bit, or None."""
-        kind = self.types.get(item.get("type"), {})
-        if "array" in item or kind.get("kind") != "struct":
+        layout = self.layout(item)
+        if layout.fields is None:
             return None
-        result, position = [], self.width(item)
-        for field in kind["fields"]:
-            position -= self.width(field)
-            result.append((field, position))
-        return result
+        return [(field, low) for field, (_, _, low, _) in zip(self.types[item["type"]]["fields"], layout.fields)]
 
     def pack(self, item, value):
         """Return the bits of a value and a mask of the bits that are not None."""
-        width = self.width(item)
-        full = (1 << width) - 1
-        if value is None:
-            return 0, 0
-        if "array" in item:
-            element = self.element(item)
-            size = self.width(element)
-            if len(value) != self.number(item["array"]):
-                raise ValueError(f"{item['name']} has {self.number(item['array'])} elements")
-            parts = [(self.pack(element, v), i * size) for i, v in enumerate(value)]
-        elif self.fields(item) is None:
-            if not -(1 << width) // 2 <= value <= full:
-                raise ValueError(f"{item['name']} = {value} does not fit into {width} bits")
-            return value & full, full
-        else:
-            fields = self.fields(item)
-            unknown = value.keys() - {f["name"] for f, _ in fields}
-            if unknown:
-                raise ValueError(f"{item['name']} has no field {sorted(unknown)}")
-            parts = [(self.pack(f, value.get(f["name"], self.zero(f))), low) for f, low in fields]
-        bits = mask = 0
-        for (b, m), low in parts:
-            bits |= b << low
-            mask |= m << low
-        return bits, mask
+        return self.layout(item).pack(value)
 
     def expected(self, item, value):
         """Like pack, but a field that is valid only with another one is masked without it."""
-        bits, mask = self.pack(item, value)
-        if value is None:
-            return bits, mask
-        if "array" in item:
-            element, size = self.element(item), self.width(self.element(item))
-            mask = sum(self.expected(element, v)[1] << i * size for i, v in enumerate(value))
-        for field, low in self.fields(item) or []:
-            match = VALID.search(field["desc"])
-            names = re.findall(r"`(\w+)`", match[1]) if match else []
-            if names and not any(value.get(n) or value.get(n) is None and n in value for n in names):
-                mask &= ~(((1 << self.width(field)) - 1) << low)
-        return bits, mask
+        return self.layout(item).expected(value)
 
     def unpack(self, item, bits):
-        if "array" in item:
-            element = self.element(item)
-            size = self.width(element)
-            return [self.unpack(element, bits >> i * size) for i in range(self.number(item["array"]))]
-        if self.fields(item) is None:
-            return bits & ((1 << self.width(item)) - 1)
-        return {f["name"]: self.unpack(f, bits >> low) for f, low in self.fields(item)}
+        return self.layout(item).unpack(bits)
 
     def zero(self, item):
         return self.unpack(item, 0)
