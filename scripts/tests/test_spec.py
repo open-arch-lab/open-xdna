@@ -293,6 +293,20 @@ connect:
         self.regenerate()
         self.assertEqual(check_docs.check(), [])
         self.assertIn("| `req[i]` | `u_demo[0].req[i]` | each；i = 0 到 3 |", (BLOCK / "top.md").read_text())
+        self.assertEqual(self.run_cli("gen_spec.py", "--integrate", "top").returncode, 0)
+        self.assertIn("    for (genvar i = 0; i < 4; i++) begin : gen_u_demo_req\n"
+                      "        assign u_demo_req[0][i] = req[i];\n    end\n", rtl.read_text())
+        self.assertIn("    assign u_demo_req[1][3:2] = req[1:0];\n", rtl.read_text())
+        # A range of three or less stays as single assignments.
+        top.write_text(ranged.replace('"req[<i>]"', '"req[<i*1+0>]"').replace("i=0..3", "i=0..1")
+                       .replace('for: "i=0..1", desc: each}', 'for: "i=0..1"}\n  - {from: "req[3:2]", to: ["u_demo[0].req[3:2]"]}'))
+        self.regenerate()
+        for line in ("assign u_demo_req[0][0] = req[0];", "assign u_demo_req[0][1] = req[1];"):
+            self.assertIn(line, rtl.read_text())
+        top.write_text(ranged.replace('"req[<i>]"', '"req[<i*1+0>]"'))
+        self.regenerate()
+        self.assertIn("assign u_demo_req[0][i] = req[i * 1 + 0];", rtl.read_text())
+        rtl.unlink()
         top.write_text(ranged.replace("i=0..3", "i=0..2"))
         self.assert_errors("u_demo[0].req is not fully driven")
         top.write_text(ranged.replace("i=0..3", "i=0-3"))
