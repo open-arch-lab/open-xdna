@@ -1,0 +1,48 @@
+// Connects ct_stream_if to plain vectors with the names of its ports.
+module ct_stream_if_tb import oxd_pkg::*, ct_pkg::*; (
+    input logic clk,
+    input logic rst_n,
+    input logic tile_rst_n,
+    input logic [$bits(ct_pipe_t)-1:0] pipe_i,
+    input logic [$bits(ct_ss_ctl_t)-1:0] ss_ctl_i,
+    input logic [$bits(ct_ms_ctl_t)-1:0] ms_ctl_i,
+    input logic [31:0] st_i,
+    input logic [19:0] cm_i,
+    input logic r28_i,
+    input logic [31:0] core_id_i,
+    input logic quiesce_i,
+    input logic [$bits(oxd_axis32_t)-1:0] ss_i,
+    output logic ss_ready_o,
+    output logic [$bits(oxd_axis32_t)-1:0] ms_o,
+    input logic ms_ready_i,
+    output logic [$bits(ct_swr_t)-1:0] wr_o,
+    output logic [$bits(ct_ssu_t)-1:0] ss0_o,
+    output logic [$bits(ct_bitu_t)-1:0] ms0_o,
+    output logic stall_ss_o,
+    output logic stall_ms_o,
+    output logic idle_o
+);
+    ct_stream_if dut (
+        .clk(clk),
+        .rst_n(rst_n),
+        .tile_rst_n(tile_rst_n),
+        .pipe_i(pipe_i),
+        .ss_ctl_i(ss_ctl_i),
+        .ms_ctl_i(ms_ctl_i),
+        .st_i(st_i),
+        .cm_i(cm_i),
+        .r28_i(r28_i),
+        .core_id_i(core_id_i),
+        .quiesce_i(quiesce_i),
+        .ss_i(ss_i),
+        .ss_ready_o(ss_ready_o),
+        .ms_o(ms_o),
+        .ms_ready_i(ms_ready_i),
+        .wr_o(wr_o),
+        .ss0_o(ss0_o),
+        .ms0_o(ms0_o),
+        .stall_ss_o(stall_ss_o),
+        .stall_ms_o(stall_ms_o),
+        .idle_o(idle_o)
+    );
+endmodule
