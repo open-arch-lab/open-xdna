@@ -20,6 +20,16 @@ def complete_wait(ports):
     return [(wait, {"force_o": 0})] * ports.params["LIMIT"] + [(wait, {"force_o": 1})]
 
 
+def waits(cycles):
+    """Yield (inputs, force_o, force_o one cycle before, cycles that the request has waited before this one)."""
+    run = last = 0
+    for cycle in cycles:
+        x, force = cycle["in"], cycle["out"]["force_o"]
+        yield x, force, last, run
+        run = min(run + 1, 16) if x["rst_n"] and x["wait_i"] and not x["served_i"] else 0
+        last = force
+
+
 def random_trace(ports, rng):
     """Return at least 5000 cycles that keep all environment rules."""
     trace = reset(ports, rng)

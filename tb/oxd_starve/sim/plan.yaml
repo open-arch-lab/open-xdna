@@ -1,120 +1,93 @@
 points:
-  STARVE_ENV_SERVED_1_FIRST:
-    when: 等待的第 1 拍就得到服务，之后重新等满
-    expect: 计数没有增加，force_o 在之后第 16 拍才变为 1
-    cost: 1
-    part: 2
-  STARVE_ENV_SERVED_1_BEFORE_LIMIT:
-    when: 等待的第 15 拍得到服务，之后重新等满
-    expect: 下一拍和再下一拍 force_o 都为 0，等满 16 拍后才变为 1
-    cost: 1
-    part: 2
-  STARVE_ENV_SERVED_1_FORCED:
-    when: force_o 为 1 的第一拍得到服务，之后重新等满
-    expect: 下一拍 force_o 变为 0，等满 16 拍后再次变为 1
-    cost: 1
-    part: 2
+  STARVE_ENV_SERVED_1:
+    each: [FIRST, BEFORE_LIMIT, FORCED]
+    when: 等待的第 1 拍、第 15 拍、force_o 为 1 的第一拍得到服务，之后重新等满
+    expect: 服务的下一拍 force_o 为 0，等满 16 拍后才变为 1
+    part: 1
   STARVE_COUNT_1_RESET:
     bug: reset
     when: 已经等待 5 拍时复位一拍，复位拍 wait_i 仍为 1，之后一直等待
     expect: 从复位后的第一拍重新数，第 16 拍以后 force_o 才为 1；没有清零时会早 5 拍
-    cost: 1
     part: 1
   STARVE_COUNT_1_WITHDRAWN:
     bug: cancel
     when: 等待 7 拍后撤销一拍，再一直等待
     expect: 重新等满 16 拍 force_o 才为 1；撤销没有清零时会早 7 拍
-    cost: 1
     part: 1
   STARVE_COUNT_1_SERVED:
     bug: same_cycle
     when: 等待 9 拍后，wait_i 和 served_i 同拍为 1，之后一直等待
     expect: 服务优先于计数，重新等满 16 拍 force_o 才为 1
-    cost: 1
     part: 1
   STARVE_COUNT_1_LIMIT:
     bug: boundary
     when: 计到 16 以后再等待 1 拍
     expect: force_o 保持为 1；计数回绕时会变为 0
-    cost: 1
-    part: 1
+    part: 2
   STARVE_COUNT_1_OTHER:
     bug: fair
     when: 复位后从空闲开始等待，中间没有打断
     expect: 第 1 拍就计入，等待的第 16 拍 force_o 仍为 0，再下一拍为 1
-    cost: 1
-    part: 1
+    part: 2
   STARVE_COUNT_2:
     bug: boundary
     when: 计到 16 以后继续等待 40 拍，超过计数位宽能表示的 32
     expect: force_o 每一拍都为 1；任何宽度的回绕都会让它变为 0
-    cost: 1
     part: 1
   STARVE_COUNT_3:
     bug: back_to_back
     when: 得到服务的下一拍立即开始下一次等待，中间没有空闲拍
     expect: 服务后的第 1 拍计入下一次等待，等满 16 拍 force_o 变为 1
-    cost: 1
     part: 1
   STARVE_COUNT_3_SERVED_TWICE:
     bug: once
     when: 连续两拍 wait_i 和 served_i 都为 1，之后一直等待
     expect: 从第二次服务的下一拍重新数；只认第一次服务时会早 1 拍
-    cost: 1
-    part: 1
+    part: 2
   STARVE_COUNT_1_IDLE:
     bug: idle
     when: 复位后连续 40 拍没有请求，然后开始等待
     expect: 空闲拍不计数，force_o 一直为 0，等满 16 拍才为 1
-    cost: 1
-    part: 1
+    part: 2
   STARVE_FORCE_1:
     bug: boundary
     when: 恰好等待 16 拍
     expect: 第 16 拍 force_o 为 0，再下一拍为 1，早一拍或晚一拍都不对
-    cost: 1
-    part: 2
+    part: 1
   STARVE_FORCE_1_SERVED_ON_RISE:
     bug: same_cycle
     when: 等待的第 16 拍得到服务，正好是计数要到上限的那一拍
     expect: force_o 不出现 1，重新等满 16 拍才为 1
-    cost: 1
     part: 2
   STARVE_FORCE_1_TWICE:
     bug: back_to_back
     when: force_o 为 1 时得到服务，紧接着再等满一次，再得到服务
     expect: 两次 force_o 都在各自等满 16 拍后变为 1，服务的下一拍变为 0
-    cost: 1
     part: 2
   STARVE_FORCE_1_STAYS:
     bug: once
     when: force_o 变为 1 以后一直没有得到服务
     expect: force_o 一直为 1，不是只有一拍的脉冲
-    cost: 1
     part: 2
   STARVE_FORCE_2:
     bug: cancel
     when: 等待 15 拍后撤销一拍，再一直等待
     expect: 撤销前后 force_o 都为 0，重新等满 16 拍才为 1
-    cost: 1
-    part: 2
+    part: 1
   STARVE_FORCE_2_WHILE_FORCED:
     bug: cancel
     when: force_o 为 1 的一拍撤销请求
     expect: 下一拍 force_o 变为 0，之后没有请求时一直为 0
-    cost: 1
     part: 2
   STARVE_FORCE_1_RESET:
     bug: reset
     when: force_o 为 1 时复位，复位拍 wait_i 仍为 1
     expect: 下一拍 force_o 为 0，重新等满 16 拍才为 1
-    cost: 1
     part: 2
   STARVE_FORCE_1_IDLE:
     bug: idle
     when: 复位后连续 40 拍没有请求
     expect: force_o 一直为 0
-    cost: 1
     part: 2
 none:
   hold: 没有停顿输入，每拍都按规则更新
