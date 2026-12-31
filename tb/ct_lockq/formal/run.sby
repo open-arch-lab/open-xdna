@@ -1,0 +1,57 @@
+[tasks]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+sbyflow.tasks("ct_lockq", output)
+--pycode-end--
+
+[options]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.options("ct_lockq", task, output)
+--pycode-end--
+
+[engines]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    if task in ("handshake", "late", "no_stall", "tag_hold"):
+        output("abc bmc3 -g")
+    else:
+        sbyflow.engines("ct_lockq", task, output)
+--pycode-end--
+
+[script]
+--pycode-begin--
+import sys
+sys.path.insert(0, "tb/lib/formal")
+import sbyflow
+if task:
+    sbyflow.script("ct_lockq", task, "@PARAMS@ @DEFINES@ @SOURCES@ reset_history.sv checks.sv", output)
+    table = sbyflow.Table("ct_lockq")
+    if task in table.proofs:
+        output("flatten")
+        output("techmap")
+        # Preserve the arbitrary, self-holding data selections for SBY.
+        if task in ("tag", "tag_hold", "payload", "operand_hold"):
+            output("opt -noff -keepdc")
+            output("dffunmap")
+            output("abc -dff -g simple t:* w:*chosen_* %ci1 %d")
+        else:
+            output("opt")
+            output("dffunmap")
+            output("abc -dff -g simple")
+        output("opt_clean")
+--pycode-end--
+
+[files]
+@FILES@
+tb/lib/formal/reset_history.sv
+tb/ct_lockq/formal/checks.sv
+tb/ct_lockq/formal/coverage.svh

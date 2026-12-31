@@ -1,0 +1,1657 @@
+# Run each directed family at LOCK_Q_DEPTH 7 and 8. Cycles are before the closing
+# rising edge. An issue at t puts its packet in E1 at t+1. A departure at t puts
+# it in E2 and, if eligible, in the queue at t+1. An issued NOP is a real packet;
+# a bubble is step=1, iss=0. By default advance when permitted, issue only the
+# listed packets, and use bubbles otherwise. DEPTH denotes LOCK_Q_DEPTH.
+# Check each specified stall before the trace depends on it. Initialize source
+# operands with lock-free setup as needed and clear that setup from the pipeline.
+# Start each trace with an empty queue unless stated. Use four reset cycles where
+# a duration is omitted. Begin output checks after the first reset cycle ends.
+# Include all setup in any explicit post-reset issue schedule. Use nbr_i=7 except
+# where specified, fixed through reset. Unnumbered locks use low ID 0; an unnamed
+# direction defaults to local.
+# A lock number has six bits. Request IDs are the low four bits. Direction d
+# is south=0, west=1, north=2 or local=3. Use immediate IDs unless register IDs
+# are specified, and val=0 for acquire, +1 for release
+# unless specified. An immediate grant is one cycle after the first req; use
+# one grant on that direction only. A delayed grant uses the same rule with a
+# later execution cycle. Compare request fields only while the direction's req
+# is high. Tags use the actual issue index mod 16, including real setup packets.
+# A released store bit falls one cycle after the store completes. Between steps,
+# only pending bits of stores completing at their access stage can fall.
+# WB, RBW and YOUNGEST cases drive the prescribed scalar-RF read values at E1
+# and observe their use at the lock ports; scalar writeback is stimulus context.
+# For environment monitor negative controls, mutate a separate copy and reset
+# before rejoining functional testing. Use a grant without a preceding req, a
+# pending bit for an empty stage, a changed static nbr_i, a step with stall high,
+# a nondecoded control for the issued packet, a changed held E1 operand, or a
+# quiesce release before four reset cycles. Compare only defined DUT outputs.
+
+points:
+  LKQ_REQ_VALID_1_DIRECTION:
+    bug: select
+    each:
+    - south
+    - west
+    - north
+    - local
+    when: Isolated release to ID 16*d+5 with val=-7 leaves E1 at t and receives an immediate grant.
+    expect: At t+2 and t+3 only req[d] is high, with id=5, op=REL, val=-7 and the packet tag. Wrong fields or direction
+      fail while req is high.
+    part: 1
+  LKQ_ENV_GNT_1_IMMEDIATE:
+    when: Local acquire 49 leaves E1 at t; grant in the cycle after the first request.
+    expect: The driver and monitor see req[3] at t+2, then gnt[3] at t+3 only. The request drops at t+4.
+    part: 1
+  LKQ_ENV_GNT_1_DELAYED:
+    when: Local acquire 50 leaves E1 at t; withhold its only grant until t+42 and hold E8 when stalled.
+    expect: The driver keeps gnt zero through t+41 and asserts only gnt[3] at t+42, backed by req[3] at t+41. Request
+      and stall both drop at t+43.
+    part: 1
+  LKQ_ENV_GNT_1_AFTER_QUIESCE:
+    when: Local release 51 leaves E1 at t. Start quiesce at t+2 and return the grant for that first request at t+3.
+      Freeze until idle and give four reset cycles.
+    expect: The monitor accepts the t+3 gnt[3] from the t+2 req[3]. All requests are zero at t+3 and stay zero through
+      reset.
+    part: 1
+  LKQ_ENV_PEND_1_SINGLE:
+    each: 0..9
+    when: Issue one store-only packet with an E11 store on t. Step every cycle and complete the store on its first
+      E11 cycle. Sample member i at t+i+2 when it occupies E(i+2).
+    expect: In that cycle st_pend_i is exactly 1 shifted left by i. No req, full, stall or event appears during
+      the walk.
+    part: 1
+  LKQ_ENV_NBR_1_MASK:
+    each: 0..7
+    when: Set nbr_i to the member mask before reset. Send one release to each of 5, 21, 37 and 53, in that order,
+      separated by eight departure cycles.
+    expect: Each present neighbor and local requests at departure+2/+3 with id=5. Absent neighbors give only the
+      departure+1 event and no request. The mask stays fixed.
+    part: 1
+  LKQ_ID_1_ALL:
+    bug: select
+    each: 0..63
+    when: Isolated immediate release with lock number n leaves E1 at t. Set a_i to (n XOR 63) in E1.
+    expect: Only req[n/16] is high at t+2/+3, with id=n modulo 16. A truncated, sign-extended or misrouted number
+      fails.
+    part: 1
+  LKQ_ID_2_SOURCE:
+    bug: isolate
+    each:
+    - immediate
+    - register
+    when: Isolated release leaves E1 at t. For immediate use ctl.id=35 and a_i=18; for register use id_reg=1, ctl.id=0
+      and a_i=18.
+    expect: At t+2/+3 the immediate member requests north ID 3 and the register member west ID 2. No other direction
+      requests.
+    part: 1
+  LKQ_COND_1_PREDICATE:
+    bug: boundary
+    each: 0..1
+    when: Conditional local release 54 with E1 r26_i=n leaves at t. No other locks through t+12.
+    expect: With n=1, request local ID 6 at t+2/+3. With n=0, all req stay zero, idle is high from t+1 and there
+      is no stall or event.
+    part: 1
+  LKQ_COND_2_FORMS:
+    bug: select
+    each:
+    - acq
+    - acq_cond
+    - rel
+    - rel_cond
+    when: Issue the named form to local ID 52, with r26_i=0 for unconditional and 1 for conditional. Let it leave
+      E1 at t.
+    expect: At t+2/+3 only local requests ID 4, val=0 for ACQ or +1 for REL and the matching op. No stall or event
+      appears.
+    part: 1
+  LKQ_VAL_1_SIGNED:
+    bug: select
+    each:
+    - neg64
+    - neg1
+    - zero
+    - pos63
+    when: Isolated release to local ID 57 leaves E1 at t with b_i encoding the named signed value.
+    expect: At t+2/+3 local ID 9 carries val bits 0x40, 0x7f, 0x00 or 0x3f respectively, op=REL and the issued tag.
+    part: 1
+  LKQ_ENQ_1_SEVEN:
+    bug: back_to_back
+    when: Seven local releases with IDs 48..54 leave E1 at t..t+6. Grant each at its earliest legal cycle.
+    expect: Local ID k requests at t+2+3*k and t+3+3*k for k=0..6, with a zero-request cycle between every pair.
+      Exactly seven requests occur in issue order.
+    part: 1
+  LKQ_ENQ_2_POP_PUSH:
+    bug: same_cycle
+    when: A release to 48 leaves E1 at t; release 49 leaves E1 at t+3, the immediate grant cycle of 48.
+    expect: Request 48 stays through t+3. All req are zero at t+4; 49 requests at t+5/+6 exactly once. No lost enqueue
+      or duplicate old head.
+    part: 1
+  LKQ_ENQ_3_E1_HOLD:
+    bug: once
+    when: Hold release 50 in E1 for t..t+3 with step=0, then let it leave at t+4. Grant its first request immediately.
+    expect: All req are zero through t+5. Exactly one request interval for local ID 2, at t+6/+7, and no repeat
+      through t+16.
+    part: 1
+  LKQ_FULL_1_POP_WHILE_FULL:
+    bug: boundary
+    when: Let releases 48 through 48+DEPTH-1 leave on t..t+DEPTH-1. Put release 63 in E1 next, withhold the oldest
+      grant until t+DEPTH+2, freeze while full, then advance on the first free cycle.
+    expect: full_o is high from t+DEPTH through the oldest grant cycle; it drops the next cycle and 63 subsequently
+      requests once at the FIFO tail.
+    part: 1
+  LKQ_FULL_2_FALSE_COND:
+    bug: isolate
+    when: Fill with DEPTH releases while delaying the first grant. The next E1 packet has local acq.cond 63 with
+      r26_i=0. Grant the head two cycles after full first asserts and advance one cycle after the grant.
+    expect: full_o stays high through the grant despite the false predicate, then falls. No ID 15 request, event
+      or E8 stall follows for the conditional packet.
+    part: 1
+  LKQ_UNAVAIL_1_OP:
+    bug: select
+    each:
+    - acquire
+    - release
+    when: Fix nbr_i=6. Send the named isolated operation to absent south ID 7, leaving E1 at t; continue stepping
+      through E8.
+    expect: All req and stall stay zero, event is high at t+1 only and idle is high again at t+2. Issuing a request
+      or stalling at E8 fails.
+    part: 1
+  LKQ_UNAVAIL_2_SANDWICH:
+    bug: back_to_back
+    when: With nbr_i=6 send local release 49, south release 2 and west release 19 out of E1 on t, t+1 and t+2. Apply
+      earliest grants.
+    expect: Local ID 1 requests t+2/+3, event is high only at t+2, the absent head completes at t+4, and west ID
+      3 requests at t+6/+7. All req are zero at t+4/+5.
+    part: 1
+  LKQ_READY_1_OWN_STORE:
+    bug: boundary
+    when: Local release 55 with an E5 store in its own packet leaves E1 at t. The store completes at its first E5
+      cycle t+4.
+    expect: This release makes no request through t+5 and requests at t+6/+7. Starting before the same-packet store
+      has cleared fails.
+    part: 1
+  LKQ_READY_1_OLDER_STORE:
+    bug: select
+    when: A store-only E5 packet leaves E1 one cycle before local release 56 leaves at t. The store completes on
+      its first E5 cycle t+3.
+    expect: No request through t+4; local ID 8 requests at t+5/+6. Ignoring the immediately older stage starts the
+      request early.
+    part: 1
+  LKQ_READY_1_YOUNGER_STORE:
+    bug: isolate
+    when: Send old release 48 at t-1, local release 57 at t and a younger store-only E5 packet at t+1 out of E1.
+      Grant the old release at t+3; complete the store at its first E5 cycle t+5.
+    expect: On t+4 release 57 first becomes head with the younger store pending at E4. The local ID 9 request is
+      at t+5/+6. Waiting for the younger store would move it to t+7/+8.
+    part: 1
+  LKQ_READY_2_STAGES:
+    bug: select
+    each: 2..11
+    when: Release X=58 leaves E1 at t. For k=2 use no stores or other locks. For k=3 put an E5 store three departures
+      before X and complete it at t+1. For k=4..11 put release 59 one departure before X and give it a single grant
+      at t+k-2; use no stores in these members.
+    expect: X is first eligible with its packet at Ek on t+k-1 and requests local ID 10 at t+k/+k+1. In the k=3
+      member all req are zero through t+2; in k=4..11 the preceding request drops at t+k-1 and X does not fill that
+      gap.
+    part: 1
+  LKQ_READY_3_PAST_E11:
+    bug: boundary
+    when: Release 59 leaves one cycle before release X=60 departs at t. Keep st_pend_i=0, step continuously, and
+      grant 59 at t+10, when X leaves E11.
+    expect: X is first head at t+11 after leaving E11, and requests local ID 12 at t+12/+13. Requiring a live pipeline
+      stage would strand it.
+    part: 1
+  LKQ_READY_4_STORE_DURING_HOLD:
+    bug: hold
+    when: Local release 61 shares an E5 store, leaves E1 at t, and arrives in E5 at t+4. Hold step=0 from t+4 through
+      t+10; the store completes at t+7.
+    expect: Its pending bit falls at t+8; local ID 13 requests t+9/+10 and drops at t+11. Waiting for a step, or
+      using the completion rather than the pending-clear cycle, fails.
+    part: 1
+  LKQ_REQ_1_FIRST:
+    bug: boundary
+    when: Isolated local acquire 62 leaves E1 at t and is granted immediately.
+    expect: Exactly one request interval at t+2/+3. All req are zero at t+1 and t+4; stall is always zero.
+    part: 1
+  LKQ_REQ_2_WAIT:
+    bug: fair
+    when: Isolated west acquire 21 with val=-1 leaves E1 at t. Grant on t+41, freeze when it reaches E8 and resume
+      when stall clears.
+    expect: West ID 5 with val=-1 and the original tag requests continuously from t+2 through t+41; no cutoff or
+      field change. At t+42 request and west stall both clear.
+    part: 1
+  LKQ_REQ_3_STEP_AND_HOLD:
+    bug: hold
+    when: North acquire 41 with val=2 leaves E1 at t. In its request interval advance at t+2/+3, hold on t+4/+5,
+      and resume at t+6. Grant at t+7 before it can reach E8.
+    expect: North ID 9, val=2 and the tag are unchanged throughout t+2..t+7; all req are zero at t+8. A stop or
+      reissue at either step edge fails.
+    part: 1
+  LKQ_DONE_1_DIRECTION:
+    bug: select
+    each:
+    - south
+    - west
+    - north
+    - local
+    when: Isolated acquire to 16*d+9 leaves E1 at t and gets gnt[d] at t+9 while held in E8.
+    expect: Only direction d requests through t+9 and stalls from t+7 through t+9. Both are zero at t+10, including
+      when advancing on t+10.
+    part: 1
+  LKQ_GAP_1_DIRECTION_PAIR:
+    bug: back_to_back
+    each:
+    - same
+    - different
+    when: Releases 49 and B leave E1 on t and t+1. B is 50 for same and 18 for different. Grant both at first opportunity.
+    expect: First request t+2/+3, every req zero at t+4, B t+5/+6 on its own direction. A gap only on the old direction
+      fails the different member.
+    part: 1
+  LKQ_STALL_1_E8_EDGE:
+    bug: boundary
+    each:
+    - before
+    - at
+    - after
+    when: North acquire 37 leaves E1 at t and steps toward E8 without bubbles between stages. Select its single
+      grant at t+6, t+7 or t+9 respectively; obey its stall.
+    expect: No stall before t+7. The before member never stalls; the at member asserts only stall[2] on t+7; the
+      after member asserts it on t+7..t+9. The grant cycle itself does not release E8.
+    part: 1
+  LKQ_STALL_2_RELEASE:
+    bug: select
+    when: West release 22 leaves E1 at t, keeps its request until grant at t+10, and advances through E8 at t+7.
+    expect: West req remains high through t+10 but all stall bits stay zero, especially on t+7.
+    part: 1
+  LKQ_STALL_3_OLDER_HEAD:
+    bug: isolate
+    when: Local release 49 leaves E1 at t and west acquire 20 at t+1. Delay the release grant to t+10; use the earliest
+      west grant.
+    expect: West stall is high at t+8..t+13 even while local requests through t+10. t+11 has no request; west requests
+      t+12/+13 and clears stall at t+14.
+    part: 1
+  LKQ_EVT_1_HELD_E1:
+    bug: once
+    when: With nbr_i=6, hold an absent south release 7 in E1 on t..t+3 and let it leave at t+4.
+    expect: Event is low before t+5, high on t+5 only and low again t+6, with no request. A level from E1 would
+      start early or repeat.
+    part: 1
+  LKQ_EVT_2_FALSE_COND:
+    bug: isolate
+    when: With nbr_i=6, a south acq.cond 7 with r26_i=0 leaves E1 at t and steps through E8.
+    expect: No event at t+1 or later, no south req and no E8 stall; idle is high from t+1.
+    part: 1
+  LKQ_QUIESCE_1_NO_REQ:
+    bug: boundary
+    when: Isolated acquire 48 leaves E1 at t. Raise quiesce at t+1, with no active req but the queued head eligible.
+      Freeze, wait for idle, then assert four reset cycles.
+    expect: The request that would be due at t+2 never appears. All req remain zero and idle is high at t+2, even
+      with a queued acquire.
+    part: 1
+  LKQ_QUIESCE_1_FIRST_REQ:
+    bug: same_cycle
+    when: Isolated acquire 49 leaves E1 at t; raise quiesce in its first request cycle t+2. No grant is returned.
+      Wait for idle before four reset cycles.
+    expect: The first request remains visible at t+2 and all req are zero from t+3. Idle is low at t+3 and high
+      at t+4.
+    part: 1
+  LKQ_QUIESCE_1_ACTIVE_REQ:
+    bug: hold
+    when: Isolated acquire 50 leaves E1 at t and reaches E8. Raise quiesce on t+12 while its request is high, with
+      no grant. Delay reset until t+17 and hold it for four cycles.
+    expect: Req is high through t+12 and zero from t+13. Local stall remains high through the first reset cycle,
+      idle first goes high at t+14, and stall clears the cycle after reset starts.
+    part: 1
+  LKQ_QUIESCE_1_WITH_GRANT:
+    bug: once
+    when: Local acquire 51 leaves E1 at t; with it frozen in E8, raise quiesce and deliver its only grant at t+9.
+      Reset once idle has been observed.
+    expect: Local req and stall are high at t+9 and both drop at t+10. Idle stays low t+10 and is high t+11. Dropping
+      the coincident grant would leave stall high.
+    part: 1
+  LKQ_QUIESCE_2_LATE_GRANT:
+    bug: cancel
+    when: Local acquire 52 leaves E1 at t. Start quiesce at t+9 with the acquire stalled in E8 and return its single
+      grant at t+10. Give four reset cycles starting at t+12.
+    expect: Req is high through t+9 and absent from t+10; stall stays high through t+12 despite the late grant.
+      Idle is low at t+10 and high t+11; stall drops at t+13.
+    part: 1
+  LKQ_IDLE_1_DRAIN:
+    bug: idle
+    when: Local release 53 leaves E1 at t. Stop issuing; continue issuing bubbles on step and give the immediate
+      grant at t+3.
+    expect: Idle is low from E1 through t+4 and first rises at t+5. An idle indication in the post-grant gap t+4
+      is early.
+    part: 1
+  LKQ_IDLE_2_QUIESCE:
+    bug: idle
+    when: Local release 54 in E1 on t cannot leave because quiesce rises on t. There was no request. Keep quiesce
+      high through a four-cycle reset that starts after idle.
+    expect: Idle is low at t and high from t+1, and no request is generated by the retained E1 packet.
+    part: 1
+  LKQ_RST_1_FULL:
+    bug: reset
+    when: Fill the queue with DEPTH releases, holding the first request ungranted and a further release in E1 with
+      full_o high on t. Assert synchronous reset from t for four cycles.
+    expect: full_o and the old request retain their t values on the first reset cycle; at t+1 req, stall, full and
+      event are all zero and idle is one. After reset no old request returns.
+    part: 1
+  LKQ_RST_1_REQ:
+    bug: reset
+    when: Reset for four cycles starting on the first req cycle t of an isolated release 55; deliver its only grant
+      at t+1. Then issue a fresh release 56 with b_i=0 in the first running cycle.
+    expect: The t request is still visible, and all active outputs clear at t+1 despite the grant. Only fresh ID
+      8 requests after reset on its own schedule.
+    part: 1
+  LKQ_RST_1_E8:
+    bug: reset
+    when: With local acquire 56 frozen in E8 without grant, assert core reset starting at t and hold it four cycles.
+    expect: Local stall is still high on t but from t+1 stall, req, event and full are zero and idle is high. Later
+      bubbles do not resurrect it.
+    part: 1
+  LKQ_NO_STALL_1_DIRECTION:
+    bug: select
+    each:
+    - south
+    - west
+    - north
+    - local
+    when: An isolated acquire 16*d+1 leaves E1 at t and advances continuously. Use immediate grant on d.
+    expect: Req[d] on t+2/+3, no req at t+4, and stall stays zero including E8 at t+7. A stale success bit or wrong
+      direction latch stalls at E8.
+    part: 1
+  PIPE_STEP_1_ALL_STAGES:
+    bug: hold
+    each:
+    - one
+    - many
+    when: Fix nbr_i=6. Issue eleven real packets consecutively on t-11..t-1. Issue local acquire 58 at t-7, absent
+      south release 3 at t-1, and NOPs otherwise. At t those locks are in E7 and E1 while all stages have packets.
+      Hold for one or four cycles from t, resume with a bubble at u, and grant the acquire at u+3.
+    expect: Local ID 10 requests from t-4 through u+3. No event or stall during the hold. The south event occurs
+      at u+1 only and local stall starts at u+1 and clears at u+4. Independent advancement of E1 or E7 makes its
+      output appear early.
+    part: 1
+  PIPE_STEP_2_CONTINUOUS:
+    bug: back_to_back
+    when: Continuously step and issue local releases 48, 49, 50 on t..t+2, then bubbles, with immediate grants.
+    expect: Local IDs 0, 1 and 2 start on t+3, t+6 and t+9, each stays through its next-cycle grant and appears
+      once in order.
+    part: 1
+  PIPE_STEP_3_ALTERNATE:
+    bug: isolate
+    when: Issue releases 51, 52, 53 on t, t+2 and t+4. Advance bubbles in between and after.
+    expect: ID 3, 4 and 5 request at t+3/+4, t+6/+7 and t+9/+10 with consecutive real-packet tags. The bubbles cause
+      no requests or events.
+    part: 1
+  PIPE_ISS_1_NO_D_PACKET:
+    bug: idle
+    when: Empty pipeline, no D packet for t..t+3, iss=0 and step=0. Advance empty packets afterward.
+    expect: Idle stays one, req, stall, full and event stay zero. No phantom issue from retaining D state.
+    part: 1
+  PIPE_ISS_2_BLOCKED:
+    bug: hold
+    when: An older local acquire is in E8 stalled without a grant at t; present but do not issue west release 16
+      in D. Grant the acquire at t+1, issue the waiting D packet at t+2.
+    expect: The old stall holds through t+1. No west request from the unissued packet; west ID 0 requests only at
+      t+5/+6.
+    part: 1
+  PIPE_SEQ_1_WRAP:
+    bug: boundary
+    when: After core reset issue fifteen NOPs, then local releases 49 and 50 with b_i=0 consecutively on t and t+1.
+      Continue stepping and grant immediately.
+    expect: Local ID 1 at t+3/+4 has tag 15, and ID 2 at t+6/+7 has tag 0. Saturation or carry into the lock ID
+      fails.
+    part: 1
+  PIPE_SEQ_2_BUBBLE:
+    bug: isolate
+    when: After core reset first issue local release 51 on t, step two bubbles on t+1/+2 then issue 52 at t+3. Use
+      b_i=0 for both locks.
+    expect: ID 3 requests at t+3/+4 with tag 0; ID 4 at t+6/+7 with tag 1. A count of steps rather than issues would
+      give tag 3 for ID 4.
+    part: 1
+  PIPE_SEQ_3_RESTART:
+    bug: reset
+    when: Issue nine NOPs, then reset for four cycles. In the first nonreset cycle t issue local release 53 with
+      reset-default b_i=0.
+    expect: ID 5 at t+3/+4 carries tag 0; any retained pre-reset sequence or stray request fails.
+    part: 1
+  PIPE_CTL_1_UNISSUED:
+    bug: isolate
+    when: Issue release 54 at t, then advance twelve bubbles with iss=0. In bubble k drive ctl.valid=1, ctl.id=(13*k+9)
+      modulo 64 and ctl.rel=k modulo 2.
+    expect: The only request is local ID 6 at t+3/+4; no event, full or stall appears. D controls during drain cannot
+      create a new transaction.
+    part: 1
+  PIPE_EMPTY_1_LONG_DRAIN:
+    bug: idle
+    when: Issue local release 55 at t, then take 14 consecutive bubbles with zero D control.
+    expect: There is one local ID 7 request at t+3/+4; idle rises at t+6 and stays high, with no later req, stall,
+      full or event.
+    part: 1
+  PIPE_EMPTY_2_SAME_OP:
+    bug: back_to_back
+    when: Issue local release 56 on t and the identical instruction on t+3, with bubbles on t+1/+2 and thereafter.
+    expect: Exactly two local ID 8 request intervals t+3/+4 and t+6/+7, with distinct consecutive tags; the bubbles
+      neither copy nor absorb the instruction.
+    part: 1
+  PIPE_WB_1_FROZEN_WRITE:
+    bug: hold
+    each:
+    - one
+    - many
+    when: An older lda reaches E7 to write r26=1 when local acq.cond 58 reaches E1 and reads r26_i=0. Hold both
+      at those stages for one or four cycles. At the resume cycle t keep the old value for the leaving acquire;
+      issue a second local acq.cond 59, which reads 1 in E1 at t+1.
+    expect: Neither acquire stalls. Only ID 11 requests at t+3/+4. An early write or same-cycle bypass would also
+      execute ID 10; a missed write would suppress ID 11.
+    part: 1
+  PIPE_RBW_1_SAME_PACKET:
+    bug: same_cycle
+    when: At departure t, a packet has local rel.cond 60 in alu and mova r26,1 in lda. Initial r26=0. The next packet
+      is local rel.cond 61; it leaves on t+1 and reads 1.
+    expect: No request for ID 12. Only ID 13 requests on t+3/+4. The write in the other slot cannot enable the first
+      release.
+    part: 1
+  PIPE_RBW_2_ADJACENT:
+    bug: back_to_back
+    when: A mova packet writes r26=1 as it leaves E1 at t. A local rel.cond 62 is issued on t and leaves E1 at t+1
+      with r26_i=1. Initial r26=0.
+    expect: Local ID 14 requests at t+3/+4. An extra cycle of write visibility would suppress it.
+    part: 1
+  PIPE_YOUNGEST_1_COLLISION:
+    bug: select
+    each:
+    - two
+    - three
+    when: Initial r26=0. Make lda from ct_lsu at E7 write 0 and add from ct_alu at E1 write 1 on the same step cycle
+      t. For three writers add a mul from ct_alu at E2 writing 0 at t. Issue local rel.cond 63 on t to consume r26_i=1
+      at E1 on t+1.
+    expect: Local ID 15 requests at t+3/+4. Selection by unit or older stage would suppress the request; the youngest
+      write enables it.
+    part: 1
+  PIPE_OPND_HOLD_1_E1:
+    bug: hold
+    when: Hold a register-ID release in E1 with a_i=54, b_i=-3 and r26_i=1 on t..t+4, and advance on t+5.
+    expect: E1 operands stay unchanged across the hold. Local ID 6 and -3 appear on t+7/+8 exactly once; there is
+      no request during the hold.
+    part: 1
+  PIPE_ONCE_1_DONE_THEN_HOLD:
+    bug: once
+    when: An acquire 49 leaves E1 at t; use the immediate grant. Freeze E3 from t+2 through t+7, then let the acquire
+      advance through E8.
+    expect: Exactly one request interval t+2/+3. It drops at t+4 despite the hold and neither stalls nor requests
+      again through E11 exit.
+    part: 1
+  PIPE_ONCE_2_DONE_AND_STEP:
+    bug: same_cycle
+    when: An isolated acquire 50 leaves E1 at t and advances on every cycle including the immediate grant at t+3.
+    expect: The request is high through t+3 and low at t+4. No stall on arrival at E8 t+7 and no second request.
+    part: 1
+  PIPE_ONCE_3_READY_REPEATS:
+    bug: once
+    when: A west acquire 18 leaves E1 at t with val=3. Hold at E3 t+2..t+10. The target equals 3 on t+2, t+5 and
+      t+8; only the first successful execution gives gnt at t+3.
+    expect: One req interval, t+2/+3, and none when target readiness recurs. When stepping resumes the packet passes
+      E8 without stall.
+    part: 1
+  PIPE_NO_SPEC_1_D_HELD:
+    bug: cancel
+    when: Empty backend; hold local release 51 in D with iss=0 and step=0 for 40 cycles, withdraw it and issue a
+      NOP, then drain.
+    expect: No req, stall, event or full, and idle stays high. Waiting in D or withdrawing D cannot register a lock.
+    part: 1
+  PIPE_STALL_1_ONE_BIT:
+    bug: select
+    each:
+    - south
+    - west
+    - north
+    - local
+    - full
+    when: For a direction use one acquire to 16*d+2 and hold its grant until three cycles after E8 entry. For full
+      fill with DEPTH releases and hold a further release in E1, with the head granted two cycles after full first
+      asserts.
+    expect: Only stall_o[d] is high in the direction member, and only full_o is high in the full member. Step stays
+      zero until the cycle after grant.
+    part: 1
+  PIPE_STALL_2_CLEAR_AND_STEP:
+    bug: boundary
+    when: Stall local acquire 52 at E8. Give its only grant on t with step=0. Issue west release 22 as soon as stall
+      drops, on t+1.
+    expect: Local stall is one at t and zero at t+1. Step and issue on t+1, and west ID 6 requests t+4/+5 with no
+      extra recovery step.
+    part: 1
+  PIPE_IDLE_1_TXN:
+    bug: idle
+    each:
+    - acquire
+    - release
+    - unavailable
+    when: One operation leaves E1 at t. Use local ID 52 for acquire or release and immediate grant; for unavailable
+      choose south release 4 with nbr_i=6.
+    expect: Idle is low in E1. For a request it rises at t+5 after the grant t+3; for the absent module it rises
+      at t+2 after event t+1. No subsequent work appears.
+    part: 1
+  PIPE_IDLE_2_DRAIN:
+    bug: idle
+    when: Issue local release 54 at t, then step bubbles until all real packets leave E11. Use immediate grant at
+      t+4.
+    expect: Idle first rises at t+6 and remains one through the end of pipeline drain at t+11 and the following
+      cycle. No extra transaction while emptying stages.
+    part: 1
+  PIPE_RST_1_PIPE_FULL:
+    bug: reset
+    when: Issue eleven real packets consecutively. Use an immediately granted local acquire 55 as the fourth and
+      hold a local release 56 in E1 as the eleventh. Reset on t when all stages are occupied, with step=0 for reset.
+    expect: At t+1 all active outputs are zero and idle is one. Neither the E1 release nor any earlier packet reappears
+      after four reset cycles and twelve bubbles.
+    part: 1
+  PIPE_RST_2_HELD:
+    bug: reset
+    when: Hold an unavailable south release 9 in E1 three cycles with nbr_i=6. Assert reset without stepping and
+      resume with twelve bubbles after four reset cycles.
+    expect: No request or event before, during or after reset. Idle becomes high one cycle after reset starts; the
+      retained E1 instruction must not be released after reset.
+    part: 1
+  PIPE_QUIESCE_1_ACQ_STAGE:
+    bug: select
+    each:
+    - E1
+    - queued
+    - requesting
+    - granted
+    - E8_wait
+    when: An isolated acquire A=49 would leave E1 at t. Begin quiesce at t, t+1, t+2, t+4 or t+8 for the named member.
+      Give the immediate grant only for granted; otherwise send no grant. In E8_wait stall E8 beginning t+7.
+    expect: Request appears for requesting on t+2 only, for granted on t+2/+3 only, for E8_wait on t+2..t+8, and
+      never for E1 or queued. Idle first rises one cycle after quiesce if the prior cycle has no request, otherwise
+      two; E8_wait keeps stall until reset.
+    part: 1
+  PIPE_QUIESCE_1_REL_STAGE:
+    bug: select
+    each:
+    - E1
+    - store_wait
+    - eligible
+    - requesting
+    - granted
+    when: An isolated release 50 would leave E1 at t. Raise quiesce at t, t+1, t+1, t+2 or t+4 for the named member.
+      Only store_wait has a same-packet E5 store; only granted gets an immediate grant. Begin reset after idle.
+    expect: Request is absent in E1, store_wait and eligible; it appears t+2 only for requesting and t+2/+3 for
+      granted. Stall stays zero and idle asserts one or two cycles after quiesce according to whether the first
+      quiesce cycle carried req.
+    part: 1
+  PIPE_QUIESCE_2_LONG_TARGET:
+    bug: fair
+    when: Local acquire 51 leaves E1 at t and receives no grant. Let it reach E8, raise quiesce at t+43, and keep
+      it high until four reset cycles starting t+48 have finished.
+    expect: Req stays high t+2..t+43; idle stays low through t+44 and rises t+45 without the target answering. Stall
+      persists until t+49. Neither timeout nor waiting indefinitely for a canceled request is correct.
+    part: 1
+  PIPE_QUIESCE_3_RESUME:
+    bug: reset
+    when: With an active west acquire 19 in E8, assert quiesce and omit its grant. After idle, hold reset four cycles,
+      then on the first normal cycle t issue local release 52 using b_i=0.
+    expect: The new local req at t+3/+4 has tag 0, id=4 and val=0. No old west req or stall and no permanent disable
+      after reset.
+    part: 1
+  PIPE_ENV_STEP_1_INSERT:
+    when: Issue local releases 48..51 in advancement slots 0..3 and bubbles in slots 4..7. For slot n compute bit
+      2 of x_n, using x_0=5 and x_(n+1)=(5*x_n+1) modulo 16. Insert one non-step iss=0 cycle before the slot if
+      that bit is one. Use immediate grants.
+    expect: The monitor sees consecutive seq on issue, iss=0 in each inserted cycle, and advancing only when no
+      stall, full or quiesce is high. The four request IDs stay in order and each appears once.
+    part: 1
+  PIPE_ENV_STEP_2_STALL:
+    when: Let local acquire 53 leave E1 at t and reach E8. Delay grant until t+10; hold step=iss=0 on t+7..t+10
+      and resume t+11.
+    expect: The monitor sees no advancement on any local stall cycle, including the grant cycle. Local stall is
+      zero on t+11 so that step is legal.
+    part: 1
+  PIPE_ENV_CTL_1_FORMS:
+    each:
+    - no_lock
+    - acq_imm
+    - acq_reg
+    - acq_cond_imm
+    - acq_cond_reg
+    - rel_imm
+    - rel_reg
+    - rel_cond_imm
+    - rel_cond_reg
+    when: Issue a real NOP for no_lock. For each immediate form run lock numbers 0..63 in increasing order, separated
+      by twelve issue cycles. For each register form use a_i=54 in E1. Set r26_i=1 and give any available request
+      an immediate grant. Check each sampled D code at its issue t.
+    expect: The monitor accepts the valid, rel, cond, id_reg and immediate fields for each decoded form. NOP makes
+      no request; other members request on the expected direction with low ID and named op at t+3/+4.
+    part: 1
+  PIPE_ENV_OPND_1_STABLE:
+    each:
+    - one
+    - many
+    when: Release 55 uses register ID, b_i=-9 and r26_i=1. Pause in its E1 for one or four cycles, then advance
+      on t and issue a second register release, which sees a_i=58, b_i=5, r26_i=0 on t+1.
+    expect: The monitor sees the first operands unchanged through t and the new operands only after the advance.
+      ID 7 has val=-9 at t+2/+3 and ID 10 has val=5 at t+5/+6.
+    part: 1
+  PIPE_ENV_QUIESCE_1_RESET_LEN:
+    each:
+    - four
+    - many
+    when: Raise quiesce at t while a local release is requesting with no grant. Begin reset at t+3 after idle is
+      observed, hold it four or seven cycles and drop quiesce in the first cycle after the last reset cycle.
+    expect: The monitor sees no step throughout quiesce, idle at t+2 before reset, and quiesce continuously high
+      through all reset cycles. No request remains after t.
+    part: 1
+  LKQ_ENV_NBR_1_CHANGE_AFTER_RESET:
+    when: With nbr_i=6 release south ID 5. After four reset beats change nbr_i to 7 on the first running beat and
+      issue the same release; leave nbr_i unchanged thereafter.
+    expect: The first release raises the unavailable event without a request. The second release gives a south request
+      at issue+3/+4 with tag 0 and no event.
+    part: 1
+  PIPE_QUIESCE_3_LINGER_AFTER_RESET:
+    bug: reset
+    when: Quiesce a west acquire at E8 without its grant, wait until idle, reset for four beats, then hold quiesce
+      high for three more beats. Issue a local release in the first beat with quiesce low.
+    expect: The old request and stall are gone, all requests stay low during the extra wait, and local ID 4 with
+      tag 0 and val=0 requests three and four beats after the fresh issue.
+    part: 1
+  LKQ_ID_1_BANK_CROSSING:
+    bug: boundary
+    each:
+    - south_west
+    - west_north
+    - north_local
+    - local_south
+    when: Local release 60 departs at t-2. Let two register-ID releases depart at t and t+1, with a_i=15 then 16,
+      31 then 32, 47 then 48, or 63 then 0 for the named member. Grant ID 60 at t+2; grant the successors immediately.
+    expect: After the old grant g, the two requests start at g+2 and g+5 on their respective directions with the
+      full low nibble. Carry between banks must neither saturate at ID 15 nor alias ID 0 back to the old bank.
+    part: 2
+  LKQ_ID_2_D_E1_SOURCE:
+    bug: back_to_back
+    when: Register release A leaves E1 at t with a_i=31 as D issues immediate release B=32. At t+1 B sees a_i=47
+      and D issues register release C; C sees a_i=48 at t+2. No other work or pending stores.
+    expect: The three request starts on t+2, t+5 and t+8 are west ID 15, north ID 0 and local ID 0. Mixing D id_reg
+      with the E1 operands, or retaining the old select, gives a different valid request.
+    part: 2
+  LKQ_ID_2_LIVE_HEAD:
+    bug: hold
+    when: Register acquire reads a_i=33 as it leaves at t. Grant at t+13. Advance E1 younger register releases with
+      a_i=17 and 63 on t+2 and t+3; freeze at E8 with E1 showing a held non-lock packet.
+    expect: The active north ID 1 is unchanged t+2..t+13 and all other req are zero. After the gap, queued west
+      ID 1 and local ID 15 start at t+15 and t+18; live E1 data cannot reroute or relabel the head.
+    part: 2
+  LKQ_ID_2_RESET_SOURCE:
+    bug: reset
+    when: Hard-reset on the first north request cycle of a register acquire reading a_i=47. Return its legal late
+      grant in the next cycle. After four reset cycles issue immediate release 48 in the first normal cycle t with
+      zero reset operands.
+    expect: All req clear one cycle after reset starts. The first new req at t+3/+4 is local ID 0 with tag 0; no
+      old register ID selection or north request remains.
+    part: 2
+  LKQ_COND_1_E1_VS_D:
+    bug: same_cycle
+    when: With nbr_i=6, an older north release 37 is granted on t. On that step a false local rel.cond 48 leaves
+      E1 with r26_i=0 and D issues an unconditional absent south release 1. Issue local release 49 on t+1.
+    expect: The north req is still high on t. No req or event comes from the false lock. The following absent south
+      release emits an event at t+2, and local ID 1 requests on t+4/+5. Taking the predicate or eligibility of the
+      wrong packet at the pop can leak ID 0 or suppress the south event.
+    part: 2
+  LKQ_COND_2_E8_REEVALUATION:
+    bug: hold
+    when: In two runs let local acq.cond 50 leave at t with r26_i respectively 0 or 1. On t+2 have another packet
+      write the opposite value to r26 so E1 observes the opposite by t+3. For the executed member grant on t+10;
+      keep the later E1 input constant during E8 freeze.
+    expect: The false member never requests and never stalls at E8. The true member requests t+2..t+10 and stalls
+      local t+7..t+10 regardless of later r26; the stall clears on t+11.
+    part: 2
+  LKQ_COND_2_FALSE_BETWEEN:
+    bug: back_to_back
+    when: Fix nbr_i=6 and r26_i=0. Local unconditional release 51, false south acq.cond 4 and unconditional west
+      release 21 leave E1 on t..t+2, with immediate grants for valid requests.
+    expect: Local ID 3 at t+2/+3 and west ID 5 at t+5/+6 with tags differing by 2. No south req, event, stall or
+      added gap. A ghost conditional FIFO entry delays west even if it never requests.
+    part: 2
+  LKQ_COND_2_HOLES_AT_CAPACITY:
+    bug: once
+    when: A local release 48 leaves E1 at t and is kept ungranted until t+2*DEPTH+1. For i=1..DEPTH-1, false rel.cond
+      63 with r26_i=0 leaves at t+2*i-1 and unconditional release 48+i leaves at t+2*i. Hold a new release 62 in
+      E1 starting at t+2*DEPTH-1 until full clears.
+    expect: Full first rises at t+2*DEPTH-1 and stays high through the old grant. Subsequent valid requests are
+      IDs 1..DEPTH-1 and finally 14. Allocating a slot for a false packet starts full early or leaks an ID 15 request.
+    part: 2
+  LKQ_VAL_1_FULL_RATE_SIGNED:
+    bug: back_to_back
+    when: Feed 128 releases of ID 49 with b_i in order -64, 63, -63, 62, continuing by alternating up from -64 and
+      down from 63. Present the next packet immediately when E1 can accept it; obey full. Keep st_pend_i zero and
+      use the earliest grants.
+    expect: With the first departure at t, ID 1 requests on t+2+3*k and the next cycle for each k=0..127. The 7
+      raw bits are (k/2-64) modulo 128 for even k and 63-floor(k/2) for odd k; adjacent queued data cannot replace
+      either endpoint.
+    part: 2
+  LKQ_VAL_1_ACQ_EXTREME:
+    bug: boundary
+    when: Local acquire 50 with b_i=0x40 leaves E1 at t. Model a six-bit target lock at 63, so it never grants.
+      Run 65 cycles after departure, then quiesce and reset.
+    expect: Local ID 2 carries exactly 0x40 with op=ACQ and the original tag through the first quiesce cycle, with
+      local stall from t+7. A sign drop can make the impossible comparison look like val=0 at the request interface,
+      and an internal timeout drops req.
+    part: 2
+  LKQ_VAL_1_POP_AND_CAPTURE:
+    bug: same_cycle
+    when: Release 51 with val=-1 leaves at t. In its grant cycle t+3 an empty-queue successor release 52 leaves
+      E1 with val=63, and D issues release 53 with E1 val=-64 on t+4.
+    expect: Local ID 3 still carries 0x7f in the grant cycle. After one low cycle, ID 4 carries 0x3f at t+5/+6 and
+      ID 5 carries 0x40 at t+8/+9. Pop and push cannot mix the three values.
+    part: 2
+  LKQ_VAL_1_HELD_FIELDS:
+    bug: hold
+    when: North acquire 38 leaves E1 at t with b_i=-63. On t+2..t+4 let younger releases to 55, 56 and 57 leave
+      with b_i=0, 63 and -1. Give the acquire its only grant at t+15, after freezing in E8.
+    expect: North req carries val bits 0x41 on every cycle t+2..t+15. The younger releases subsequently carry 0x00,
+      0x3f and 0x7f in order. No b_i change or E8 freeze can rewrite an active value.
+    part: 2
+  LKQ_ENQ_1_FULL_RING:
+    bug: boundary
+    when: For both depths feed 96 releases as quickly as E1 permits. Packet k has ID=(21*k+3) modulo 64 and val=((37*k+11)
+      modulo 128)-64. With first departure at t, delay the first grant to g=t+DEPTH+2 to force a full queue; grant
+      every later head immediately. Stop issuing after packet 95 and drain.
+    expect: Packet 0 requests t+2..g. For k=1..95 the two request cycles begin at g+2+3*(k-1), with id, direction,
+      val and issued tag of exactly packet k. Full is high t+DEPTH..g and drops at g+1; it recurs when the next
+      enqueue fills the queue. After the last grant h, all req are zero, with idle low at h+1 and high at h+2. Lost
+      entries, pointer wrap at 8 with depth 7, or skipping a gap fail.
+    part: 2
+  LKQ_ENQ_2_POP_PUSH_WITH_TAIL:
+    bug: same_cycle
+    when: Releases 49 and 34 leave E1 at t and t+1. Release 19 leaves at t+3 on the grant cycle for 49; on t+4 release
+      4 leaves while there is no active req.
+    expect: Starts on t+2, t+5, t+8 and t+11 with local ID 1, north ID 2, west ID 3, south ID 4. Updating head,
+      tail or occupancy with the wrong priority loses or duplicates one of the last three.
+    part: 2
+  LKQ_ENQ_3_HELD_THROUGH_TWO_POPS:
+    bug: hold
+    when: Releases 49 and 50 leave E1 at t/t+1. Put release 51 in E1 on t+2 and hold it through t+8. Give the two
+      older requests immediate grants, then advance the held E1 packet at t+9.
+    expect: The old IDs request on t+2/+3 and t+5/+6 while E1 is frozen. ID 3 first requests on t+11/+12 and appears
+      once. No E1 duplication when the old grants free slots.
+    part: 2
+  LKQ_ENQ_3_RESET_ON_DEPARTURE:
+    bug: reset
+    when: Have local release 52 in E1 after three held cycles, with no queue content; assert hard reset for four
+      cycles starting at t, driving step=1 and iss=0 on the first reset cycle. Afterward issue a distinct local
+      release 53 with b_i=0 in the first normal cycle u.
+    expect: The reset cycle's attempted departure produces no request or event. Idle is high at t+1, and the only
+      new request starts at u+3 for ID 5. Letting enqueue win over reset leaks ID 4.
+    part: 2
+  LKQ_ENQ_1_DRAIN_E1_COUNT:
+    bug: idle
+    when: Start empty and issue release 54 on t. Hold it in E1 from t+1 through t+4, let it leave at t+5, and give
+      the immediate grant at t+8. No more issues.
+    expect: Idle is high at t, goes low in E1 on t+1, stays low through the enqueue and the gap at t+9, and rises
+      at t+10. A missing busy cycle exposes lost E1 or queue accounting.
+    part: 2
+  LKQ_UNAVAIL_1_QUIESCE_AFTER_OLDER_GNT:
+    bug: same_cycle
+    when: Fix nbr_i=6. Let a local release 49 and an absent south acquire 2 leave E1 on t and t+1. The acquire stalls
+      in E8 from t+8. Raise quiesce and grant the old release together at t+9; await idle before resetting at t+12.
+    expect: Local req is high through t+9, all req zero from t+10, and south stall is high through t+10 only. The
+      absent acquire completes internally as head at t+10 and clears stall at t+11 despite quiesce. There is just
+      the earlier event t+2.
+    part: 2
+  LKQ_UNAVAIL_2_TWO_MISSING_HEADS:
+    bug: once
+    when: With nbr_i=4 send release 48, absent acquire 2, absent release 19 and release 52 out of E1 on t..t+3.
+      Use earliest grants for local requests.
+    expect: Event is high at t+2 and t+3 only, even though missing heads complete separately at t+4 and t+5. No
+      req on t+4..t+6; local ID 4 requests at t+7/+8. Coalescing two missing entries, or adding a request-style
+      wait per absent head, shifts that request.
+    part: 2
+  LKQ_UNAVAIL_1_NBR_BITS:
+    bug: isolate
+    each:
+    - south
+    - west
+    - north
+    when: Fix nbr_i to 1 shifted left by d. Send releases to low ID 9 in present direction d at t, absent direction
+      (d+1) modulo 3 at t+2, and local at t+3. Grant the present neighbor at t+5 and the local request immediately.
+    expect: The present req is high and unchanged t+2..t+5 while the absent neighbor gives an event at t+3. The
+      absent entry finishes on t+6 without req and local requests t+8/+9. Misapplying a missing neighbor bit to
+      the active direction either drops its request or suppresses the concurrent event.
+    part: 2
+  LKQ_UNAVAIL_1_WAIT_IN_E8:
+    bug: hold
+    when: Fix nbr_i=5. Local release 49 leaves at t and absent west acquire 19 at t+1. Hold the local grant until
+      t+40, and never grant west. Keep stepping until west stalls at E8.
+    expect: Event occurs at t+2 only; west stall is high t+8..t+41, clears at t+42, and west never requests. Treating
+      an absent acquire as complete at enqueuing clears stall too early; waiting for west grant never clears it.
+    part: 2
+  LKQ_READY_1_CLEAR_ONE_KEEP_ONE:
+    bug: same_cycle
+    when: An older E5 store-only packet leaves E1 at t-1. Release 55 with its own E5 store leaves at t. Hold on
+      t+3..t+7 with the older store in E5 and the release in E4. Complete the older store at t+5, step on t+8, hold
+      the release in E5 on t+9..t+11 and complete its store at t+11.
+    expect: Pending bits 3 and 2 are high at t+3; only bit 2 remains on t+6..t+8. The release store then occupies
+      bit 3 through t+11, and local ID 7 requests at t+13/+14. A reduction that uses either clear rather than both,
+      or excludes the same-packet bit, requests early.
+    part: 2
+  LKQ_READY_2_YOUNGER_WALKS:
+    bug: back_to_back
+    when: P=release 49, X=release 58, Y=E11 store-only and Z=release 59 leave E1 on t-1, t, t+1, t+2. Grant P at
+      t+5. Complete Y at its first E11 cycle t+11. Keep stepping.
+    expect: X becomes eligible at t+6 and requests t+7/+8 even with Y pending. Z is head at t+9 but now Y is older;
+      Z waits through t+11 and requests t+13/+14. Reusing X's age cut for Z or waiting on younger Y for X shifts
+      these starts.
+    part: 2
+  LKQ_READY_3_LAST_STAGE_STALE_BIT:
+    bug: boundary
+    when: P=release 49 departs t-1, X=release 58 with its own E11 store departs t, and a different-address E11 store-only
+      packet S departs t+1. Complete X's store at t+10 and S's store at t+13; keep S held at E11 from t+11..t+13.
+      Grant P at t+10. Check bit 9 in both adjacent cycles.
+    expect: Bit 9 stays high on t+10 and t+11 for different packets. With X already outside E11 at t+11, it requests
+      t+12/+13. Retaining the E11 bit as X's dependency would defer it until t+15.
+    part: 2
+  LKQ_READY_4_SELF_LOCK_THEN_RESET:
+    bug: fair
+    when: Subword store-only S leaves E1 at t-1, local release 49 at t, and north acquire 34 at t+1. With continuous
+      advance to the first stall, on t+8 S is at E10, X is an unready release head and the acquire is at E8. Freeze
+      through t+49; start quiesce at t+49 and reset from t+51 for four cycles.
+    expect: No req at all, north stall remains high t+8..t+51, and idle first rises at t+50. Bit 8 stays set for
+      S until reset. Using wall-clock age, forcing a timeout or letting the younger acquire bypass would cause a
+      request or clear stall.
+    part: 2
+  LKQ_READY_1_ACQ_IGNORES_STORE:
+    bug: isolate
+    when: Have a subword store leave E1 at t-1 and acquire X=34 with a same-packet E5 store leave at t. Keep the
+      older store pending through t+5; the same-packet store reaches E5 at t+4. Use immediate acquire grant.
+    expect: At t+2/+3 north ID 2 requests despite older and same-packet pending bits. No E8 stall. Applying the
+      release mask to acquire would delay the request.
+    part: 2
+  LKQ_READY_4_CLEAR_WITHOUT_STEP:
+    bug: hold
+    when: Local release 58 has an E5 store in its own packet and leaves at t. Freeze its first E5 cycle t+4 until
+      t+39. Complete its store at t+36 and grant the ensuing lock request immediately.
+    expect: No req through t+37, req at t+38/+39, zero at t+40, with idle high at t+41 if E1 stays empty. The counter
+      cannot advance on clock instead of step, and the completion does not need any step.
+    part: 2
+  LKQ_READY_4_RESET_BEFORE_REQ:
+    bug: reset
+    when: Local release 58 shares an E5 store. Hold E5, complete the store at t-1, and reset for four cycles beginning
+      on t, the first cycle st_pend_i is zero. Immediately after reset issue a new local release 59 using b_i=0.
+    expect: The old head never produces the request that would have started at t+1. The first new request is ID
+      11 three cycles after the new issue. A stale ready or queue-valid latch leaks ID 10 before the new request.
+    part: 2
+  LKQ_REQ_3_GRANT_IN_GAP_PREP:
+    bug: same_cycle
+    when: Enqueue local release 50 at t and north release 36 on t+3 while the first gnt arrives. On t+4 advance
+      and issue a NOP; sample both request vectors throughout the t+3 grant cycle and t+4.
+    expect: The grant cannot suppress the registered local request before the t+3 closing edge. All req are zero
+      at t+4 and north ID 4 starts t+5. Zero-cycle cut-off or immediate forwarding of the next head fails.
+    part: 2
+  LKQ_REQ_1_REPEATED_IDENTICAL:
+    bug: once
+    when: Eight releases to the same local ID 54, all with val=1, leave E1 consecutively from t through t+7. Grant
+      on the cycle after each first req.
+    expect: Eight separate two-cycle intervals start at t+2+3*k, k=0..7, each with its own tag. The gap is all-zero
+      even on the same direction. Any suppression of apparent repeated payloads loses intervals.
+    part: 2
+  LKQ_REQ_2_QUIESCE_CUTS_WAIT:
+    bug: cancel
+    when: West acquire 21 leaves at t. Freeze at E3 from t+2 through t+37, then begin quiesce at t+37 while it is
+      still requesting. Return its only grant at t+38 and start four-cycle reset on t+45.
+    expect: West req stays high with its original tuple until t+37 and zero throughout t+38..t+45. All stall bits
+      remain zero because the packet never reaches E8, and idle rises on t+39. Cutting the request only when the
+      pipe resumes or the acquire reaches E8 keeps req high after t+37.
+    part: 2
+  LKQ_REQ_3_RESET_WITH_OLD_GNT:
+    bug: reset
+    when: Local acquire 55 is active. Assert hard reset with its legal grant at t, keep reset low four cycles, then
+      on t+4 issue a new local acquire 55 with reset value b_i=0; postpone the new grant to t+15.
+    expect: Old req is visible on t and gone at t+1. A new two-edge launch gives req from t+7 through t+15 and local
+      stall from t+12 through t+15. Reusing the pre-reset success would mask the new stall.
+    part: 2
+  LKQ_STALL_1_GNT_HOLDS_E1:
+    bug: same_cycle
+    when: Fix nbr_i=5. South acquire 7 departs E1 at t-10. Issue absent west release 17 on t-4, so it is held in
+      E1 starting at t-3 when south first stalls at E8. Grant the acquire at t, its fourth E8 cycle. Advance the
+      held release on t+1 with a bubble.
+    expect: South stall stays high on the grant cycle t and there is no event through t+1. Stall first clears t+1
+      and the missing-west event first appears t+2. Treating the grant as a combinational unstall admits the held
+      packet a cycle early.
+    part: 2
+  LKQ_STALL_3_DIFF_DIR_SAME_ID:
+    bug: select
+    when: Send local release 53 and south acquire 5 out of E1 on t and t+1. Grant the release on t+8, exactly when
+      south reaches E8; grant the south acquire immediately once it requests.
+    expect: At t+8 req is local and only stall[0] is high. South requests at t+10/+11; south stall is high t+8..t+11
+      and zero t+12. Partial match on low ID cannot clear south stall on the local grant.
+    part: 2
+  LKQ_STALL_3_HELD_SUCCESS:
+    bug: once
+    when: Local acquire A=50 leaves E1 on t and west acquire B=19 on t+1. A stalls in E8 and is granted on t+10.
+      Externally hold step=0 on t+11..t+16 while B requests; give B its grant at t+14. Advance on t+17.
+    expect: Local stall is high through t+10 and all stall bits are zero t+11 onward, including B in E8 on t+18.
+      B requests on t+12..t+14 without relatching A's stall, and its success remains valid while held in E7.
+    part: 2
+  LKQ_STALL_3_NO_SKIP:
+    bug: fair
+    when: Local release 48 departs t-1, west acquire 16 departs t, and north acquire 32 departs t+1. Delay release
+      grant until t+40. Grant west immediately and north three cycles after its first req. Progress only with zero
+      stall.
+    expect: West stalls t+7..t+43. On t+44 west clears and steps. North first reaches E8 at t+45 and stalls to t+48,
+      clearing t+49. Requests for west and north begin t+42 and t+45, preserving FIFO service despite the waiting
+      E8 packet.
+    part: 2
+  LKQ_STALL_3_RESET_HELD_E1:
+    bug: reset
+    when: Stall an ungranted west acquire 17 in E8 while holding an available local acquire in E1. Start hard reset
+      at t, return the old west grant at t+1, then after four reset cycles issue a fresh north acquire with no setup
+      and val=0. Grant it after it reaches E8.
+    expect: All stalls clear at t+1 and no old packet returns. The only later stall bit is north from the fresh
+      packet's E8 entry through its grant; old queue/E1 success cannot affect its stall.
+    part: 2
+  LKQ_QUIESCE_1_READY_EDGE:
+    bug: boundary
+    each:
+    - before_ready
+    - ready
+    - first_req
+    when: Release 54 shares an E5 store; hold E5 so the store completes at t, pending clears at t+1, and first req
+      would be t+2. Begin quiesce on t, t+1 or t+2 respectively and freeze; no grant. Start reset at t+5 and hold
+      it four cycles.
+    expect: The first two see no request and idle high one cycle after quiesce. The last sees req at t+2 only, idle
+      low on t+3 and high at t+4. A ready latch must not outrun quiesce.
+    part: 2
+  LKQ_QUIESCE_1_GNT_WITH_WAITERS:
+    bug: back_to_back
+    when: Local acquire 52 leaves E1 at t and west release 21 leaves t+1. Issue north release 38 on t+6 so it first
+      occupies E1 on t+7 as the acquire stalls. Raise quiesce on the local grant at t+10, begin four-cycle reset
+      on t+16, then issue a new release to 48 on the first running cycle u with b_i=0.
+    expect: Local req and stall drop at t+11, idle goes high t+12, neither waiter requests, and the first post-reset
+      req is local ID 0 with tag 0 at u+3/+4. Using the grant to start the queued waiter during quiesce fails.
+    part: 2
+  LKQ_QUIESCE_2_LATE_VS_QUEUE:
+    bug: isolate
+    each:
+    - south
+    - west
+    - north
+    - local
+    when: Acquire A to direction d leaves at t, acquire B to direction (d+1) modulo 4 leaves at t+1. With A stalled
+      at E8, start quiesce on t+8; return only A's grant on t+9. Begin reset at t+11 for four cycles.
+    expect: No req from t+9 onward. Only stall[d] stays high through the first reset cycle; the late grant clears
+      neither A nor B, and B never takes over the request port. Idle rises at t+10.
+    part: 2
+  PIPE_STEP_1_RELEASE_AGE_FREEZE:
+    bug: hold
+    when: Local release 56 has a same-packet E11 store. Freeze eight cycles each time it first reaches E2, E5 and
+      E10, then step once and continue. Complete the store on its first E11 cycle f. During each hold advance no
+      stage and issue nothing.
+    expect: All req are zero through f+1, then only local ID 8 is high on f+2/+3. A stage pointer that advances
+      by clock count permits this release while its store is still pending.
+    part: 2
+  PIPE_STEP_2_GNT_ADVANCE_TO_STALL:
+    bug: same_cycle
+    when: Local acquire A=51 leaves on t and west acquire B=22 leaves on t+1. Grant A at t+6 when A moves E7 to
+      E8 and B moves E6 to E7. Grant B at t+10.
+    expect: A never stalls at E8 on t+7. B stalls west t+8..t+10, with west req t+8..t+10, and clears at t+11. Copying
+      A's completion into B while both advance falsely skips the west stall.
+    part: 2
+  PIPE_STEP_3_NONSTEP_VS_BUBBLE:
+    bug: boundary
+    when: West acquire 23 is in E7 at t. Take step=0, iss=0 on t; take step=1, iss=0 on t+1, with no grant until
+      t+4. Keep a legal but unissued D release present on both cycles.
+    expect: West stall stays zero at t/t+1 and first rises t+2 through t+4. Req stays on west, with no ghost D transaction.
+      Failing to distinguish a bubble from a freeze moves the E8 boundary by one cycle.
+    part: 2
+  PIPE_SEQ_1_LIVE_TAG_ALIAS:
+    bug: isolate
+    when: After reset issue west release A=18 with b_i=0 and a same-packet subword store on t, fifteen NOPs on t+1..t+15,
+      and west acquire B=19 on t+16. A's store completes at E11 on t+11; grant A at t+24, exactly when B enters
+      E8. Grant B immediately after its first req.
+    expect: A requests west ID 2 with tag 0 on t+13..t+24. B also has tag 0 but remains stalled on west from t+24
+      through t+27. No req at t+25; B requests ID 3 on t+26/+27, then stall clears t+28. Treating a tag as unique
+      across queued or detached packets falsely retires B on A's grant.
+    part: 2
+  PIPE_SEQ_1_STALE_SUCCESS_AT_WRAP:
+    bug: fair
+    when: Issue an immediately granted local acquire 52 first after reset at t, then fifteen NOPs, then the identical
+      acquire at t+16. Grant the second only at t+30. Step until it stalls and keep step low until that grant is
+      consumed.
+    expect: Both request intervals carry tag 0, first on t+3/+4 and second on t+19..t+30. Only the second stalls,
+      on t+24..t+30. A stale per-tag success bit would make the second pass E8.
+    part: 2
+  PIPE_SEQ_2_ISSUE_VS_ENQUEUE:
+    bug: back_to_back
+    when: After reset issue release 49 at t, a bubble at t+1, false rel.cond 50 with r26_i=0 at t+2, an issued real
+      NOP at t+3, a bubble at t+4, and release 51 at t+5. Use reset b_i=0 and earliest grants.
+    expect: ID 1 at t+3/+4 has tag 0, ID 3 at t+8/+9 has tag 3. The bubbles count zero, while the false lock and
+      real NOP each consume a tag even though they never enqueue.
+    part: 2
+  PIPE_SEQ_3_RESET_WRAP_AND_STALE_GRANT:
+    bug: reset
+    when: After reset issue fifteen NOPs and then local acquire 52 with tag 15. Reset during its first req on cycle
+      t; return its legal late grant at t+1. After four reset cycles issue local acquire 53 on t+4 with b_i=0, and
+      grant it at t+14.
+    expect: Old tag 15 is visible on t only around reset. New local ID 5 has tag 0 from t+7 through t+14, with local
+      stall t+12..t+14 despite the old grant. There is no carried tag or false success after reset.
+    part: 2
+  PIPE_EMPTY_1_POISON_FULL_DRAIN:
+    bug: isolate
+    when: Fill with DEPTH releases IDs 48..48+DEPTH-1, without placing a real packet in E1 afterward. For 40 cycles
+      after the final departure drive only bubbles, alternating ctl_i between false acq.cond to missing south 3
+      and unconditional release to local 63, with nbr_i=6. Delay the first grant to 12 cycles after the first departure
+      and then grant successors immediately.
+    expect: Even on full occupancy full_o remains zero with empty E1. Only the enqueued DEPTH releases request in
+      order, there is no event or stall, and idle stays high after the last grant+2. Capturing unused D fields creates
+      a false stall or extra lock.
+    part: 2
+  PIPE_EMPTY_2_FROZEN_POISON:
+    bug: hold
+    when: E1 is empty when local acquire 49 is held in E8; alternate unissued D controls for release 50 and acq.cond
+      51 each held cycle for eight cycles. Grant the acquire in the last held cycle t, take a bubble at t+1, then
+      issue a real release 52 at t+2.
+    expect: Old local req and stall drop at t+1, all req stay zero through t+4, and only ID 4 appears at t+5/+6.
+      No held D control can turn the empty E1 into a lock on either kind of cycle.
+    part: 2
+  PIPE_WB_1_DELAYED_VISIBILITY:
+    bug: boundary
+    when: Issue lda r26 on t-7 and conditional releases with local IDs 48, 49, 50 on t-2, t-1, t. The load's E7
+      write of 1 is on t; r26 begins at 0. Keep all stages stepping with no stalls.
+    expect: First two conditional releases have no requests. Only ID 2 requests on t+3/+4. Visibility one cycle
+      too early enables the middle packet, and one too late suppresses the last packet.
+    part: 2
+  PIPE_WB_1_E1_VAL_WRITE:
+    bug: select
+    when: A release to ID 53 is paired with mova m0,-64 in its lda slot. It leaves E1 at t with b_i from old m0=63.
+      A second release to ID 54 reading m0 is issued on t and leaves at t+1.
+    expect: ID 5 requests on t+2/+3 with 0x3f, and ID 6 on t+5/+6 with 0x40. Using the new low 7 bits in the writing
+      packet or the old bits in its successor fails.
+    part: 2
+  PIPE_RBW_1_REG_ID_AND_VAL:
+    bug: select
+    when: A first release reads ID from m0 and val from m1. Pair it in one packet with mova m0,32 in lda and mov
+      m1,-64 in mv. Before E1 the values are m0=31 and m1=63. A second release with the same sources follows at
+      the next issue. First departure is t.
+    expect: West ID 15 with 0x3f at t+2/+3, then north ID 0 with 0x40 at t+5/+6. Old/new selection is independent
+      for each operand; a mixed tuple fails either request.
+    part: 2
+  PIPE_RBW_2_OLDER_ACTIVE:
+    bug: isolate
+    when: Release A leaves E1 at t reading register ID 31 from m0 and val 1 from m1. At t+2 while A first requests,
+      a mova writes m0=32. Release B follows that writer, using the same registers, with E1 at t+3. Grant A on t+5,
+      B immediately.
+    expect: A carries west ID 15 and val 1 through t+5. B carries north ID 0 and val 1 on t+7/+8. Re-reading a live
+      register changes A or gives B the old bank.
+    part: 2
+  PIPE_YOUNGEST_1_PRIORITY_FLIP:
+    bug: same_cycle
+    each:
+    - young_zero
+    - young_one
+    when: Set original r26_i to the inverse of the member bit. Align ct_lsu lda at E7 and ct_alu mul at E2 writing
+      that inverse, with ct_mov mov at E1 writing the member bit on t. Pair the E1 mov with local rel.cond 57 in
+      alu. Issue another local rel.cond 58 on t, taking the new r26_i at t+1.
+    expect: For young_zero only ID 9 requests at t+2/+3; for young_one only ID 10 requests at t+3/+4. Using a fixed
+      unit priority or bypassing the same-cycle winner to the first reader swaps or adds requests.
+    part: 2
+  PIPE_YOUNGEST_1_HELD_COLLISION:
+    bug: hold
+    when: Line up older lda at E7 writing r26=1 and younger mov at E2 writing r26=0. An E1 local rel.cond 51 sees
+      original r26=1. Hold those stages for five cycles and advance at t, issuing local rel.cond 52 into E1 on t.
+    expect: ID 3 requests on t+2/+3 and ID 4 never requests. Early arbitration during the hold would suppress ID
+      3; selecting the old writer on actual step would also produce ID 4.
+    part: 2
+  PIPE_QUIESCE_1_GAP_EDGE:
+    bug: boundary
+    each:
+    - grant
+    - gap
+    - next_first
+    when: Release A=49 leaves at t and B=34 at t+1. A has immediate grant t+3. Assert quiesce on t+3, t+4 or t+5
+      respectively; never grant B. Hold reset off until t+9, then reset four cycles.
+    expect: A requests through t+3 in all members; t+4 is all-zero. B never requests in the first two members and
+      requests at t+5 only in the last. Idle first rises t+5, t+5 or t+7 respectively. Starting B a cycle into quiesce
+      is visible.
+    part: 2
+  PIPE_QUIESCE_2_LONG_BLOCKED_RELEASE:
+    bug: hold
+    when: Release 59 shares an E11 store. Freeze the packet in E11 and leave its bit set for 34 cycles. On the 35th
+      held cycle t raise quiesce while completing the store, keep step=0, leave quiesce high for six more cycles
+      and then reset for four cycles.
+    expect: No request before or after quiesce, no stall and idle high at t+1 even with retained queue content.
+      The store clearing at t+1 cannot restart the head during the wait or delay idle until reset.
+    part: 2
+  PIPE_QUIESCE_3_TWICE:
+    bug: once
+    when: Run two soft resets separated by one post-reset west acquire 21. First quiesce with an E1 release waiting.
+      After idle reset four cycles, then issue the acquire in the first running cycle using reset b_i=0. Start second
+      quiesce on its first request and return its only grant the next cycle. After idle reset seven cycles and issue
+      local release 48 on the first running cycle.
+    expect: First E1 release never requests, west has only its first req cycle with tag 0, and after the second
+      reset local ID 0 requests at issue+3/+4 with tag 0. A stale quiesce or late-grant latch cannot kill the second
+      restart.
+    part: 2
+  PIPE_QUIESCE_3_CLEAN_FIRST_ISSUE:
+    bug: reset
+    when: Let west acquire 19 and local release 50 depart at q-9 and q-8. Issue a local release 51 at q-3 so it
+      is held in E1 beginning at q-2, the first west stall cycle. Raise quiesce at q with west still ungranted.
+      Start four-cycle reset at q+3, and issue a new acquire to north ID 40 at t=q+7 with reset b_i=0. Grant it
+      at t+10.
+    expect: At t all req and stall are zero with idle high. New north ID 8 and tag 0 request on t+3..t+10; only
+      north stalls on t+8..t+10. A stale E8 completion or retained queue entry is visible on restart.
+    part: 2
+  PIPE_QUIESCE_1_D_WITHDRAWN:
+    bug: cancel
+    when: In a normal run hold local release 63 in D without issuing while E1 is empty. On t raise quiesce and withdraw
+      the D packet. After idle reset four cycles, then issue only local release 49 in the first running cycle u.
+    expect: No ID 15 request or event before or after reset. Only ID 1 requests on u+3/+4 with tag 0. Capturing
+      the staged D packet when quiesce begins would leave a ghost request or advance the tag.
+    part: 2
+  LKQ_ENQ_1_MIXED_LONG_TRACE:
+    bug: fair
+    when: Fix nbr_i=5. Start with local release 48, absent west acquire 19 and north acquire 34 leaving E1 on t..t+2,
+      with immediate grants where available. Use u=t+10 as the first advancement of the random stream. For k=0..127
+      use x=x_k, with x_0=0x1a2b3c4d and x_(k+1)=(1664525*x_k+1013904223) modulo 2^32. Use bit 0 for REL, bit 1
+      for cond, bit 2 for r26_i, bits 8..13 for ID, bits 16..21 minus 31 for val, and bit 23 for a same-packet E5
+      store which completes in its first E5 cycle. Insert one advancing bubble before each packet with bit 24 set.
+      Number random-stream advancement slots from 0. Before executing slot n, insert one non-step cycle if n modulo
+      11 equals 2 or 6, applying that delay once per slot. Enforce full and stall separately; neither kind of hold
+      advances the slot index. For an available active request of this stream grant at first req+1+((x shifted right
+      by 25) modulo 7 for REL or 33 for ACQ), keyed by its packet. Then issue only bubbles until drained, and after
+      seeing idle issue a final isolated local release 63.
+    expect: The preamble has local req t+2/+3, event t+2, north req t+6/+7 and no stall. Packet 0 of the stream
+      requests local ID 12 with val=12 on u+3..u+10, and packet 1 stalls local on u+11..u+34 and requests ID 1 with
+      val=13 on u+12..u+34. For the full stream compare each valid tuple, all-zero request gap and individual event
+      cycles. Preserve FIFO order, discard false conditional packets and never request west. Each accepted lock
+      appears once, each west event follows its E1 departure by one cycle, and the last isolated ID 15 starts two
+      cycles after its departure with no older req or stall. The fixed seed and hand-checked preamble and tail accompany
+      the per-cycle reference comparison.
+    part: 2
+  LKQ_READY_4_SINGLE_START_DURING_HOLD:
+    bug: once
+    when: Local release 57 leaves E1 at t with a same-packet E5 store. Freeze at E5 on t+4..t+20. Complete the store
+      at t+7, grant the release at t+10 and continue the freeze for ten more cycles.
+    expect: ID 9 requests only on t+9/+10. The pending bit remains clear through the hold but cannot retrigger the
+      already completed release. Idle rises at t+12 and remains high with the completed packet held.
+    part: 2
+  LKQ_STALL_1_HOLD_BEFORE_E8:
+    bug: hold
+    when: South acquire 5 leaves E1 at t; freeze it in E7 on t+6..t+40. Step at t+41 without a grant, deliver the
+      grant on t+43 and step again on t+44.
+    expect: South req remains high t+2..t+43. Stall stays zero until t+42, then south alone stalls on t+42/+43 and
+      clears t+44. Time elapsed in E7 cannot make the acquire appear in E8 earlier.
+    part: 2
+  PIPE_SEQ_1_NEW_ISSUE_ON_OLD_GRANT:
+    bug: same_cycle
+    when: After reset issue twelve real NOPs, then local acquire A=52 with tag 12 on t. Issue two NOPs in t+1/+2
+      and a bubble t+3. On t+4 grant A and issue release B=18 with tag 15. Issue release C=34 with tag 0 on t+5,
+      using b_i=0 for both releases. Grant B and C immediately.
+    expect: A's visible tag stays 12 through t+4. B carries tag 15 on t+7/+8 and C carries tag 0 on t+10/+11. Latching
+      the live issue seq when completing A or accepting it for a simultaneous earlier stage clobbers one of the
+      tags.
+    part: 2
+  PIPE_QUIESCE_1_CLEAR_PEND_ON_PAUSE:
+    bug: same_cycle
+    when: A same-packet store keeps a local release waiting in E5. A younger west release is held in E1 while both
+      stages are frozen. Complete the store at t-1 and start quiesce at t exactly as its pending bit falls. Reset
+      four cycles starting t+3. Issue a fresh local release 48 at t+7 using b_i=0.
+    expect: No old request at t+1 or at any later cycle, idle high t+1, and no younger west request despite the
+      available slot. Only fresh local ID 0 is requested t+10/+11. Combining a pending-bit clear and a pause must
+      not commit a start from either retained stage.
+    part: 2
+  PIPE_EMPTY_1_FIRST_EMPTY_CYCLE:
+    bug: boundary
+    when: Let local release A=50 depart at t and give its immediate grant. Advance eleven bubbles on t..t+10, so
+      the old packet exits E11 on the final step. Hold t+11..t+13, then advance and issue acquire B=49 on u=t+14.
+    expect: A's only req is t+2/+3, idle becomes high t+5 and stays high through u, and B requests u+3/+4. A stale
+      E11-valid bit cannot turn the first all-empty or held-empty cycle into work.
+    part: 2
+  LKQ_QUIESCE_2_IDLE_WHILE_FROZEN:
+    bug: idle
+    when: North acquire 35 and local release 51 depart at t-9 and t-8. Issue west release 22 on t-3 so it is in
+      E1 on t-2 when north first stalls at E8. Raise quiesce on t with north still ungranted. Return its sole grant
+      t+1 and start four-cycle reset at t+50.
+    expect: Active north req is visible through t only, idle is low t+1 and high t+2 through reset despite the retained
+      queue and E1, and north stall stays high until the first reset cycle ends. A dependency on queue empty or
+      the late grant gives the wrong idle transition.
+    part: 2
+  LKQ_QUIESCE_2_RESET_MIN_EDGE:
+    bug: reset
+    when: A delayed local acquire is stalled in E8. Start quiesce on t with an active request, return its only grant
+      on t+1, and begin reset on t+3, the cycle after idle is first high. End the four-cycle reset on t+6 and drop
+      quiesce on t+7 while issuing release 55 with reset b_i=0.
+    expect: At t+3 the old stall can still be observed, with idle high and no req. At t+4 it clears. New local ID
+      7 appears on t+10/+11 with tag 0 and no stall. A falling quiesce one-shot cannot suppress the first new issue
+      after reset.
+    part: 2
+  LKQ_ID_2_GNT_AND_CAPTURE:
+    bug: same_cycle
+    when: A west release 31 is granted in cycle t, while a register release reading a_i=32 leaves E1. On t+1 E1
+      instead has a_i=63 from a NOP's physical input context. There is no intervening lock.
+    expect: West ID 15 is visible through t, all req zero at t+1, and north ID 0 at t+2/+3. Misusing the later a_i
+      or moving the new address into the grant cycle produces local or early north req.
+    part: 3
+  LKQ_COND_2_FALSE_UNAVAILABLE:
+    bug: isolate
+    when: With nbr_i=6 and r26_i=0, send absent south acq.cond 7, then unconditional south acquire 7 in consecutive
+      cycles t and t+1 out of E1.
+    expect: No event at t+1 and exactly one at t+2. Neither requests nor stalls. False gating must take place before
+      the missing-neighbor event, and must not poison its unconditional successor.
+    part: 3
+  LKQ_COND_2_RESET_PREDICATE:
+    bug: reset
+    when: Hold a true E1 acq.cond 51 with r26_i=1, reset it without letting it leave, then issue an identical conditional
+      acquire in the first running cycle with reset r26_i=0. Follow it two issue cycles later with an unconditional
+      acquire to 52.
+    expect: No ID 3 request or stall after reset. ID 4 requests three cycles after its issue. A persisted predicate
+      can wrongly execute the first post-reset packet.
+    part: 3
+  LKQ_COND_1_NO_BUSY_AFTER_FALSE:
+    bug: idle
+    when: An isolated acq.cond 54 to local with r26_i=0 leaves E1 at t, and no other lock enters for twelve cycles,
+      including on its E8 cycle.
+    expect: Idle is low while that lock is in E1, high from t+1, and never falls again. Retaining a phantom pending
+      conditional can keep idle low even when req and stall are zero.
+    part: 3
+  LKQ_VAL_1_STORE_MASK_ISOLATION:
+    bug: isolate
+    when: Immediate local release 50 with a same-packet E11 store presents b_i=-32 and a_i=31 at departure t. Step
+      to the store's E11, complete it at t+10, and grant immediately once the lock requests. Supply b_i=31 from
+      a younger real packet in E1 at t+11.
+    expect: Local ID 2 requests at t+12/+13 with val bits 0x60. Using the other E1 operand at departure or the live
+      E1 b_i on the ready cycle gives 0x1f.
+    part: 3
+  LKQ_VAL_1_RESET_SAME_ADDR:
+    bug: reset
+    when: Reset on the first request of local release 55 with val=-64, and send its grant a cycle later. Issue the
+      same local release immediately after the four-cycle reset with reset b_i=0.
+    expect: No valid request until new issue+3, then val bits 0x00 on both active cycles. Reusing the old queue
+      word gives 0x40 despite ID and op being unchanged.
+    part: 3
+  LKQ_ENQ_3_D_CHANGE_DURING_HOLD:
+    bug: isolate
+    when: Hold valid local release 52 in E1 from t through t+4 while driving several legal but unissued different
+      controls in D. On t+5 advance with a bubble and keep unrelated D control driven through t+6.
+    expect: Only ID 4 requests at t+7/+8 and no additional req or event. Updating the captured E1 control while
+      iss=0 substitutes or duplicates a release.
+    part: 3
+  LKQ_ENQ_2_MIXED_OP_AT_TAIL:
+    bug: select
+    when: A=local release 49, B=west acquire 20 and C=north release 35 leave E1 on t, t+1 and t+3 respectively,
+      with C pushed as A is granted. Give the earliest grants.
+    expect: Request starts are local REL ID 1 t+2, west ACQ ID 4 t+5 and north REL ID 3 t+8. An op bit stored into
+      the wrong FIFO entry gives a correct address with the wrong operation.
+    part: 3
+  LKQ_ENQ_1_QUIESCE_WITH_HELD_E1:
+    bug: cancel
+    when: Hold absent south release 5 in E1 for three cycles with nbr_i=6. Begin quiesce before allowing a departure.
+      After idle reset four cycles, then step twelve bubbles.
+    expect: There is no event at the possible departure boundary or after reset, and no request. Allocating on E1
+      occupancy or attempting to drain its packet during quiesce incorrectly creates an event.
+    part: 3
+  LKQ_UNAVAIL_1_BANK_END:
+    bug: boundary
+    when: With nbr_i=0, send releases to numbers 47 and 48 consecutively out of E1 on t and t+1.
+    expect: One event from 47 at t+1, then local ID 0 requests at t+4/+5. Applying the north availability bit to
+      local drops the second operation, and rounding bank 47 up loses the event.
+    part: 3
+  LKQ_UNAVAIL_2_RESET_WITH_EVENT:
+    bug: reset
+    when: With nbr_i=6 let absent south release 7 leave E1 at t-1 while an old local release remains active. Assert
+      hard reset at t, on the event cycle. After four reset cycles issue a west release 23 using b_i=0.
+    expect: Event is high on t and zero at t+1. The old request drops at t+1; the first new req is west ID 7 at
+      issue+3/+4. Reset must not repeat the event or retain the unavailable head.
+    part: 3
+  LKQ_UNAVAIL_1_IDLE_WITH_OWN_STORE:
+    bug: idle
+    when: With nbr_i=6 issue a release to absent south 4 sharing an E11 store. Let it leave E1 on t and step onward,
+      with pending store through its first E11 cycle t+10.
+    expect: Event t+1, idle high from t+2 even while the store remains pending, and no req through t+12. Applying
+      the available-release store gate to an absent head delays idle for nine or more cycles.
+    part: 3
+  LKQ_READY_4_CANCEL_WHILE_STORE_PENDING:
+    bug: cancel
+    when: Hold local release 52 and its own store in E5, raise quiesce on t, let the store complete during quiesce
+      at t+3, then reset starting t+6 for four cycles.
+    expect: The falling pending bit at t+4 does not trigger any req at t+5. Idle rises at t+1 while the store was
+      still pending. A request created from a canceled head leaks during the wait.
+    part: 3
+  LKQ_READY_1_IDLE_STORE_ONLY:
+    bug: idle
+    when: Let a store-only packet leave E1 at t and walk its pending bit through E11, hold it in E11 for six further
+      cycles, then complete it.
+    expect: Idle remains high and there is no req, full, stall or event. Treating any pending store as an outstanding
+      lock makes idle fall.
+    part: 3
+  LKQ_REQ_1_NEXT_READY_AFTER_DELAY:
+    bug: back_to_back
+    when: West acquire 19 leaves E1 t, local release 51 at t+1. Grant the acquire at t+14 while E8 is frozen. Give
+      the release an immediate grant.
+    expect: West is still high at t+14, all req are zero at t+15 despite the ready successor, and local ID 3 starts
+      at t+16. The successor must not overwrite a long-running request or start in its trailing gap.
+    part: 3
+  LKQ_REQ_3_OP_AT_HEAD:
+    bug: select
+    when: Enqueue local ACQ and REL to identical ID 53 with val=0 on departure cycles t and t+1. Grant both immediately.
+    expect: In the first interval t+2/+3 op encodes ACQ; in t+5/+6 it encodes REL. Equal ID and value must not preserve
+      the first op for the second request.
+    part: 3
+  LKQ_REQ_3_IDLE_WITH_POISON:
+    bug: idle
+    when: Hold a legal local lock in D with iss=0 through a 20-cycle idle period. After it is withdrawn take four
+      bubbles and on each drive all ones only into unissued ctl_i and pipe_i.seq.
+    expect: All req remain zero, as do stall, full and event, with idle high. Only valid req fields are compared;
+      a retained req or combinational pulse is a failure.
+    part: 3
+  LKQ_REQ_2_SINGLE_DIRECTION_ACTIVE:
+    bug: isolate
+    when: North acquire 33 waits with req high. Keep a younger local acquire 51 in the queue, then hold the pipeline
+      from the north E8 cycle until a grant 16 cycles after the first north request. The local grant is immediate
+      when its request starts.
+    expect: Only north req is high before and on its grant. The later local request starts two cycles after the
+      north grant; an extra local req while north waits would expose an independent per-direction launch.
+    part: 3
+  LKQ_STALL_3_TWO_E8_IN_ORDER:
+    bug: back_to_back
+    when: North acquire 32 leaves E1 at t and local acquire 48 one cycle later. Grant north at t+9. As soon as the
+      pipeline moves again, B reaches E8; grant local at t+13.
+    expect: North alone stalls t+7..t+9, stall is zero on t+10, then local alone stalls t+11..t+13. The first stall
+      bit or success must not be reused for the second acquire.
+    part: 3
+  LKQ_STALL_1_IDLE_WITH_OLD_RELEASE:
+    bug: idle
+    when: Give west acquire 18 its immediate grant while it is still before E8. Follow it on the next departure
+      cycle with west release 19, keeping that release ungranted until both packets pass E11.
+    expect: West stall stays zero throughout, including when the completed acquire, the still active release, and
+      then no packet are at E8. Stall cannot act as a direction-busy flag.
+    part: 3
+  LKQ_QUIESCE_2_MULTI_STAGE:
+    bug: select
+    when: Queue local release 50, absent south acquire 3 and west release 19 with nbr_i=6. Begin quiesce one cycle
+      after the local grant so the absent acquire is the head on the first quiesce cycle t, before it reaches E8.
+    expect: There is zero req at t and for the entire wait, idle high at t+1, and neither a second absent-neighbor
+      event nor a west request. The permit for internal work cannot enable the later available head.
+    part: 3
+  LKQ_QUIESCE_1_LONG_WAIT_AFTER_LATE_GNT:
+    bug: fair
+    when: Begin quiesce in an active request cycle t of a local release and return the sole allowed late grant at
+      t+1. Wait 64 cycles after idle first rises before resetting. Do not inject any later grant.
+    expect: Idle first rises t+2 and remains high throughout the 64-cycle wait; all req stay zero. A running wait
+      timer or a state machine that resumes service after a delay causes new activity.
+    part: 3
+  LKQ_QUIESCE_2_NO_COMPENSATION:
+    bug: once
+    when: Start with target local lock 5 equal to 0. Let acquire 53 with val=-1 wait in E8. Arrange for another
+      requester to add 1 to lock 5 on t-1. Start quiesce on t, when the target first executes the acquire and consumes
+      the token. Target returns its sole grant on t+1 and stays out of reset. Start the core reset on t+3 for four
+      cycles. At t+7 issue a lock-free mova initializing the val operand to -1, and at t+8 issue another acquire
+      to 53 using it.
+    expect: The original req is high through t and stall remains high through t+3, despite the late grant. There
+      is no compensating release request. With target lock now 0, the new acquire requests from t+11 onward and
+      stalls from t+16 with no grant. Returning the token would let that new acquire succeed.
+    part: 3
+  PIPE_STEP_2_HOLD_AT_LAST_STAGE:
+    bug: once
+    when: Let an immediately granted release 53 reach E11. Freeze at E11 for 36 cycles, take one step with a bubble
+      to remove it, then freeze for three more cycles.
+    expect: No req on any of those cycles, with idle high throughout and zero event or stall; a held final stage
+      cannot register another transaction or become busy again on exit.
+    part: 3
+  PIPE_STEP_1_RESET_ALL_STAGES_LONG:
+    bug: reset
+    when: Fill all E stages with real packets, with a completed local acquire in E8 and an absent-neighbor release
+      held in E1. After five held cycles reset for four cycles. In the first running cycle t issue a new north acquire
+      and delay the grant until t+11.
+    expect: No event from the pre-reset E1 packet and no stall before the new acquire reaches E8 at t+8. North alone
+      stalls t+8..t+11. A stale stage-valid or completion flag can generate wrong timing after restart.
+    part: 3
+  PIPE_STEP_3_DISTINCT_E8_BITS:
+    bug: select
+    when: Issue south acquire A on t, a bubble on t+1 and north acquire B on t+2. Grant A on t+9 and B on t+13.
+      Freeze on each stall and step otherwise.
+    expect: South stalls t+8..t+9. At t+10 it advances, a bubble occupies E8 at t+11 and north stalls exactly t+12..t+13.
+      Skipping or holding the extra empty stage moves the bit changes.
+    part: 3
+  PIPE_STEP_1_AFTER_LONG_ZERO_STEPS:
+    bug: fair
+    when: Issue west acquire on t, hold E1 for 34 cycles starting t+1, and defer its only grant to t+50. Thereafter
+      advance every legal cycle.
+    expect: E1 departs t+35. No req before t+37, and west stalls t+42..t+50 only. Counting physical cycles instead
+      of advancement ticks shifts the first request or the E8 wait.
+    part: 3
+  PIPE_STEP_3_IDLE_GAPS:
+    bug: idle
+    when: With all lock state empty, advance alternating real NOPs and bubbles for 24 cycles, pausing for two cycles
+      after each fifth advance.
+    expect: Idle stays high, with no request, stall, event or full, even when eleven real or empty stages have shifted.
+      Counting pipeline occupancy itself as pending work causes false busy.
+    part: 3
+  PIPE_SEQ_1_COUNT_WHEN_DONE_HELD:
+    bug: once
+    when: After reset issue local acquire 52 first on t, then hold E3 on t+3..t+12 while it gets its immediate grant
+      on t+4. Resume with local release 53 issued on t+13.
+    expect: The acquire requests t+3/+4 with tag 0 only; ID 5 requests at t+16/+17 with tag 1. A completion or repeated
+      hold must not allocate another issue number.
+    part: 3
+  PIPE_SEQ_2_STALLED_AT_WRAP:
+    bug: hold
+    when: After reset issue fifteen NOPs. Hold a decoded release to ID 49 in D for four cycles with iss=0, then
+      issue it at t. Hold its E1 for three cycles, then advance and issue release 50 on t+4.
+    expect: ID 1 requests t+6/+7 with tag 15; ID 2 requests t+9/+10 with tag 0. The D hold and E1 hold cannot increment
+      the issue index or resample it late.
+    part: 3
+  PIPE_SEQ_2_WITHDRAW_D:
+    bug: cancel
+    when: After reset issue two NOPs, hold a local release 61 in D without issuing for six cycles, withdraw it,
+      and issue release 62 on t with reset b_i=0.
+    expect: Only ID 14 requests t+3/+4, with tag 2. The withdrawn release produces neither work nor a hole in the
+      issued-packet sequence.
+    part: 3
+  PIPE_SEQ_1_TAG_BITS:
+    bug: select
+    each: 0..15
+    when: After reset issue n real NOPs and then an isolated local release 55 with b_i=0 on t, advancing continuously.
+    expect: ID 7 requests at t+3/+4 with exactly n on the four tag bits; the ID, direction and val remain constant
+      across the family. This catches swapped tag bits that leave the 15-to-0 transition unchanged.
+    part: 3
+  PIPE_EMPTY_2_GRANT_AND_BUBBLE:
+    bug: same_cycle
+    when: Local release 53 departs at t and is granted t+3. Take a step with iss=0 on t+3 while D drives a legal
+      acquire 59. First real new issue is release 54 on t+4.
+    expect: No ghost request for ID 11 and no tag consumed by the bubble. ID 6 requests at t+7/+8 with the tag following
+      the old release. A priority path from grant to D may admit the invalid acquire.
+    part: 3
+  PIPE_EMPTY_1_NO_REPEAT_AFTER_STALL:
+    bug: once
+    when: Local release 56 leaves E1 on t-1. Advance a bubble into E1 on that step. Hold E1 at t..t+8 while the
+      old grant arrives at t+3. Let the bubble depart on t+9.
+    expect: Old req drops after t+3 and there is no new req or event through t+20. A pulse on advancing a frozen
+      empty packet repeats the old control.
+    part: 3
+  PIPE_EMPTY_2_RESET_BEFORE_FIRST_BUBBLE:
+    bug: reset
+    when: Put unavailable south release 4 in E1 with nbr_i=6. Reset for four cycles before it leaves. On the first
+      cycle after reset t advance a bubble, with the old D control still driven and iss=0. On t+1 issue local release
+      50 with b_i=0.
+    expect: No old event, full, stall or req before the new release. New local ID 2 starts t+4 with tag 0. Retained
+      control cannot make the first bubble act like the reset E1 instruction.
+    part: 3
+  PIPE_EMPTY_2_REAL_NOP_VS_BUBBLE:
+    bug: select
+    when: Issue local release 58 at t, a real NOP on t+1, an advance bubble with valid local release control but
+      iss=0 on t+2, and identical local release 58 on t+3.
+    expect: Two request intervals t+3/+4 and t+6/+7 with tags separated by two. Both real NOP and bubble perform
+      no lock action, but the NOP consumes a sequence number.
+    part: 3
+  PIPE_WB_1_GNT_ON_WB:
+    bug: same_cycle
+    when: Start with r26=0. North release 35 departs at t-4 and remains active until t. An older lda writes r26=1
+      at E7 on the same step t as the grant. Local rel.cond 49 consumes the old bit in E1 on t; local rel.cond 50
+      is issued on t and reads the new bit on t+1.
+    expect: North req continues through t. The only local request is ID 2 on t+3/+4; prematurely forwarding the
+      write or incorrectly coupling operand capture to the old grant would emit ID 1 or lose ID 2.
+    part: 2
+  PIPE_YOUNGEST_1_CONSECUTIVE_COLLISIONS:
+    bug: back_to_back
+    when: Align two consecutive E7 lda writes to r26, writing 0 on t and 1 on t+1. In E1 a parallel mov writes r26=1
+      on t and a different mov writes r26=0 on t+1. The real E1 packets on t, t+1, t+2 also have local rel.cond
+      IDs 49, 50, 51 respectively. Initial r26=0.
+    expect: Only ID 2 requests at t+3/+4. The first reader sees the old 0, the second the first winning 1, and the
+      third the second winning 0. Holding the first winner or dropping the second collision emits an extra ID 3
+      request.
+    part: 2
+  PIPE_WB_1_CONSECUTIVE_WRITES:
+    bug: back_to_back
+    when: Pair local rel.cond IDs 49, 50 and 51 in three consecutive E1 cycles t..t+2 with a mov writing r26=1 at
+      t, another mov writing r26=0 at t+1, and no writer at t+2. Initial r26=0.
+    expect: Only ID 2 requests at t+3/+4. The first lock reads the old 0, the second reads 1, and the third reads
+      the updated 0. Suppressing or delaying the second write leaves the third lock enabled.
+    part: 3
+  PIPE_WB_1_OTHER_DESTINATION:
+    bug: isolate
+    when: Start r26=0. A mov in a lock-free packet writes r25=1 on t advancing E1. Issue local rel.cond 49 on t.
+      At t+1 pair it with a mov writing r26=1; on t+1 issue local rel.cond 50.
+    expect: Only ID 2 requests at t+4/+5. The r25 write does not enable ID 1, and the r26 write is first visible
+      to the second release.
+    part: 3
+  PIPE_RBW_2_E2_BOUNDARY:
+    bug: boundary
+    when: A mul writes r26=1 in E2 on t, with initial r26=0. Issue local rel.cond 49 on t-1 and local rel.cond 50
+      on t. Step both E1 readers normally.
+    expect: E1 reads old 0 on t, new 1 on t+1. Only ID 2 requests at t+3/+4. Counting from producer issue rather
+      than its E2 writeback enables ID 1 too early.
+    part: 3
+  PIPE_RBW_1_HELD_PACKET_WRITE:
+    bug: hold
+    when: A register-ID release reads m0=31 and shares its packet with mova m0,32. Hold E1 for five cycles, then
+      step on t with the old E1 a_i=31. Issue another register-ID release using m0 at t, so it reads 32 in E1 on
+      t+1.
+    expect: No request during the hold. The first request t+2/+3 goes to west ID 15 and the second t+5/+6 goes to
+      north ID 0. Capturing the first release's ID after its own write routes both to north.
+    part: 3
+  PIPE_YOUNGEST_1_OFFSET:
+    bug: boundary
+    each:
+    - before
+    - same
+    - after
+    when: An older lda writes r26=0 at E7 on t. A younger mov writes r26=1 at E1 on t-1, t or t+1 in the named member.
+      Start with r26=0 and issue local rel.cond 52 at t+1, so it reads on t+2.
+    expect: ID 4 never requests in before, and requests on t+4/+5 in same and after. Comparing only packet ages
+      across writeback cycles would keep the younger write even when it occurred earlier.
+    part: 3
+  PIPE_YOUNGEST_1_DISTINCT_DEST:
+    bug: isolate
+    when: Align an E7 lda writing r26=1 with an E1 mov writing r25=0 on t. Issue local rel.cond 54 on t, with initial
+      r26=0.
+    expect: Local ID 6 requests on t+3/+4. Using one global winner across the two destinations wrongly drops the
+      older r26 write.
+    part: 3
+  LKQ_UNAVAIL_2_QUIESCE_WHILE_MISSING_HEAD:
+    bug: cancel
+    when: Fix nbr_i=6. The valid local release at the head is granted on t-1 while missing south acquire 4 is already
+      stalled in E8 behind it. Start quiesce on t, exactly when the missing acquire first becomes head; no grants
+      follow.
+    expect: South stall holds on t and clears on t+1 while all req stay zero. One event was emitted when the missing
+      packet departed E1; canceling internal unavailable completion on the initial quiesce cycle leaves stall high.
+    part: 3
+  LKQ_STALL_1_QUIESCE_BEFORE_GRANT:
+    bug: cancel
+    when: A west acquire with no grant reaches E8 and stalls. Begin quiesce on the second stalled cycle t. Never
+      deliver a grant and wait eight cycles after idle rises before asserting reset.
+    expect: All req drop at t+1, but stall[1] stays high from E8 entry through the first reset cycle. Clearing acquisition
+      status wholesale at quiesce would drop stall even without a grant.
+    part: 3
+  PIPE_QUIESCE_3_ADJACENT_EPISODES:
+    bug: back_to_back
+    when: Start first quiesce while an old local request is waiting. Give no grant, start reset the first cycle
+      after idle becomes high, and hold it four cycles. On the first nonreset cycle u drop quiesce and issue west
+      release 21. Raise quiesce again at u+1 while it is in E1, before it can depart. After idle, reset four cycles
+      and issue local release 54 in the first running cycle v with b_i=0.
+    expect: The old local req drops on first quiesce+1; west never requests, with idle low at u+1 then high u+2.
+      The only new request after the second reset is local ID 6 with tag 0 at v+3/+4. Missing the first normal cycle
+      or the second pause gives the wrong idle transition or a west request.
+    part: 3
+  PIPE_QUIESCE_1_EMPTY_PAUSE:
+    bug: idle
+    when: Advance twelve bubbles before starting quiesce on t, with no prior lock. Leave reset deasserted for 40
+      quiesce cycles, then reset for four and take twelve empty steps.
+    expect: Idle remains high through quiesce entry, wait, reset and resume. No req, stall, full or event. Entering
+      a wait state must not manufacture a busy transaction in an already idle unit.
+    part: 3
+  PIPE_QUIESCE_1_NEIGHBOR_ONLY:
+    bug: isolate
+    when: Fix nbr_i=1. South acquire 4 is stalled in E8, local release 49 is queued and absent north release 33
+      is held in E1. Begin quiesce at t with no grant, reset at t+4 for four cycles, then resume with twelve bubbles.
+    expect: At t only south requests and at t+1 every direction is quiet. No local request or north event ever appears.
+      Quiesce stops both issue and request arbitration regardless of local versus neighbor selection.
+    part: 3
+none:
+  once:
+    LKQ_ID: The ID mux and direction split are pure functions of an E1 operand selection. They have no independently
+      consumable event or update.
+    LKQ_VAL: The rule copies seven E1 bits into a request payload. Reading or copying those bits has no independent
+      side effect; request validity determines observability.
+    PIPE_WB: The scalar write port and its write enable are external. At this interface, only the resulting E1 read
+      is visible, and repeating a write of the same value has no separate read effect.
+    PIPE_RBW: Reading the current scalar value is side-effect free, with no read pulse or acknowledgment to repeat.
+    PIPE_YOUNGEST: The winner is a function of the current scalar write set; ct_lockq has no write port or pending
+      arbitration to consume twice.
+  cancel:
+    LKQ_ID: There is no ID-valid or ID-cancel input independent of the packet. A registered packet's selected ID
+      remains its ID until completion or reset, and it is unobservable while req is zero.
+    LKQ_COND: The predicate is evaluated at E1 departure, which quiesce forbids. An already sampled predicate has
+      no withdrawal or replay input.
+    LKQ_VAL: There is no cancellation of an operand separately from its packet. Quiesce disables req, so the matching
+      payload fields already become invalid at that boundary.
+    PIPE_STEP: The step and issue protocol provides no kill or squash of an already issued stage. Freeze retains
+      every stage, and a step always shifts all stages together.
+    PIPE_EMPTY: An empty packet carries no operation or pending lock side effect that can be withdrawn from a stage.
+      Replacing it is just a later advance or reset.
+    PIPE_WB: There is no scalar destination or write-cancel signal at this interface. Quiesce prohibits advancing
+      a writer; it cannot send a deferred scalar write to ct_lockq.
+    PIPE_RBW: E1 reads have no acceptance or cancellation handshake. Quiesce prevents E1 departure rather than withdrawing
+      one of its read values.
+    PIPE_YOUNGEST: There is no per-writer cancel port or queued write candidate at ct_lockq. Winners are resolved
+      by the external scalar file per advancing cycle.
+  reset:
+    PIPE_WB: Scalar register reset and write acceptance are outside the port boundary. During reset the prescribed
+      operand values cannot cause a packet to write or leave E1.
+    PIPE_RBW: The read-order rule has no state at reset. Reset empties E1, and the first subsequently issued reader
+      sees the supplied post-reset scalar value.
+    PIPE_YOUNGEST: The scalar winner is not stored by ct_lockq and no per-writer state crosses its reset. Only the
+      resolved E1 operands are supplied when a new reader issues.
+  config: The module has no configuration port or writable control register. nbr_i is immutable from the first reset
+    and LOCK_Q_DEPTH is fixed at elaboration.
+  fair:
+    LKQ_ID: ID bits only decode the fixed address of the queued packet. They neither start a wait budget nor select
+      a service order among pending heads.
+    LKQ_COND: One E1 predicate sample decides whether the instruction exists for the queue. No iterative condition
+      check, aging counter or arbitration follows for a false predicate.
+    LKQ_VAL: The seven bits are payload only; ct_lock performs all comparison or modification. No value-dependent
+      waiting timer or counter is maintained by ct_lockq.
+    LKQ_UNAVAIL: An absent destination has no responder or arbitration. Each absent instruction completes in its
+      first head cycle with no timer or retries.
+    PIPE_EMPTY: A bubble has no sequence number, lock transaction or completion deadline. It is shifted only by
+      the shared step.
+    PIPE_WB: The scalar write stage is set by the producer and its update is qualified by step. No write arbiter,
+      age counter or latency timer exists at ct_lockq's read interface.
+    PIPE_RBW: The read sees the state as of the last completed cycle, independent of any service order or timer.
+      There is no deferred reader to schedule.
+    PIPE_YOUNGEST: The priority is smallest stage number on each advancing cycle, with no rotation pointer or wait
+      state in ct_lockq.
+  idle:
+    LKQ_ID: The direction and ID of a request are observable only with its req bit high. There is no defined idle
+      ID value.
+    LKQ_VAL: val is invalid on all directions with req zero; there is no independent scalar result output on which
+      a stale idle value could appear.
+    PIPE_SEQ: seq denotes an issued packet only, and the copied tag is invalid with req zero. There is no sequence
+      output during empty traffic.
+    PIPE_WB: There is no scalar write or readback output on ct_lockq; the old value is observable only when a real
+      lock reader later requests or is predicate-gated.
+    PIPE_RBW: An empty E1 has no scalar reader. Operand inputs give no architectural read result while no lock packet
+      uses them.
+    PIPE_YOUNGEST: With no writers there is no winning value to expose. The port has neither a winner indicator
+      nor scalar readback that could retain stale idle arbitration.
