@@ -73,7 +73,7 @@ class DryRunTest(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "reports the violation of STARVE_ENV_SERVED as .."):
             self.run_part(self.reset, lambda ports: {"STARVE_ENV_SERVED": self.reset(ports)})
 
-    def run_judged(self, cycles=testflow.RANDOM_CYCLES, excluded=None, model=Model, design=None, **environment):
+    def run_judged(self, cycles=testflow.RANDOM_CYCLES, excluded=None, model=Model, design=None, served=0, **environment):
         """Run the short form, in which the random stimulus reaches point 1 of each rule."""
         def sample(trace, hit):
             for cycle in trace:
@@ -84,7 +84,8 @@ class DryRunTest(unittest.TestCase):
         cases = types.SimpleNamespace(
             POINTS=dict.fromkeys(kept, "x"), sample=sample, directed=lambda ports: [("reset", self.reset(ports))],
             EXCLUDED={name: "x" for name in names if name not in kept} if excluded is None else excluded,
-            random_trace=lambda ports, rng: self.reset(ports) + [ports.idle(wait_i=rng.random() < 0.9) for _ in range(cycles - 1)])
+            random_trace=lambda ports, rng: self.reset(ports) + [
+                ports.idle(wait_i=rng.random() < 0.9, served_i=served) for _ in range(cycles - 1)])
         run = testflow.run_model(None, model, {"force_o": "STARVE_FORCE"}, cases, Environment, design)
         printed = io.StringIO()
         with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder), contextlib.redirect_stdout(printed), \
@@ -135,6 +136,24 @@ class DryRunTest(unittest.TestCase):
             self.run_judged(model=Follower)
         with mock.patch.object(Follower, "limit", 0), self.assertRaisesRegex(AssertionError, "expected force_o=1, got 0"):
             self.run_judged(model=Follower, design=Late)
+
+    def test_broken_rule_comes_before_a_wrong_output(self):
+        class Wrong(Model):
+            def comb(self, inputs):
+                return {"force_o": inputs["served_i"]}
+
+        class Follower(Model):
+            FOLLOWS = True
+
+            def comb(self, inputs, outputs):
+                return super().comb(inputs)
+
+            def step(self, inputs, outputs):
+                super().step(inputs)
+
+        with self.assertRaisesRegex(AssertionError, "violates environment rules at random seed=1234 t=1: "
+                                    ".'STARVE_ENV_SERVED'.\nIn the same cycle: scoreboard STARVE_FORCE"):
+            self.run_judged(model=Follower, design=Wrong, served=1)
 
     def test_nothing_is_compared_after_a_broken_rule(self):
         class Undefined(Environment):
