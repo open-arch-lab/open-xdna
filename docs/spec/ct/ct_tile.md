@@ -333,11 +333,11 @@
 
 ## 3. 环境假设
 
-配置口遵守 [`CFG_ENV_HOLD` 和 `CFG_ENV_ADDR`](../conventions.md#模块配置口)。 地址可以是任意值。改变 cascade 方向的写遵守 [`CASC_ENV_DIR`](ct_casc_if.md#3-环境假设)。全部 stream 和 cascade 输入遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
+配置口遵守 [`CFG_ENV_HOLD`](../conventions.md#模块配置口)，不受 `CFG_ENV_ADDR` 限制，地址可以是任意值：低 2 位不参与译码，转发给目标时换成 0；没有目标的地址按 [`CFGM_NONE`](ct_cfg.md#4-行为) 应答。§8 的 `CFG_ENV_ADDR` 在本模块上只表示要覆盖每个目标的首尾地址，不限制激励。改变 cascade 方向的写遵守 [`CASC_ENV_DIR`](ct_casc_if.md#3-环境假设)。全部 stream 和 cascade 输入遵守 [`HS_HOLD` 和 `HS_NO_WAIT`](../conventions.md#validready-握手)。
 
 - **`TILE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。通过共享存储、锁、stream 或 cascade 有往来的 tile 一起复位：各自可以在不同的拍开始和结束，但至少有连续 4 拍全部处于复位；从第一个结束复位，到最后一个结束复位，它们之间没有往来。先开始复位的 tile 在首个复位拍按各接口的复位规则中止未完成的事务，本拍到期的授权、应答和返回仍照常给出。从下一拍起，它因复位撤销请求、不再保持 `valid` 和数据，或不再给出已中止事务的应答和返回，都不算违反另一方的环境假设。
 - **`TILE_ENV_STATIC`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。
-- **`TILE_ENV_EDGE`**：没有邻居的方向，全部输入恒为 0。
+- **`TILE_ENV_EDGE`**：没有邻居的方向，全部输入恒为 0。`nbr_i` 只表示南、西、北三个方向，因为 core 的存储和锁请求只发往这三个方向的邻居。东面没有邻居时，东面的存储请求、锁请求、stream 和 cascade 输入同样恒为 0。
 - **`TILE_ENV_DM`**：发给邻居的请求，应答遵守 [`LSU_ENV_GNT` 和 `LSU_ENV_RD`](ct_lsu.md#3-环境假设) 以及 [`ct_lock`](ct_lock.md) 的应答规则；来自邻居的请求遵守 [`MEM_ENV_CORE`](ct_mem.md#3-环境假设)。对接的一方也是 `ct_tile` 时自然成立。
 
 ## 4. 行为
