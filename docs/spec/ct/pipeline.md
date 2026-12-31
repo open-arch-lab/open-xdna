@@ -76,7 +76,7 @@ core 内的单元由 core 复位控制：tile 复位期间，以及 [`ct_ctrl`](
 
 ## 9. 未定义行为
 
-违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险) 的发射约束时，只有 `PIPE_YOUNGEST` 和各模块 spec 明确写出的结果有定义，其余受影响的寄存器和存储内容未定义。这时流水线仍然按 `PIPE_STEP` 推进，不得死锁。
+违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险) 的发射约束时，只有 `PIPE_YOUNGEST` 和各模块 spec 明确写出的结果有定义，其余受影响的寄存器和存储内容未定义。这时流水线仍然按 `PIPE_STEP` 推进，除 [`ct_core` §4](ct_core.md#4-行为) 末尾列出的自锁之外，不得死锁。锁与访存的间隔不在此列：不满足时结果仍有定义，见 [`CCORE_LOCK_MEM`](ct_core.md#4-行为)。
 
 同一个包内有两个槽在同一级写同一个寄存器时，这个寄存器的新值未定义。写回级不同时，两次写入各自按 `PIPE_WB` 生效，后写的保留。
 
