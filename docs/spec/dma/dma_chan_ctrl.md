@@ -173,7 +173,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_ENV_DONE`**：每个被接收的段，在接收之后得到恰好一次 `seg_done_i`，`seg_rec_i` 等于这个段的 `rec`。软复位期间丢弃的段可以没有。
 - **`CHCT_ENV_STRM`**：MM2S 的每个 BD，在它的全部段被接收并完成之后，得到恰好一次 `strm_done_i`。软复位期间丢弃的 BD 可以没有。
 - **`CHCT_ENV_LOCK`**：第 t 拍 `lk_req_o.req` 为 1，并且这个请求在第 t 拍执行时，第 t + 1 拍的 `lk_gnt_i` 为 1；其他情形 `lk_gnt_i` 为 0。一个请求从发出到撤销最多执行一次，执行之后继续保持也不再执行，见 [`LOCK_ONCE`](../ct/ct_lock.md#4-行为)。`lk_pend_i` 等于上一拍的 `lk_req_o.req`。
-- **`CHCT_ENV_TOK`**：`tok_set_o` 为 1 的下一拍起 `tok_pend_i` 为 1，直到 `tok_done_i` 为 1 的那一拍，再下一拍为 0。`tok_done_i` 只能在 `tok_pend_i` 为 1 的拍为 1。
+- **`CHCT_ENV_TOK`**：复位拍的下一拍 `tok_pend_i` 为 0。其他拍的下一拍，如果这一拍的 `tok_set_o` 为 1，或者 `tok_pend_i` 为 1 而 `tok_done_i` 为 0，`tok_pend_i` 为 1，否则为 0。`tok_done_i` 只能在 `tok_pend_i` 为 1 的拍为 1。
 - **`CHCT_ENV_RST`**：`rst_req_i` 为单拍脉冲。`flush_o` 一直为 1 时，`dp_idle_i` 是否变为 1 取决于下游是否接收，没有时间上限。
 
 ## 4. 行为
@@ -312,15 +312,16 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 
 ## 6. 时序
 
-下表是没有等待时的拍数：有空闲记录，装载立即受理，更早的记录都已经放锁，锁请求立即执行。
+下表各行的前提是没有复位和软复位、任务成立、BD 有效，另外还要满足行中的条件：
 
-| 路径 | 拍数 | 说明 |
-|---|---|---|
-| 队列非空到装载受理 | 同一拍，没有争用时 | `CHCT_BDREQ` |
-| 装载受理到第一个段 | 2 拍（没有 acquire），4 拍（acquire 立即成功） | `CHCT_FRONT` |
-| 最后一个段到后继 BD 的第一个段 | 3 拍，没有 acquire 时 | `CHCT_FRONT` |
-| 存储侧完成到 release 请求 | 同一拍 | `CHCT_REL` |
-| release 应答到下一个 acquire 请求 | 2 拍 | `CHCT_LKACK` |
+| 路径 | 拍数 | 条件 | 依据 |
+|---|---|---|---|
+| 队列非空到装载受理 | 同一拍 | `st` 为 `IDLE`，`tw` 和 `rbusy` 为 0，有空闲记录，没有争用 | `CHCT_BDREQ` |
+| 装载受理到第一个段，没有 acquire | 2 拍 | — | `CHCT_FRONT` |
+| 装载受理到第一个段，有 acquire | 4 拍 | 进入 `ACQ` 的第一拍 `rp` 等于 `cur` 并且 `gap` 为 0，锁请求立即执行 | `CHCT_FRONT`、`CHCT_ACQ` |
+| 最后一个段的握手到后继 BD 的第一个段 | 3 拍 | 后继没有 acquire，有空闲记录，装载立即受理 | `CHCT_FRONT` |
+| 存储侧完成到 release 请求 | 同一拍 | 这条记录就是 `rp`，`rel` 为 0，`rel_val` 不为 0，`gap` 为 0 | `CHCT_REL` |
+| release 应答到下一个 acquire 请求 | 2 拍 | 紧随其后的 BD 已经在 `ACQ` 等待 | `CHCT_LKACK` |
 
 允许的组合路径只有下表列出的。
 
