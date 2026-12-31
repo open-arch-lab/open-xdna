@@ -5,6 +5,7 @@ import cocotb
 import oxd_starve_part1
 import oxd_starve_part2
 import testflow
+from oxd_starve_env import Environment
 from oxd_starve_model import Model
 from oxd_starve_stimulus import random_trace, violations
 
@@ -18,4 +19,4 @@ RULES = {
 
 @cocotb.test()
 async def test_oxd_starve(dut):
-    await testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations)
+    await testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations, Environment)
