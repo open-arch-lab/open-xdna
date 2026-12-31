@@ -17,7 +17,7 @@ stimulus that breaks an environment rule without an assertion is left out there.
 violations() may give the reason, as a string, for a rule that no stimulus can break.
 
 An Environment checks the rules for the stimulus in every cycle, so a trace that breaks one
-is reported as such and not as a wrong output. After a rule is broken on purpose, no output
+is reported as such and not as a wrong output, even if an output differs in the same cycle. After a rule is broken on purpose, no output
 is compared and the model is left alone until the next cycle in which every reset is active,
 unless the rule is in Environment.DEFINED_AFTER.
 
@@ -212,8 +212,15 @@ class Test:
         try:
             await self.bench.run(self.feed(trace), label, after_edge)
         except AssertionError as error:
-            self.report(str(error))
-            raise
+            message = str(error)
+            record = self.bench.failed_record
+            if self.checker and record:     # an output differs, and the inputs of this cycle are not checked yet
+                broken = set(self.checker.check(record["inputs"], self.unpacked(record["actual"])) or ())
+                if broken:
+                    message = (f"the stimulus violates environment rules at {label} t={record['index']}: "
+                               f"{sorted(broken)}\nIn the same cycle: {message}")
+            self.report(message)
+            raise AssertionError(message) from None
         return [self.cycle(record) for record in self.bench.records[start:]]
 
     async def legal(self, label, trace):
