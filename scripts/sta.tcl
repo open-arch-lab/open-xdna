@@ -18,10 +18,24 @@ set_input_delay -clock clk $io_budget [all_inputs -no_clock]
 set_output_delay -clock clk -max [expr {$period - $io_budget}] [all_outputs]
 # Outputs that depend on inputs in the same cycle may use the cycle up to the budget
 # of the receiver. The module that contains the whole path checks its real length.
-foreach name $::env(COMB_OUTPUTS) {
+proc port_bits {name} {
     set bits [concat [get_ports -quiet $name] [get_ports -quiet "$name\[*\]"]]
-    if {![llength $bits]} { error "No output port $name" }
-    set_output_delay -clock clk -max $io_budget $bits
+    if {![llength $bits]} { error "No port $name" }
+    return $bits
+}
+foreach name $::env(COMB_OUTPUTS) {
+    set_output_delay -clock clk -max $io_budget [port_bits $name]
+}
+source scripts/budgets.tcl
+if {[info exists budgets($::env(MODULE))]} {
+    foreach {name budget} $budgets($::env(MODULE)) {
+        set bits [port_bits $name]
+        if {[get_property [lindex $bits 0] direction] eq "input"} {
+            set_input_delay -clock clk $budget $bits
+        } else {
+            set_output_delay -clock clk -max [expr {$period - $budget}] $bits
+        }
+    }
 }
 set_output_delay -clock clk -min 0.00 [all_outputs]
 check_setup -verbose
