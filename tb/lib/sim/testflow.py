@@ -12,7 +12,8 @@ run_plan() takes the cover points from plan.yaml (scripts/testplan.py). Several 
 bring the directed stimulus and the conditions of their points, and every point must be
 hit in a trace that also compares outputs with values derived by hand from the spec.
 PARTS=1 runs part 1 alone, before the others are written, and does not ask for every
-assertion to be triggered.
+assertion to be triggered. The assertions may still be missing in both of these runs, so
+stimulus that breaks an environment rule without an assertion is left out there.
 
 A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
 {output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
@@ -205,7 +206,11 @@ async def finish(test, random_traces, violations, coverage, excluded, problems=(
 
     counts = test.counters("violations")
     broken = violations(test.ports)
+    unfinished = os.environ.get("COVER", "1") == "0" or not every_assertion
     for rule, trace in broken.items():
+        if unfinished and rule not in counts:
+            print(f"No assertion for {rule} yet")
+            continue
         await test.run(f"violation of {rule}", trace)
         before, counts = counts, test.counters("violations")
         found = [name for name in counts if counts[name] != before[name]]
