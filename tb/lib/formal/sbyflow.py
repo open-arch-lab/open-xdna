@@ -67,7 +67,10 @@ def options(module, task, output):
 
 def engines(module, task, output):
     table = Table(module)
-    output("smtbmc --nomem boolector" if task in table.covers or task in table.bounded else "abc pdr")
+    if task in table.bounded:
+        output("smtbmc --nomem --keep-going boolector")     # report every assertion that fails, not only the first
+    else:
+        output("smtbmc --nomem boolector" if task in table.covers else "abc pdr")
 
 
 def script(module, task, sources, output):
