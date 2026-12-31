@@ -1,6 +1,6 @@
-"""Check the simulation plan of MODULE, or share its work out.
+"""Check the simulation plan of MODULE, or list its situations.
 
-usage: python -B scripts/testplan.py check | split [parts] | list [part]
+usage: python -B scripts/testplan.py check [limit] | list [part]
 
 tb/<module>/sim/plan.yaml says what simulation has to show, before any stimulus exists:
 
@@ -9,8 +9,13 @@ tb/<module>/sim/plan.yaml says what simulation has to show, before any stimulus 
         bug: once                           # the kind of RTL bug that would show here
         when: the request is held in the cycle of the acknowledge
         expect: no second access starts, and the next request is granted
-        cost: 2                             # 1 easy, 2 needs a sequence, 3 needs a long setup
-        part: 1                             # written by split
+        part: 1
+      ARB_PICK_1_WINNER:
+        bug: select
+        each: 0..15                         # one situation for each requester, or a list [READ, WRITE]
+        when: requester n is alone
+        expect: requester n is granted
+        part: 1
     none:                                   # kinds of bugs that cannot happen, and why
       hold: the module has no stall input
       fair: {CFG_ONCE: only one requester}
@@ -19,14 +24,26 @@ tb/<module>/sim/plan.yaml says what simulation has to show, before any stimulus 
 
 Each point is a cover point that a directed trace has to hit, and one trace that hits it
 must compare outputs with values derived by hand from the spec (tb/lib/sim/testflow.py).
+"each" stands for the points NAME_0 to NAME_15, or NAME_READ and NAME_WRITE. All of them
+have to be hit.
+
+"part" is the batch that a point belongs to:
+
+    1  at least one point for every test point of the spec. It runs on the RTL before the
+       rest is written, so a wrong reading of the spec shows early.
+    2  where RTL usually goes wrong: two events in one cycle, a withdrawn or repeated
+       access, a reset or a limit in the middle. "by_hand: false" leaves the check of a
+       point to the reference model, where only one rule is at work.
+    3  known, but not covered yet. The test leaves these points out.
+
+Plans from before the batches use part 0 as well, and share out parts 1 and 2 by work.
 
 "check" wants a point for every test point of the spec. It also goes through every rule
 except the environment rules with every kind of bug below: there is a point, or a reason
-in "none", either for the whole module or for this rule.
-
-"split" gives every point without a part to one of two parts (or the number given) with
-about the same cost, and keeps the points of a rule together where possible. Part 0 marks
-points that the environment covered before the plan was extended.
+in "none", either for the whole module or for this rule. Rules that tb/<module>/sides.yaml
+leaves to the formal proof (scripts/testpoints.py) only need their points of part 1.
+With a limit, such as 0.5, part 1 needs every test point, and part 2 may have at most half
+as many entries as there are test points.
 
 Comment lines at the start of the file hold what all situations have in common, for
 example the names of the requesters and the cycle that t stands for. They are kept.
@@ -36,12 +53,13 @@ example the names of the requesters and the cycle that t stands for. They are ke
 
 import itertools
 import os
+import re
 import sys
 from pathlib import Path
 
 import yaml
 
-from testpoints import missing, owner, testpoints
+from testpoints import missing, owner, sides, testpoints
 
 KINDS = {
     "boundary": "first and last element, exactly at a limit and one before or after it, wrap-around",
@@ -57,7 +75,7 @@ KINDS = {
     "fair": "rotation and waiting times: when a pointer or a counter starts, moves, stops and clears",
     "idle": "values without activity, data that lingers, status such as busy or idle one cycle early or late",
 }
-FIELDS = {"bug", "when", "expect", "cost", "part"}
+FIELDS = {"bug", "when", "expect", "cost", "part", "each", "by_hand"}
 
 
 class Loader(yaml.SafeLoader):
@@ -104,9 +122,41 @@ def rule_of(name, situations):
     return situations[point][0] if point else None
 
 
-def problems(plan, situations):
-    """Return complaints about the plan."""
-    points, none = plan["points"], plan["none"]
+def values(point):
+    """The suffixes that "each" stands for."""
+    each = point["each"]
+    limits = re.fullmatch(r"(\d+)\.\.(\d+)", str(each))
+    return range(int(limits[1]), int(limits[2]) + 1) if limits else each
+
+
+def cover_points(points, parts=None):
+    """Return {name of a cover point: its entry in the plan}, with all that "each" stands for."""
+    found = {}
+    for name, point in points.items():
+        if parts is None or point.get("part", 0) in parts:
+            found |= {f"{name}_{value}": point for value in values(point)} if "each" in point else {name: point}
+    return found
+
+
+def malformed(name, point):
+    """Yield complaints about one entry."""
+    if "each" in point:
+        each = point["each"]
+        if isinstance(each, list) and (not each or not all(re.fullmatch(r"\w+", str(value)) for value in each)
+                                       or len({*map(str, each)}) < len(each)) \
+                or not isinstance(each, list) and (not re.fullmatch(r"\d+\.\.\d+", str(each)) or len(values(point)) < 2):
+            yield f"{name}: each must be a range such as 0..7 or a list of different names"
+    if point.get("part", 0) not in (0, 1, 2, 3):
+        yield f"{name}: part must be 1, 2 or 3"
+    if point.get("by_hand", True) is not True and (point["by_hand"] is not False or point.get("part") == 1):
+        yield f"{name}: by_hand can only be false, and not in part 1"
+    if point.get("cost", 1) not in (1, 2, 3):
+        yield f"{name}: cost must be 1, 2 or 3"
+
+
+def problems(plan, situations, limit=None, side=None):
+    """Return complaints about the plan. side is {test point: formal, sim or both}."""
+    points, none, side = plan["points"], plan["none"], side or {}
     errors, covered = [], set()
     for name, point in points.items():
         rule = rule_of(name, situations)
@@ -114,19 +164,33 @@ def problems(plan, situations):
             errors.append(f"{name}: does not start with a test point")
             continue
         if not isinstance(point, dict) or point.keys() - FIELDS:
-            errors.append(f"{name}: needs the fields bug, when, expect and cost")
+            errors.append(f"{name}: needs the fields bug, when, expect and part")
             continue
         if point.get("bug") not in KINDS and "_ENV_" not in rule:
             errors.append(f"{name}: unknown kind of bug {point.get('bug')}")
         errors += [f"{name}: {field} is empty" for field in ("when", "expect")
                    if not str(point.get(field) or "").strip()]
-        if point.get("cost") not in (1, 2, 3):
-            errors.append(f"{name}: cost must be 1, 2 or 3")
+        errors += malformed(name, point)
+        if limit is not None and point.get("part") in (2, 3) and side.get(owner(name, situations)) == "formal":
+            errors.append(f"{name}: the formal proof covers this rule, simulation only needs part 1")
         covered.add((rule, point.get("bug")))
-    errors += missing(situations, points, plan["excluded"])
+    if errors:
+        return errors
+    every = cover_points(points)
+    if len(every) < sum(len(values(p)) if "each" in p else 1 for p in points.values()):
+        errors.append("two entries stand for the same point")
+    errors += missing(situations, every, plan["excluded"])
+    if limit is not None:
+        first = {owner(name, situations) for name, point in points.items() if point.get("part", 0) in (0, 1)}
+        errors += [f"{name}: no point in part 1" for name in situations if name not in first | {*plan["excluded"]}]
+        second, most = sum(p.get("part") == 2 for p in points.values()), int(limit * len(situations))
+        if second > most:
+            errors.append(f"part 2 has {second} entries, at most {most} are allowed. Move the least important ones to part 3")
 
+    proven = {rule for rule in {r for r, _, _ in situations.values()}
+              if all(side.get(name) == "formal" for name, (r, _, _) in situations.items() if r == rule)}
     rules = [rule for rule in dict.fromkeys(r for n, (r, _, _) in situations.items() if n not in plan["excluded"])
-             if "_ENV_" not in rule]
+             if "_ENV_" not in rule and rule not in proven]
     errors += [f"none: unknown kind of bug {kind}" for kind in none if kind not in KINDS]
     for kind in KINDS:
         reason = none.get(kind)
@@ -137,62 +201,29 @@ def problems(plan, situations):
             elif (rule, kind) not in covered and not str(why or "").strip():
                 errors.append(f"{rule}: no point for {kind}, and no reason in none")
         if isinstance(reason, dict):
-            errors += [f"none: {kind} names the unknown rule {rule}" for rule in reason if rule not in rules]
+            errors += [f"none: {kind} names the unknown rule {rule}" for rule in reason if rule not in rules and rule not in proven]
     return errors
-
-
-def split(points, situations, parts=2):
-    """Give the points without a part to parts 1 to n, the cost of them being about even."""
-    groups = {}
-    for name, point in points.items():
-        if point.get("part") is None:
-            groups.setdefault(rule_of(name, situations), []).append(name)
-    load_of = {part: 0 for part in range(1, parts + 1)}
-
-    def cost(names):
-        return sum(points[name]["cost"] for name in names)
-
-    for names in sorted(groups.values(), key=cost, reverse=True):
-        lightest = min(load_of, key=load_of.get)
-        load_of[lightest] += cost(names)
-        for name in names:
-            points[name]["part"] = lightest
-    # Whole rules rarely come out even, so single points move from the last rules.
-    new = [name for names in groups.values() for name in names]
-    while True:
-        heavy, light = max(load_of, key=load_of.get), min(load_of, key=load_of.get)
-        gap = load_of[heavy] - load_of[light]
-        name = next((n for n in reversed(new) if points[n]["part"] == heavy and 2 * points[n]["cost"] <= gap), None)
-        if name is None:
-            return load_of
-        points[name]["part"] = light
-        load_of[heavy] -= points[name]["cost"]
-        load_of[light] += points[name]["cost"]
 
 
 def main():
     module, command = os.environ["MODULE"], sys.argv[1]
-    argument = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    argument = sys.argv[2] if len(sys.argv) > 2 else None
     plan, situations = load(module), testpoints(module)
     if command == "list":
         for name, point in plan["points"].items():
-            if argument in (None, point.get("part")):
-                print(f"{name}  [{point.get('bug', '-')}]\n    when: {point['when']}\n    expect: {point['expect']}")
+            if argument in (None, str(point.get("part"))):
+                each = f" each {point['each']}" if "each" in point else ""
+                model = "" if point.get("by_hand", True) else ", no values by hand"
+                print(f"{name}{each}  [{point.get('bug', '-')}{model}]\n    when: {point['when']}\n    expect: {point['expect']}")
         return
-    errors = problems(plan, situations)
+    errors = problems(plan, situations, float(argument) if argument else None, sides(module))
     print(*errors, sep="\n", end="\n" if errors else "")
-    kinds = {}
-    for point in plan["points"].values():
-        if isinstance(point, dict):
-            kinds[point.get("bug")] = kinds.get(point.get("bug"), 0) + 1
-    print(f"{module} plan: {len(plan['points'])} points for {len(situations)} test points, {len(errors)} problems")
-    print("points per kind: " + ", ".join(f"{kind} {kinds.get(kind, 0)}" for kind in KINDS))
-    if errors:
-        sys.exit(1)
-    if command == "split":
-        load_of = split(plan["points"], situations, argument or 2)
-        save(plan_path(module), plan)
-        print("cost per part: " + ", ".join(f"{part}: {cost}" for part, cost in load_of.items()))
+    points = [point for point in plan["points"].values() if isinstance(point, dict)]
+    count = len(plan["points"]) if errors else len(cover_points(plan["points"], (0, 1, 2)))
+    print(f"{module} plan: {count} points for {len(situations)} test points, {len(errors)} problems")
+    print("points per kind: " + ", ".join(f"{kind} {sum(p.get('bug') == kind for p in points)}" for kind in KINDS))
+    print("entries per part: " + ", ".join(f"{part}: {sum(p.get('part', 0) == part for p in points)}" for part in range(4)))
+    sys.exit(bool(errors))
 
 
 if __name__ == "__main__":

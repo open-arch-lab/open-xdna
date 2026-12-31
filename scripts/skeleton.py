@@ -287,7 +287,7 @@ make plan MODULE={m.name}
 
 - `{m.name}_model.py`：按 spec 写的参考模型。
 - `plan.yaml`：验证清单，列出要覆盖的情形，名字以 spec 验证对应表的情形编号开头；格式见 `scripts/testplan.py`。
-- `{m.name}_part1.py`、`{m.name}_part2.py`：清单中各一半情形的定向激励、手工推出的期望值、覆盖条件和随机激励。
+- `{m.name}_part1.py`、`{m.name}_part2.py`：清单中第一批和第二批情形的定向激励、手工推出的期望值、覆盖条件和随机激励。
 - `{m.name}_stimulus.py`：两份共用的激励函数、混合全部情形的随机激励和违反环境假设的激励。
 - `{m.name}_sva.sv`：端口断言和环境假设的监视。
 - `{m.name}_tb.sv`、`test_{m.name}.py`：端口连线和测试入口。

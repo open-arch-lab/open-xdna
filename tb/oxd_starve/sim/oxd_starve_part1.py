@@ -1,11 +1,11 @@
-"""Part 1 of the plan of oxd_starve: how the count starts, clears and saturates.
+"""Part 1 of the plan of oxd_starve: every test point of the spec once.
 
 "python -B scripts/testplan.py list 1" prints the points of this part.
 """
 
 import random
 
-from oxd_starve_stimulus import complete_wait, reset
+from oxd_starve_stimulus import complete_wait, reset, waits
 
 
 def directed(ports):
@@ -15,55 +15,50 @@ def directed(ports):
     early if the count did not start from 0.
     """
     rng = random.Random(1)
+    limit = ports.params["LIMIT"]
+    low, high = {"force_o": 0}, {"force_o": 1}
     idle, wait = ports.idle(), ports.idle(wait_i=1)
     served = ports.idle(wait_i=1, served_i=1)
     full = complete_wait(ports)
     return [
+        ("served in the first cycle", reset(ports, rng) + [(served, low)] + full),
+        ("served one cycle before the limit", reset(ports, rng) + [(wait, low)] * (limit - 2) + [(served, low)] + full),
+        ("served at the limit", reset(ports, rng) + [(wait, low)] * limit + [(served, high)] + full),
         ("reset while waiting", reset(ports, rng) + [wait] * 5 + [ports.idle(rst_n=0, wait_i=1)] + full),
         ("withdrawn", reset(ports, rng) + [wait] * 7 + [idle] + full),
         ("served", reset(ports, rng) + [wait] * 9 + [served] + full),
-        ("served twice", reset(ports, rng) + [wait] * 3 + [served] * 2 + full),
-        ("beyond the limit", reset(ports, rng) + full + [(wait, {"force_o": 1})] * 40),
-        ("idle before the wait", reset(ports, rng) + [(idle, {"force_o": 0})] * 40 + full),
+        ("beyond the limit", reset(ports, rng) + full + [(wait, high)] * 40),
+        ("withdrawn one cycle before the limit",
+         reset(ports, rng) + [(wait, low)] * (limit - 1) + [(idle, low)] + full),
     ]
 
 
 def sample(cycles, hit):
     """Call hit(name) for every point that the cycles of one directed trace meet."""
     limit = 16
-    run = 0             # cycles that the request has waited before this one
     before = None       # what cleared the count, it counts once a complete wait has followed
-    idle = forced = 0
-    after_service = -1  # the first cycle of the wait that followed a service at once
-    for number, cycle in enumerate(cycles):
-        x, force = cycle["in"], cycle["out"]["force_o"]
-        if run == limit and force and before:
-            hit(before)
-            before = None
+    follows = False     # the present wait began right after a service
+    forced = 0
+    for x, force, last, run in waits(cycles):
         forced = forced + 1 if force else 0
-        if forced == 2:
-            hit("STARVE_COUNT_1_LIMIT")
         if forced == 40:
             hit("STARVE_COUNT_2")
+        if run == limit and force and not last:
+            hit("STARVE_FORCE_1")
+            if before:
+                hit(before)
+            if follows:
+                hit("STARVE_COUNT_3")
+            before = None
         if x["rst_n"] and x["wait_i"] and not x["served_i"]:
-            if run == 0 and before == "STARVE_COUNT_1_SERVED":
-                after_service = number
-            if run == limit - 1 and not force:
-                hit("STARVE_COUNT_1_OTHER")
-                if before == "STARVE_COUNT_1_SERVED" and after_service == number - run:
-                    hit("STARVE_COUNT_3")
-            run = min(run + 1, limit)
-            idle = 0
             continue
-        if not x["rst_n"]:
-            before = "STARVE_COUNT_1_RESET" if run else None
-        elif x["wait_i"]:
-            twice = number and cycles[number - 1]["in"]["served_i"] and cycles[number - 1]["in"]["rst_n"]
-            before = "STARVE_COUNT_3_SERVED_TWICE" if twice else "STARVE_COUNT_1_SERVED"
-        else:
-            idle += 1
-            before = "STARVE_COUNT_1_WITHDRAWN" if run else "STARVE_COUNT_1_IDLE" if idle >= 40 else before
-        run = 0
+        follows = bool(x["rst_n"] and x["served_i"])
+        if follows:
+            before = {0: "STARVE_ENV_SERVED_1_FIRST", limit - 2: "STARVE_ENV_SERVED_1_BEFORE_LIMIT",
+                      limit: "STARVE_ENV_SERVED_1_FORCED"}.get(run, "STARVE_COUNT_1_SERVED")
+        elif run:
+            before = "STARVE_COUNT_1_RESET" if not x["rst_n"] else \
+                "STARVE_FORCE_2" if run == limit - 1 else "STARVE_COUNT_1_WITHDRAWN"
 
 
 def random_trace(ports, rng):
