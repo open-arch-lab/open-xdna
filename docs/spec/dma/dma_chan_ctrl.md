@@ -167,7 +167,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 
 ## 3. 环境假设
 
-- **`CHCT_ENV_STATIC`**：`mm2s_i` 从第一个复位拍起保持不变。为 0 时，`strm_done_i` 恒为 0。
+- **`CHCT_ENV_STATIC`**：`mm2s_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。`mm2s_i` 为 0 的拍，`strm_done_i` 为 0。
 - **`CHCT_ENV_BD`**：`bd_gnt_i` 只能在 `bd_req_o` 为 1 的拍为 1。第 t 拍 `bd_gnt_i` 为 1 时，第 t + 1 拍的 `bd_valid_i` 为 1；其他拍 `bd_valid_i` 为 0。
 - **`CHCT_ENV_SEG`**：`seg_i` 由遵守 [`dma_agen`](dma_agen.md) 规则的地址生成器给出，它的 `load_i`、`rec_i`、`run_i`、`clr_i`、`seg_ready_i` 依次接 `load_o`、`load_rec_o`、`run_o`、`flush_o`、`seg_ready_i`。
 - **`CHCT_ENV_DONE`**：每个被接收的段，在接收之后得到恰好一次 `seg_done_i`，`seg_rec_i` 等于这个段的 `rec`。软复位期间丢弃的段可以没有。

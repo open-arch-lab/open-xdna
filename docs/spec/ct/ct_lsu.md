@@ -196,7 +196,7 @@
 
 - **`LSU_ENV_GNT`**：第 t + 1 拍 `dm_rsp_i[i].gnt` 为 1 时，第 t 拍 `dm_req_o[i].req` 必须为 1，并且 `gtag` 等于那笔请求的 `tag`。没有得到授权的请求，原因和次数不限。复位时对方可能没有一起复位：第一个复位拍发出的请求，下一拍仍可能得到授权；这一拍提交的读，数据仍可能在 `DM_RD_LAT` 拍之后到达。
 - **`LSU_ENV_RD`**：第 t 拍 `dm_rsp_i[i].gnt` 和 `dm_req_o[i].commit` 都为 1，并且所授权的是读请求时，第 t + `DM_RD_LAT` 拍 `rvalid` 为 1，`rtag` 等于它的 `tag`，`rdata` 是所选行在第 t 拍开始时的内容。其他拍 `rvalid` 为 0。
-- **`LSU_ENV_NBR`**：`nbr_i` 从第一个复位拍起保持不变。
+- **`LSU_ENV_NBR`**：`nbr_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。
 
 ## 4. 行为
 
