@@ -65,7 +65,7 @@
 
 ## 5. 复位与异常
 
-复位拍的 `gnt_o`、`idx_o`、`any_o` 仍按 `RR_ANY` 和 `RR_PICK` 由输入得到，使用方在复位拍不得用它们做自己的操作。复位拍的 `adv_i` 不起作用，因为 `RR_PTR` 中复位优先。
+复位拍的 `gnt_o`、`idx_o`、`any_o` 仍按 `RR_ANY` 和 `RR_PICK` 由这一拍的 `ptr` 和 `req_i` 得到，使用方不得据此受理请求。复位拍的 `adv_i` 不影响 `ptr`，因为 `RR_PTR` 中复位优先，但它仍然遵守 `RR_ENV_ADV`。
 
 ## 6. 时序
 
