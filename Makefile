@@ -124,7 +124,7 @@ lint: ready
 	verilator --lint-only -Wall scripts/lint.vlt rtl/common/oxd_pkg.sv \
 	    $(filter-out rtl/common/%,$(wildcard rtl/*/*_pkg.sv)) \
 	    2>&1 | tee "$(OUT)/packages.log"
-	verilator --lint-only -Wall --top-module $(MODULE) $(addprefix -G,$(PARAMS)) scripts/lint.vlt \
+	verilator --lint-only -Wall --public-flat-rw --top-module $(MODULE) $(addprefix -G,$(PARAMS)) scripts/lint.vlt \
 	    $(DESIGN_SOURCES) 2>&1 | tee "$(OUT)/design.log"
 	python -B scripts/formal.py lint 2>&1 | tee "$(OUT)/formal_lint.log"
 	if [[ ! -f "$(SIM_TB)/$(MODULE)_tb.sv" ]]; then exit 0; fi
