@@ -275,7 +275,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 - **`CHCT_FLUSH`**：`flush_o` 等于 `rst_req_i` 或 `rbusy`。
 - **`CHCT_RST`**：第 t 拍 `rst_req_i` 为 1 时，这一拍的取出、受理、应答和完成照常生效，第 t + 1 拍起：`st` 为 `IDLE`，全部记录的 `val` 为 0，`wp`、`rp`、`cp`、`tw`、`gap` 为 0，`rbusy` 为 1。
 - **`CHCT_RST_END`**：第 t 拍 `rbusy` 为 1、`rst_req_i` 为 0、`lk_pend_i` 为 0、`dp_idle_i` 为 1、`tok_pend_i` 为 0 时，第 t + 1 拍的 `rbusy` 和 `inv` 为 0。
-- **`CHCT_ERR`**：`CHCT_FRONT` 中“置错误位”的拍，下一拍起 `inv` 为 1，直到 `CHCT_RST_END` 或 `rst_n` 复位。
+- **`CHCT_ERR`**：`CHCT_FRONT` 中“置错误位”的拍，下一拍起 `inv` 为 1，直到 `CHCT_RST_END` 或 `rst_n` 复位。`rst_req_i` 为 1 的拍取表中第一行，所以这一拍不置错误位，原来的 `inv` 不变。
 
 ### 4.7 状态输出
 
@@ -372,7 +372,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | `CHCT_FLUSH` | 断言 | 请求的那一拍和之后 |
 | `CHCT_RST` | 参考模型 | 在每个状态请求；与受理、应答、完成同拍 |
 | `CHCT_RST_END` | 参考模型 | 三个条件各自最后满足；期间再次请求 |
-| `CHCT_ERR` | 参考模型 | 两种原因；复位后清除 |
+| `CHCT_ERR` | 参考模型 | 两种原因；复位后清除；两种原因各与软复位的请求同拍 |
 | `CHCT_ST` | 参考模型 | 每个字段、每种 `status` |
 | `CHCT_LOCK_ORDER` | 断言 | 随机的 BD 链 |
 | `CHCT_SAFE_REL` | 断言 | 完成延迟随机 |
