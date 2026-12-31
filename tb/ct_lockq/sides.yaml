@@ -1,0 +1,27 @@
+# Which side answers for a rule: formal, sim or both (scripts/testpoints.py). What is not listed is for both.
+
+# Contents, numbers that wrap around and rules about register files
+LKQ_ID: sim
+LKQ_VAL: sim
+PIPE_SEQ: sim
+PIPE_WB: sim
+PIPE_RBW: sim
+PIPE_YOUNGEST: sim
+
+# Handshakes, once only, limits, reset and idle. Simulation keeps one situation for each test point
+LKQ_REQ_VALID: formal
+LKQ_FULL: formal
+LKQ_DONE: formal
+LKQ_GAP: formal
+LKQ_EVT: formal
+LKQ_IDLE: formal
+LKQ_RST: formal
+LKQ_NO_STALL: formal
+PIPE_ISS: formal
+PIPE_CTL: formal
+PIPE_OPND_HOLD: formal
+PIPE_ONCE: formal
+PIPE_NO_SPEC: formal
+PIPE_STALL: formal
+PIPE_IDLE: formal
+PIPE_RST: formal
