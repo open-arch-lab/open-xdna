@@ -214,6 +214,7 @@ def violations(ports):
     """Return {{rule: [inputs, ...]}}. Each trace starts with a reset and breaks only this rule.
 
     Outputs that the spec leaves undefined afterwards are undefined in the model as well.
+    For a rule that no stimulus can break, give the reason as a string.
     """
     rng = random.Random(2)
     return {{
