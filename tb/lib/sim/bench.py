@@ -20,17 +20,25 @@ class Bench:
         self.output_compared = {name: 0 for name in output_rules}
         self.scoreboard = os.environ.get("SCOREBOARD", "1") != "0"
 
-    async def run(self, inputs, label="run", after_edge=None):
-        d = self.dut
+    async def clock_to(self, level, values=None):
+        """Set the clock, apply the inputs and let the design settle."""
         if not self.started:
-            getattr(d, self.clock).value = Immediate(0)
+            getattr(self.dut, self.clock).value = Immediate(0)
             self.started = True
+        getattr(self.dut, self.clock).value = level
+        if values is not None:
+            self.drive(self.dut, values)
+        await Timer(1, unit="ns")
+
+    def read(self):
+        """The bits of all outputs now."""
+        return {name: int(getattr(self.dut, name).value) for name in self.output_rules}
+
+    async def run(self, inputs, label="run", after_edge=None):
         for index, values in enumerate(inputs):
-            getattr(d, self.clock).value = 0
-            self.drive(d, values)
-            await Timer(1, unit="ns")
+            await self.clock_to(0, values)
             expected = self.model.comb(values)
-            actual = {name: int(getattr(d, name).value) for name in self.output_rules}
+            actual = self.read()
             compared_names = []
             failure = None
             for name, rules in self.output_rules.items():
@@ -59,8 +67,7 @@ class Bench:
                 self.failed_record = record
                 raise AssertionError(failure)
             self.records.append(record)
-            getattr(d, self.clock).value = 1
-            await Timer(1, unit="ns")
+            await self.clock_to(1)
             if after_edge is not None:
                 await after_edge(values, record)
             self.model.step(values)

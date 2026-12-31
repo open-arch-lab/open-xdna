@@ -1,12 +1,15 @@
 """Write the files that a new verification environment of MODULE starts from.
 
-usage: python -B scripts/skeleton.py {sim,formal} ...
+usage: python -B scripts/skeleton.py {sim,formal,empty} ...
 
 Everything that follows from the spec is filled in: the port connections, the test, the
 tasks and the assertion of the reset values. The rest is marked TODO and is written by
-hand: the reference model, the stimulus, the coverage conditions, the assertions and the
-stand-in, which takes the place of the module until the RTL exists. The simulation also
-needs plan.yaml, see scripts/testplan.py. Existing files are never changed.
+hand: the reference model, the environment rules, the stimulus, the coverage conditions
+and the assertions. The simulation also needs plan.yaml, see scripts/testplan.py. Existing
+files are never changed.
+
+"empty" writes build/<module>/empty/<module>.sv, the module with its ports and constant
+outputs. It serves as RTL for make lint while the RTL does not exist.
 
 The parts that all environments share are in tb/lib/sim (testflow.py, ports.py,
 oxd_sva_pkg.sv) and in tb/lib/formal (sbyflow.py).
@@ -145,6 +148,7 @@ import cocotb
 import {m.name}_part1
 import {m.name}_part2
 import testflow
+from {m.name}_env import Environment
 from {m.name}_model import Model
 from {m.name}_stimulus import random_trace, violations
 
@@ -157,7 +161,31 @@ RULES = {{
 
 @cocotb.test()
 async def test_{m.name}(dut):
-    await testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations)
+    await testflow.run_plan(dut, Model, RULES, PARTS, random_trace, violations, Environment)
+'''
+
+
+def environment(m):
+    rules = "".join(f"        #   {rule}\n" for rule in m.rules if "_ENV_" in rule)
+    return f'''"""Environment rules of {m.name} for the stimulus, written from the spec."""
+
+
+class Environment:
+    DEFINED_AFTER = ()      # rules after which the spec still defines every output
+
+    def __init__(self, ports):
+        self.ports = ports
+
+    def check(self, inputs, outputs):
+        """Return the names of the rules that the inputs of this cycle break.
+
+        Called once per cycle, in order. outputs are the actual outputs of this cycle. After a
+        broken rule that is not in DEFINED_AFTER, the next call is for a cycle in which every
+        reset is active.
+        """
+        broken = set()
+        # TODO: these rules, and what this module needs to remember for them:
+{rules}        return broken
 '''
 
 
@@ -173,7 +201,10 @@ class Model:
         self.defined = False    # no output is defined before the first reset
 
     def comb(self, inputs):
-        """Return the expected outputs of this cycle. Leave out the undefined ones."""
+        """Return the expected outputs of this cycle. Leave out the undefined ones.
+
+        This may be called several times per cycle, so it changes no state.
+        """
         if not self.defined:
             return {{}}
         # TODO: {outputs}
@@ -194,7 +225,8 @@ def stimulus(m):
 One list entry holds the values of all inputs in one cycle.
 
 ports.idle(name=value, ...) gives all other inputs 0, ports.noise(rng, name=value, ...)
-gives them random values. ports.names has the values of the enumerators.
+gives them random values. ports.names has the values of the enumerators. In a generator,
+ports.now() gives the outputs after the last clock edge, for inputs that depend on them.
 """
 
 import random
@@ -213,7 +245,8 @@ def random_trace(ports, rng):
 def violations(ports):
     """Return {{rule: [inputs, ...]}}. Each trace starts with a reset and breaks only this rule.
 
-    Outputs that the spec leaves undefined afterwards are undefined in the model as well.
+    After the broken rule no output is compared until the next reset, see DEFINED_AFTER in
+    {m.name}_env.py.
     For a rule that no stimulus can break, give the reason as a string.
     """
     rng = random.Random(2)
@@ -262,11 +295,11 @@ def random_trace(ports, rng):
     return text
 
 
-def standin(m):
+def empty(m):
     lines = "".join(f"    assign {p['name']} = {p.get('reset') or chr(39) + '0'};\n"
                     for p in m.ports if p["dir"] == "out")
     return ("/* verilator lint_off UNUSEDSIGNAL */\n/* verilator lint_off UNUSEDPARAM */\n" + m.stub().rstrip() + "\n\n"
-            + "    // TODO: the behavior of the spec. Registers get no initial value.\n" + lines
+            + lines
             + "endmodule\n/* verilator lint_on UNUSEDPARAM */\n/* verilator lint_on UNUSEDSIGNAL */\n")
 
 
@@ -281,18 +314,19 @@ def sim_readme(m):
 
 ```sh
 make sim MODULE={m.name} SEEDS=20
+make dry MODULE={m.name}
 make plan MODULE={m.name}
 ```
 
 ## 文件
 
 - `{m.name}_model.py`：按 spec 写的参考模型。
+- `{m.name}_env.py`：环境假设，逐拍检查激励。
 - `plan.yaml`：验证清单，列出要覆盖的情形，名字以 spec 验证对应表的情形编号开头；格式见 `scripts/testplan.py`。
 - `{m.name}_part1.py`、`{m.name}_part2.py`：清单中第一批和第二批情形的定向激励、手工推出的期望值、覆盖条件和随机激励。
 - `{m.name}_stimulus.py`：两份共用的激励函数、混合全部情形的随机激励和违反环境假设的激励。
 - `{m.name}_sva.sv`：端口断言和环境假设的监视。
 - `{m.name}_tb.sv`、`test_{m.name}.py`：端口连线和测试入口。
-- `standin/{m.name}.sv`：按 spec 写的替身，没有 RTL 时用来运行环境。
 
 ## 规则与检查
 
@@ -391,7 +425,6 @@ make points MODULE={m.name} SIDE=formal
 
 - `checks.sv`：只引用端口的参考模型、断言、环境假设和覆盖点。
 - `tasks.py`、`run.sby`：任务表，以及由任务表展开的 SBY 配置。
-- `standin/{m.name}.sv`：按 spec 写的替身，没有 RTL 时用来运行环境。
 
 ## 规则与检查
 
@@ -401,10 +434,11 @@ make points MODULE={m.name} SIDE=formal
 
 
 FILES = {
-    "sim": {"{m}_tb.sv": testbench, "{m}_sva.sv": assertions, "test_{m}.py": test, "{m}_model.py": model,
+    "sim": {"{m}_tb.sv": testbench, "{m}_sva.sv": assertions, "test_{m}.py": test, "{m}_model.py": model, "{m}_env.py": environment,
             "{m}_stimulus.py": stimulus, "{m}_part1.py": part(1), "{m}_part2.py": part(2),
-            "standin/{m}.sv": standin, "README.md": sim_readme},
-    "formal": {"checks.sv": checks, "tasks.py": tasks, "run.sby": sby, "standin/{m}.sv": standin, "README.md": formal_readme},
+            "README.md": sim_readme},
+    "formal": {"checks.sv": checks, "tasks.py": tasks, "run.sby": sby, "README.md": formal_readme},
+    "empty": {"{m}.sv": empty},
 }
 
 
@@ -415,7 +449,8 @@ def main():
         sys.exit(__doc__)
     for kind in kinds:
         for name, write in FILES[kind].items():
-            path = Path("tb", module.name, kind, name.format(m=module.name))
+            folder = Path("build", module.name, kind) if kind == "empty" else Path("tb", module.name, kind)
+            path = folder / name.format(m=module.name)
             if path.exists():
                 print(f"kept    {path}")
                 continue

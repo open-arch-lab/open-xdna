@@ -16,10 +16,20 @@ assertion to be triggered. The assertions may still be missing in both of these 
 stimulus that breaks an environment rule without an assertion is left out there.
 violations() may give the reason, as a string, for a rule that no stimulus can break.
 
+An Environment checks the rules for the stimulus in every cycle, so a trace that breaks one
+is reported as such and not as a wrong output. After a rule is broken on purpose, no output
+is compared and the model is left alone until the next cycle in which every reset is active,
+unless the rule is in Environment.DEFINED_AFTER.
+
+make dry runs the same without the design and without the assertions: the model takes its
+place, and outputs that it leaves undefined are random. This finds values derived by hand
+that disagree with the model, stimulus that breaks a rule and points that are not hit.
+
 A trace is a list or a generator of cycles. A cycle is {input: value}, or this and
 {output: value} with the values derived by hand. The key ("dma_rsp_o", 0, "gnt") names a
 part of an output. A generator gets the actual outputs of each cycle from its yield, for
-stimulus that has to react to them.
+stimulus that has to react to them. ports.now() returns the outputs after the last clock
+edge, for inputs that depend on a registered output of the same cycle.
 """
 
 import json
@@ -41,9 +51,13 @@ class Packed:
 
     def __init__(self, model, ports):
         self.model, self.ports = model, ports
+        self.blind = False      # an environment rule is broken, until every reset is active
+
+    def in_reset(self, values):
+        return not any(values[name] for name in self.ports.resets)
 
     def comb(self, values):
-        expected = self.model.comb(values)
+        expected = {} if self.blind else self.model.comb(values)
         unknown = expected.keys() - self.ports.outputs.keys()
         if unknown:
             raise ValueError(f"the model returns no output {sorted(unknown)}")
@@ -54,24 +68,61 @@ class Packed:
         return result
 
     def step(self, values):
-        self.model.step(values)
+        if self.in_reset(values):
+            self.blind = False
+        if not self.blind:
+            self.model.step(values)
+
+
+class DryBench(Bench):
+    """The model takes the place of the design."""
+
+    def __init__(self, model, rules):
+        super().__init__(None, model, None, rules)
+        self.values = model.ports.idle()
+        self.rng = random.Random(0)
+
+    async def clock_to(self, level, values=None):
+        if values is not None:
+            self.values = dict(values)
+
+    def read(self):
+        result = {}
+        for name, value in self.model.comb(self.values).items():
+            bits, mask = value or (0, 0)
+            noise = self.rng.getrandbits(self.model.ports.width(self.model.ports.outputs[name]))
+            result[name] = bits & mask | noise & ~mask
+        return result
 
 
 class Test:
-    def __init__(self, dut, model, rules):
+    checker = None      # the Environment, if there is one
+
+    def __init__(self, dut, model, rules, environment=None):
         self.dut = dut
         self.ports = ports = Ports(os.environ["MODULE"])
         if rules.keys() != ports.outputs.keys():
             raise ValueError(f"RULES and the outputs differ: {sorted(rules.keys() ^ ports.outputs.keys())}")
-        # Without a clock the module cannot be bound, and the testbench holds the assertions.
-        self.sva = dut.dut.sva if ports.clock else dut.sva
         self.model = model(ports)
-        self.bench = Bench(dut, Packed(self.model, ports), ports.drive, rules, ports.clock or "clk")
+        self.packed = Packed(self.model, ports)
+        if dut is None:
+            self.sva = None
+            self.bench = DryBench(self.packed, rules)
+        else:
+            # Without a clock the module cannot be bound, and the testbench holds the assertions.
+            self.sva = dut.dut.sva if ports.clock else dut.sva
+            self.bench = Bench(dut, self.packed, ports.drive, rules, ports.clock or "clk")
+        ports.now = lambda: self.unpacked(self.bench.read())
+        if environment:
+            self.checker = environment(ports)
+        self.broken = set()     # the rules that the last trace broke, as the environment reports them
         self.wanted = {}        # outputs of this cycle that were derived by hand
         self.by_hand = 0        # how many of them have been compared
 
     def counters(self, kind):
         """Values of the hits_ or violations_ counters of the assertions."""
+        if self.sva is None:
+            return {}
         return {name.removeprefix(kind + "_"): int(getattr(self.sva, name).value)
                 for name in dir(self.sva) if name.startswith(kind + "_")}
 
@@ -109,11 +160,19 @@ class Test:
     async def run(self, label, trace):
         """Drive a trace and return what the coverage functions look at."""
         start = len(self.bench.records)
+        self.broken = set()
 
         async def after_edge(values, record):
-            if int(self.sva.failed.value):
+            if self.sva is not None and int(self.sva.failed.value):
                 raise AssertionError(f"an assertion failed at {label} t={record['index']}")
             self.compare_by_hand(label, record)
+            if self.checker and not (self.packed.blind and not self.packed.in_reset(values)):
+                broken = set(self.checker.check(values, self.unpacked(record["actual"])) or ())
+                if broken and not label.startswith("violation of "):
+                    raise AssertionError(f"the stimulus violates environment rules at {label} "
+                                         f"t={record['index']}: {sorted(broken)}")
+                self.packed.blind = bool(broken - set(self.checker.DEFINED_AFTER))
+                self.broken |= broken
 
         try:
             await self.bench.run(self.feed(trace), label, after_edge)
@@ -129,9 +188,12 @@ class Test:
         assert not counts, f"the stimulus violates environment rules at {label}: {counts}"
         return cycles
 
+    def unpacked(self, bits):
+        return {name: self.ports.unpack(port, bits[name]) for name, port in self.ports.outputs.items()}
+
     def cycle(self, record):
-        out = {n: self.ports.unpack(p, record["actual"][n]) for n, p in self.ports.outputs.items()}
-        return {"label": record["label"], "index": record["index"], "in": record["inputs"], "out": out}
+        return {"label": record["label"], "index": record["index"], "in": record["inputs"],
+                "out": self.unpacked(record["actual"])}
 
     def report(self, message):
         cycles = []
@@ -166,15 +228,21 @@ async def run(dut, model, rules, directed, random_trace, violations, sample, poi
     await finish(test, {"random": random_trace}, violations, coverage, excluded)
 
 
-async def run_plan(dut, model, rules, parts, random_trace, violations):
+async def run_plan(dut, model, rules, parts, random_trace, violations, environment=None):
     """
+    dut           the testbench, or None to put the model in the place of the design
     parts         modules that share out the points of the plan, each with
                   directed(ports), which returns [(label, trace), ...],
                   sample(cycles, hit) as in run, called for the traces of this part, and
                   random_trace(ports, rng), which mixes the situations of this part
+    environment   class with check(inputs, outputs), created with the Ports. It is called once
+                  per cycle, in order, and returns the names of the rules that the inputs of
+                  this cycle break. DEFINED_AFTER names the rules after which the spec still
+                  defines every output. After any other broken rule the next call is for a cycle
+                  in which every reset is active.
     The other arguments are those of run. random_trace mixes everything.
     """
-    test = Test(dut, model, rules)
+    test = Test(dut, model, rules, environment)
     plan = testplan.load(os.environ["MODULE"]) if os.environ.get("COVER", "1") != "0" else {"points": {}, "excluded": {}}
     wanted = {int(number) for number in (os.environ.get("PARTS") or "1,2").split(",")}
     points = testplan.cover_points(plan["points"], wanted | {0})
@@ -213,18 +281,26 @@ async def finish(test, random_traces, violations, coverage, excluded, problems=(
             assert trace.strip(), f"{rule}: a reason is needed"
             print(f"{rule} cannot be broken: {trace}")
             continue
-        if unfinished and rule not in counts:
+        asserted = rule in counts or not (unfinished or test.sva is None)
+        if not asserted and not test.checker:
             print(f"No assertion for {rule} yet")
             continue
         await test.run(f"violation of {rule}", trace)
+        if test.checker:
+            assert test.broken == {rule}, f"the environment reports the violation of {rule} as {sorted(test.broken)}"
+        if not asserted:
+            if test.sva is not None:
+                print(f"No assertion for {rule} yet")
+            continue
         before, counts = counts, test.counters("violations")
         found = [name for name in counts if counts[name] != before[name]]
         assert found == [rule], f"the violation of {rule} was reported as {found}"
     if os.environ.get("SCOREBOARD", "1") == "0":
         return
     test.bench.assert_all_outputs_compared()
+    checked = f"{test.by_hand} values derived by hand"
     if os.environ.get("COVER", "1") == "0":
-        print(f"Coverage not checked, compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")
+        print(f"Coverage not checked, {checked}, compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")
         return
     situations = testpoints(os.environ["MODULE"])
     problems = missing(situations, points, excluded) + list(problems)
@@ -232,7 +308,7 @@ async def finish(test, random_traces, violations, coverage, excluded, problems=(
                  if "_ENV_" in rule and rule not in broken]
     coverage.finish("functional.json", {"compared": test.bench.compared, "undefined": test.bench.skipped,
                                         "test_points": problems},
-                    test.counters("hits") if every_assertion else None)
+                    test.counters("hits") if every_assertion and test.sva is not None else None)
     assert not problems, "\n".join(["test points:", *problems])
-    print(f"Coverage {len(points)}/{len(points)}, assertions {len(test.counters('hits'))}, "
+    print(f"Coverage {len(points)}/{len(points)}, {checked}, assertions {len(test.counters('hits'))}, "
           f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")
