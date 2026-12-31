@@ -361,7 +361,7 @@ S2MM 和 MM2S 通道使用同一个模块，由静态输入 `mm2s_i` 区分。
 | `CHCT_FILL` | 参考模型 | 中间的 BD、最后一个 BD |
 | `CHCT_PEND` | 参考模型 | 接收与完成同拍，同一条记录和不同记录 |
 | `CHCT_STRM` | 参考模型 | 与下一个 BD 的段同拍 |
-| `CHCT_REL` | 参考模型 | `rel_val` 为 0、正、负；连续两个 BD 都不放锁 |
+| `CHCT_REL` | 参考模型 | `rel_val` 为 0、正、负；连续两个 BD 都不放锁；全部记录都已经放锁，最老的 BD 还没有发完最后一个字 |
 | `CHCT_ACQ` | 参考模型 | 更早的 BD 有 release、没有 release；中间隔着没有锁的 BD |
 | `CHCT_LKREQ` | 参考模型 | release 与 acquire 紧接 |
 | `CHCT_LKACK` | 断言 | 应答之后撤销一拍；复位后的迟到应答 |
