@@ -174,6 +174,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     logic u_pbus_stall_o;
     logic u_pbus_idle_o;
     ct_vop_t u_rfv_op_o;
+    logic [255:0] u_rfv_r4_o;
     ct_vwr_t u_vmv_vwr_m_o;
     ct_vwr_t u_vmv_vwr_c_o;
     ct_swr_t [1:0] u_vmv_swr_o;
@@ -499,6 +500,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .st_i(u_rfs_op_o.st),
         .sb_i(u_rfs_op_o.sb),
         .vs_i(u_rfv_op_o.rs[255:0]),
+        .v4_i(u_rfv_r4_o),
         .vq_i(u_rfv_op_o.rq),
         .cv4_i(u_vcvt_cv4_o),
         .cv6_i(u_vcvt_cv6_o),
@@ -640,6 +642,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .wr_i(u_rfv_wr_i),
         .qwr_i(u_dcmp_qwr_o),
         .op_o(u_rfv_op_o),
+        .r4_o(u_rfv_r4_o),
         .wb_conflict_o(u_rfv_wb_conflict_o),
         .rd_conflict_o(u_rfv_rd_conflict_o)
     );
