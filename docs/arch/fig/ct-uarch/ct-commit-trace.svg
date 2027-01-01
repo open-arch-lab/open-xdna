@@ -87,7 +87,7 @@
 <text x="184" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu 访存点</text>
 <text x="184" y="330" font-size="11" fill="#24292F" text-anchor="middle">申请、获准、作废、实际访问、读返回</text>
 <text x="591" y="312.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">mem</text>
-<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 方向 · 通道 · 阶段 · we · addr · data · mask</text>
+<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 方向通道 · 阶段 · we · wide · addr · data · mask</text>
 <text x="184" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">锁 / stream / cascade 端口</text>
 <text x="184" y="412" font-size="11" fill="#24292F" text-anchor="middle">登记、请求、成功、弹出、握手、消费</text>
 <text x="591" y="394.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">side-effect</text>
