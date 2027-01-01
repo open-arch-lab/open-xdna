@@ -1,37 +1,52 @@
-# `ct_mov` 仿真环境
+# `ct_mov` 仿真验证环境
 
-## 文件
-
-- `mov_model.py`：逐拍参考模型，按 E1 采样源和计数器。
-- `mov_stimulus.py`：定向、随机和违规激励，包含 `PIPE_ENV_OPND` 停顿保持段。
-- `ct_mov_sva.sv`：端口级行为规则和环境假设断言。
-- `ct_mov_tb.sv`、`test_ct_mov.py`：Cocotb 顶层、逐拍比较和报告生成。
-- `mov_coverage.py`：只登记定向记录的功能覆盖点。
-- `standin/ct_mov.sv`：可综合替身及 18 个植错。
-- `negative.py`：运行替身植错并按规则名检查诊断。
-
-## 运行
+`test_ct_mov.py` 通过 `ct_mov_tb.sv` 连接端口，调用 `run_model()`。运行命令如下。
 
 ```sh
-make sim MODULE=ct_mov
-make sim MODULE=ct_mov RTL=tb/ct_mov/sim/standin/ct_mov.sv SEEDS=20
-python3 -B tb/ct_mov/sim/negative.py
+make sim MODULE=ct_mov SEEDS=20
+make dry MODULE=ct_mov
 ```
 
-用 `SCOREBOARD=0` 关闭逐拍比较，使用 `+sva=RULE` 只启用一个断言。
-环境断言的违规激励会打印 `SVA ERROR MOV_ENV_VX` 或
-`SVA ERROR PIPE_ENV_OPND`，行为断言失败会打印对应的 `SVA RULE` 并终止。
+`ct_mov_model.py` 逐拍比较所有有定义的输出。一次写回的两个半部一起仲裁，`mova` 单独处理。
+停顿时也比较写口，读定时器时两半都跟随当前值。推进时才报告冲突和采样延迟搬运的源。
+`make dry` 用模型驱动输出，用于检查激励合法性与覆盖。
 
-## 规则与覆盖
+## 随机激励
 
-`MOV_SRC`、`MOV_VAL`、`MOV_STAGE`、`MOV_PAIR`、`MOV_CNTR`、`MOV_PORT`、
-`MOV_MOVA` 的逐拍规则由模型检查，覆盖点在 E1 或写回级按端口和模型状态登记。
-`MOV_CONFLICT`、`MOV_RST` 由 `ct_mov_sva.sv` 断言检查，且有同名覆盖点。
-`MOV_ENV_VX` 和 `PIPE_ENV_OPND` 由独立环境断言检查，覆盖登记空、单项、双项
-结果，以及停顿一拍、多拍保持和推进后更换。
-无效控制字段在定向和随机激励中随机化，延迟 7 的写回覆盖点会等到写回比较完成。
-`MOV_CNTR.dly_nonzero`、`MOV_CNTR.imm_nonzero`、`MOV_VAL.*_dly7` 和无效字段点也会登记。
-`MOV_DST.e1_*`、`MOV_DST.late_*`、`MOV_SRC.class_*` 和 `MOV_MOVA.class_*`
-只在对应指令自己的写回被比较后命中，覆盖全部合法寄存器类别。
-`PIPE_STEP.full_stall_one`、`PIPE_STEP.full_stall_many` 检查全流水线停顿，
-`PIPE_EMPTY.quiet_after_empty` 检查空包后的七拍排空。
+`ct_mov_cases.py` 的每条随机轨迹含起始复位、12,000 拍随机输入和 12 拍排空。
+推进、发射、寄存器搬运、向量结果和 `mova` 的概率各自分段变化，形成连续满流水、稀疏发射、
+空包和长短停顿。任意时刻可插入复位，清除在途包，发射序号重新从零开始。
+
+- 一个包同时决定 D 级控制字、E1 读地址和 E2 向量单写或双写。停顿时在途包保持，定时器每拍递增。
+  未发射的控制字、未使用的字段和无效向量通道填随机位。
+- 混合 `mov`、`mov.d1` 到 `mov.d6`、短立即数、`movxm`、`add.nc`、读 `cntr`、空操作和并行 `mova`。
+  立即数偏重端点，源选择偏重控制、状态、专用寄存器和前一包的目的寄存器。
+- 寄存器输入从随机初值开始。每个推进拍结束时，用实际三个写口的有效结果更新寄存器，
+  窄寄存器按位宽截断，下一拍再按读规则扩展。这样同拍读到旧值，相邻包能读到刚写入的值。
+- `ct_mov_env.py` 单独跟踪发射序号、E1 和 E2，按译码范围检查有效字段、向量写和停顿前后选中的操作数。
+  定时器不受操作数保持约束。`ct_mov` 无 `quiesce_i`，普通复位没有四拍下限。
+
+## 定向激励
+
+| 轨迹 | 补充的情形 |
+| --- | --- |
+| `reset_in_flight` | 将单条 `mov.d6` 分别停在 E1 到 E7 复位，再观察七个推进拍，避免残留写被其他写遮住 |
+| `contention` | 七级同拍写回，停顿两拍后释放。让向量双写分别参与同目的两级、三级竞争，再读回胜者 |
+| `read_during_write` | 同包 `mov` 读和 `mova` 写同一寄存器，停顿一拍或四拍，推进后立即重读。另在延迟写回前改写并重读源 |
+| `rollover` | 定时器低半进位恰逢停顿释放，向量双写与计数器竞争，同时有 `mova` 写回。另在三口有效时复位 |
+| `boundaries` | 实包与空包交替，正加数使和恰好达到或差一达到 2³²。控制、状态和循环寄存器在 E1 读之前和之后改写 |
+
+## 覆盖范围
+
+`sample()` 只使用端口记录。按推进拍重建包的级号，把停顿拍与释放拍一起检查。
+延迟指令等实际写回才计数。两级竞争按 21 种级号组合分别统计，向量胜负要求实际存在竞争者。
+默认种子 1234 下共有 172 条情形，随机命中 155 条，定向命中 83 条，其中 17 条仅靠定向命中。
+
+54 个测试点中，以下 13 个不适用于该端口边界。
+
+- `PIPE_ISS_1/2` 依赖 D 级有包和发射条件，这两个信号均不可见。`iss`、`step` 和 `seq` 仍逐拍检查。
+- `PIPE_STALL_1/2` 需要本单元的停顿输出。本单元只接收推进信号。
+- `PIPE_ONCE_1/2/3`、`PIPE_NO_SPEC_1`、`PIPE_IDLE_1/2`、`PIPE_QUIESCE_1/2/3` 需要对外事务、空闲或软复位接口。
+  仍覆盖普通复位恰好四拍及超过四拍两种情形。
+
+`PIPE_RBW_1` 只覆盖同包同级读写。`ct_mov` 只在 E1 读寄存器，另一槽 `mova` 也在 E1 写，没有更晚的读级。
