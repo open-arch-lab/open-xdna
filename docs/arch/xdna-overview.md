@@ -151,7 +151,7 @@
 
 ## 6. Open-XDNA 如何映射这些部件
 
-数据搬运部件（IT、MT、NoC）按 AIE2 契约尽量完整复刻；CT 分两档渐进实现（先标量/AGU/访存/锁/流/ZOL，再补参数化向量/MAC）；闭源 CP 固件换成开源的极简命令处理器。对外接口只保留标准 `AXI4-MM`（DDR）和 `AXI4-Lite`（控制）。
+数据搬运部件（IT、MT、NoC）按 AIE2 契约尽量完整复刻；CT 分两档渐进实现（先标量、AGU、访存、锁、流、ZOL 和向量寄存器堆，再补向量、矩阵、格式转换和解压）；闭源 CP 固件换成开源的极简命令处理器。对外接口只保留标准 `AXI4-MM`（DDR）和 `AXI4-Lite`（控制）。
 
 ![AIE2 / XDNA1 部件到 Open-XDNA 模块的映射](fig/xdna-overview/open-xdna-mapping.png)
 
@@ -174,7 +174,7 @@
 1. **规模参数化**：阵列列数、CT 行数是参数；起步用 1 列（1 IT + 1 MT + 1–4 CT），4 列 × 4 CT 对齐 `npu1` 作为目标配置。
 2. **单时钟**：不做列时钟门控、常开域和电源管理。复位有全局复位和由 IT 寄存器控制的列复位、模块复位（[it-uarch.md](it-uarch.md) §2.6）；core 与 DMA 通道的软复位、使能保留为寄存器位。
 3. **不做 ECC/奇偶**：存储纠错与注错、ECC scrubbing 不实现（保留状态位读 0）。
-4. **DMA 不做压缩/解压**：DMA 通道的压缩位置 1 后启动任务即报 `error_bd_invalid` 并停止该通道（[ct-intf.md](ct-intf.md) §5.2）。core 的压缩、稀疏加载指令照常实现。
+4. **DMA 不做压缩/解压**：DMA 通道的压缩位置 1 后启动任务即报 `error_bd_invalid` 并停止该通道（[ct-intf.md](ct-intf.md) §5.2）。core 的压缩、稀疏加载指令属于 tier2，照常实现。
 5. **对外接口只有 AXI**：不做 Versal 的 PL 接口、NoC NMU/NSU；Shim DMA 直接出 `AXI4-MM`，控制入口是 `AXI4-Lite`。
 6. **CP 去闭源化**：不做 mailbox、上下文切换、安全启动；CP 只解析 `insts.bin` 的常用事务（写、块写、掩码写、轮询、TCT 同步、地址补丁）。
 7. **调试/trace 精简**：事件、性能计数器、trace 流先做最小集；CT 做“commit trace”（供与金模型对拍，见 [ct-uarch.md](ct-uarch.md)）；硬件 trace 包在 tier1 只保留接口、输出接 0。
