@@ -13,7 +13,9 @@ module ct_rf_vec import ct_pkg::*; (
     input ct_vrd_t rd_i,
     input ct_vmov_ctl_t vmov_i,
     input ct_vwr_t [8:0] wr_i,
+    input ct_qhwr_t qwr_i,
     output ct_vop_t op_o,
+    output logic [255:0] r4_o,
     output logic wb_conflict_o,
     output logic rd_conflict_o
 );
@@ -38,6 +40,9 @@ module ct_rf_vec import ct_pkg::*; (
     localparam logic [NUM_WR-1:0] X_WRITERS  = X_GROUPS[0] | X_GROUPS[1] | X_GROUPS[2];
     localparam logic [NUM_WR-1:0] CM_WRITERS = CM_GROUPS[0] | CM_GROUPS[1];
     localparam logic [NUM_WR-1:0] Q_WRITERS  = 10'b10_0000_0001;
+
+    // The write port that can carry the bypass flag
+    localparam int unsigned BYP_WR = 5;
 
     typedef logic [3:0][255:0] lanes_t;
 
@@ -106,8 +111,8 @@ module ct_rf_vec import ct_pkg::*; (
     logic   [Q_REGS-1:0][127:0] q_q;
 
     // Read addresses, indexed by the stage, up to the stage that reads
-    logic                rs_en_q;
-    ct_vsel_t            rs_q, mva_q, mvb_q, vca_q, vcb_q;
+    logic                rs_en_q, r4_en_q;
+    ct_vsel_t            rs_q, r4_q, mva_q, mvb_q, vca_q, vcb_q;
     logic                mva_byp_q, mvb_byp_q;
     logic          [1:0] vcq_q;
     logic     [2:1][1:0] rq_q;
@@ -140,8 +145,16 @@ module ct_rf_vec import ct_pkg::*; (
     for (genvar j = 0; j < NUM_WR; j++) begin : gen_writer
         logic [NUM_WR-1:0] younger, group;
         logic [3:0]        lost;
+        ct_vsel_t          sel;
 
-        assign wr_place[j] = locate(wr[j].sel);
+        // RFV_ENV_WR: write port 5 writes x only. Its file is not decoded, as the bypass
+        // needs its place early.
+        always_comb begin
+            sel = wr[j].sel;
+            if (j == BYP_WR)
+                sel.file = CT_VF_X;
+        end
+        assign wr_place[j] = locate(sel);
         assign wr_data[j]  = unpack(wr_place[j].lanes, wr[j].data);
         assign to_x[j]     = wr[j].we && wr_place[j].x && X_WRITERS[j];
         assign to_q[j]     = wr[j].we && wr_place[j].q && Q_WRITERS[j];
@@ -176,8 +189,13 @@ module ct_rf_vec import ct_pkg::*; (
         assign loses[j] = wr[j].we && win[j] != wr_place[j].lanes;
     end
 
+    // RFV_QH: a write to half of a q counts as stage 7. vmov is the only younger writer
+    // of q. A load is in the same packet, so the result for the same q is undefined.
+    logic qh_loses;
+    assign qh_loses = qwr_i.we && to_q[VMOV_WR] && wr_place[VMOV_WR].row == 4'(qwr_i.idx);
+
     // RFV_WB_CONFLICT
-    assign wb_conflict_o = pipe_i.step && loses != '0;
+    assign wb_conflict_o = pipe_i.step && (loses != '0 || qh_loses);
 
     // RFV_WR, PIPE_WB. RFV_RST: a reset cycle does not write, and nothing is cleared.
     logic wr_en;
@@ -216,17 +234,24 @@ module ct_rf_vec import ct_pkg::*; (
 
     for (genvar r = 0; r < Q_REGS; r++) begin : gen_q
         logic [NUM_WR-1:0] sel;
-        logic [127:0]      data;
+        logic [1:0]        half_sel;
+        logic [1:0][63:0]  data;
         always_comb begin
             data = '0;
             for (int unsigned j = 0; j < NUM_WR; j++) begin
                 sel[j] = to_q[j] && win[j][0] && wr_place[j].row == 4'(r);
                 data |= {128{sel[j]}} & wr_data[j][0][127:0];
             end
+            for (int unsigned h = 0; h < 2; h++) begin
+                half_sel[h] = qwr_i.we && !qh_loses && qwr_i.idx == 2'(r) && qwr_i.hi == 1'(h);
+                data[h] |= {64{half_sel[h]}} & qwr_i.data;
+            end
         end
-        always_ff @(posedge clk)
-            if (wr_en && sel != '0)
-                q_q[r] <= data;
+        for (genvar h = 0; h < 2; h++) begin : gen_half
+            always_ff @(posedge clk)
+                if (wr_en && (sel != '0 || half_sel[h]))
+                    q_q[r][64*h +: 64] <= data[h];
+        end
     end
 
     // ---------------------------------------------------------------------------
@@ -269,6 +294,20 @@ module ct_rf_vec import ct_pkg::*; (
     assign rd_sel = {ac2_q[3], ac1_q[3], vcb_q, vca_q, vmov_q.src, mvb_q, mva_q};
     assign byp_en = {vmov_q.byp_src, mvb_byp_q, mva_byp_q};
 
+    // RFV_BYP: the write with the flag comes from vmov or from write port 5, never from both
+    // (RFV_ENV_BYP). It is never discarded, so its destination alone decides what is
+    // bypassed. The step does not matter here.
+    logic       byp_vmov, byp_valid;
+    logic [2:0] byp_row; // Only x takes the bypass, and idx[3:1] is its row.
+    logic [3:0] byp_lanes;
+    lanes_t     byp_data;
+
+    assign byp_vmov  = to_x[VMOV_WR] && wr[VMOV_WR].byp;
+    assign byp_valid = byp_vmov || (to_x[BYP_WR] && wr[BYP_WR].byp);
+    assign byp_row   = byp_vmov ? wr[VMOV_WR].sel.idx[3:1] : wr[BYP_WR].sel.idx[3:1];
+    assign byp_lanes = byp_vmov ? wr_place[VMOV_WR].lanes : wr_place[BYP_WR].lanes;
+    assign byp_data  = byp_vmov ? wr_data[VMOV_WR] : wr_data[BYP_WR];
+
     for (genvar p = 0; p < NUM_RD; p++) begin : gen_rd
         place_t place;
         lanes_t old_data, data;
@@ -277,20 +316,11 @@ module ct_rf_vec import ct_pkg::*; (
         assign old_data = read_x(place.x, place.row, x_q) | read_cm(place.cm, place.row, cm_q) |
                           read_q(place.q, place.row, q_q);
 
-        // RFV_BYP: one writer at most wins a lane. The step does not matter here.
         if (p < NUM_BYP) begin : gen_byp
-            always_comb begin
-                data = old_data;
-                for (int unsigned l = 0; l < 4; l++) begin
-                    logic [NUM_WR-1:0] hit;
-                    for (int unsigned j = 0; j < NUM_WR; j++)
-                        hit[j] = byp_en[p] && place.x && to_x[j] && wr[j].byp && win[j][l] &&
-                                 wr_place[j].row == place.row;
-                    if (hit != '0)
-                        data[l] = '0;
-                    for (int unsigned j = 0; j < NUM_WR; j++)
-                        data[l] |= {256{hit[j]}} & wr_data[j][l];
-                end
+            logic hit;
+            assign hit = byp_en[p] && place.x && byp_valid && byp_row == rd_sel[p].idx[3:1];
+            for (genvar l = 0; l < 4; l++) begin : gen_lane
+                assign data[l] = hit && byp_lanes[l] ? byp_data[l] : old_data[l];
             end
         end else begin : gen_no_byp
             assign data = old_data;
@@ -309,19 +339,22 @@ module ct_rf_vec import ct_pkg::*; (
     assign op_o.rq  = q_q[rq_q[2]];
     assign op_o.vcq = q_q[vcq_q];
 
-    // rs and ru share the port of x. RFV_RD_SHARE: rs comes first, and ru then gets the
-    // first segment that rs reads.
-    place_t       rs_place, ru_place;
-    logic         rs_uses_x;
+    // rs, r4 and ru share a port of x. RFV_RD_SHARE: the packet in E1 comes first, and ru
+    // then gets the first segment that this packet reads. rs and r4 of the same packet do
+    // not both use the port.
+    place_t       rs_place, r4_place, ru_place;
+    logic         rs_uses_x, e1_uses_x;
     logic [3:0]   share_row, share_lanes;
     lanes_t       share_data, rs_other;
     logic [255:0] ru_other;
 
     assign rs_place    = locate(rs_q);
+    assign r4_place    = locate(r4_q);
     assign ru_place    = locate(ru_q[7]);
     assign rs_uses_x   = rs_en_q && rs_place.x;
-    assign share_row   = rs_uses_x ? rs_place.row : ru_place.row;
-    assign share_lanes = rs_uses_x ? rs_place.lanes : ru_place.lanes;
+    assign e1_uses_x   = rs_uses_x || r4_en_q;
+    assign share_row   = r4_en_q ? r4_place.row : rs_uses_x ? rs_place.row : ru_place.row;
+    assign share_lanes = r4_en_q ? r4_place.lanes : rs_uses_x ? rs_place.lanes : ru_place.lanes;
     assign share_data  = pack(share_lanes, read_x(1'b1, share_row, x_q));
 
     assign rs_other = pack(rs_place.lanes, read_cm(rs_place.cm, rs_place.row, cm_q) |
@@ -330,23 +363,26 @@ module ct_rf_vec import ct_pkg::*; (
                                                 read_q(ru_place.q, ru_place.row, q_q)));
 
     assign op_o.rs = rs_uses_x ? share_data : rs_other;
-    assign op_o.ru = (rs_uses_x || ru_place.x) ? share_data[0] : ru_other;
+    assign op_o.ru = (e1_uses_x || ru_place.x) ? share_data[0] : ru_other;
+    assign r4_o    = share_data[0];
 
-    assign rd_conflict_o = ru_en_q[7] && rs_uses_x;
+    assign rd_conflict_o = ru_en_q[7] && e1_uses_x;
 
     // ---------------------------------------------------------------------------
     // Pipeline registers
     // ---------------------------------------------------------------------------
-    // PIPE_CTL, PIPE_STEP, RFV_RST: an empty packet has no vmov and no user of rs and ru.
-    // The other operands have no user in it either (RFV_RD_IDLE).
+    // PIPE_CTL, PIPE_STEP, RFV_RST: an empty packet has no vmov and no user of rs, r4
+    // and ru. The other operands have no user in it either (RFV_RD_IDLE).
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             rs_en_q         <= 1'b0;
+            r4_en_q         <= 1'b0;
             ru_en_q         <= '0;
             vmov_q.valid    <= 1'b0;
             vmov_wr_valid_q <= 1'b0;
         end else if (pipe_i.step) begin
             rs_en_q         <= pipe_i.iss && rd_i.rs_en;
+            r4_en_q         <= pipe_i.iss && rd_i.r4_en;
             ru_en_q         <= {ru_en_q[6:1], pipe_i.iss && rd_i.ru_en};
             vmov_q.valid    <= pipe_i.iss && vmov_i.valid;
             vmov_wr_valid_q <= vmov_q.valid;
@@ -357,6 +393,7 @@ module ct_rf_vec import ct_pkg::*; (
     always_ff @(posedge clk) begin
         if (pipe_i.step) begin
             rs_q           <= rd_i.rs;
+            r4_q           <= rd_i.r4;
             mva_q          <= rd_i.mva;
             mvb_q          <= rd_i.mvb;
             mva_byp_q      <= rd_i.mva_byp;
@@ -381,4 +418,14 @@ module ct_rf_vec import ct_pkg::*; (
     // The unit does not use the sequence number of the packet.
     logic unused_seq;
     assign unused_seq = ^pipe_i.seq;
+
+    // Only write port 5 carries the bypass flag (RFV_ENV_BYP).
+    logic [VMOV_WR-1:0] unused_byp;
+    for (genvar j = 0; j < VMOV_WR; j++) begin : gen_unused_byp
+        assign unused_byp[j] = wr[j].byp;
+    end
+
+    // r4 always selects x.
+    logic unused_r4_file;
+    assign unused_r4_file = ^{r4_place.x, r4_place.q, r4_place.cm};
 endmodule
