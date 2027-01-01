@@ -4,7 +4,6 @@ module ct_ctrl_tb import ct_pkg::*; #(
     parameter int START_PC = 0
 ) (
     input logic clk,
-    input logic [$bits(ct_stall_t)-1:0] stall_schedule_i,
     input logic rst_n,
     input logic [$bits(ct_dpkt_t)-1:0] d_pkt_i,
     input logic [$bits(ct_br_ctl_t)-1:0] br_i,
