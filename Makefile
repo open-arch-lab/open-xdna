@@ -159,8 +159,13 @@ constant: synth
 	    echo "MODULE=$(MODULE): there is no $(SIM_TB), so all outputs have to be constants" >&2; exit 1
 	fi
 
+# A parameter set may turn a module off. It then maps to no cells and has no path to time.
+# The default set always has to have paths.
 sta: synth
-	@source scripts/env.sh
+	@if [ -n "$(strip $(PARAMS))" ] && ! grep -q "Chip area for module" "$(OUT)/synth.log"; then
+	    echo "No cells with $(strip $(PARAMS)), no path to time" | tee "$(OUT)/sta.log"; exit 0
+	fi
+	source scripts/env.sh
 	export COMB_OUTPUTS="$$(python -B scripts/module_info.py comb)"
 	export STATIC_INPUTS="$$(python -B scripts/module_info.py static)"
 	sta -no_init -exit scripts/sta.tcl 2>&1 | tee "$(OUT)/sta.log"
