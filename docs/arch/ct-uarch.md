@@ -123,7 +123,7 @@ tier1 包括标量/AGU/访存/锁/stream/ZOL/cascade 搬运，以及向量寄存
 
 ![CT 分层实现计划](fig/ct-uarch/ct-tier-plan.png)
 
-读图提示：每个方块下方白条是它的验证 Oracle；tier1 的完成判据是 Peano 编出的 ELF 与金模型逐指令比对一致，tier2 的是向量程序的结果比特一致，其中包括定点 1D FFT 内核。
+读图提示：每个方块下方白条是它的验证 Oracle，右侧两个方框是 tier1、tier2 各自的完成判据。
 
 | 功能 | tier1 | tier2 | 验证 Oracle |
 |---|---|---|---|
