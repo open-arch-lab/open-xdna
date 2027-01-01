@@ -4,13 +4,14 @@ from collections import defaultdict
 from itertools import islice
 
 from ct_core_generate import (DUMP_FINAL, DUMP_MID, ENCODINGS, FLOW, LOCK_MEMORY_CASES,
-                              TEMPLATES, TIER2_WORD, packet_writebacks)
+                              TEMPLATES, ERROR_WORD, VECTOR_ROWS, packet_writebacks)
 from ct_core_model import CONTROL, PM_BASE
-from ct_core_program import decode, packet_at, packet_layout, packet_write_targets
+from ct_core_isa import TIER2
+from ct_core_program import encoding_profile, decode, packet_at, packet_layout, packet_write_targets
 
 
 def compiled_point(name):
-    return "CCORE_ISA_3_" + name.replace(".", "_")
+    return "CCORE_ISA_5_" + name.replace(".", "_")
 
 
 def plan(programs):
@@ -22,7 +23,7 @@ def plan(programs):
         "CCORE_ENV_PROG_3_ADJACENT": "Two slots at the same stage write adjacent registers",
         "CCORE_ENV_PROG_3_STAGED": "Two slots at different stages both write the same register",
         "CCORE_ISA_1_COUNTER_SAMPLE": "Both words of the timer are sampled on the marked edge",
-        "CCORE_ISA_2": "Generated program halts after its register dump commits",
+        "CCORE_ISA_4": "Generated program halts after its register dump commits",
         "CCORE_TIMING_FREE_1": "Three complete runs of one image with short, variable and long grants",
         "CCORE_TIMING_FREE_1_RANDOM": "Three complete runs of the same mixed segment at different delays",
         "CCORE_CYCLES_1": "All 24 markers retire on consecutive cycles with no stall",
@@ -36,6 +37,19 @@ def plan(programs):
         "CCORE_RST_1_HALTED": "Tile reset is sampled while done is held",
         "CCORE_RST_2": "At least 32 quiet cycles after reset release",
     }
+    if TIER2:
+        for row in VECTOR_ROWS:
+            points[f"CCORE_ISA_1_{row}"] = f"Execute directed {row} and check its register dump"
+        for cause in ("4x", "compr", "sparse"):
+            points[f"CCORE_CYCLES_2_{cause}"] = f"Isolated {cause} wait with immediate memory grants"
+        for form in ("vst", "reg"):
+            points[f"CCORE_ISA_2_{form}"] = f"Four reads and checked SRS {form} in the same bundle"
+        points["CCORE_SOFT_RST_1_VECTOR"] = "Resume after pause and reset a vector load train"
+        points["CCORE_ISA_4_VECTOR"] = "Random tier-two catalog with full dumps"
+        points["CCORE_TIMING_FREE_1_VECTOR"] = "The same vector program at three response speeds"
+    else:
+        for row in ENCODINGS:
+            points[f"CCORE_ISA_3_{row}"] = f"Tier-one-only execution of {row}"
     for value in range(8):
         points[f"CCORE_ENV_STRAP_1_{value}"] = f"Reset release with neighbor mask {value}"
     for row in ENCODINGS:
@@ -89,6 +103,21 @@ def commits(cycles):
         previous = requests
 
 
+def grant_delays(trial):
+    """Time each consecutive request train to its grant, including void grants."""
+    pending = {}
+    for previous, current in zip(trial, trial[1:]):
+        for port, (req, rsp) in enumerate(zip(previous["out"]["dm_req_o"], current["in"]["dm_rsp_i"])):
+            if not req["req"]:
+                pending.pop(port, None)
+                continue
+            identity = req["tag"], req["addr"], req["we"]
+            if port not in pending or pending[port][0] != identity:
+                pending[port] = identity, previous["index"]
+            if rsp["gnt"] and rsp["gtag"] == req["tag"]:
+                yield current["index"] - pending.pop(port)[1]
+
+
 def transfers(cycle):
     i, o = cycle["in"], cycle["out"]
     return (any(req["req"] or req["commit"] for req in o["dm_req_o"])
@@ -139,6 +168,16 @@ def catalog_hits(cycles, events, hit):
     if not image:
         return
     limit = max(image)
+    names = set()
+    cursor = 0
+    while cursor <= limit:
+        packet, length = packet_at(image, cursor)
+        names.update(encoding_profile(packet)[1])
+        cursor += length
+        if decode(packet)["sys_o"] & 16:
+            break
+    if ENCODINGS.keys() - names:
+        return
     templates = list(TEMPLATES.values())
     for index in range(len(templates)):
         # The initial register/vector setup has no instruction events.
@@ -149,7 +188,7 @@ def catalog_hits(cycles, events, hit):
                 break
             previous_packet = raw
         matching = [t.name for t in templates if previous_packet is not None
-                    and t.match(previous_packet) is not None]
+                    and t.name == packet_layout(previous_packet)[0]]
         if raw and matching == [templates[index].name] and markers[index] == 1 << (index % 4):
             hit(f"CCORE_ISA_1_TEMPLATE_{matching[0]}")
     rows = [row for row in ENCODINGS if row not in FLOW]
@@ -193,7 +232,7 @@ def lock_hits(cycles, label, hit):
         channel = 0 if read else 2
         matches = [(t, delay) for t, port, req, delay in commits(trial)
                    if port == 9 + channel and req["addr"] == 8
-                   and req["we"] == int(not read) and bool(req["wide"]) == (kind == "rel_vector")
+                   and req["we"] == int(not read) and bool(req["wide"]) == (kind in ("rel_vector", "rel_srs"))
                    and ((req["tag"] >> 2) - lock["tag"]) % 16 == (distance if acquire else -distance) % 16]
         if len(matches) != 1 or lock["id"] != 1 or lock["op"] != acquire:
             continue
@@ -263,7 +302,7 @@ def timing_replays(replays):
 
 def unsupported_halt(cycles, events):
     load = [c["index"] for c in configs(cycles, 0)
-            if c["in"]["cfg_addr_i"] == PM_BASE and c["in"]["cfg_wdata_i"] == TIER2_WORD]
+            if c["in"]["cfg_addr_i"] == PM_BASE and c["in"]["cfg_wdata_i"] == ERROR_WORD]
     starts = [c["index"] for c in configs(cycles, 1)
               if c["in"]["cfg_addr_i"] == CONTROL and c["in"]["cfg_wdata_i"] == 1]
     if not load or not starts or load[-1] >= starts[-1]:
@@ -361,23 +400,75 @@ def isolated_hits(cycles, reason, hit):
         hit(f"CCORE_CYCLES_2_{reason}")
 
 
-def sample(cycles, hit, stalled_operation):
+def isolated_vector_hits(cycles, reason, hit):
+    from ct_core_vectors import isolated_vector
+    trial = next(completed_runs(cycles), [])
+    loaded = {c["in"]["cfg_addr_i"] - PM_BASE: c["in"]["cfg_wdata_i"] for c in configs(cycles, 0)}
+    if not trial or loaded != isolated_vector(reason):
+        return
+    transfers = list(commits(trial))
+    reads = [(t, port, req) for t, port, req, _ in transfers if not req["we"]]
+    writes = [req for _, _, req, _ in transfers if req["we"]]
+    waits = [c for c in trial if c["out"]["core_stall_o"]]
+    assert all(delay == 1 for _, _, _, delay in transfers), "non-immediate DM in isolated test"
+    if not reason.startswith("4x"):
+        assert len(waits) == 1 and not any(waits[0]["out"]["cevt_o"][f"stall_{k}"]
+                                           for k in ("mem", "strm", "casc", "lock")), "DCMP_STALL_MASK"
+        if len(reads) == len(writes) == 2 and writes[0]["wmask"] == 255:
+            hit(f"CCORE_CYCLES_2_{reason}")
+        return
+    assert len(waits) == 1 and waits[0]["out"]["cevt_o"]["stall_mem"], "LSU_4X_SECOND"
+    lanes = reads[-4:]
+    if ([port for _, port, _ in lanes] != [9, 10, 9, 10] or not writes
+            or len({req["tag"] >> 2 for _, _, req in lanes}) != 1
+            or [t - lanes[0][0] for t, _, _ in lanes] != [0, 0, 1, 1]):
+        return
+    if reason == "4x":
+        hit("CCORE_CYCLES_2_4x")
+    elif len(writes) == 2 and all(req["wmask"] == 255 for req in writes):
+        same = (writes[0]["tag"] >> 2) == (lanes[0][2]["tag"] >> 2)
+        if same == reason.endswith("vst"):
+            hit("CCORE_ISA_2_" + reason.split("_")[1])
+
+
+def vector_hits(cycles, hit):
+    image = {c["in"]["cfg_addr_i"] - PM_BASE: c["in"]["cfg_wdata_i"] for c in configs(cycles, 0)}
+    trial = next(completed_runs(cycles), [])
+    if not trial or not register_dumps(trial):
+        return
+    names = set()
+    pc = 0
+    while pc <= max(image):
+        raw, length = packet_at(image, pc)
+        names.update(encoding_profile(raw)[1])
+        if decode(raw)["sys_o"] & 16:
+            break
+        pc += length
+    markers = [evt["instr"] for _, evt in instructions(trial) if evt["instr"]]
+    count = sum(not r.mnemonic.startswith(("vldb.sparse", "vldb.compr", "vldb.4x"))
+                for r in VECTOR_ROWS.values())
+    if markers[-count:] == [1 << (n % 4) for n in range(count)]:
+        for row in names & VECTOR_ROWS.keys():
+            hit(f"CCORE_ISA_1_{row}")
+
+
+def sample(cycles, hit, stalled_operation, three_speeds):
     if not cycles:
         return
     unique = set()
     reset_points(cycles, unique.add)
     label = cycles[0]["label"]
-    complete = any(c["out"]["core_done_o"] for c in cycles)
+    complete = any(c["out"]["core_done_o"] and c["in"]["rst_n"] for c in cycles)
     if not complete:
         for point in unique:
             hit(point)
         return
     events = instructions(cycles)
-    if label.startswith("compiled "):
+    if label.startswith(("compiled_", "long_")):
         starts = [c["index"] for c in configs(cycles, 1) if c["in"]["cfg_addr_i"] == CONTROL
                   and c["in"]["cfg_wdata_i"] == 1]
-        if len(starts) == 3:
-            name = label.split()[1]
+        name = next(field.removeprefix("compiled_") for field in label.split() if field.startswith("compiled_"))
+        if len(starts) == len(list(completed_runs(cycles))) == (3 if name in three_speeds else 1):
             unique.add(compiled_point(name))
             waits = defaultdict(list)
             for t, _, _, delay in commits(cycles):
@@ -404,8 +495,14 @@ def sample(cycles, hit, stalled_operation):
                     unique.add("CCORE_ISA_1_COUNTER_SAMPLE")
     elif label.startswith("packet writebacks "):
         packet_writeback_hits(cycles, label.split()[2], unique.add)
-    elif label == "tier-one catalog":
+    elif label.startswith("unit_"):
+        isolated_vector_hits(cycles, label[5:], unique.add)
+    elif label == "vectors catalog":
+        vector_hits(cycles, unique.add)
+    elif label == "tier-one catalog" and list(completed_runs(cycles)):
         catalog_hits(cycles, events, unique.add)
+        if not TIER2:
+            unique.update(f"CCORE_ISA_3_{row}" for row in ENCODINGS if f"CCORE_ISA_1_{row}" in unique)
     elif label == "aligned loops and calls":
         starts = [t for t, evt in events if evt["instr"] == 2]
         stores = [t for t, evt in events if evt["iev"]["store"]]
@@ -422,9 +519,27 @@ def sample(cycles, hit, stalled_operation):
     elif label.startswith("lock ordering "):
         lock_hits(cycles, label, unique.add)
     elif label.startswith("random "):
-        trials = list(islice(completed_runs(cycles), 4))
+        runs = list(completed_runs(cycles))
+        trials = runs[:4]
+        if TIER2 and len(runs) >= 9 and all(register_dumps(t) for t in runs[-3:]):
+            unique.add("CCORE_ISA_4_VECTOR")
+            control = [(c["index"], c["in"]["cfg_wdata_i"]) for c in configs(runs[-3], 1)
+                       if c["in"]["cfg_addr_i"] == CONTROL]
+            if [value for _, value in control] == [1, 0, 1, 2, 1]:
+                loads = [t for t, _, req, _ in commits(runs[-3]) if not req["we"] and req["wide"]]
+                if any(t < control[1][0] for t in loads) and any(
+                        control[2][0] < t <= control[3][0] for t in loads):
+                    unique.add("CCORE_SOFT_RST_1_VECTOR")
+            # Discard the aborted prefix only for the three-run comparison.
+            # A request at t with gnt at t+1 is immediate even if commit=0.
+            restart = control[-1][0]
+            trials_vector = [[c for c in runs[-3] if c["index"] >= restart], *runs[-2:]]
+            waits = [list(grant_delays(t)) for t in trials_vector]
+            if (all(register_dumps(t) for t in trials_vector) and set(waits[0]) == {1}
+                    and len(set(waits[1])) > 1 and sum(d >= 20 for d in waits[2]) >= 32):
+                unique.add("CCORE_TIMING_FREE_1_VECTOR")
         if trials and register_dumps(trials[0]):
-            unique.add("CCORE_ISA_2")
+            unique.add("CCORE_ISA_4")
         if timing_replays(trials[1:]):
             unique.add("CCORE_TIMING_FREE_1_RANDOM")
     for c in configs(cycles, 1):

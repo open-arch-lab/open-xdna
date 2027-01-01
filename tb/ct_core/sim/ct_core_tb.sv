@@ -1,6 +1,6 @@
 // Connects ct_core to plain vectors with the names of its ports.
 module ct_core_tb import oxd_pkg::*, ct_pkg::*; #(
-    parameter int TIER2 = 0,
+    parameter int TIER2 = 1,
     parameter int FQ_DEPTH = 2,
     parameter int LOCK_Q_DEPTH = 8
 ) (
@@ -49,8 +49,37 @@ module ct_core_tb import oxd_pkg::*, ct_pkg::*; #(
     output logic core_enable_o,
     output logic core_done_o,
     output logic core_error_halt_o,
-    output logic core_stall_o
+    output logic core_stall_o,
+    output logic [4820:0] sampled_o
 );
+    // A single VPI read samples every output at the same instant.
+    assign sampled_o = {
+        dm_req_o,
+        lk_req_o,
+        ss_ready_o,
+        ms_o,
+        casc_n_ready_o,
+        casc_w_ready_o,
+        casc_s_valid_o,
+        casc_s_data_o,
+        casc_e_valid_o,
+        casc_e_data_o,
+        bus_req_o,
+        bus_we_o,
+        bus_addr_o,
+        bus_wdata_o,
+        cfg_ack_o,
+        cfg_rdata_o,
+        cevt_o,
+        evt_oor_o,
+        evt_unavail_o,
+        evt_lock_unavail_o,
+        core_enable_o,
+        core_done_o,
+        core_error_halt_o,
+        core_stall_o
+    };
+
     ct_core #(.TIER2(TIER2), .FQ_DEPTH(FQ_DEPTH), .LOCK_Q_DEPTH(LOCK_Q_DEPTH)) dut (
         .clk(clk),
         .rst_n(rst_n),
