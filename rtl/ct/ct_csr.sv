@@ -12,7 +12,7 @@ module ct_csr import ct_pkg::*; (
     input  ct_bitu_t         carry_i,
     input  ct_bitu_t         ms0_i,
     input  ct_ssu_t          ss0_i,
-    input  ct_t2flag_t [2:0] flag_i,
+    input  ct_t2flag_t [3:0] flag_i,
     output ct_cr_t           cr_o,
     output ct_sr_t           sr_o
 );
@@ -89,7 +89,7 @@ module ct_csr import ct_pkg::*; (
     logic       sr_we;
     logic [4:0] sr_data;
 
-    assign flag_set = flag_i[0] | flag_i[1] | flag_i[2];
+    assign flag_set = flag_i[0] | flag_i[1] | flag_i[2] | flag_i[3];
 
     // Port 0 never writes a status register (CSR_ENV_STG).
     assign sr_we   = wr_i[1].we && wr_i[1].dst.cls == CT_RC_SR;
@@ -168,7 +168,7 @@ module ct_csr import ct_pkg::*; (
     assign sr_o = sr_q;
 
     // Inputs that have no use here: no register is wider than five bits, and port 0
-    // always has the stage 1.
+    // always writes from stage 1.
     logic [3:0] unused_inputs;
     assign unused_inputs = {^{pipe_i.iss, pipe_i.seq}, ^wr_i[0].stg, ^wr_i[0].data[31:5],
                             ^wr_i[1].data[31:5]};
