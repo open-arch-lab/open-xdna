@@ -87,7 +87,7 @@
 <text x="184" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu 访存点</text>
 <text x="184" y="330" font-size="11" fill="#24292F" text-anchor="middle">申请、获准、作废、实际访问、读返回</text>
 <text x="591" y="312.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">mem</text>
-<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 方向通道 · 阶段 · we · wide · addr · data · mask</text>
+<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 通道 · 阶段 · we/wide · addr · data · mask</text>
 <text x="184" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">锁 / stream / cascade 端口</text>
 <text x="184" y="412" font-size="11" fill="#24292F" text-anchor="middle">登记、请求、成功、弹出、握手、消费</text>
 <text x="591" y="394.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">side-effect</text>
@@ -107,7 +107,7 @@
 <text x="974" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">逐事件比较</text>
 <text x="974" y="330" font-size="11" fill="#24292F" text-anchor="middle">值相同，且 seq 相同（验证暴露延迟）</text>
 <text x="974" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">done 时全状态快照比较</text>
-<text x="974" y="412" font-size="11" fill="#24292F" text-anchor="middle">全部寄存器 + 数据存储</text>
+<text x="974" y="412" font-size="11" fill="#24292F" text-anchor="middle">全部寄存器 + 数据存储，外部改写过的位置除外</text>
 <text x="974" y="472" font-size="12" fill="#24292F" text-anchor="middle">报告第一个分歧</text>
 <text x="974" y="486" font-size="10" fill="#57606A" text-anchor="middle">seq · 写口 / 通道 · 期望 / 实际</text>
 <text x="784" y="144" font-size="10" fill="#24292F" text-anchor="middle">issue 序列</text>
