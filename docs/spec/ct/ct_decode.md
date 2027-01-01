@@ -480,7 +480,7 @@
 | `vec` | 累加器的加、减、取负、清零 | [指令集手册 §7.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#731-槽内逐-bit-二进制编码) |
 | `vec` | `vmov.d` | [指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码) |
 
-- **`DEC_RESERVED`**：不属于任何指令的编码使 `sys_o.err` 为 1。各槽只有[指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#45-空操作)给出的常量是空操作，所以 `mv`、`vec` 槽全为 0 和 `nop` 槽为 1 都属于这种编码。寄存器字段取了不存在的编号（例如 `x12`、`cm9`、`cr` 编号 12）的编码，不算这条指令的编码，但可能属于另一条指令，例如 `vldb.unpack` 的目的字段为 12 到 15 时，编码属于 `paddb`。手册标为无关的位取任何值都不影响识别。
+- **`DEC_RESERVED`**：不属于任何指令的编码使 `sys_o.err` 为 1。各槽只有[指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#45-空操作)给出的常量是空操作，所以 `nop` 槽为 1 属于这种编码。`mv` 槽全为 0 是 `vadd.8 x0, x0, x0`，`vec` 槽全为 0 是一条 `vmac`，它们是 tier2 指令，不是空操作。寄存器字段取了不存在的编号（例如 `x12`、`cm9`、`cr` 编号 12）的编码，不算这条指令的编码，但可能属于另一条指令，例如 `vldb.unpack` 的目的字段为 12 到 15 时，编码属于 `paddb`。手册标为无关的位取任何值都不影响识别。
 - **`DEC_ERR_ALL`**：只要一个槽有错误，整个包就算错误。
 
 ### 4.4 控制字的内容
@@ -622,7 +622,7 @@
 | `DEC_IDLE` | 参考模型 | 每个单元各有一个没有使用它的包；全部是空操作的包 |
 | `DEC_TIER1` | 参考模型 | 表中每条指令；寄存器字段的最小、最大编号 |
 | `DEC_TIER2` | 参考模型 | `TIER2` 为 0 和 1：每条 tier2 指令各一个包；寄存器字段的最小、最大编号 |
-| `DEC_RESERVED` | 参考模型 | 每个槽随机取编码，与编码表比对；不存在的寄存器编号；只靠寄存器编号是否存在来区分的两条指令 |
+| `DEC_RESERVED` | 参考模型 | 每个槽随机取编码，与编码表比对；每个槽全为 0；不存在的寄存器编号；只靠寄存器编号是否存在来区分的两条指令 |
 | `DEC_ERR_ALL` | 参考模型 | 错误分别在每个槽，其他槽合法 |
 | `DEC_SREG` | 参考模型 | 7 位编码的全部 128 种取值，6 位编码的全部 64 种取值 |
 | `DEC_RD` | 参考模型 | 表中每种来源 |

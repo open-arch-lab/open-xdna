@@ -6,7 +6,7 @@
 
 ![ct_vmv 框图](fig/ct_vmv/ct-vmv-block.png)
 
-读图提示：两个向量源和标量源在 E1 级到达，几种运算并行进行，结果存进 E2 级的寄存器再写回。升精度在 E3 级写回，降精度要经过四级。
+读图提示：左边的源和控制位在 E1 级到达，几种运算并行进行，结果存进 E2 级的寄存器再写回。升精度在 E3 级写回，降精度经过四级。写 `x` 和写 `cm` 各用一个写口，同一拍有两条指令要用同一个写口时取级号小的。
 
 `ct_vmv` 执行 `mv` 槽中 `vmov` 以外的全部向量指令：
 
@@ -92,7 +92,7 @@
 | `dp` | `[165:146]` | `dp` 的当前值，供 E6 级使用（tier2） |
 | `sb` | `[145:114]` | 对应 `ct_rd_t.sb`，E7 级的值 |
 | `vc` | `[113:82]` | 对应 `ct_rd_t.vc`（tier2） |
-| `vp` | `[81:18]` | 对应 `ct_rd_t.vp`，高 32 位是编号加 1 的寄存器（tier2） |
+| `vp` | `[81:18]` | 对应 `ct_rd_t.vp`，高 32 位是编号最低位改为 1 的寄存器（tier2） |
 | `s1` | `[17:12]` | 对应 `ct_rd_t.s1`（tier2） |
 | `s1s` | `[11:6]` | 对应 `ct_rd_t.s1s`（tier2） |
 | `s7` | `[5:0]` | 对应 `ct_rd_t.s7`，E7 级的值（tier2） |
@@ -214,7 +214,12 @@
 
 ### 4.1 识别的指令和操作数
 
-- **`VMV_DECODE`**：`t2_i.mv_v` 为 1 时，按[指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族)、[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.mv`。各指令的操作数都是 E1 级的值，来源如下表。
+- **`VMV_DECODE`**：`t2_i.mv_v` 为 1 时，按[指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族)、[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.mv`。手册各表中有三处按下面理解：
+  - `vlt.bf16` 和 `vge.bf16` 的 `sz` 只能是 `01`，其他取值是保留编码。
+  - `vextract` 的 `sign` 为 0 时是 `.d`，为 1 时是 `.s`。
+  - `vinsert.64`、`vpush.hi.64`、`vpush.lo.64` 和 `vbcstshfl.64` 的标量源与 `vbcst.64` 相同：5 位字段的高 3 位是 `l` 的编号，低 2 位无关。
+
+  各指令的操作数都是 E1 级的值，来源如下表。
 - **`VMV_OFF`**：`TIER2` 为 0 时，全部输出恒为 0。
 
 | 指令 | `op_i.mva` | `op_i.mvb` | 标量源 |
@@ -307,9 +312,9 @@
 | `VMV_ENV_OFF` | 激励约束 | `TIER2` 为 0 时其他输入取随机值 |
 | `VMV_DECODE` | 参考模型 | 每个助记符；目的、源的最小和最大编号；手册标为无关的位取 0 和 1 |
 | `VMV_OFF` | 断言 | 每一拍 |
-| `VMV_ALU` | 参考模型 | 每种运算与三种元素位宽；`.d`、`.s` 与 `vadd_sign` 的全部组合；两个源相等、相差 1、符号相反、取最大值和最小值；`bf16` 的正负零、次正规数、无穷和 NaN |
+| `VMV_ALU` | 参考模型 | 每种运算与它允许的每种元素位宽；`.d`、`.s` 与 `vadd_sign` 的全部组合；两个源相等、相差 1、符号相反、取最大值和最小值；`bf16` 的正负零、次正规数、无穷和 NaN |
 | `VMV_CMP` | 参考模型 | 每个元素单独为真；三种元素位宽 |
-| `VMV_PERM` | 参考模型 | 64 种重排模式，源的每个字节各不相同；移位量为 0、1、63、64、127、128 和 2^32 − 1；`pre` 的 8 个值；四种元素位宽的每个通道；索引超过通道数；`vextract` 的每一类目的 |
+| `VMV_PERM` | 参考模型 | 64 种重排模式，`vshuffle` 两个源的每个字节各不相同；移位量为 0、1、63、64、127、128 和 2^32 − 1；`pre` 的 8 个值；四种元素位宽的每个通道；索引超过通道数；`vextract` 的每一类目的 |
 | `VMV_UPS` | 参考模型 | 6 种模式；`sgn` 与 `crUPSSign` 的全部组合；越界与不越界；`crSat` 为 0、1、3 |
 | `VMV_SRS` | 参考模型 | 两种模式；`sgn` 与 `crSRSSign` 的全部组合；控制寄存器在 E1 之后改变 |
 | `VMV_FP32` | 参考模型 | 随机位模式 |

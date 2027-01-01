@@ -114,7 +114,7 @@ types:
       - {name: dp, width: 20, desc: "`dp` 的当前值，供 E6 级使用（tier2）"}
       - {name: sb, width: 32, desc: "对应 `ct_rd_t.sb`，E7 级的值"}
       - {name: vc, width: 32, desc: 对应 `ct_rd_t.vc`（tier2）}
-      - {name: vp, width: 64, desc: "对应 `ct_rd_t.vp`，高 32 位是编号加 1 的寄存器（tier2）"}
+      - {name: vp, width: 64, desc: "对应 `ct_rd_t.vp`，高 32 位是编号最低位改为 1 的寄存器（tier2）"}
       - {name: s1, width: 6, desc: 对应 `ct_rd_t.s1`（tier2）}
       - {name: s1s, width: 6, desc: 对应 `ct_rd_t.s1s`（tier2）}
       - {name: s7, width: 6, desc: 对应 `ct_rd_t.s7`，E7 级的值（tier2）}
