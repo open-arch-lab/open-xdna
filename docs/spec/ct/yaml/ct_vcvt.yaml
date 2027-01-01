@@ -17,8 +17,8 @@ ports:
   - {name: s7_i, dir: in, width: 6, desc: "`lda` 槽的移位量，E7 级的值"}
   - {name: cr_i, dir: in, type: ct_cr_t, desc: 控制寄存器的当前值}
   - {name: raw_a_i, dir: in, width: 256, desc: "`lda` 槽加载的原始数据，E7 级的值"}
-  - {name: cv4_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: "E4 级送往 `ct_lsu` 的存储数据，E4 级没有 `vst.pack`、`vst.conv` 时未定义"}
-  - {name: cv6_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: "E6 级送往 `ct_lsu` 的存储数据，E6 级没有 `vst.srs` 时未定义"}
+  - {name: cv4_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: "E4 级送往 `ct_lsu` 的存储数据，随 E4 级的 `vst.pack`、`vst.conv` 有效"}
+  - {name: cv6_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: "E6 级送往 `ct_lsu` 的存储数据，随 E6 级的 `vst.srs` 有效"}
   - {name: vwr_a_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: "`st` 槽转换结果对 `w`、`x` 的写回，E2 或 E4 级"}
   - {name: vwr_u_o, dir: out, type: ct_vwr_t, timing: comb, reset: 0, from: {data: [raw_a_i]}, desc: "`lda` 槽转换结果对累加器的写回，E7 或 E9 级"}
   - {name: flag_o, dir: out, type: ct_t2flag_t, timing: comb, reset: 0, from: {f2f: [op_i, cr_i]}, desc: 粘滞标志的置位}
