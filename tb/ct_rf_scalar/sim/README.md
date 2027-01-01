@@ -1,58 +1,35 @@
-# `ct_rf_scalar` 仿真环境
+# `ct_rf_scalar` 仿真验证环境
 
-## 文件
-
-- `ct_rf_scalar_tb.sv` 将 packed 测试信号转换为 `ct_rf_scalar` 的类型端口，并导出 SVA 计数器。
-- `rfs_model.py` 是逐拍标量寄存器堆参考模型。
-- `rfs_stimulus.py` 生成定向、违规和约束随机激励。定向片段覆盖所有寄存器类别、读级、写口、裁决、AGU 写使能和停顿保持情形。
-- `rfs_coverage.py` 从端口记录和模型历史计算功能覆盖，随机记录不计入覆盖。
-- `test_ct_rf_scalar.py` 运行模型、SVA、环境监视和覆盖汇总。`SCOREBOARD=0` 时只保留断言和环境监视。
-- `ct_rf_scalar_sva.sv` 用 `bind` 接入端口历史检查，并支持 `+sva=<规则名>`。
-- `standin/ct_rf_scalar.sv` 是可综合替身和动态选择的错误库。
-- `negative.py` 编译错误库，逐项运行行为植错，并检查两类环境违规报告。
-
-## 运行
+`test_ct_rf_scalar.py` 用 `run_model` 驱动 `ct_rf_scalar_tb.sv`。参考模型逐拍判断有定义的输出，覆盖统计只读取端口历史。
 
 ```sh
-make lint MODULE=ct_rf_scalar RTL=tb/ct_rf_scalar/sim/standin/ct_rf_scalar.sv
-make sim MODULE=ct_rf_scalar SEEDS=20 RTL=tb/ct_rf_scalar/sim/standin/ct_rf_scalar.sv
-make check-negative MODULE=ct_rf_scalar SIM_TB=tb/ct_rf_scalar/sim FORMAL_TB=tb/ct_rf_scalar/sim RTL=tb/ct_rf_scalar/sim/standin/ct_rf_scalar.sv
+make dry MODULE=ct_rf_scalar
+make sim MODULE=ct_rf_scalar SEEDS=20
 ```
 
-断言可以单独选择，例如 `+sva=RFS_CONFLICT`、`+sva=PIPE_OPND_HOLD`、`+sva=PIPE_ENV_STEP` 或 `+sva=RFS_ENV_WR`。行为断言失败输出 `SVA <规则名>` 并终止，环境违规输出 `SVA ERROR <规则名>` 并累计错误，不终止。`SCOREBOARD=0` 关闭逐拍输出比较。
+## 模型与输入约束
 
-## 规则映射
+`ct_rf_scalar_model.py` 以类别和编号标识寄存器。E1 和 E7 只保存读地址，取数时读取该拍开始时的值。写回先作组内裁决，再纳入 AGU 写口作同址裁决。复位覆盖拍末更新，当前拍的组合冲突信号仍由写口和推进信号决定。
 
-| 规则 | 检查 | 文件 |
-| --- | --- | --- |
-| `RFS_RD_E1`、`RFS_RD_E7`、`RFS_RD_OTHER`、`RFS_RD_AGU`、`RFS_RD_PAIR`、`RFS_FIXED`、`RFS_EXT` | 逐拍模型、定向读回和覆盖点 | `rfs_model.py`、`rfs_stimulus.py`、`rfs_coverage.py` |
-| `RFS_WR`、`RFS_GROUP`、`RFS_CROSS`、`RFS_AGU_WR` | 逐拍模型和定向读回 | `rfs_model.py`、`rfs_stimulus.py` |
-| `RFS_CONFLICT` | 推进且定义拍的双向判据，停顿拍独立检查。判据覆盖组内不同级裁决和组间同目的不同级裁决 | `ct_rf_scalar_sva.sv` |
-| `RFS_RST` | 复位后 79 个寄存器读回 | `rfs_model.py`、`rfs_stimulus.py` |
-| `RFS_ENV_WR` | 每个有效标量写口的合法级号监视 | `ct_rf_scalar_sva.sv` |
-| `RFS_COMB` | 输出组合路径由 lint 和结构检查判断 | 构建入口 |
-| `PIPE_STEP`、`PIPE_WB`、`PIPE_RBW`、`PIPE_EMPTY`、`PIPE_RST` | 逐拍模型和定向流水线片段 | `rfs_model.py`、`rfs_stimulus.py` |
-| `PIPE_OPND_HOLD` | 上一拍非推进且非复位时，固定字段和有效 E1/E7 依赖字段保持 | `ct_rf_scalar_sva.sv` |
-| `PIPE_ENV_STEP` | `iss` 时检查 `step` 和 `seq` | `ct_rf_scalar_sva.sv` |
-| `PIPE_CTL`、`PIPE_ENV_CTL`、`PIPE_ENV_OPND`、`PIPE_ENV_QUIESCE` | 本模块没有额外控制字、操作数或 quiesce 端口，适用部分由现有模型和激励约束覆盖 | `rfs_model.py`、`rfs_stimulus.py` |
+`ct_rf_scalar_env.py` 逐拍跟踪 11 级包占用和发射序号。有效写口必须对应一个在途包，并满足写口表的级号以及 9、10 号口的目的限制。模块没有 `TIER2` 参数，验证包含 10 号口。按译码规格 §4.2、§4.4，未使用的读地址可以任取，端口没有各槽的使用标志，因此发射时只检查地址能否用接口表示。停顿期间保持的是已发射包，未发射的 D 级地址仍可变化。
 
-未实现停顿输出、对外事务或 `quiesce_i`，因此 `PIPE_STALL`、`PIPE_STALL_PATH`、`PIPE_IDLE`、`PIPE_ONCE`、`PIPE_NO_SPEC` 和 `PIPE_QUIESCE` 不适用于本模块。
+模块没有寄存器操作数输入、停顿输出、对外事务或 `quiesce_i`。操作数保持和切换在输出端观察，四拍和更长的复位用 `rst_n` 产生。按流水线约定 §10 排除 `PIPE_ONCE`、`PIPE_NO_SPEC`、`PIPE_STALL`、`PIPE_IDLE`、`PIPE_QUIESCE` 的 11 个测试点。
 
-## 植错映射
+## 随机激励
 
-| 编号 | 植错 | 预期检查 |
-| ---: | --- | --- |
-| 1 | 标量写口和 AGU 写口同目的时漏报跨口冲突 | `RFS_CONFLICT` |
-| 2 | 不同组的同目的写入漏报跨组冲突 | `RFS_CONFLICT` |
-| 3 | 停顿拍错误地报告写冲突 | `RFS_CONFLICT` |
-| 4 | 0、1 号口同级写不同 `r`，且另有冲突时漏报真正冲突 | `RFS_CONFLICT` |
-| 5 | 有效 E1 包停顿时改变 `op_o` | `PIPE_OPND_HOLD` |
+`ct_rf_scalar_cases.py` 每个种子产生 7200 拍。推进、发射候选包、写回密度和地址集中程度按不同周期独立变化，混合连续发射、空包排空、短停顿、长停顿、等待中的包撤销和随时插入的同步复位。数据混合随机位、全零、全一、单一置位和符号边界。无效的写回字段和空闲读地址使用随机位。
 
-同级同一寄存器的写入属于 spec 未定义情形，SVA 在该拍跳过 `RFS_CONFLICT`。环境违规当拍跳过 `RFS_CONFLICT`，下一拍起至下一个复位拍含复位拍均停止行为比较。替身在未定义写入后改变内部值，保证误比较时能够暴露问题。
+每个包携带读地址、各个写口的目的和写回级。变延迟写口提前避开同口同拍的占用。停顿时有效写回随包保持。部分加法、指针后增和二维 AGU 步进从 `ports.now()` 取 E1 操作数，乘法从 `yield` 得到的 E1 输出计算 E2 结果。其余直接产生写回，遍历 §3 允许的目的类别和四种 AGU 写使能的组合。同包同级同址的结果在 §7 未定义，产生包时按级号和目的去重。
 
-## 环境假设
+## 定向激励和命中条件
 
-- 有效写口的 `stg` 必须落在该写口规定的写回级。`we=0` 的级号、目的和数据不受限制。
-- `iss=1` 必须同时满足 `step=1`，并且 `seq` 从复位后的零开始逐次递增。违规监视只计数，不终止仿真。
-- 复位拍的输入字段保持随机，环境监视不把复位随机字段当作违规报告。复位后从下一拍恢复定义状态。
-- 停顿拍写口和 AGU 写口可以变化，状态保持。读地址依赖字段只在对应流水级有包时比较。
+| 用例 | 补充情形 |
+|---|---|
+| `scan and reset` | 全部 79 个寄存器写成非零值，遍历读地址，满流水线停顿中复位，随后逐个读回零值 |
+| `port sweep` | 各通用写口依次写各类目的。对外部目的，在写入前后读同编号的 R 寄存器，检查是否误写 |
+| `collisions` | 对齐不同写回级，覆盖同址 DJ、端口 7 与 10 的 DP 裁决、外部目的参与或绕过组内裁决、A 组三写、四组同址和组内落选后的组间裁决 |
+| `read boundaries` | E2 和 E6 改写、E7 两个读口同拍覆盖、冲突停顿后在推进拍复位、真实包与空包交替到达 E7 |
+
+`sample` 按推进拍定位 E1 和 E7，忽略空包中无定义的字段。遍历类情形要在同一条轨迹内收齐所有成员。写回结果在下一次可能覆盖该寄存器之前经读口观察，复位隔断读回窗口。组内丢弃的异址写需要有前后两次读数才能确认目的保持不变。
+
+默认种子 1234 下共有 192 条情形。按随机激励优先计数，随机命中 173 条，其余 19 条由定向激励补齐。用 `ONLY` 加用例名前缀可以单独运行定向用例。
