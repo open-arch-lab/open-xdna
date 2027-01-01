@@ -42,6 +42,10 @@
 <path d="M875,580 L875,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M675,516 L675,606 L520,606 L520,640" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
 <path d="M675,606 L930,606 L930,640" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M485,478 L610,478" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M190,348 L190,711 L935,711 L935,696" fill="none" stroke="#7F7F7F" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" marker-end="url(#af)"/>
+<path d="M540,640 L540,593 L822,593 L822,501 L850,501" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M822,531 L850,531" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
 <path d="M544,914 L588,914" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
 <path d="M544,936 L588,936" fill="none" stroke="#8C6D46" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#as)"/>
 <path d="M544,958 L588,958" fill="none" stroke="#0E8088" stroke-width="1.5" marker-end="url(#at)"/>
@@ -100,6 +104,8 @@
 <circle cx="740" cy="580" r="2.5" fill="#57606A"/>
 <circle cx="875" cy="580" r="2.5" fill="#57606A"/>
 <circle cx="675" cy="606" r="2.5" fill="#24292F"/>
+<circle cx="485" cy="478" r="2.5" fill="#57606A"/>
+<circle cx="822" cy="531" r="2.5" fill="#24292F"/>
 <rect x="40" y="906" width="26" height="15" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="40" y="928" width="26" height="15" rx="3" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.25"/>
 <rect x="40" y="950" width="26" height="15" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
@@ -165,6 +171,7 @@
 <text x="1253" y="157" font-size="10" fill="#57606A" text-anchor="middle">事件 · 状态</text>
 <text x="322" y="196.5" font-size="11" fill="#57606A">fcmd</text>
 <text x="540" y="574" font-size="11" fill="#57606A">控制字</text>
+<text x="500" y="472" font-size="11" fill="#57606A">读地址</text>
 <text x="40" y="873" font-size="13" font-weight="700" fill="#24292F">图例</text>
 <text x="40" y="893" font-size="12" font-weight="700" fill="#57606A">功能配色</text>
 <text x="74" y="918" font-size="12" fill="#24292F">流水线控制</text>

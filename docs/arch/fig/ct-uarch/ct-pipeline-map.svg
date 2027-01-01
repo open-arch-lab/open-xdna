@@ -218,7 +218,7 @@
 <text x="877.5" y="238.6" font-size="10" fill="#24292F" text-anchor="middle">jl 写 lr</text>
 <text x="598.5" y="346.1" font-size="10" fill="#24292F" text-anchor="middle">算地址</text>
 <text x="598.5" y="359.1" font-size="10" fill="#24292F" text-anchor="middle">写回指针</text>
-<text x="598.5" y="390.6" font-size="10" fill="#24292F" text-anchor="middle">生成请求</text>
+<text x="598.5" y="390.6" font-size="10" fill="#24292F" text-anchor="middle">译出方向 · bank</text>
 <text x="784.5" y="390.6" font-size="10" fill="#24292F" text-anchor="middle">跨 tile 传输寄存器（请求送到目标 bank 边界）</text>
 <text x="1063.5" y="384.1" font-size="10" fill="#24292F" text-anchor="middle">读数据</text>
 <text x="1063.5" y="397.1" font-size="10" fill="#24292F" text-anchor="middle">返回 · 对齐</text>
@@ -262,13 +262,16 @@
 <text x="1063.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">vmac.f 写回</text>
 <text x="34" y="658" font-size="12" font-weight="700" fill="#1F2328">写回点汇总</text>
 <text x="598.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">标量 · AGU</text>
-<text x="691.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">mul · mv</text>
+<text x="691.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">mul · mv 槽</text>
+<text x="691.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">vpack · vconv</text>
 <text x="784.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vups</text>
-<text x="877.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">lr · vsrsm</text>
+<text x="877.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">lr</text>
+<text x="877.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">vsrsm · vsrs</text>
 <text x="970.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vmac · SRAM</text>
-<text x="1063.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vmac.f</text>
-<text x="1156.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">load · SS</text>
-<text x="1156.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">SCD · vst.srs</text>
+<text x="1063.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">vmac.f</text>
+<text x="1063.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">解压的 dp</text>
+<text x="1156.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">load·SS·SCD</text>
+<text x="1156.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">解压 · vst.srs</text>
 <text x="1249.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">srSS0</text>
 <text x="1342.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">vlda.ups</text>
 <text x="1528.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">子字写</text>

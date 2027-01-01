@@ -86,11 +86,11 @@
 <text x="462" y="136" font-size="13" font-weight="700" fill="#1F2328">vec 槽矩阵 MAC</text>
 <text x="462" y="153" font-size="11" fill="#24292F">23 种整数模式 · 3 种 bf16 模式</text>
 <text x="462" y="179" font-size="10" fill="#57606A">✓ 金模型 matrix_vec_ops + FFT</text>
-<text x="674" y="136" font-size="13" font-weight="700" fill="#1F2328">访存内嵌变换</text>
-<text x="674" y="153" font-size="11" fill="#24292F">UPS / SRS / PACK / CONV</text>
+<text x="674" y="136" font-size="13" font-weight="700" fill="#1F2328">格式转换</text>
+<text x="674" y="153" font-size="11" fill="#24292F">UPS·SRS·PACK·CONV·取整</text>
 <text x="674" y="179" font-size="10" fill="#57606A">✓ 金模型</text>
-<text x="250" y="228" font-size="13" font-weight="700" fill="#1F2328">稀疏 / 压缩加载</text>
-<text x="250" y="245" font-size="11" fill="#24292F">解包 · 解压 · 稀疏</text>
+<text x="250" y="228" font-size="13" font-weight="700" fill="#1F2328">ldb 槽的特殊加载</text>
+<text x="250" y="245" font-size="11" fill="#24292F">解包 · 压缩 · 稀疏 · vldb.4x</text>
 <text x="250" y="271" font-size="10" fill="#57606A">✓ 金模型</text>
 <text x="468" y="230" font-size="10" fill="#57606A">TIER2 = 0 时遇到 tier2 指令：</text>
 <text x="468" y="246" font-size="10" fill="#57606A">译码为“未实现”→ error_halt，</text>
