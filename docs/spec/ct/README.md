@@ -48,7 +48,7 @@
 | [ct_vmac.md](ct_vmac.md) | [ct_vmac.yaml](yaml/ct_vmac.yaml) | 草案 | `vec` 槽的矩阵乘加和累加器运算 |
 | [ct_vmv.md](ct_vmv.md) | [ct_vmv.yaml](yaml/ct_vmv.yaml) | 草案 | `mv` 槽的向量运算：逐元素运算、比较、重排和精度转换 |
 | [ct_vcvt.md](ct_vcvt.md) | [ct_vcvt.yaml](yaml/ct_vcvt.yaml) | 草案 | `lda`、`st` 槽的格式转换 |
-| [ct_dcmp.md](ct_dcmp.md) | [ct_dcmp.yaml](yaml/ct_dcmp.yaml) | 草案 | `ldb` 槽的解包，以及压缩、稀疏加载的解压 |
+| [ct_dcmp.md](ct_dcmp.md) | [ct_dcmp.yaml](yaml/ct_dcmp.yaml) | 已冻结 | `ldb` 槽的解包，以及压缩、稀疏加载的解压 |
 | [ct_srs.md](ct_srs.md) | [ct_srs.yaml](yaml/ct_srs.yaml) | 已冻结 | 降精度运算，由 `ct_vmv` 和 `ct_vcvt` 例化 |
 | [ct_ups.md](ct_ups.md) | [ct_ups.yaml](yaml/ct_ups.yaml) | 已冻结 | 升精度运算，由 `ct_vmv` 和 `ct_vcvt` 例化 |
 
