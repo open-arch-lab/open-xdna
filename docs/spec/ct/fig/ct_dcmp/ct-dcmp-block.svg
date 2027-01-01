@@ -24,6 +24,8 @@
 <path d="M250,345 L520,345" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M164,445 L275,445 L275,475 L300,475" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M375,445 L375,175" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M990,272 L785,272 L785,255" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M990,420 L785,420 L785,375" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M480,636 L524,636" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
 <path d="M480,658 L524,658" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <!-- mod -->
@@ -40,6 +42,7 @@
 <rect x="990" y="120" width="160" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="990" y="300" width="160" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="990" y="380" width="160" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="990" y="235" width="160" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="990" y="460" width="160" height="50" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="240" y="300" width="10" height="110" fill="#FFFFFF" stroke="#24292F" stroke-width="1.25"/>
 <path d="M241.5,410 L245,403 L248.5,410" fill="none" stroke="#24292F" stroke-width="1"/>
@@ -76,13 +79,15 @@
 <text x="785" y="142" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">展开</text>
 <text x="785" y="159" font-size="11" fill="#24292F" text-anchor="middle">按掩码放字节</text>
 <text x="785" y="227" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">解包</text>
-<text x="785" y="244" font-size="11" fill="#24292F" text-anchor="middle">扩展符号</text>
+<text x="785" y="244" font-size="11" fill="#24292F" text-anchor="middle">符号或零扩展</text>
 <text x="1070" y="143" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_vec</text>
 <text x="1070" y="157" font-size="10" fill="#57606A" text-anchor="middle">vwr_b · qwr</text>
 <text x="1070" y="323" font-size="12" fill="#24292F" text-anchor="middle">ct_csr</text>
 <text x="1070" y="337" font-size="10" fill="#57606A" text-anchor="middle">flag_o</text>
 <text x="1070" y="403" font-size="12" fill="#24292F" text-anchor="middle">ct_rf_scalar</text>
-<text x="1070" y="417" font-size="10" fill="#57606A" text-anchor="middle">dp_wr_o</text>
+<text x="1070" y="417" font-size="10" fill="#57606A" text-anchor="middle">dp_i · dp_wr_o</text>
+<text x="1070" y="258" font-size="12" fill="#24292F" text-anchor="middle">ct_csr</text>
+<text x="1070" y="272" font-size="10" fill="#57606A" text-anchor="middle">unpack_sign_i</text>
 <text x="1070" y="483" font-size="12" fill="#24292F" text-anchor="middle">ct_ctrl · ct_agu · ct_lsu</text>
 <text x="1070" y="497" font-size="10" fill="#57606A" text-anchor="middle">stall_o · skip_o</text>
 <text x="245" y="294" font-size="10" fill="#57606A" text-anchor="middle">E1–E7</text>
