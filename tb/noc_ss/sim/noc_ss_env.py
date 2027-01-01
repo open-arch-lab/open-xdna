@@ -124,7 +124,7 @@ class Environment:
             return broken
         for edge in getattr(self.ports, "absent", ()):
             base, count = IN[edge]
-            if any(w["tvalid"] for w in sw[base:base + count]) or any(outputs[edge + "_ready_o"] >> i & 1 for i in range(count)):
+            if any(w["tvalid"] for w in sw[base:base + count]) or inputs[edge + "_ready_i"]:
                 broken.add("NSS_ENV_EDGE")
 
         req, addr = inputs["cfg_req_i"], inputs["cfg_addr_i"]
@@ -150,6 +150,8 @@ class Environment:
             broken.add("NSS_ENV_CONFIG")
         cfg = self.activity.cfg
         fifo = cfg.reg[MASTERS[4]]
-        if fifo & EN and (fifo & PKT or not cfg.circuit(4)):
+        # A=6 or 7 selects no arbiter, so even an all-ones register
+        # readback test cannot put packet traffic into the FIFO.
+        if fifo & EN and ((fifo & PKT and (fifo & 7) < 6) or not cfg.circuit(4)):
             broken.add("NSS_ENV_FIFO")
         return broken
