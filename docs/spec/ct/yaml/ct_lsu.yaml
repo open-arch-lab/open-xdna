@@ -30,7 +30,7 @@ ports:
   - {name: vwrb_o, dir: out, type: ct_vwr_t, timing: comb_from_reg, reset: 0, desc: E7 级 `ldb` 槽向量加载的写回}
   - {name: raw_a_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: E7 级 `lda` 槽加载的原始数据，送转换单元（tier2）}
   - {name: raw_b_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: E7 级 `ldb` 槽加载的原始数据，送转换单元（tier2）}
-  - {name: raw_b6_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: "E6 级 `ldb` 槽 `CT_LS_RAW` 加载的原始数据，包停在 E6 的第二拍起有效，其他情形未定义（tier2）"}
+  - {name: raw_b6_o, dir: out, width: 256, timing: comb_from_reg, reset: 0, desc: "E6 级 `ldb` 槽 `CT_LS_RAW` 加载的原始数据，随停在 E6 的第二拍及以后的这种加载有效（tier2）"}
   - {name: stall_o, dir: out, width: 4, timing: comb, reset: 0, from: [dm_rsp_i.gnt, dm_rsp_i.gtag], desc: 等待数据存储，第 0 到 3 位依次为南、西、北、本地}
   - {name: st_pend_o, dir: out, width: 10, timing: comb_from_reg, reset: 0, desc: 第 i 位对应 E(i+2) 级的包，为 1 表示它还有存储没有写完}
   - {name: evt_oor_o, dir: out, width: 1, timing: reg, reset: 0, desc: 访问了低窗口，单拍脉冲}
