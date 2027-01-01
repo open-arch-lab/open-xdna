@@ -20,7 +20,7 @@
 <path d="M744,398 L784,398" fill="none" stroke="#24292F" stroke-width="2"/>
 <path d="M784,234 L784,398" fill="none" stroke="#24292F" stroke-width="2"/>
 <path d="M784,316 L824,316" fill="none" stroke="#24292F" stroke-width="2" marker-end="url(#ak)"/>
-<path d="M600,508 L600,528 L1150,528 L1150,160 L1124,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M784,398 L784,528 L1150,528 L1150,160 L1124,160" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
 <path d="M974,344 L974,370" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M974,426 L974,452" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M520,726 L564,726" fill="none" stroke="#8C6D46" stroke-width="1.25" marker-end="url(#as)" stroke-dasharray="5 3"/>
@@ -79,15 +79,15 @@
 <text x="184" y="149" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">发射点 D → E1</text>
 <text x="184" y="166" font-size="11" fill="#24292F" text-anchor="middle">本拍发射的包</text>
 <text x="591" y="148.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">issue</text>
-<text x="591" y="162.96" font-size="11" fill="#24292F" text-anchor="middle">seq · pc · len · bits · flags</text>
+<text x="591" y="162.96" font-size="11" fill="#24292F" text-anchor="middle">seq · pc · len · bits</text>
 <text x="184" y="231" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">寄存器堆各写口</text>
 <text x="184" y="248" font-size="11" fill="#24292F" text-anchor="middle">NWP 个写口，写回拍采样</text>
 <text x="591" y="230.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">wb（每写口）</text>
-<text x="591" y="244.96" font-size="11" fill="#24292F" text-anchor="middle">seq(生产者) · rf · idx · mask · data · conflict</text>
+<text x="591" y="244.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 级 · rf · idx · mask · data · 丢弃的切片</text>
 <text x="184" y="313" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu 访存点</text>
 <text x="184" y="330" font-size="11" fill="#24292F" text-anchor="middle">申请、获准、作废、实际访问、读返回</text>
 <text x="591" y="312.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">mem</text>
-<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 通道 · 阶段 · we · addr · data · mask</text>
+<text x="591" y="326.96" font-size="11" fill="#24292F" text-anchor="middle">seq · 方向 · 通道 · 阶段 · we · addr · data · mask</text>
 <text x="184" y="395" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">锁 / stream / cascade 端口</text>
 <text x="184" y="412" font-size="11" fill="#24292F" text-anchor="middle">登记、请求、成功、弹出、握手、消费</text>
 <text x="591" y="394.96" font-size="11" font-weight="700" fill="#24292F" text-anchor="middle">side-effect</text>
@@ -113,7 +113,7 @@
 <text x="784" y="144" font-size="10" fill="#24292F" text-anchor="middle">issue 序列</text>
 <text x="982" y="238" font-size="10" fill="#24292F">预期事件</text>
 <text x="790" y="272" font-size="10" fill="#24292F">实际</text>
-<text x="612" y="546" font-size="10" fill="#24292F">外部时序作为输入（不比较）：停顿拍数、stream 字到达时刻、锁等待长度</text>
+<text x="804" y="546" font-size="10" fill="#24292F">外部操作的结果作为输入（不比较）：读到的数据、非阻塞操作是否成功</text>
 <text x="982" y="362" font-size="10" fill="#57606A">done</text>
 <text x="388" y="626" font-size="11" fill="#57606A">SV DPI-C 实时送模型；也可写文件离线比较</text>
 <text x="40" y="686" font-size="13" font-weight="700" fill="#1F2328">图例</text>
@@ -131,5 +131,5 @@
 <text x="574" y="774" font-size="12" fill="#24292F">done 触发 / 报告</text>
 <text x="902" y="730" font-size="12" fill="#24292F">记录队列</text>
 <text x="902" y="752" font-size="12" fill="#24292F">输出（给人看）</text>
-<text x="40" y="802" font-size="11" fill="#57606A">外部不确定性（stream 何时到、锁何时放）由 RTL 侧记录并喂给模型；RTL 自己的选择（取哪个字、是否重复握手、锁值、下一个 PC）由模型独立计算后比较。</text>
+<text x="40" y="802" font-size="11" fill="#57606A">停顿拍数和等待长度只用来诊断，不提供给模型；RTL 自己的选择（取哪个字、是否重复握手、锁值、下一个 PC）由模型独立计算后比较。</text>
 </g></svg>
