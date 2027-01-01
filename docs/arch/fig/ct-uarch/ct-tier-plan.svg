@@ -22,9 +22,9 @@
 <rect x="664" y="116" width="196" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="665" y="164" width="194" height="21" fill="#FFFFFF"/>
 <line x1="664" y1="164" x2="860" y2="164" stroke="#D6B656" stroke-width="0.75"/>
-<rect x="240" y="208" width="196" height="70" rx="4" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="240" y="208" width="196" height="70" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="241" y="256" width="194" height="21" fill="#FFFFFF"/>
-<line x1="240" y1="256" x2="436" y2="256" stroke="#8C959F" stroke-width="0.75"/>
+<line x1="240" y1="256" x2="436" y2="256" stroke="#D6B656" stroke-width="0.75"/>
 <rect x="40" y="354" width="196" height="70" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="41" y="402" width="194" height="21" fill="#FFFFFF"/>
 <line x1="40" y1="402" x2="236" y2="402" stroke="#6C8EBF" stroke-width="0.75"/>
@@ -71,13 +71,12 @@
 <rect x="335" y="792" width="26" height="15" rx="3" fill="#D0F0EF" stroke="#0E8088" stroke-width="1.25"/>
 <rect x="482.5" y="770" width="26" height="15" rx="3" fill="#EFE6D8" stroke="#8C6D46" stroke-width="1.25"/>
 <rect x="482.5" y="792" width="26" height="15" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="900" y="770" width="30" height="15" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="900" y="792" width="30" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
+<rect x="900" y="770" width="30" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="4 2"/>
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">CT 分层实现计划：tier1 → tier2</text>
 <text x="24" y="58" font-size="12" fill="#57606A">本图回答：先做哪些功能、后做哪些，每块用什么 Oracle 验证，做完能达到哪个里程碑。</text>
 <text x="240" y="102" font-size="14" font-weight="700" fill="#24292F">tier2</text>
-<text x="285.1" y="102" font-size="11" fill="#57606A">参数化向量计算通路（VEC_W*、MAC_LANES*）</text>
+<text x="285.1" y="102" font-size="11" fill="#57606A">向量与矩阵计算通路，支持全部指令</text>
 <text x="40" y="338" font-size="14" font-weight="700" fill="#24292F">tier1</text>
 <text x="85.1" y="338" font-size="11" fill="#57606A">标量 · 访存 · 同步 · 搬运 · 向量寄存器堆存储（先做）</text>
 <text x="452" y="672" font-size="12" fill="#24292F" text-anchor="middle">前置：数据搬运底座（IT + MT + NoC + 极简 CP，CT 位置先用 stub 占位）</text>
@@ -85,15 +84,15 @@
 <text x="250" y="153" font-size="11" fill="#24292F">ALU · shuffle · vups/vsrsm</text>
 <text x="250" y="179" font-size="10" fill="#57606A">✓ 金模型 vec_mv_ops / shuffle</text>
 <text x="462" y="136" font-size="13" font-weight="700" fill="#1F2328">vec 槽矩阵 MAC</text>
-<text x="462" y="153" font-size="11" fill="#24292F">int8/int16/cint16/bf16 子集</text>
+<text x="462" y="153" font-size="11" fill="#24292F">23 种整数模式 · 3 种 bf16 模式</text>
 <text x="462" y="179" font-size="10" fill="#57606A">✓ 金模型 matrix_vec_ops + FFT</text>
 <text x="674" y="136" font-size="13" font-weight="700" fill="#1F2328">访存内嵌变换</text>
 <text x="674" y="153" font-size="11" fill="#24292F">UPS / SRS / PACK / CONV</text>
 <text x="674" y="179" font-size="10" fill="#57606A">✓ 金模型</text>
 <text x="250" y="228" font-size="13" font-weight="700" fill="#1F2328">稀疏 / 压缩加载</text>
-<text x="250" y="245" font-size="11" fill="#24292F">可选</text>
-<text x="250" y="271" font-size="10" fill="#57606A">✓ 按需再定</text>
-<text x="468" y="230" font-size="10" fill="#57606A">tier1 期间遇到 tier2 指令：</text>
+<text x="250" y="245" font-size="11" fill="#24292F">解包 · 解压 · 稀疏</text>
+<text x="250" y="271" font-size="10" fill="#57606A">✓ 金模型</text>
+<text x="468" y="230" font-size="10" fill="#57606A">TIER2 = 0 时遇到 tier2 指令：</text>
 <text x="468" y="246" font-size="10" fill="#57606A">译码为“未实现”→ error_halt，</text>
 <text x="468" y="262" font-size="10" fill="#57606A">并在 commit trace 中报告</text>
 <text x="50" y="374" font-size="13" font-weight="700" fill="#1F2328">取指 · 对齐 · 拆槽</text>
@@ -136,8 +135,8 @@
 <text x="924" y="164" font-size="12" fill="#24292F">目标内核（定点 1D FFT）在 RTL 上的</text>
 <text x="924" y="182" font-size="12" fill="#24292F">输出与金模型、8845HS 实机</text>
 <text x="924" y="200" font-size="12" fill="#24292F">100% 比特一致</text>
-<text x="924" y="232" font-size="11" fill="#57606A">按目标内核（如 FFT）</text>
-<text x="924" y="250" font-size="11" fill="#57606A">裁剪 tier2 子集，避免一次做全</text>
+<text x="924" y="232" font-size="11" fill="#57606A">全部 tier2 指令逐条与金模型对拍，</text>
+<text x="924" y="250" font-size="11" fill="#57606A">再运行真实内核</text>
 <text x="924" y="378" font-size="14" font-weight="700" fill="#1F2328">tier1 第一步</text>
 <text x="924" y="402" font-size="12" fill="#24292F">Peano 编译的真实 ELF 在 RTL 上</text>
 <text x="924" y="420" font-size="12" fill="#24292F">逐指令协同仿真差分</text>
@@ -158,6 +157,5 @@
 <text x="516.5" y="782" font-size="12" fill="#24292F">锁 / Trace</text>
 <text x="516.5" y="804" font-size="12" fill="#24292F">胶合 / 配置</text>
 <text x="694" y="782" font-size="12" fill="#24292F">完成后进入下一里程碑</text>
-<text x="942" y="782" font-size="12" fill="#24292F">虚线框 = 可选</text>
-<text x="942" y="804" font-size="12" fill="#24292F">前置条件（已有）</text>
+<text x="942" y="782" font-size="12" fill="#24292F">前置条件（已有）</text>
 </g></svg>

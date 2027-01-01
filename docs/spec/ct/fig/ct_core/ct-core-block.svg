@@ -20,21 +20,23 @@
 <path d="M1080,145 L1190,145" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M315,170 L315,215" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)" marker-start="url(#ac)"/>
 <path d="M485,170 L485,215" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)" marker-start="url(#ac)"/>
-<path d="M740,250 L795,250 L795,228 L850,228" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M795,250 L795,342 L850,342" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M795,285 L850,285" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
-<path d="M740,478 L795,478 L795,423 L850,423" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
-<path d="M795,478 L850,478" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<path d="M795,478 L795,537 L850,537" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<path d="M740,363 L820,363 L820,290 L850,290" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)" marker-start="url(#ac)"/>
+<path d="M740,250 L795,250 L795,218 L850,218" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M795,250 L795,322 L850,322" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M795,264 L850,264" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
+<path d="M740,464 L795,464 L795,386 L850,386" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)" marker-start="url(#ak)"/>
+<path d="M795,438 L850,438" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M795,464 L795,542 L850,542" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M795,490 L850,490" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M740,350 L822,350 L822,276 L850,276" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)" marker-start="url(#ac)"/>
 <path d="M485,275 L485,580 L1030,580 L1030,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M1030,580 L1030,228 L980,228" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M1030,285 L980,285" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M1030,342 L980,342" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M1030,423 L980,423" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M1030,480 L980,480" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M1030,537 L980,537" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M470,580 L470,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,580 L1030,218 L980,218" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,270 L980,270" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,322 L980,322" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,386 L980,386" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,438 L980,438" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,490 L980,490" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M1030,542 L980,542" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M485,580 L470,580 L470,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M605,580 L605,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M740,580 L740,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M875,580 L875,640" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
@@ -61,12 +63,13 @@
 <rect x="610" y="335" width="130" height="56" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
 <line x1="610" y1="341" x2="740" y2="341" stroke="#9673A6" stroke-width="0.75"/>
 <line x1="610" y1="385" x2="740" y2="385" stroke="#9673A6" stroke-width="0.75"/>
-<rect x="850" y="205" width="130" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="850" y="262" width="130" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="850" y="319" width="130" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="850" y="400" width="130" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="850" y="457" width="130" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
-<rect x="850" y="514" width="130" height="46" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="196" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="248" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="300" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="364" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="416" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="468" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="850" y="520" width="130" height="44" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="430" y="640" width="120" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
 <rect x="430" y="776" width="120" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="565" y="640" width="120" height="56" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
@@ -80,13 +83,19 @@
 <rect x="24" y="320" width="126" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="1190" y="117" width="126" height="56" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <circle cx="190" cy="348" r="2.5" fill="#7F7F7F"/>
+<circle cx="795" cy="250" r="2.5" fill="#24292F"/>
+<circle cx="795" cy="264" r="2.5" fill="#24292F"/>
+<circle cx="795" cy="438" r="2.5" fill="#24292F"/>
+<circle cx="795" cy="464" r="2.5" fill="#24292F"/>
+<circle cx="795" cy="490" r="2.5" fill="#24292F"/>
 <circle cx="1030" cy="580" r="2.5" fill="#57606A"/>
-<circle cx="1030" cy="285" r="2.5" fill="#57606A"/>
-<circle cx="1030" cy="342" r="2.5" fill="#57606A"/>
-<circle cx="1030" cy="423" r="2.5" fill="#57606A"/>
-<circle cx="1030" cy="480" r="2.5" fill="#57606A"/>
-<circle cx="1030" cy="537" r="2.5" fill="#57606A"/>
-<circle cx="470" cy="580" r="2.5" fill="#57606A"/>
+<circle cx="1030" cy="270" r="2.5" fill="#57606A"/>
+<circle cx="1030" cy="322" r="2.5" fill="#57606A"/>
+<circle cx="1030" cy="386" r="2.5" fill="#57606A"/>
+<circle cx="1030" cy="438" r="2.5" fill="#57606A"/>
+<circle cx="1030" cy="490" r="2.5" fill="#57606A"/>
+<circle cx="1030" cy="542" r="2.5" fill="#57606A"/>
+<circle cx="485" cy="580" r="2.5" fill="#57606A"/>
 <circle cx="605" cy="580" r="2.5" fill="#57606A"/>
 <circle cx="740" cy="580" r="2.5" fill="#57606A"/>
 <circle cx="875" cy="580" r="2.5" fill="#57606A"/>
@@ -116,18 +125,20 @@
 <text x="675" y="492" font-size="11" fill="#24292F" text-anchor="middle">向量 · vmov</text>
 <text x="675" y="360" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_csr</text>
 <text x="675" y="377" font-size="11" fill="#24292F" text-anchor="middle">cr · sr</text>
-<text x="915" y="225" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_alu</text>
-<text x="915" y="242" font-size="11" fill="#24292F" text-anchor="middle">标量运算</text>
-<text x="915" y="282" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_mov</text>
-<text x="915" y="299" font-size="11" fill="#24292F" text-anchor="middle">标量搬运</text>
-<text x="915" y="339" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_agu ×3</text>
-<text x="915" y="356" font-size="11" fill="#24292F" text-anchor="middle">地址生成</text>
-<text x="915" y="420" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_vmv</text>
-<text x="915" y="437" font-size="11" fill="#24292F" text-anchor="middle">tier2</text>
-<text x="915" y="477" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_vmac</text>
-<text x="915" y="494" font-size="11" fill="#24292F" text-anchor="middle">tier2</text>
-<text x="915" y="534" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_vcvt</text>
-<text x="915" y="551" font-size="11" fill="#24292F" text-anchor="middle">tier2</text>
+<text x="915" y="215" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_alu</text>
+<text x="915" y="232" font-size="11" fill="#24292F" text-anchor="middle">标量运算</text>
+<text x="915" y="267" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_mov</text>
+<text x="915" y="284" font-size="11" fill="#24292F" text-anchor="middle">标量搬运</text>
+<text x="915" y="319" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_agu ×3</text>
+<text x="915" y="336" font-size="11" fill="#24292F" text-anchor="middle">地址生成</text>
+<text x="915" y="383" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_vmv</text>
+<text x="915" y="400" font-size="11" fill="#24292F" text-anchor="middle">mv 槽向量</text>
+<text x="915" y="435" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_vmac</text>
+<text x="915" y="452" font-size="11" fill="#24292F" text-anchor="middle">矩阵</text>
+<text x="915" y="487" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_vcvt</text>
+<text x="915" y="504" font-size="11" fill="#24292F" text-anchor="middle">格式转换</text>
+<text x="915" y="539" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_dcmp</text>
+<text x="915" y="556" font-size="11" fill="#24292F" text-anchor="middle">解包 · 解压</text>
 <text x="490" y="665" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_lsu</text>
 <text x="490" y="682" font-size="11" fill="#24292F" text-anchor="middle">访存</text>
 <text x="490" y="802" font-size="12" fill="#24292F" text-anchor="middle">ct_dm_arb ×4</text>

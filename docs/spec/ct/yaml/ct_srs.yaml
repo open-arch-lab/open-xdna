@@ -1,0 +1,21 @@
+# ct_srs 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_srs
+rule_prefix: SRS
+clock: clk
+
+parameters:
+  - {name: SRC_W, type: int, default: 1024, allowed: [512, 1024], desc: 源的位宽}
+  - {name: RES_W, type: int, default: 512, allowed: [256, 512], desc: 结果的位宽}
+require: [SRC_W == 2 * RES_W]
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: en_i, dir: in, width: 1, desc: 1 表示本拍结束时各级前进一级}
+  - {name: mode_i, dir: in, type: ct_srs_e, desc: 第一级的元素位宽}
+  - {name: sign_i, dir: in, width: 1, desc: 第一级的目标符号，1 为有符号}
+  - {name: sat_i, dir: in, width: 2, desc: 第一级的饱和方式，编码同 `crSat`}
+  - {name: rnd_i, dir: in, width: 4, desc: 第一级的舍入方式，编码同 `crRnd`}
+  - {name: sh_i, dir: in, width: 6, desc: 第一级的移位量}
+  - {name: src_i, dir: in, width: SRC_W, desc: 第一级的累加器通道，从最低位开始依次排列}
+  - {name: of_o, dir: out, width: 1, timing: comb_from_reg, desc: 第三级的运算至少有一个通道越界}
+  - {name: res_o, dir: out, width: RES_W, timing: comb_from_reg, desc: 第四级的结果，从最低位开始依次排列}

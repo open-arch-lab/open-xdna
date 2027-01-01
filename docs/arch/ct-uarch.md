@@ -10,7 +10,7 @@
 
 ![CT 顶层框图](fig/ct-uarch/ct-top-block.png)
 
-读图提示：左边 `ct_core` 按“前端 → 6 槽执行单元 → 寄存器堆 → `ct_lsu`”自上而下排列，中间 `ct_mem` 是锁、bank 仲裁、8 个 bank 和 DMA，右边是 stream switch 与配置；线宽和斜杠数字给出位宽，虚线框（`*`）是 tier2 模块，四周虚线框是 tile 外的对端。为了图面清楚，`ct_csr`、`ct_pbus` 和 `ct_vcvt` 没有画出。
+读图提示：左边 `ct_core` 按“前端 → 6 槽执行单元 → 寄存器堆 → `ct_lsu`”自上而下排列，中间 `ct_mem` 是锁、bank 仲裁、8 个 bank 和 DMA，右边是 stream switch 与配置；线宽和斜杠数字给出位宽，虚线框（`*`）是 tier2 模块，四周虚线框是 tile 外的对端。为了图面清楚，`ct_csr`、`ct_pbus`、`ct_vcvt` 和 `ct_dcmp` 没有画出。
 
 ### 1.1 模块清单
 
@@ -23,22 +23,24 @@
 | `ct_pm` | 程序存储的仲裁，存储本身是一个 1024 × 128 bit 的 `oxd_sram`；单端口，取指优先，配置访问在取指口空闲时受理；清零 | `PM_DEPTH`、`STARVE_LIMIT` | tier1 |
 | `ct_ifetch` | PC/块地址生成、分支与 ZOL 重定向、取指队列 | `FQ_DEPTH=2` | tier1 |
 | `ct_align` | 32 B 窗口内按 `Inst[3:0]` 前缀切出一个包（16–128 bit） | — | tier1 |
-| `ct_decode` | 78 种包模板 → 6 个槽字段；槽内译码 → 控制字 | — | tier1（`mv`/`vec` 完整译码在 tier2） |
+| `ct_decode` | 78 种包模板 → 6 个槽字段；槽内译码 → 控制字 | `TIER2` | tier1；`TIER2` 为 1 时译码全部指令 |
 | `ct_ctrl` | 转移决议、延迟槽、`ls/le/lc` 的存放和 ZOL、`done` 与停机、停顿汇总、推进条件 `step` 与发射序号 `seq`、core 复位、core 控制和调试寄存器、`jl` 写 `lr` | — | tier1 |
 | `ct_rf_scalar` | `r0..r31`、`s0..s3`、`p/m/dn/dj/dc 0..7`、`sp`、`lr`、`dp` | 端口数见 §4.3 | tier1 |
 | `ct_alu` | `alu` 槽的标量运算：加减、逻辑、比较、移位、除法步进、`mul`（2 拍）、`movx` | — | tier1 |
 | `ct_mov` | 标量搬运和立即数装载：`mv` 槽的 `mov`、`mov.d1..6`、`add.nc`，`lng` 槽的 `movxm`，`lda` 槽的 `mova`；向量单元的标量结果也从这里写回 | — | tier1 |
 | `ct_agu` ×3 | AGU-A / AGU-B / AGU-S：1D/2D/3D 地址与指针后改写，1 拍 | 地址宽 20 | tier1 |
-| `ct_lsu` | `lda`/`ldb`/`st` 三条访存通道：带标签的请求与提交位、同一批访问的先后、读数据保持与对齐、子字读改写 | — | tier1（UPS/SRS/PACK 在 `ct_vcvt`） |
+| `ct_lsu` | `lda`/`ldb`/`st` 三条访存通道：带标签的请求与提交位、同一批访问的先后、读数据保持与对齐、子字读改写 | — | tier1（格式转换在 `ct_vcvt`，解压在 `ct_dcmp`） |
 | `ct_lockq` | `acq`/`rel` 的按序事务队列，见 §4.2.4 | `LOCK_Q_DEPTH=8` | tier1 |
 | `ct_pbus` | 处理器总线：`lda.tm`/`st.tm`，在 E5 访问 | — | tier1 |
 | `ct_stream_if` | 核侧 `SS`/`MS`：每个 `SS` 端口的按序读队列、`MS` 一次性握手、包头/控制包头组装、`srSS0/srMS0` 的更新 | — | tier1 |
 | `ct_casc_if` | 核侧 `SCD`/`MCD`：2 项接收 FIFO（出口直通，发送侧无存储）、`SCD` 按序读队列、`MCD` 一次性握手、方向选择 | `CASC_W=512` | tier1 |
 | `ct_csr` | `cr*`/`sr*` 控制状态寄存器 | — | tier1 |
 | `ct_rf_vec` | `w/x/y`（24 × 256）、`q0..q3`、`cm/bm/am`（9 × 1024）的架构存储、切片写使能与搬运通路 | — | tier1 |
-| `ct_vmv` | `mv` 槽 1D 向量 ALU、shuffle、移位、`vups`/`vsrsm` | `VEC_W` | tier2 |
-| `ct_vmac` | `vec` 槽矩阵乘累加与累加器运算 | `MAC_LANES` | tier2 |
-| `ct_vcvt` | 访存内嵌的数据转换（UPS、SRS、PACK、UNPACK、CONV），以及 `st`、`ldb` 槽中寄存器到寄存器的同类转换 | — | tier2 |
+| `ct_vmv` | `mv` 槽向量运算：512 位逐元素运算、比较、重排、移位、`vups`、`vsrsm` | — | tier2 |
+| `ct_vmac` | `vec` 槽矩阵乘累加与累加器运算，整数和 `bf16` 共用乘法阵列 | — | tier2 |
+| `ct_vcvt` | `lda`、`st` 槽的格式转换（UPS、SRS、PACK、CONV、取整），包括写寄存器的形式 | — | tier2 |
+| `ct_dcmp` | `ldb` 槽的解包，以及压缩、稀疏加载的解压：320 B 环形缓冲、按掩码展开、等待数据时停顿 | — | tier2 |
+| `ct_srs`、`ct_ups` | 降精度（四级流水）和升精度（组合逻辑），`ct_vmv` 和 `ct_vcvt` 各例化一份 | `SRC_W` | tier2 |
 | `ct_dm_arb` | 数据存储的仲裁：每物理 bank 一个轮转仲裁器，同一逻辑 bank 的偶/奇两个仲裁器一次原子地选出一组获准请求；清零。存储本身是 8 个 512 × 128 bit 的 `oxd_sram` | `STARVE_LIMIT` | tier1 |
 | `ct_lock` | 16 把 6-bit 信号量；4 个 core 口 + 4 个 DMA 口 + 配置口；每把锁一个仲裁器，每拍一次判定，不同锁并行。逐拍行为见 [ct_lock.md](../spec/ct/ct_lock.md) | — | tier1 |
 | `dma_engine`（`rtl/dma/`） | 2 S2MM + 2 MM2S、16 BD、任务队列、task-complete-token；存储口固定 128 bit，按段访问。三种 tile 共用，见 [dma-uarch.md](dma-uarch.md) | — | tier1 |
@@ -91,12 +93,12 @@
 | F3 | `ct_align` | 在 32 B 窗口中按前缀确定包长，切出一个包；延迟槽与 ZOL 末包识别 |
 | D | `ct_decode`、`ct_ctrl` | 模板拆槽、槽内译码；检查发射条件（停顿、`done` 之后的放行计数、没有实现的编码） |
 | E1 | `ct_rf_scalar`、`ct_ctrl`、`ct_alu`、`ct_mov`、`ct_agu`、`ct_stream_if`、`ct_casc_if` | 读寄存器；标量运算写回；AGU 算地址并写回指针；分支决议；`mv`/`vec` 槽读源操作数；阻塞 `MS`/`MCD` 一次性握手（未被接收则在此冻结），非阻塞 `MS` 在 `step` 拍尝试推入；采样 `crMCDEn`；写 `ls`/`le`/`lc` 在离开本级时生效 |
-| E2 | `ct_alu`、`ct_vmv`、`ct_rf_vec`、`ct_lockq`、`ct_stream_if` | `mul`、`mv` 槽向量运算与 `vmov` 写回（`mv` 槽向量旁路）；`st` 读 `q`；`acq`/`rel` 与 `mov r, SS` 在进入本级时登记到按序事务队列（锁队列满则留在 E1 冻结） |
+| E2 | `ct_alu`、`ct_vmv`、`ct_vcvt`、`ct_rf_vec`、`ct_lockq`、`ct_stream_if` | `mul`、`mv` 槽向量运算与 `vmov` 写回（`mv` 槽向量旁路）；`vpack`、`vconv`、`vfloor` 写回；`st` 读 `q`；`acq`/`rel` 与 `mov r, SS` 在进入本级时登记到按序事务队列（锁队列满则留在 E1 冻结） |
 | E3 | `ct_lsu`、`ct_vmv`、`ct_vmac`、`ct_stream_if` | 访存请求在流水寄存器中向 tile 边界传送；`vmac` 读累加器输入；`vups` 写回；非阻塞 `MS` 更新 `srMS0` |
-| E4 | `ct_lsu`、`ct_dm_arb`、`ct_ctrl`、`ct_vcvt` | load 与在 E5 写的存储（`st`、`vst`、`vst.pack`、`vst.conv`）发 bank 申请（带事务标签，提前一拍仲裁）；`jl` 写 `lr`；`vsrs` 写回 |
+| E4 | `ct_lsu`、`ct_dm_arb`、`ct_ctrl`、`ct_vcvt`、`ct_vmv` | load 与在 E5 写的存储（`st`、`vst`、`vst.pack`、`vst.conv`）发 bank 申请（带事务标签，提前一拍仲裁）；`jl` 写 `lr`；`vsrs`、`vsrsm` 写回 |
 | E5 | `ct_dm_arb`、`ct_vmac`、`ct_casc_if`、`ct_pbus` | 标签匹配、授权有效且提交位为 1 时读/写 SRAM，否则在此冻结并重发；`vmac` 写回；`vmov SCD` 在本级采样 `crSCDEn`，并按发射次序进入 cascade 读队列；`lda.tm`/`st.tm` 在本级访问处理器总线，得到应答之前冻结 |
-| E6 | `ct_lsu`、`ct_vmac` | 读数据返回与对齐；`vmac.f` 写回；`vst.srs` 的 bank 申请 |
-| E7 | `ct_rf_*`、`ct_lsu`、`ct_stream_if`、`ct_casc_if`、`ct_vcvt` | load、`SS`、`SCD` 写回（消费事务结果槽中已保存的数据）；`vst.srs` 写 SRAM；`vunpack` 读 `w`、`vlda.ups` 读 `s`、子字存储读 `r`；非阻塞 `SS` 在首次到达本级时尝试一次；阻塞 `SS`/`SCD` 的数据未到时在此冻结 |
+| E6 | `ct_lsu`、`ct_vmac`、`ct_dcmp` | 读数据返回与对齐；`vmac.f` 写回；压缩、稀疏加载写 `dp`；`vst.srs` 的 bank 申请 |
+| E7 | `ct_rf_*`、`ct_lsu`、`ct_stream_if`、`ct_casc_if`、`ct_vcvt`、`ct_dcmp` | load、`SS`、`SCD` 写回（消费事务结果槽中已保存的数据）；`vunpack`、`vldb.unpack`、压缩和稀疏加载写回；`vst.srs` 写 SRAM；`vunpack` 读 `w`、`vlda.ups` 读 `s`、子字存储读 `r`；非阻塞 `SS` 在首次到达本级时尝试一次；阻塞 `SS`/`SCD` 的数据未到时在此冻结 |
 | E8 | `ct_csr`、`ct_lockq`、`ct_vcvt` | 按本次流读的快照更新 `srSS0`；`vlda.ups` 读 `crSat`；消费 `acq` 的成功位，尚未获取则在此冻结 |
 | E9 | `ct_vcvt` | `vlda.ups` 写回 |
 | E10 | `ct_lsu` | 子字存储把 E5 读出的旧字与 E7 读出的 `r` 合并，发 bank 申请 |
@@ -117,7 +119,7 @@
 
 ## 3. 分层实现计划
 
-tier1 先做标量/AGU/访存/锁/stream/ZOL/cascade 搬运，以及向量寄存器堆的完整架构存储（256-bit 访存和 cascade 进出 `x`/`bm` 需要它），能跑 Peano 编出的控制流与数据搬运内核；tier2 再加参数化 1D 向量（`mv` 槽）和矩阵 MAC（`vec` 槽）的计算通路。
+tier1 先做标量/AGU/访存/锁/stream/ZOL/cascade 搬运，以及向量寄存器堆的完整架构存储（256-bit 访存和 cascade 进出 `x`/`bm` 需要它），能跑 Peano 编出的控制流与数据搬运内核；tier2 加上 `mv` 槽向量运算、`vec` 槽矩阵运算、格式转换和解压的计算通路，支持指令集的全部指令。参数 `TIER2` 为 0 时只实现 tier1。
 
 ![CT 分层实现计划](fig/ct-uarch/ct-tier-plan.png)
 
@@ -135,12 +137,12 @@ tier1 先做标量/AGU/访存/锁/stream/ZOL/cascade 搬运，以及向量寄存
 | `lda.tm`/`st.tm`、`event`、`done` | ✓ | | 实测用例 |
 | DMA（2 S2MM + 2 MM2S、16 BD）、cfg 与控制包 | ✓ | | mlir-aie 生成的 BD / 配置 / 控制包 + 双 tile 测试 |
 | commit trace（`ct_trace`） | ✓ | | 与金模型逐事件对拍本身（§4.5） |
-| `mv` 槽：1D 向量 ALU、shuffle、移位、`vups`、`vsrsm` | | ✓（`VEC_W` 参数化） | 金模型 `vec_mv_ops`、`shuffle_modes` |
-| `vec` 槽：`vmac` 等（int8/int16/cint16/bf16 子集） | | ✓（`MAC_LANES` 参数化） | 金模型 `matrix_vec_ops` + FFT 内核 |
+| `mv` 槽：1D 向量 ALU、shuffle、移位、`vups`、`vsrsm` | | ✓ | 金模型 `vec_mv_ops`、`shuffle_modes` |
+| `vec` 槽：`vmac` 等，全部整数、复数、稀疏和 `bf16` 模式 | | ✓ | 金模型 `matrix_vec_ops` + FFT 内核 |
 | 访存内嵌 UPS/SRS/PACK/CONV | | ✓ | 金模型 |
-| 稀疏/压缩加载 | | 可选 | — |
+| 解包、稀疏和压缩加载、`vldb.4x` | | ✓ | 金模型 |
 
-tier1 期间遇到 tier2 指令：译码为“未实现”。这个包不发射，已经发射的包照常排空，然后置 `error_halt` 停机，不静默执行。
+`TIER2` 为 0 的 core 遇到 tier2 指令时译码为“未实现”。这个包不发射，已经发射的包照常排空，然后置 `error_halt` 停机，不静默执行。
 
 ---
 
@@ -246,7 +248,7 @@ vlda:     E1   E2   E3   E4   E4   E5   E6   E7   —
 **时序确定性分两层**：
 
 1. 按发射包数计的可见延迟，在有无停顿时都是确定的。
-2. 去掉外部停顿（锁、stream、cascade、DMA 与邻核造成的等待）后，Open-XDNA 的周期数 = 真实发射的包数 + 排空空包数 + 非 `step` 拍数。非 `step` 拍包括前端气泡、`jl` 等 `lr` 的后端保持、本核访存之间的 bank 冲突与作废后的重发、tier2 窄通路的多拍运算，以及排空后等待事务完成的拍；同一拍有多个原因时只算一拍。这几项只取决于控制流和本核的访存地址，所以给定程序和输入数据，周期数是确定的。但它依赖数据：条件分支的走向、由寄存器给出的循环次数、本核几个访存口之间的 bank 冲突，都随数据变化。它也不追求与参考硬件逐拍一致：参考硬件的前端深度和气泡情况未公开，周期数对比放在性能评估中做，不影响功能。
+2. 去掉外部停顿（锁、stream、cascade、DMA 与邻核造成的等待）后，Open-XDNA 的周期数 = 真实发射的包数 + 排空空包数 + 非 `step` 拍数。非 `step` 拍包括前端气泡、`jl` 等 `lr` 的后端保持、本核访存之间的 bank 冲突与作废后的重发、`vldb.4x` 的第二次访问、压缩和稀疏加载的等待，以及排空后等待事务完成的拍；同一拍有多个原因时只算一拍。这几项只取决于控制流和本核的访存地址，所以给定程序和输入数据，周期数是确定的。但它依赖数据：条件分支的走向、由寄存器给出的循环次数、本核几个访存口之间的 bank 冲突、压缩和稀疏记录的长度，都随数据变化。它也不追求与参考硬件逐拍一致：参考硬件的前端深度和气泡情况未公开，周期数对比放在性能评估中做，不影响功能。
 
 #### 4.2.2 推进条件 `step`
 
@@ -258,7 +260,9 @@ vlda:     E1   E2   E3   E4   E4   E5   E6   E7   —
 4. E1 有阻塞 `MS` 写或使能的 `vmov MCD`，一次性握手尚未完成，且对端的寄存 ready 为 0（§4.2.5）；`crMCDEn` = 0 的 `vmov MCD` 不在此列；
 5. E1 有锁指令要在本拍进入 E2，而锁队列没有空槽（§4.2.4）；
 6. E5 有 `lda.tm`/`st.tm`，处理器总线还没有使能或没有应答；
-7. tier2 计算通路窄于 512 bit 时一条向量指令的多拍运算。
+7. 压缩、稀疏加载需要前面加载的数据才能确定记录长度，而数据还没有到达（[`ct_dcmp`](../spec/ct/ct_dcmp.md)）。
+
+向量和矩阵运算都是全流水的，不产生停顿。
 
 `CORE_CONTROL.enable` 为 0、core 处于复位或已经停机时，`step` 同样为 0，已经开始的对外事务照常进行。
 
@@ -424,7 +428,7 @@ DMA 通道和 stream 路径的复位规则见 [ct-intf.md](ct-intf.md) §8.2。
   - W/X：`vec` 槽和 `mv` 槽的源操作数各有专用读口；`W_RS_PORT` 做成共享口，服务 `st` 槽和 `ldb` 槽的读者，E1 的读者优先，E7 的读者（`vunpack`）读到 E1 读者的寄存器，与实测一致；仿真断言并输出 `rd_conflict`。
   - CM：E1 与 E3 两类读者各用一个读口，不冲突，与实测“没有可见影响”一致。
   - 不采用“只让冲突的那条指令晚一拍”的做法，理由同 §4.2：它会把同一个包拆开，破坏按包计数的延迟。
-- W/CM 寄存器堆宽，读口多路选择器面积大。`VEC_W` 只缩小 tier2 的计算通路，不缩小架构寄存器：X 的 512-bit 配对视图、CM/BM 的 1024/512-bit 分片、`vmov.lo/hi $cm, SCD` 对另一半清零都按指令集规范保留；计算通路变窄时分多个微步算完，最后按包一次写回。若面积仍超预算，W 可改用多读口寄存器堆宏或锁存器阵列。
+- W/CM 寄存器堆宽，读口多路选择器面积大。若面积超预算，W 可改用多读口寄存器堆宏或锁存器阵列。
 
 ### 4.4 存储子系统：仲裁、相邻 tile 接口、SRAM 宏组织
 

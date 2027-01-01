@@ -1,0 +1,15 @@
+# ct_ups 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_ups
+rule_prefix: UPS
+
+parameters:
+  - {name: SRC_W, type: int, default: 512, allowed: [256, 512], desc: 源的位宽}
+
+ports:
+  - {name: mode_i, dir: in, type: ct_ups_e, desc: 元素位宽}
+  - {name: sign_i, dir: in, width: 1, desc: 1 表示源元素有符号}
+  - {name: sat_i, dir: in, width: 1, desc: 1 表示越界时饱和}
+  - {name: sh_i, dir: in, width: 6, desc: 左移位数，无符号}
+  - {name: src_i, dir: in, width: SRC_W, desc: 源元素，从最低位开始依次排列}
+  - {name: res_o, dir: out, width: 1024, timing: comb, from: [mode_i, sign_i, sat_i, sh_i, src_i], desc: 累加器通道，从最低位开始依次排列}
+  - {name: of_o, dir: out, width: 1, timing: comb, from: [mode_i, sign_i, sh_i, src_i], desc: 至少一个通道越界}

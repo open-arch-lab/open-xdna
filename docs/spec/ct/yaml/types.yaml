@@ -47,7 +47,7 @@ types:
       - {name: mcd, width: 1, desc: cascade 写没有空间}
       - {name: lockq, width: 1, desc: 锁事务队列满}
       - {name: pbus, width: 1, desc: 等待处理器总线}
-      - {name: vec, width: 1, desc: 向量多拍运算}
+      - {name: vec, width: 1, desc: 压缩、稀疏加载等待数据}
 
   # 标量寄存器
   - name: ct_rc_e
@@ -92,8 +92,9 @@ types:
       - {name: sb, width: 5, desc: 子字存储的 `r`，在 E7 读}
       - {name: vc, width: 5, desc: "`vec` 槽读 `conf` 的 `r`（tier2）"}
       - {name: vp, width: 5, desc: "`mv` 槽向量指令的 `r` 源，64 位时为偶数编号（tier2）"}
-      - {name: s1, width: 2, desc: 在 E1 读的 `s`（tier2）}
-      - {name: s7, width: 2, desc: 在 E7 读的 `s`（tier2）}
+      - {name: s1, width: 2, desc: "`mv` 槽在 E1 读的 `s`（tier2）"}
+      - {name: s1s, width: 2, desc: "`st` 槽在 E1 读的 `s`（tier2）"}
+      - {name: s7, width: 2, desc: "`lda` 槽在 E7 读的 `s`（tier2）"}
   - name: ct_op_t
     kind: struct
     desc: 标量寄存器堆给出的操作数。没有写明的都是 E1 级的值，读法同指令集手册 §4.3.2 的扩展规则
@@ -110,10 +111,12 @@ types:
       - {name: r29, width: 32, desc: "`r29` 的值（tier2）"}
       - {name: r31, width: 32, desc: "`r31` 的值"}
       - {name: lr, width: 20, desc: "`lr` 的值"}
+      - {name: dp, width: 20, desc: "`dp` 的当前值，供 E6 级使用（tier2）"}
       - {name: sb, width: 32, desc: "对应 `ct_rd_t.sb`，E7 级的值"}
       - {name: vc, width: 32, desc: 对应 `ct_rd_t.vc`（tier2）}
       - {name: vp, width: 64, desc: "对应 `ct_rd_t.vp`，高 32 位是编号加 1 的寄存器（tier2）"}
       - {name: s1, width: 6, desc: 对应 `ct_rd_t.s1`（tier2）}
+      - {name: s1s, width: 6, desc: 对应 `ct_rd_t.s1s`（tier2）}
       - {name: s7, width: 6, desc: 对应 `ct_rd_t.s7`，E7 级的值（tier2）}
 
   # 地址生成
@@ -359,6 +362,14 @@ types:
       - {name: stg, width: 4, desc: 生产者所在的级，随 `we` 有效}
       - {name: sel, type: ct_vsel_t, desc: 目的寄存器，随 `we` 有效}
       - {name: data, width: 1024, desc: "写入的值，从最低位开始依次对应选中的切片，随 `we` 有效"}
+  - name: ct_qhwr_t
+    kind: struct
+    desc: 在 E7 级对半个 `q` 的写
+    fields:
+      - {name: we, width: 1, desc: 写有效}
+      - {name: idx, width: 2, desc: "`q` 的编号，随 `we` 有效"}
+      - {name: hi, width: 1, desc: "1 写 `q` 的高 64 位，0 写低 64 位，随 `we` 有效"}
+      - {name: data, width: 64, desc: 写入的值，随 `we` 有效}
   - name: ct_vmov_ctl_t
     kind: struct
     desc: "`mv` 槽 `vmov` 的控制字"
@@ -372,8 +383,8 @@ types:
     kind: struct
     desc: D 级译出的向量读地址
     fields:
-      - {name: rs, type: ct_vsel_t, desc: "`st` 槽的向量源，在 E1 读"}
-      - {name: rs_en, width: 1, desc: "`st` 槽在 E1 读 `rs`"}
+      - {name: rs, type: ct_vsel_t, desc: "`st` 槽的向量源，或 `vldb.4x` 的地址源，在 E1 读"}
+      - {name: rs_en, width: 1, desc: "在 E1 读 `rs`"}
       - {name: ru, type: ct_vsel_t, desc: "`vunpack` 的源，在 E7 读（tier2）"}
       - {name: ru_en, width: 1, desc: "`vunpack` 在 E7 读 `ru`（tier2）"}
       - {name: rq, width: 2, desc: "存储 `q` 的编号，在 E2 读"}
@@ -401,6 +412,26 @@ types:
       - {name: ac1, width: 1024, desc: "对应 `ct_vrd_t.ac1`，E3 级的值（tier2）"}
       - {name: ac2, width: 1024, desc: "对应 `ct_vrd_t.ac2`，E3 级的值（tier2）"}
 
+  # 精度转换
+  - name: ct_ups_e
+    kind: enum
+    width: 2
+    desc: 升精度的元素位宽
+    values:
+      - {name: CT_UPS_8_32, value: 0, desc: 8 位到 32 位}
+      - {name: CT_UPS_16_64, value: 1, desc: 16 位到 64 位}
+      - {name: CT_UPS_16_32, value: 2, desc: 16 位到 32 位}
+      - {name: CT_UPS_32_64, value: 3, desc: 32 位到 64 位}
+  - name: ct_srs_e
+    kind: enum
+    width: 2
+    desc: 降精度的元素位宽
+    values:
+      - {name: CT_SRS_32_8, value: 0, desc: 32 位到 8 位}
+      - {name: CT_SRS_64_16, value: 1, desc: 64 位到 16 位}
+      - {name: CT_SRS_32_16, value: 2, desc: 32 位到 16 位}
+      - {name: CT_SRS_64_32, value: 3, desc: 64 位到 32 位}
+
   # 访存
   - name: ct_lsop_e
     kind: enum
@@ -418,8 +449,14 @@ types:
       - {name: CT_LS_V256, value: 8, desc: "256 位，`w` 或 `am`"}
       - {name: CT_LS_CV4, value: 9, desc: "256 位存储，数据在 E4 由转换单元给出：`vst.pack`、`vst.conv`（tier2）"}
       - {name: CT_LS_CV6, value: 10, desc: "256 位存储，数据在 E6 由转换单元给出：`vst.srs`（tier2）"}
-      - {name: CT_LS_RAW, value: 11, desc: "256 位加载，只送转换单元，不写寄存器（tier2）"}
+      - {name: CT_LS_RAW, value: 11, desc: "256 位加载，只送转换或解压单元，不写寄存器（tier2）"}
       - {name: CT_LS_4X, value: 12, desc: "`vldb.4x`，四路各 8 B（tier2）"}
+  - name: ct_g4_t
+    kind: struct
+    desc: "`vldb.4x` 的参数，与指令的字段相同"
+    fields:
+      - {name: hi, width: 1, desc: 1 取源的高 4 个地址，0 取低 4 个}
+      - {name: sz, width: 2, desc: "元素位宽：0 为 16 位，1 为 32 位，2 为 64 位"}
   - name: ct_ls_ctl_t
     kind: struct
     desc: 一条访存通道的控制字
@@ -428,6 +465,7 @@ types:
       - {name: st, width: 1, desc: "1 为存储。`lda` 槽只有子字存储为 1，`ldb` 槽恒为 0，`st` 槽恒为 1"}
       - {name: sdst, type: ct_sreg_t, desc: 标量加载的目的寄存器}
       - {name: vdst, type: ct_vsel_t, desc: 向量加载的目的寄存器}
+      - {name: g4, type: ct_g4_t, desc: "`vldb.4x` 的参数，随 `op` 为 `CT_LS_4X` 有效（tier2）"}
   - name: ct_scd_ctl_t
     kind: struct
     desc: cascade 读的控制字

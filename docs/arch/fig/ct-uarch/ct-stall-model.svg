@@ -212,7 +212,7 @@
 <text x="165" y="606.96" font-size="11" fill="#24292F" text-anchor="middle">SCD：E7 读无数据；MCD：E1 未握手</text>
 <text x="165" y="640.96" font-size="11" fill="#24292F" text-anchor="middle">访存：访问级无匹配的有效授权</text>
 <text x="165" y="674.96" font-size="11" fill="#24292F" text-anchor="middle">processor bus（lda.tm / st.tm）</text>
-<text x="165" y="708.96" font-size="11" fill="#24292F" text-anchor="middle">tier2 窄计算通路的多拍运算</text>
+<text x="165" y="708.96" font-size="11" fill="#24292F" text-anchor="middle">压缩 / 稀疏加载：数据不够一次输出</text>
 <text x="165" y="742.96" font-size="11" fill="#24292F" text-anchor="middle">CORE_CONTROL 停止 / 事件、调试 halt</text>
 <text x="540" y="765" font-size="10" fill="#57606A" text-anchor="middle">后端不推进</text>
 <text x="816" y="770" font-size="12" font-weight="700" fill="#24292F">step = ¬stall ∧ ¬后端保持 ∧（发射包 ∨ 排空空包）</text>
