@@ -2,7 +2,9 @@
 
 from ct_core_ports import cache_ports
 from ct_core_program import LC, LE, LR, LS, SP, Program, bits
-from mov_model import CR_FIELDS, SR_FIELDS, pack_cr, pack_sr
+from ct_mov_model import CR_FIELDS, SR_FIELDS
+from ct_core_isa import pack
+from ct_core_vector import Partial, cut, mask, output, unknown
 
 CONTROL = 0x32000
 STATUS = 0x32004
@@ -40,12 +42,20 @@ class Model:
         self.t = 0
         self.width = ports.width(ports.element(ports.outputs["dm_req_o"]))
         self.pack_expected = ports.expected
+        self.idle_packed = {name: ports.expected(ports.outputs[name], self.defaults[name])
+                            for name in ("lk_req_o", "ms_o", "cfg_rdata_o")}
+        self.idle_dm = None
         ports.expected = self.expected
 
     def expected(self, item, value):
         """Mask the unselected words of each write beat."""
+        name = item["name"]
+        if name in self.idle_packed and value == self.defaults[name]:
+            return self.idle_packed[name]
         if item is not self.ports.outputs["dm_req_o"] or value is None:
             return self.pack_expected(item, value)
+        if value is self.defaults["dm_req_o"] and self.idle_dm is not None:
+            return self.idle_dm
         element = self.ports.element(item)
         word = mask = 0
         for port, request in enumerate(value):
@@ -56,6 +66,8 @@ class Model:
                         known &= ~(0xffffffff << (7 + 32 * lane))
             word |= data << (port * self.width)
             mask |= known << (port * self.width)
+        if value is self.defaults["dm_req_o"]:
+            self.idle_dm = word, mask
         return word, mask
 
     def tile_reset(self):
@@ -74,6 +86,7 @@ class Model:
         self.pm_write_applied = False
         self.zero_cursor = None
         self.last_dm = {}
+        self.retries = set()
         self.reads = {}
         self.program.reset()
         self.start_time = 0
@@ -89,6 +102,7 @@ class Model:
         self.stall_known = {}
         self.quiesce_age = 0
         self.last_cntr = 0
+        self.last_marker = None
 
     def config(self, inputs, actual):
         if self.pending_cfg is None:
@@ -98,7 +112,7 @@ class Model:
         ack = 0 if self.t < due else 1 if self.t >= limit else int(seen) if seen else None
         readback = [0, 0, 0]
         if not write and seen and self.t >= due:
-            readback[port] = data
+            readback[port] = output(data, 32)
         if ack is None:
             # The other two targets cannot acknowledge a transaction.
             ack = 0 if actual["cfg_ack_o"] & ~(1 << port) else None
@@ -110,6 +124,12 @@ class Model:
         port = inputs["cfg_req_i"].bit_length() - 1
         addr, data = inputs["cfg_addr_i"], inputs["cfg_wdata_i"]
         write = inputs["cfg_we_i"]
+        if port == 0 and write and self.started and self.halt is None:
+            if addr == PM_ZERO:
+                assert not data & 1, "CCORE_ENV_PROG: PM clear while active"
+            else:
+                self.program.modified.add(addr - PM_BASE)
+                assert addr - PM_BASE not in self.program.code, "CCORE_ENV_PROG: active code modified"
         due = limit = self.t
         if port == 0 and addr != PM_ZERO:
             due = self.t + 1
@@ -145,12 +165,18 @@ class Model:
         regs = self.program
         if self.started and not self.halt:
             return None
+        if address == 0x31180:
+            def status(read):
+                return pack("ct_sr_t", {name: read(regs.reg(288 + i))
+                                        for i, name in enumerate(SR_FIELDS) if i != 7}
+                            | {"ss0_ok": read(regs.reg(295)) >> 1, "ss0_last": read(regs.reg(295)) & 1})
+            return Partial(status(int), status(unknown))
+        if address == 0x31170:
+            def controls(read):
+                return pack("ct_cr_t", {name: read(regs.reg(256 + i)) for i, name in enumerate(CR_FIELDS)})
+            return Partial(controls(int), controls(unknown))
         return {0x31100: regs.last_pc, 0x31120: regs.reg(SP), 0x31130: regs.reg(LR),
-                0x31140: regs.reg(LS), 0x31150: regs.reg(LE), 0x31160: regs.reg(LC),
-                0x31170: pack_cr({name: regs.reg(256 + i) for i, name in enumerate(CR_FIELDS)}),
-                0x31180: pack_sr({name: regs.reg(288 + i) for i, name in enumerate(SR_FIELDS)
-                                  if i != 7} | {"ss0_ok": regs.reg(295) >> 1,
-                                                "ss0_last": regs.reg(295) & 1})}.get(address, 0)
+                0x31140: regs.reg(LS), 0x31150: regs.reg(LE), 0x31160: regs.reg(LC)}.get(address, 0)
 
     def write_cfg(self):
         port, addr, write, data, _, _ = self.pending_cfg
@@ -182,7 +208,8 @@ class Model:
         batch = heads[0]
         result = {}
         for i, op in enumerate(batch):
-            if op.port not in result and not any(op.overlaps(older) for older in batch[:i]):
+            if op.port not in result and not any(
+                    op.overlaps(older) or op.channel == older.channel for older in batch[:i]):
                 result[op.port] = op
         return result
 
@@ -254,9 +281,20 @@ class Model:
             or self.program.lock_events or any(self.program.effects.values()))
         age = self.t - self.start_time
         finish = self.program.seq + 11
-        earliest = finish
+        earliest = finish + 1
         latest = (finish + 7 + self.program.branch_gaps + self.program.zol_gaps
                   + self.stalls * (3 if self.ports.params["FQ_DEPTH"] == 2 else 2) + self.pause)
+        if self.last_marker and not self.pause and not self.stalls and not self.program.zol_gaps:
+            when, seq, _ = self.last_marker
+            # E1 retirement is visible one clock after the successor issues.
+            # The final packet therefore leaves 11 clocks from its event to halt.
+            remaining = self.program.seq - seq + 10
+            if self.program.error and remaining > 11:
+                remaining += 1
+            exact = when + remaining - self.start_time
+            earliest = max(earliest, exact)
+            if not self.program.branch_gaps:
+                latest = max(exact, self.lock_halt_at - self.start_time)
         for signal, cause in (("core_done_o", "done"), ("core_error_halt_o", "error")):
             if self.halt:
                 result[signal] = int(self.halt == cause)
@@ -266,7 +304,11 @@ class Model:
                 result[signal] = 1 if age >= latest and self.enable else None
         event = {key: 0 for key in EVENT}
         event_seq = None
-        if self.program.events and instruction_event(actual["cevt_o"]):
+        if self.program.events and instruction_event(actual["cevt_o"]) and not actual["core_stall_o"]:
+            if self.last_marker is not None:
+                when, number, stalls = self.last_marker
+                assert self.t - when >= self.program.events[0][0] - number + self.stalls - stalls, (
+                    "CCORE_CYCLES: E1 events closer than their packet distance")
             event_seq, event = self.program.events[0]
         event = event | {"iev": {name: bits(event["iev"], i, 1) for i, name in enumerate(IEV)}}
         result["cevt_o"] = (event | {key: self.stall_known.get(key) if self.active else 0 for key in STALL_EVENT}
@@ -278,14 +320,22 @@ class Model:
             _, result["evt_oor_o"], result["evt_unavail_o"] = self.program.dm_events[0]
         if self.program.lock_events and self.program.lock_events[0] == event_seq:
             result["evt_lock_unavail_o"] = 1
+        if not self.last_dm and not any(req["req"] for req in actual["dm_req_o"]):
+            self.match_outputs(inputs, actual, result)
+            return result
         heads = self.dm_heads(inputs, actual)
         requests = []
         for port, observed in enumerate(actual["dm_req_o"]):
             op = heads.get(port)
             previous = self.last_dm.get(port)
             req = DM_IDLE | {"commit": None if previous is not None else 0}
-            if previous is not None and observed["commit"]:
+            if previous is not None:
                 req["ctag"] = previous.tag
+                if port in self.retries or previous.lane >= 2:
+                    req["commit"] = 1
+                if (not inputs["dm_rsp_i"][port]["gnt"] and observed["commit"]
+                        and (self.phase == "run" or self.phase == "quiesce" and not self.quiesce_age)):
+                    req["req"] = 1
             if observed["req"] and (self.phase == "run" or
                                       self.phase == "quiesce" and self.quiesce_age == 0):
                 assert op is not None, (f"LSU_ORDER unexpected port {port}, tag {observed['tag']}, "
@@ -393,6 +443,7 @@ class Model:
                 self.halt = None
                 self.held_lock = self.lock_gap = False
                 self.stalls = self.pause = 0
+                self.last_marker = None
                 self.program.reset()
         clearing = self.zero_cursor
         if clearing is not None:
@@ -413,7 +464,8 @@ class Model:
                    if req["req"] and port in heads}
         for port, rsp in enumerate(inputs["dm_rsp_i"]):
             if rsp["rvalid"] and port in self.reads:
-                self.reads.pop(port).result = rsp["rdata"]
+                read = self.reads.pop(port)
+                read.result = Partial(rsp["rdata"], read.undefined)
             op = self.last_dm.get(port)
             if op is not None and rsp["gnt"] and actual["dm_req_o"][port]["commit"]:
                 pending = next((lock for lock in self.program.effects["lock"]
@@ -422,8 +474,21 @@ class Model:
                     f"CCORE_LOCK_MEM: packet {op.seq} commits on DM port {port} at cycle "
                     f"{self.t} before acquire in packet {pending.seq} completes")
                 op.complete = True
+                # Keep the defined bits independent of the concrete input data.
+                row = (op.address | 0x40000) & ~31
+                shadow = self.ports.memory_unknown
                 if not op.write:
+                    op.undefined = shadow.get(row, 0)
                     self.reads[port] = op
+                else:
+                    req = op.request()
+                    enable = sum(0xffffffff << (32 * lane) for lane in range(8) if req["wmask"] >> lane & 1)
+                    data = req["wdata"]
+                    known = data[1] if isinstance(data, tuple) else mask(256) if data is not None else 0
+                    self.program.data_bits.store(enable, known)
+                    shadow[row] = (shadow.get(row, 0) & ~enable) | (enable & ~known)
+        self.retries = {port for port, op in next_dm.items()
+                        if self.last_dm.get(port) is op and actual["dm_req_o"][port]["commit"]}
         self.last_dm = next_dm
         p = self.program
         while p.batches and all(op.complete for op in p.batches[0]):
@@ -431,6 +496,7 @@ class Model:
         event_seq, event = None, {"iev": 0}
         if p.events and instruction_event(actual["cevt_o"]):
             event_seq, event = p.events.popleft()
+            self.last_marker = self.t - 1, event_seq, self.stalls
             p.timestamp(event_seq, self.last_cntr)
         self.step_effects(inputs, actual, event_seq, event)
         if p.dm_events and p.dm_events[0][0] == event_seq:

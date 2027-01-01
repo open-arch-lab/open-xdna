@@ -17,6 +17,7 @@ def cfg_address(port, address):
 
 class Environment:
     def __init__(self, ports):
+        self.ports = ports
         self.previous = None
         self.outputs = None
         self.reset_cycles = 0
@@ -71,10 +72,14 @@ class Environment:
                 if not legal:
                     broken.add("LSU_ENV_GNT")
                 elif o["dm_req_o"][port]["commit"] and not previous["we"]:
-                    due[port] = previous["tag"], not i["rst_n"]
+                    base = ((4 + port // 3) << 16) | ((previous["addr"] & ~1) << 4)
+                    line = sum(self.ports.dm_word(base + 4 * k) << (32 * k) for k in range(8))
+                    valid = (1 << 256) - 1 if previous["wide"] else (
+                        ((1 << 128) - 1) << (128 * (previous["addr"] & 1)))
+                    due[port] = previous["tag"], not i["rst_n"], line, valid
             expected = self.reads.get(port)
             if rsp["rvalid"]:
-                if expected is None or expected[0] != rsp["rtag"]:
+                if expected is None or expected[0] != rsp["rtag"] or (rsp["rdata"] ^ expected[2]) & expected[3]:
                     broken.add("LSU_ENV_RD")
             elif expected is not None and not expected[1]:
                 broken.add("LSU_ENV_RD")
@@ -151,10 +156,12 @@ class ProgramRules:
         self.loop_setup = {}
         self.locks = []
         self.streams = []
-        self.last_subword = None
-        self.subword_range = None
+        self.subwords = []
+        self.recent_stores = []
+        self.previous_srs = None
 
-    def packet(self, seq, pc, branches, loop_end, count):
+    def packet(self, seq, pc, branches, loop_end, count, unscheduled):
+        assert not (self.slots and unscheduled), "CCORE_ENV_PROG: undefined delay-slot operation"
         assert not (self.slots and branches), "CCORE_ENV_PROG: transfer in delay slot"
         assert not (loop_end and (branches or self.slots)), (
             "CCORE_ENV_PROG: transfer or delay slot is a loop end")
@@ -171,8 +178,9 @@ class ProgramRules:
     def check_packet_writes(pc, writes):
         owners = {}
         for slot, stage, register in writes:
-            first = owners.setdefault((stage, register), slot)
-            assert first == slot, (
+            first = owners.get((stage, register))
+            owners[stage, register] = slot
+            assert first is None, (
                 f"CCORE_ENV_PROG: packet at {pc:#x} writes {register} in E{stage} "
                 f"from both {first} and {slot}")
 
@@ -181,20 +189,93 @@ class ProgramRules:
         assert group not in current, f"CCORE_ENV_PROG: simultaneous writes in {group}"
         current.add(group)
 
-    def transactions(self, seq, locks, streams, accesses):
-        if self.last_subword is not None:
-            distance = seq - self.last_subword
-            for address, width, write in accesses:
-                if distance <= 6:
-                    assert (address | 0x40000) // 4 != self.subword_range, (
-                        "CCORE_ENV_PROG: access to a subword store's read/modify/write word")
-                if write:
-                    assert distance != 6 and (width >= 32 or distance > 3), (
-                        "CCORE_ENV_PROG: colliding stores")
-        for address, width, write in accesses:
+    def resources(self, seq, d, targets):
+        """ISA 3.4.2. Count uses, including those in different packets."""
+        rd, vr, t2 = d["rd_o"], d["vrd_o"], d["t2_o"]
+        lda, ldb, st = d["ls_o"]
+        tm = d["tm_o"]
+
+        def use(name, stage=1):
+            self.write(seq, stage - 1, name)
+
+        used = set()
+        for slot, stage, reg in targets:
+            group = None
+            if reg.startswith(("x", "cm")) and slot != "ldb":
+                if slot == "vec":
+                    group = "acc V"
+                elif reg.startswith("cm"):
+                    group = "acc M"
+                else:
+                    group = {"lda": "vec A", "st": "vec A", "mv": "vec M", "ldb": "vec B"}[slot]
+            elif slot in ("mv", "lng", "lda") and reg.startswith(("p", "m", "dn", "dj", "dc")):
+                if stage > 1 or slot != "lda" or d["mova_o"]["valid"]:
+                    group = reg.rstrip("0123456789")
+            if group and (slot, group) not in used:
+                use(group, stage)
+                used.add((slot, group))
+        if t2["mv_v"] and any(slot == "mv" and not reg.startswith(("x", "cm"))
+                              for slot, stage, reg in targets):
+            use("M", 2)
+        if t2["lda_v"] and any(slot == "lda" and stage == 9 for slot, stage, reg in targets):
+            use("UPS", 7)
+        if t2["mv_v"] and any(slot == "mv" and stage == 3 for slot, stage, reg in targets):
+            use("UPS")
+        if t2["mv_v"] and any(slot == "mv" and stage == 4 for slot, stage, reg in targets):
+            use("SRS")
+        if st["op"] == 10 or any(slot == "st" and stage == 4 for slot, stage, reg in targets):
+            use("SRS")
+        assert not (ldb["op"] == 12 and (lda["op"] or tm["ld"])), "CCORE_ENV_PROG: 4x and A memory"
+        assert not (tm["ld"] and tm["st"]), "CCORE_ENV_PROG: simultaneous TM"
+        if st["op"] == 10:
+            self.previous_srs = seq
+        elif st["op"] or tm["st"]:
+            assert self.previous_srs != seq - 2, "CCORE_ENV_PROG: E7 and E5 store collision"
+        if rd["vc"] is not None:
+            use("R_RV")
+        if rd["sb"] is not None:
+            use("R_RV", 7)
+        if rd["st"] and rd["st"]["cls"] == 0:
+            use("R_RV")
+        for source in (rd["st"], rd["mv"]):
+            if source and 1 <= source["cls"] <= 5:
+                use("P_RM")
+        if rd["bp"] is not None or rd["cm"] is not None:
+            use("P_RM")
+        if vr["r4_en"]:
+            use("W_RS")
+        if vr["ru_en"]:
+            use("W_RS", 7)
+        if vr["rs_en"]:
+            use("W_RS" if vr["rs"]["file"] == 0 else "CM_RM")
+        if (vr["mva"] and vr["mva"]["file"] == 2
+                or d["vmov_o"]["valid"] and d["vmov_o"]["src"]["file"] == 2):
+            use("CM_RM")
+        if vr["ac2"] is not None:
+            use("CM_RM", 3)
+
+    def transactions(self, seq, locks, streams, accesses, conversion):
+        self.subwords = [(n, addr) for n, addr in self.subwords if seq - n <= 6]
+        self.recent_stores = [(n, addr, end) for n, addr, end in self.recent_stores if seq - n <= 2]
+        for address, width, write, stage in accesses:
             if write and width < 32:
-                self.last_subword = seq
-                self.subword_range = (address | 0x40000) // 4
+                word = (address | 0x40000) // 4
+                assert not any(start <= word < stop for _, start, stop in self.recent_stores), (
+                    "CCORE_ENV_PROG: subword overlaps conversion store")
+                self.subwords.append((seq, word))
+        for address, width, write, stage in accesses:
+            start = ((address | 0x40000) & -(width // 8)) // 4
+            stop = start + max(1, width // 32)
+            if write and conversion and stage != 11:
+                self.recent_stores.append((seq, start, stop))
+            for n, word in self.subwords:
+                distance = seq - n
+                if distance == 0 and write and width < 32:
+                    continue
+                assert conversion and stage == 7 and distance > 4 or not start <= word < stop, "CCORE_ENV_PROG: subword read/modify/write overlap"
+                if write:
+                    assert (distance + stage != 11 and (stage != 11 or distance > 3)), (
+                        "CCORE_ENV_PROG: colliding stores")
         if locks:
             assert not any(start <= seq + 4 and stop >= seq + 1 for start, stop in self.streams), (
                 "CCORE_ENV_PROG: lock overlaps a stream or cascade")

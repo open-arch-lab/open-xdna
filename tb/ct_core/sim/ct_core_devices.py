@@ -65,7 +65,7 @@ class DataMemory:
             if reset or not request["req"]:
                 continue
             key = port, request["tag"]
-            remaining = self.ages.get(key)
+            remaining = None if port in self.grants and request["commit"] else self.ages.get(key)
             if remaining is None:
                 remaining = self.delay()
             region = port // 3, request["addr"] >> 10
@@ -85,6 +85,7 @@ class LockBank:
         self.values = defaultdict(int)
         self.wait = {}
         self.executed = set()
+        self.external = []
         self.grants = 0
         self.transactions = []
 
@@ -111,11 +112,18 @@ class LockBank:
             value = (req["val"] ^ 64) - 64
             state = self.values[address]
             if req["op"] == 1:
-                if value >= 0 and state != value:
-                    self.values[address] = value
+                # A peer can release missing credits or acquire the excess
+                # while the core waits for an equal value. One operation per edge.
+                target = abs(value)
+                if state < target and target < 64:
+                    self.external.append((address, "rel", target - state))
+                    self.values[address] += target - state
                     continue
-                if value < 0 and state < -value:
-                    self.values[address] = -value
+                if value >= 0 and state > target:
+                    self.external.append((address, "acq", target - state))
+                    self.values[address] -= state - target
+                    continue
+                if value == -64:
                     continue
                 if value < 0:
                     self.values[address] += value

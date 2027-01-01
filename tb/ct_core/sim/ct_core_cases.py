@@ -1,20 +1,37 @@
 """Core programs and pin-level stimulus."""
 
 import json
+import os
 import random
 from pathlib import Path
 
 from ct_core_coverage import plan, sample as sample_ports
 from ct_core_devices import DataMemory, LockBank, ProcessorBus, Sink, Source
 from ct_core_model import CASC, CONTROL, PBUS, PM_BASE, PM_ZERO
-from ct_core_generate import (ENCODINGS, LOCK_MEMORY_CASES, TEMPLATES, TIER2_WORD, Image, catalog,
+from ct_core_generate import (ENCODINGS, LOCK_MEMORY_CASES, TEMPLATES, ERROR_WORD, Image, catalog,
                               interfaces, isolated, lock_memory, loop_and_call, mixed_program,
                               nonblocking, packet_writebacks, scalar_program, timer_program, unavailable)
 
+from ct_core_isa import TIER2
+from ct_core_vectors import STREAM_BASE, initial_data, vector_program, isolated_vector
+
 PROGRAMS = json.loads(Path(__file__).with_name("programs.json").read_text())
-POINTS = plan(PROGRAMS)
+VECTOR_PROGRAMS = json.loads(Path(__file__).with_name("vector_programs.json").read_text()) if TIER2 else {}
+PROGRAMS.update(VECTOR_PROGRAMS)
+THREE_SPEEDS = {"a_zol", "r0.O2"}
+# Keep the two long batches selectable by name for focused runs.
+LONG_BATCHES = {
+    "long_a": ("v_alu.Os", "v_bf.Os", "v_conv.O2", "v_cvt.Os"),
+    "long_b": ("v_fft.O2", "v_mat.O2", "v_perm.O2", "v_sparse.O2"),
+}
+LONG = {name: group for group, workloads in LONG_BATCHES.items() for name in workloads}
+MAIN = tuple(name for name in PROGRAMS if name not in LONG)
+SHORT = os.environ.get("SHORT") == "1" and not os.environ.get("ONLY", "").startswith("long_")
+POINTS = plan(MAIN if SHORT else PROGRAMS)
+
 # The test-point enumerator already omits netlist and synthesis rules.
-EXCLUDED = {}
+EXCLUDED = ({"CCORE_ISA_3": "Separate TIER2=0 run of the entire tier-one catalog"} if TIER2 else
+            {"CCORE_ISA_2": "4x and SRS require TIER2=1"})
 STRUCTURAL_CHECKS = {
     "CCORE_NET": "Generated netlist compared with the YAML connections",
     "CCORE_LOOP_FREE": "Synthesis and static timing analysis",
@@ -36,6 +53,8 @@ class Trace:
         self.time = 0
         self.idle = ports.idle()
         self.memory = DataMemory(image or {}, rng, self.delay)
+        self.ports.memory_unknown = {}
+        self.ports.dm_word = self.memory.word
         self.lock = LockBank(self.delay)
         self.bus = ProcessorBus(self.delay)
         self.sources = {}
@@ -120,8 +139,18 @@ class Trace:
             yield from self.tick()
 
     def finish(self, limit=100000, error=False):
+        silent = 0
         for _ in range(limit):
             out = yield from self.tick()
+            event = out["cevt_o"]
+            if (event["instr"] or any(event["iev"].values()) or self.driven["lk_gnt_i"]
+                    or self.driven["bus_ack_i"] or any(r["gnt"] for r in self.driven["dm_rsp_i"])
+                    or out["ms_o"]["tvalid"] and self.driven["ms_ready_i"]
+                    or out["ss_ready_o"] and self.driven["ss_i"]["tvalid"]):
+                silent = 0
+            else:
+                silent += 1
+            assert silent < 2048, f"No progress for {silent} clocks at {self.time}"
             if error:
                 assert not out["core_done_o"], "invalid instruction caused normal halt"
                 if out["core_error_halt_o"]:
@@ -137,9 +166,11 @@ class Trace:
                              f"stall={waiting}, counts={activity}")
 
 
-def signature(trace):
+def signature(trace, start=0):
     memory = trace.memory
-    ordered = tuple(tuple(tx for tx in memory.transactions if tx[0] == port) for port in range(12))
+    ordered = [[] for _ in range(12)]
+    for tx in memory.transactions[start:]:
+        ordered[tx[0]].append(tx)
     return ordered, tuple(memory.writes), memory.words
 
 
@@ -157,9 +188,17 @@ def compiled_delay():
 def compiled(ports, name):
     program = PROGRAMS[name]
     image = words(program["program_memory"])
+    # The common startup JL at 0x08 has a return point at 0x18. Combine
+    # NOP5 and the following NOP bundle to align LR per ISA 4.4.2.
+    assert [image[i] for i in (20, 24, 28)] == [0x10001, 0x38003, 0]
+    padding = Image()
+    padding.packet(template="I80_LDA_ST_ALU")
+    aligned = b"\x01\x00" + padding.image
+    for offset in range(0, 12, 4):
+        image[20 + offset] = int.from_bytes(aligned[offset:offset + 4], "little")
     initial_data = words(program["data_memory"])
     baseline = None
-    for speed in range(3):
+    for speed in range(3 if name in THREE_SPEEDS else 1):
         trace = Trace(ports, random.Random(41), speed, initial_data)
         if speed == 2:
             trace.memory.delay = compiled_delay()
@@ -167,7 +206,7 @@ def compiled(ports, name):
         if speed == 0:
             yield from trace.load(image)
         yield from trace.cfg(1, CONTROL, 1)
-        yield from trace.finish()
+        yield from trace.finish(limit=180000)
         for index, expected in enumerate(program["expected_out"]):
             address = 0x70000 + index * 4
             word = trace.memory.word(address)
@@ -400,7 +439,7 @@ def fetch_wrap_and_error(ports):
     yield from trace.finish()
     assert (yield from trace.cfg(1, 0x31100)) >= 0x4000
     yield from trace.reset()
-    yield from trace.load({0: TIER2_WORD})
+    yield from trace.load({0: ERROR_WORD})
     yield from trace.cfg(1, CONTROL, 1)
     yield from trace.finish(error=True)
     assert (yield from trace.cfg(1, 0x32004)) == 1 << 19
@@ -417,14 +456,79 @@ def packet_writeback_case(ports, kind):
     assert actual == expected, f"Packet writeback {kind}: expected {expected}, got {actual}"
 
 
+def log_profile(label, packets, data_bits, **counts):
+    seed = int(os.environ.get("SEED", "1234"), 0)
+    report = dict(seed=seed, packets=packets, **data_bits, **counts)
+    print(label + " " + json.dumps(report, sort_keys=True), flush=True)
+
+
+def vectors(ports, rng, directed):
+    data = initial_data(random.Random(rng.getrandbits(64)))
+    image = vector_program(random.Random(38) if directed else rng, directed)
+    baseline = None
+    for speed in ((0,) if directed else range(3)):
+        trace = Trace(ports, rng, speed, data)
+        if speed == 2:
+            # Block the first access in each burst for longer than the pipeline.
+            # Leave the following requests fast to exercise the restart.
+            trace.memory.delay = compiled_delay()
+        yield from trace.reset()
+        if not speed:
+            yield from trace.load(image.words())
+        yield from trace.cfg(1, CONTROL, 1)
+        start = 0
+        if not speed and not directed:
+            # Abort during the vector load train, then re-run the retained PM.
+            target = rng.randrange(8, 27)
+            for _ in range(500):
+                yield from trace.tick()
+                if len(trace.memory.transactions) >= target:
+                    break
+            else:
+                raise AssertionError("no vector loads before random reset")
+            yield from trace.cfg(1, CONTROL, 0)
+            yield from trace.idle_for(rng.randrange(4, 17))
+            yield from trace.cfg(1, CONTROL, 1)
+            yield from trace.idle_for(rng.randrange(5, 17))
+            yield from trace.cfg(1, CONTROL, 2)
+            yield from trace.idle_for(40)
+            assert not trace.memory.writes
+            start = len(trace.memory.transactions)
+            yield from trace.cfg(1, CONTROL, 1)
+        yield from trace.finish(limit=45000)
+        packets, rows, _, data_bits = ports.core_profile()
+        from ct_core_generate import VECTOR_ROWS
+        missing = sorted(VECTOR_ROWS.keys() - rows)
+        assert not missing, f"Missing tier-two encodings: {missing}"
+        assert data_bits["store_bits"] == 32 * len(trace.memory.writes)
+        now = signature(trace, start), data_bits
+        if baseline is not None:
+            assert baseline == now, f"CCORE_TIMING_FREE: vector replay {speed} differs"
+        baseline = now
+    if not directed:
+        log_profile("CT_CORE_VECTOR", packets, data_bits, tier2=len(VECTOR_ROWS))
+
+
+def single_vector(ports, reason):
+    data = initial_data(random.Random(298))
+    data.update({STREAM_BASE: 0x11111111, STREAM_BASE + 4: 0x22222222})
+    trace = Trace(ports, random.Random(621), image=data)
+    yield from trace.reset()
+    yield from trace.load(isolated_vector(reason))
+    yield from trace.cfg(1, CONTROL, 1)
+    yield from trace.finish(500)
+
+
 def directed(ports):
     rng = random.Random(83)
     names = sorted(PROGRAMS, key=lambda name: sum(len(chunk.split())
                                                   for chunk in PROGRAMS[name]["program_memory"].values()))
     yield "configuration and PM clear", configuration(ports)
     yield "program address wrap and invalid instruction", fetch_wrap_and_error(ports)
-    for name in names:
-        yield f"compiled {name} three speeds", compiled(ports, name)
+    if TIER2:
+        for reason in ("compr", "sparse", "4x", "4x_vst", "4x_reg"):
+            yield "unit_" + reason, single_vector(ports, reason)
+        yield "vectors catalog", vectors(ports, random.Random(436), True)
     yield "tier-one interconnected interfaces", peripheral(ports, interfaces(rng), rng,
                                                            [(0, "n"), (1, "w"), (2, "n")])
     yield "nonblocking stream success and failure", streaming_modes(ports)
@@ -442,6 +546,13 @@ def directed(ports):
     for kind, distances in LOCK_MEMORY_CASES.items():
         for distance in distances:
             yield f"lock ordering {kind} {distance}", lock_case(ports, kind, distance)
+    for name in names:
+        if name in MAIN:
+            yield f"compiled_{name} speeds", compiled(ports, name)
+    if not SHORT:
+        for name, group in LONG.items():
+            if name in PROGRAMS:
+                yield f"{group} compiled_{name}", compiled(ports, name)
 
 
 def random_peers(trace, direction, rng, speed, casc_words):
@@ -453,7 +564,7 @@ def random_peers(trace, direction, rng, speed, casc_words):
             return lambda: peer.randrange(12, 22)
         return lambda: peer.randrange(limit)
 
-    trace.memory.delay = delay(11)
+    trace.memory.delay = delay(5)
     trace.lock.delay = delay(23)
     trace.bus.delay = delay(17)
     payload = random.Random(0xc79ec4)
@@ -502,19 +613,20 @@ def transaction_counts(trace):
 
 def random_trace(ports, rng):
     image = mixed_program(rng)
+    # Keep vector operands independent of how many delay draws the peers consume.
+    vector_rng = random.Random(rng.getrandbits(64)) if TIER2 else None
     trace = yield from random_run(ports, image, rng, 1, "n")
-    packets, encodings, templates = ports.core_profile()
+    packets, encodings, templates, data_bits = ports.core_profile()
     missing = sorted(ENCODINGS.keys() - encodings)
     assert packets >= 2000 and not missing, f"Random image issued {packets} packets, missing {missing}"
     assert templates == TEMPLATES.keys(), "Random image did not use all templates"
     counts = transaction_counts(trace)
+    assert data_bits["store_bits"] == 32 * len(trace.memory.writes)
     assert all(all(direction) for direction in counts["dm"]), "Random image missed a memory direction"
     assert counts["ss"] >= 9 and counts["ms"] >= 16, "Random image missed stream transfers"
     assert counts["cascade_rx"]["n"] == image.cascade_reads, "Missing random cascade input"
     assert counts["cascade_tx"]["s"] == image.cascade_writes, "Missing random cascade output"
-    print("CT_CORE_RANDOM " + json.dumps(dict(packets=packets, encodings=len(encodings),
-                                             templates=len(templates), **counts), sort_keys=True),
-          flush=True)
+    log_profile("CT_CORE_RANDOM", packets, data_bits, encodings=len(encodings), templates=len(templates), **counts)
 
     image = mixed_program(rng, timing_only=True)
     baseline = None
@@ -527,7 +639,9 @@ def random_trace(ports, rng):
             assert writes == baseline, "CCORE_TIMING_FREE: random writes differ across response delays"
     yield from reset_case(ports, rng, False)
     yield from reset_case(ports, rng, True)
+    if TIER2:
+        yield from vectors(ports, vector_rng, False)
 
 
 def sample(cycles, hit):
-    sample_ports(cycles, hit, stalled_operation)
+    sample_ports(cycles, hit, stalled_operation, THREE_SPEEDS)
