@@ -78,6 +78,8 @@ help:
 	echo "TASKS='$(TASKS)' (tasks of make formal, the default ones if empty)"
 	echo "COVER=0 leaves out the cover tasks of make formal and the coverage check of make sim"
 	echo "PARTS=1 runs make sim with part 1 of the plan alone"
+	echo "ONLY=<label> runs make sim with the directed traces whose label starts with it"
+	echo "REUSE=1 lets make sim keep the binary if nothing that went into it has changed"
 	echo "ISA_SPEC_DIR=$(ISA_SPEC_DIR) LIBERTY=$(LIBERTY) OXD_TOOLS=$(OXD_TOOLS)"
 	echo "Artifacts in $(OUT)/. See scripts/setup_tools.sh for host prerequisites."
 

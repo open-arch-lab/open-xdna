@@ -325,11 +325,25 @@ async def run_model(dut, model, rules, cases, environment, design=None):
     The directed stimulus is the same for every seed, so only the first seed drives it and
     only its coverage counts. scripts/sim.py sets REPEAT for the others. Every seed starts
     from other power-on values.
+
+    To find an error, ONLY=<label> drives just the directed traces whose label starts with it.
     """
     test = Test(dut, model, rules, environment, assertions=False, design=design)
     coverage = Coverage(cases.POINTS)
     seed = int(os.environ.get("SEED", "1234"), 0)
     repeat = bool(os.environ.get("REPEAT"))
+    only = os.environ.get("ONLY")
+    if only:
+        found = [(label, trace) for label, trace in cases.directed(test.ports)
+                 if label.startswith(only)]
+        if not found:
+            raise ValueError(f"no directed trace has a label that starts with {only}")
+        for label, trace in found:
+            cases.sample(await test.legal(label, trace), coverage.hit)
+        print(f"Only {len(found)} directed traces: "
+              f"compared {test.bench.compared} outputs in {len(test.bench.records)} cycles")
+        print("Situations hit: " + " ".join(name for name, hits in coverage.counts.items() if hits))
+        return
     for label, trace in () if repeat else cases.directed(test.ports):
         cases.sample(await test.legal(label, trace), coverage.hit)
     cycles = await test.legal(f"random seed={seed}", cases.random_trace(test.ports, random.Random(seed)))
