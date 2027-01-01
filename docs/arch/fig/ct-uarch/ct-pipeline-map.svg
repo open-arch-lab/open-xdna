@@ -260,7 +260,7 @@
 <text x="784.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">读累加器</text>
 <text x="970.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">vmac 写回</text>
 <text x="1063.5" y="618.6" font-size="10" fill="#24292F" text-anchor="middle">vmac.f 写回</text>
-<text x="34" y="658" font-size="12" font-weight="700" fill="#1F2328">写回点汇总</text>
+<text x="34" y="658" font-size="12" font-weight="700" fill="#1F2328">主要写回点</text>
 <text x="598.5" y="656.6" font-size="10" fill="#24292F" text-anchor="middle">标量 · AGU</text>
 <text x="691.5" y="650.1" font-size="10" fill="#24292F" text-anchor="middle">mul · mv 槽</text>
 <text x="691.5" y="663.1" font-size="10" fill="#24292F" text-anchor="middle">vpack · vconv</text>
