@@ -152,6 +152,8 @@ def main():
                 parameters={name: int(value, 0) for name, value in params.items()},
                 defines={name: int(value or "1", 0) for name, value in defines.items()},
                 build_args=[
+                    # The waivers of the lint also hold here.
+                    str(Path("scripts/lint.vlt").resolve()),
                     "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
                     *dpi, *(["--trace-fst"] if waves else []),
                 ],

@@ -1,31 +1,44 @@
-# ct_agu simulation environment
+# `ct_agu` 仿真验证环境
 
-`agu_model.py` is the cycle reference model for address generation, pointer
-updates, two-dimensional and three-dimensional stepping, and reset behavior.
-`agu_stimulus.py` supplies directed, legal random, and five illegal traces.
-`agu_coverage.py` records the required directed cases and writes
-`functional.json`.
-
-`test_ct_agu.py` runs directed, illegal, and random traffic in one simulation
-with `bench.py`. The model checks `AGU_MODE`, `AGU_STEP`, `AGU_WR_IDX`,
-`AGU_RST`, `PIPE_STEP`, `PIPE_CTL`, `PIPE_EMPTY`, and `PIPE_RST`.
-`ct_agu_sva.sv` is bound to the design and monitors `PIPE_ENV_STEP`,
-`PIPE_ENV_CTL` and `PIPE_ENV_OPND`. It counts both monitor triggers and violations. The illegal
-traces exercise each monitored assumption separately.
-
-`standin/ct_agu.sv` is a synthesizable reference stand-in with sixteen
-selectable faults. `negative.py` compiles the fault bank and requires each
-fault to report its expected rule.
-
-Run the normal checks with
+`ct_agu_model.py` 逐拍判断全部有定义的输出。`ct_agu_env.py` 检查流水线输入，
+`ct_agu_cases.py` 负责激励和覆盖统计。`ct_agu_tb.sv` 和 `test_ct_agu.py` 连接端口并启动测试。
 
 ```sh
-make MODULE=ct_agu lint RTL=tb/ct_agu/sim/standin/ct_agu.sv
-make MODULE=ct_agu sim RTL=tb/ct_agu/sim/standin/ct_agu.sv SEEDS=20
+make dry MODULE=ct_agu
+make sim MODULE=ct_agu SEEDS=20
 ```
 
-Run fault checks with
+## 随机激励
 
-```sh
-make MODULE=ct_agu check-negative FORMAL_TB=tb/ct_agu/sim
-```
+每个种子产生 12000 拍，再用两拍排空并观察结果。推进、发射机会和取消写回的概率
+各自每隔 20 到 90 拍重新抽取。连续发射、重复同一控制字、长时间停顿和连续空包
+可以交替出现。复位可打断任何一段，持续时间包含 1、2、4、5 和 8 拍。
+
+- D 级发射时遍历的取值范围遵循 `DEC_AGU` 和指令集 §5.1.1、§5.2。立即数按可编码的
+  字节偏移生成，增加两端、零和常用步长的权重。未使用的字段随机，未发射时整个
+  控制字随机，包括保留的模式编码。
+- 寄存器模型按已发射的控制字读出 E1 操作数，外层读编号为 `(m + 4) % 8`。
+  只在非复位的推进拍结束时按实际 `wr_o` 写回。另一个标量写口随机改写不冲突的
+  源寄存器，混合全宽数据、符号位两侧、最大值和距计数上限一步以内的值。
+- 停顿期间维持读地址和寄存器值，释放拍仍读旧值。`skip_i` 可随包保持，也可在
+  停顿中改变。地址和使能在停顿拍、复位首拍都照常比较。
+
+## 定向激励与计数
+
+六条定向轨迹补足低概率组合。可用 `ONLY="3D block" make dry MODULE=ct_agu` 单独运行一条。
+
+| 轨迹 | 观察的情形 |
+| --- | --- |
+| `2D block`、`3D block` | 从计数为零开始，在行末停顿一拍或多拍，走完块后立即访问下一块 |
+| `unsigned crossover`、`maximum counters` | 内外层计数分别递增到 `0x80000` 或 `0xfffff`，取消行末写回再重发，二维操作紧接着读三维高计数器。另测两层计数和上限同时为全 1 |
+| `address and pointer wrap` | 变址和后自增恰好回绕到零，再从零减一 |
+| `reset during hold and issue` | 流水线满时停顿中复位，随后在发射新写操作的同拍复位，释放时关闭取消信号 |
+
+覆盖统计根据端口记录重建每个包在 E1 的停留区间。完整块要求指针和修饰符编号不变、
+步长互异且非零，每一步的地址和计数器都衔接上一步实际写回，直到下一块首地址出现。
+默认种子 1234 随机命中 107 条，其余 5 条由定向轨迹补齐，包括完整二维块和三维块、
+指针恰好回绕到零、内层计数跨过第 19 位、两层计数和上限同时为全 1。
+
+`EXCLUDED` 列出端口无法观察的 15 个流水线测试点。本单元看不到 D 级包有效位和
+停顿来源，也没有跨槽读写、写口仲裁、对外事务或软复位握手。仍检查发射与推进的
+关系、序号和操作数保持，并分别统计复位持续 4 拍和超过 4 拍的情形。

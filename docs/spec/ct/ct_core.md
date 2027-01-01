@@ -6,7 +6,7 @@
 
 ![ct_core 框图](fig/ct_core/ct-core-block.png)
 
-读图提示：从左到右是取指、译码、寄存器堆和执行单元，下方一排是对外接口单元。`ct_ctrl` 在上方，向全部单元广播推进信号，并收集停顿和空闲；这两类连线到达每个单元，图中没有逐条画出。标量寄存器堆与接口单元之间的读写口也没有画出。全部连线见 §2.5。
+读图提示：从左到右是取指、译码、寄存器堆和执行单元，下方一排是对外接口单元。`ct_ctrl` 在上方，向全部单元广播推进信号，并收集停顿和空闲；这两类连线到达每个单元，图中没有逐条画出。没有画出的还有：标量寄存器堆与接口单元、向量单元之间的读写口，`ct_agu` 送给 `ct_lsu`、`ct_dcmp` 和 `ct_pbus` 的地址，`ct_dcmp` 取消访存的信号，`ct_csr` 送给各单元的控制位和收回的标志。全部连线见 §2.5。
 
 `ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的内部逻辑。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
 
@@ -20,11 +20,13 @@
 
 | 参数 | 类型 | 默认值 | 支持的值 | 说明 |
 | --- | --- | --- | --- | --- |
-| `TIER2` | `int` | `0` | `0` | 1 表示实现 tier2 指令。本版只支持 0 |
+| `TIER2` | `int` | `1` | `0`、`1` | 1 表示实现 tier2 指令 |
 | `FQ_DEPTH` | `int` | `2` | `2`、`3` | 取指队列的容量，单位为 16 B 块 |
 | `LOCK_Q_DEPTH` | `int` | `8` | `7`、`8` | 锁事务队列的深度 |
 
 <!-- /gen -->
+
+`TIER2` 为 0 时，只支持 `FQ_DEPTH` 为 2、`LOCK_Q_DEPTH` 为 8。`TIER2` 为 1 时，这两个参数各自可以取表中的任何值。
 
 ### 2.2 类型
 
@@ -192,7 +194,8 @@
 | `u_rfv` | `ct_rf_vec` | — | 向量寄存器堆和 `vmov` |
 | `u_vmv` | `ct_vmv` | — | `mv` 槽向量运算（tier2） |
 | `u_vmac` | `ct_vmac` | — | `vec` 槽矩阵运算（tier2） |
-| `u_vcvt` | `ct_vcvt` | — | 访存附带的格式转换（tier2） |
+| `u_vcvt` | `ct_vcvt` | — | `lda`、`st` 槽的格式转换（tier2） |
+| `u_dcmp` | `ct_dcmp` | — | `ldb` 槽的解包和解压（tier2） |
 
 <!-- /gen -->
 
@@ -200,7 +203,6 @@
 
 | 信号 | 位宽 | 取自 | 逻辑 |
 | --- | --- | --- | --- |
-| `stall_vec` | `1b` | `u_vmv.stall_o`、`u_vmac.stall_o`、`u_vcvt.stall_o` | 三者的或 |
 | `core_rst_n` | `1b` | `rst_n`、`u_ctrl.core_rst_n_o` | 两者的与 |
 
 <!-- /gen -->
@@ -213,7 +215,7 @@
 | --- | --- | --- |
 | `clk` | `*.clk` |  |
 | `rst_n` | `u_pm.rst_n`、`u_ctrl.rst_n`、`u_strm.tile_rst_n`、`u_casc.tile_rst_n` | tile 复位 |
-| `core_rst_n` | `u_ifetch.rst_n`、`u_rfs.rst_n`、`u_alu.rst_n`、`u_mov.rst_n`、`u_agu[0].rst_n`、`u_agu[1].rst_n`、`u_agu[2].rst_n`、`u_lsu.rst_n`、`u_lockq.rst_n`、`u_strm.rst_n`、`u_casc.rst_n`、`u_csr.rst_n`、`u_pbus.rst_n`、`u_rfv.rst_n`、`u_vmv.rst_n`、`u_vmac.rst_n`、`u_vcvt.rst_n` | core 复位 |
+| `core_rst_n` | `u_ifetch.rst_n`、`u_rfs.rst_n`、`u_alu.rst_n`、`u_mov.rst_n`、`u_agu[0].rst_n`、`u_agu[1].rst_n`、`u_agu[2].rst_n`、`u_lsu.rst_n`、`u_lockq.rst_n`、`u_strm.rst_n`、`u_casc.rst_n`、`u_csr.rst_n`、`u_pbus.rst_n`、`u_rfv.rst_n`、`u_vmv.rst_n`、`u_vmac.rst_n`、`u_vcvt.rst_n`、`u_dcmp.rst_n` | core 复位 |
 | `u_ctrl.pipe_o` | `*.pipe_i` |  |
 | `u_ctrl.pipe_o.iss` | `u_ifetch.iss_i` |  |
 | `u_ctrl.quiesce_o` | `*.quiesce_i` |  |
@@ -274,15 +276,18 @@
 | `u_rfs.op_o.bp` | `u_ctrl.bp_i` |  |
 | `u_rfs.op_o.lr` | `u_ctrl.lr_i` |  |
 | `u_rfs.op_o.vc` | `u_vmac.conf_i` |  |
-| `u_rfs.op_o.s1` | `u_vcvt.s1_i` |  |
+| `u_rfs.op_o.s1s` | `u_vcvt.s1_i` |  |
 | `u_rfs.op_o.s7` | `u_vcvt.s7_i` |  |
+| `u_rfs.op_o.dp` | `u_dcmp.dp_i` |  |
 | `u_rfs.agop_o[0]` | `u_agu[0].op_i` |  |
 | `u_rfs.agop_o[1]` | `u_agu[1].op_i` |  |
 | `u_rfs.agop_o[2]` | `u_agu[2].op_i` |  |
 | `u_rfs.agop_o[0].sp` | `u_ctrl.sp_i` |  |
 | `u_agu[0].addr_o` | `u_lsu.addr_i[0]`、`u_pbus.addr_a_i` |  |
-| `u_agu[1].addr_o` | `u_lsu.addr_i[1]` |  |
+| `u_agu[1].addr_o` | `u_lsu.addr_i[1]`、`u_dcmp.addr_i` |  |
 | `u_agu[2].addr_o` | `u_lsu.addr_i[2]`、`u_pbus.addr_s_i` |  |
+| `u_dcmp.skip_o` | `u_agu[1].skip_i`、`u_lsu.skip_b_i` | 取消压缩、稀疏加载的访存和指针更新 |
+| `0` | `u_agu[0].skip_i`、`u_agu[2].skip_i` |  |
 | `u_alu.wr_o` | `u_rfs.wr_i[0]`、`u_csr.wr_i[0]`、`u_ctrl.wr_i[0]` |  |
 | `u_alu.wr31_o` | `u_rfs.wr_i[1]` |  |
 | `u_alu.mul_o` | `u_rfs.wr_i[2]` |  |
@@ -293,6 +298,7 @@
 | `u_mov.wr_o` | `u_rfs.wr_i[7]`、`u_csr.wr_i[1]`、`u_ctrl.wr_i[2]` |  |
 | `u_mov.wrh_o` | `u_rfs.wr_i[8]` |  |
 | `u_ctrl.lr_wr_o` | `u_rfs.wr_i[9]` |  |
+| `u_dcmp.dp_wr_o` | `u_rfs.wr_i[10]` |  |
 | `u_agu[0].wr_o` | `u_rfs.agwr_i[0]` |  |
 | `u_agu[1].wr_o` | `u_rfs.agwr_i[1]` |  |
 | `u_agu[2].wr_o` | `u_rfs.agwr_i[2]` |  |
@@ -302,12 +308,14 @@
 | `u_csr.sr_o.carry` | `u_alu.carry_i` |  |
 | `u_csr.cr_o.scd_en` | `u_casc.scd_en_i` |  |
 | `u_csr.cr_o.mcd_en` | `u_casc.mcd_en_i` |  |
+| `u_csr.cr_o.unpack_sign` | `u_dcmp.unpack_sign_i` |  |
 | `u_alu.carry_o` | `u_csr.carry_i` |  |
 | `u_strm.ms0_o` | `u_csr.ms0_i` |  |
 | `u_strm.ss0_o` | `u_csr.ss0_i` |  |
 | `u_vmv.flag_o` | `u_csr.flag_i[0]` |  |
 | `u_vmac.flag_o` | `u_csr.flag_i[1]` |  |
 | `u_vcvt.flag_o` | `u_csr.flag_i[2]` |  |
+| `u_dcmp.flag_o` | `u_csr.flag_i[3]` |  |
 | `row_i` | `u_mov.core_id_i[4:0]`、`u_strm.core_id_i[4:0]` |  |
 | `0` | `u_mov.core_id_i[15:5]`、`u_strm.core_id_i[15:5]` |  |
 | `col_i` | `u_mov.core_id_i[22:16]`、`u_strm.core_id_i[22:16]` |  |
@@ -315,21 +323,25 @@
 | `cntr_i` | `u_mov.cntr_i` |  |
 | `u_rfv.op_o` | `u_vmv.op_i`、`u_vmac.op_i`、`u_vcvt.op_i` |  |
 | `u_rfv.op_o.rs[255:0]` | `u_lsu.vs_i` |  |
+| `u_rfv.r4_o` | `u_lsu.v4_i` |  |
 | `u_rfv.op_o.rs[511:0]` | `u_casc.data_i` |  |
 | `u_rfv.op_o.rq` | `u_lsu.vq_i` |  |
+| `u_rfv.op_o.ru` | `u_dcmp.ru_i` |  |
 | `u_lsu.vwra_o` | `u_rfv.wr_i[0]` |  |
 | `u_casc.vwr_o` | `u_rfv.wr_i[1]` |  |
 | `u_vcvt.vwr_a_o` | `u_rfv.wr_i[2]` |  |
 | `u_lsu.vwrb_o` | `u_rfv.wr_i[3]` |  |
-| `u_vcvt.vwr_b_o` | `u_rfv.wr_i[4]` |  |
+| `u_dcmp.vwr_b_o` | `u_rfv.wr_i[4]` |  |
 | `u_vmv.vwr_m_o` | `u_rfv.wr_i[5]` |  |
 | `u_vmac.vwr_o` | `u_rfv.wr_i[6]` |  |
 | `u_vmv.vwr_c_o` | `u_rfv.wr_i[7]` |  |
 | `u_vcvt.vwr_u_o` | `u_rfv.wr_i[8]` |  |
+| `u_dcmp.qwr_o` | `u_rfv.qwr_i` |  |
 | `u_vcvt.cv4_o` | `u_lsu.cv4_i` |  |
 | `u_vcvt.cv6_o` | `u_lsu.cv6_i` |  |
 | `u_lsu.raw_a_o` | `u_vcvt.raw_a_i` |  |
-| `u_lsu.raw_b_o` | `u_vcvt.raw_b_i` |  |
+| `u_lsu.raw_b_o` | `u_dcmp.raw_b_i` |  |
+| `u_lsu.raw_b6_o` | `u_dcmp.raw_b6_i` |  |
 | `u_lsu.stall_o` | `u_ctrl.stall_i.mem` |  |
 | `u_lockq.stall_o` | `u_ctrl.stall_i.lock` |  |
 | `u_strm.stall_ss_o` | `u_ctrl.stall_i.ss` |  |
@@ -338,7 +350,7 @@
 | `u_casc.stall_mcd_o` | `u_ctrl.stall_i.mcd` |  |
 | `u_lockq.full_o` | `u_ctrl.stall_i.lockq` |  |
 | `u_pbus.stall_o` | `u_ctrl.stall_i.pbus` |  |
-| `stall_vec` | `u_ctrl.stall_i.vec` |  |
+| `u_dcmp.stall_o` | `u_ctrl.stall_i.vec` |  |
 | `u_lsu.idle_o` | `u_ctrl.idle_i[0]` |  |
 | `u_lockq.idle_o` | `u_ctrl.idle_i[1]` |  |
 | `u_strm.idle_o` | `u_ctrl.idle_i[2]` |  |
@@ -424,7 +436,7 @@
 
 - **`CCORE_NET`**：实例、参数和连线与 §2.4、§2.5 完全相同，除此之外没有别的逻辑。
 - **`CCORE_ISA`**：遵守 `CCORE_ENV_PROG` 的程序，执行之后的寄存器、存储、锁和流的内容，与指令集手册规定的结果相同。未定义的值（见[引用指令集](../conventions.md#引用指令集)和各单元 spec 第 7 章）和取决于它们的位除外。`jl` 在排空期间可能不写 `lr`（`CTRL_LINK_HOLD`），这一笔写回和停机后的 `lr` 也除外。`TIER2` 为 0 时，只对[译码 spec](ct_decode.md) 列出的 tier1 指令成立。
-- **`CCORE_TIMING_FREE`**：访存、锁、流、cascade 和处理器总线的应答快慢，以及取指的气泡，都不改变程序中任何一条指令读到的寄存器值。它们只能通过下面三种途径影响结果：阻塞操作等待外部数据；非阻塞流操作是否成功；读定时器。
+- **`CCORE_TIMING_FREE`**：访存、锁、流、cascade 和处理器总线的应答快慢，以及取指的气泡，都不改变程序中任何一条指令读到的寄存器值。前提是外部给出的数据（包括 DMA 和相邻 tile 在程序执行期间改写的存储内容）、非阻塞流操作是否成功、读到的定时器的值都相同。
 - **`CCORE_LOCK_MEM`**：`rel` 所在的包和更早的包对数据存储的写全部完成之后，`rel` 才向锁模块发出请求，不论它们相隔几个包。`st.tm` 写的是配置寄存器，不算在内。访问不存在的锁模块的 `rel` 不发请求，也不等待（`LKQ_UNAVAIL`）。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
 - **`CCORE_CYCLES`**：没有暂停和复位时，从启动命令的那一拍起，到 `core_done_o` 或 `core_error_halt_o` 变为 1 的前一拍为止，总拍数等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍是 `pipe_o.step` 为 0 的拍，只有下面几种原因，同一拍有几种时只计一次：
   - [流水线约定](pipeline.md#5-停顿)规定的停顿，以及 `jl` 的等待；
@@ -435,7 +447,7 @@
 
   由此推出，`done` 之后的第 4 个包在第 t 拍发射，此后没有停顿，各单元也早已空闲时，`core_done_o` 在第 t + 13 拍变为 1。
 - **`CCORE_LOOP_FREE`**：内部没有组合环。由 `PIPE_STALL_PATH` 和各单元列出的组合路径推出。
-- **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次。没有被接受的，只有已经给出 `valid` 的阻塞流写和 cascade 写保持到握手，对方一直不接收时，软复位一直等待；其余不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
+- **`CCORE_SOFT_RST`**：软复位期间，已经被外部接受的每一笔访存、锁、流和 cascade 事务恰好完成一次。进入软复位的第一拍，也就是 `quiesce_o` 变为 1 的那一拍，访存还可以发出请求，按 `LSU_COMMIT` 决定是否提交；从下一拍起不再开始新的事务（`PIPE_QUIESCE`）。到这时还没有被接受的，只有已经给出 `valid` 的阻塞流写和 cascade 写保持到握手，对方一直不接收时，软复位一直等待；其余不再出现。复位之后，对外接口上没有属于复位之前的请求和应答。
 
 对程序的下列要求来自事务的顺序执行，违反时可能自锁。自锁之后可以软复位，但如果有已经给出 `valid` 的阻塞流写或 cascade 写，软复位要先等对方接收：
 
@@ -453,10 +465,12 @@
 | 路径 | 拍数 |
 |---|---|
 | 顺序执行 | 每拍一个包 |
-| 加载到使用 | 7 个包 |
+| 加载到在 E1 级读取结果的指令 | 7 个包，`vlda.ups` 为 9 个包 |
 | 转移的延迟槽 | 5 个包，目标 16 B 对齐时之后没有气泡 |
 | 循环回跳 | 首包和末包都 16 B 对齐时没有气泡 |
-| 改写 `ls`、`le`、`lc` | 5 拍气泡，跨行时多 1 拍 |
+| 改写 `ls`、`le`、`lc` | 最多 5 拍气泡，跨行时最多 6 拍 |
+
+表中后三行的前提是取指没有等待，并且 D 级的包每拍都能发射。在其他级读写的指令，间隔按[指令集手册 §3.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)计算。
 
 - **`CCORE_COMB`**：从输入端口到输出端口，允许的组合路径只有下表列出的。
 
@@ -489,10 +503,10 @@
 | `CCORE_ENV_STRAP` | 激励约束 | `nbr_i` 的 8 种取值 |
 | `CCORE_ENV_PROG` | 激励约束 | 转移包紧接在循环末包之后；循环末包紧接在最后一个延迟槽之后；同一个包的两个槽在同一级写相邻的两个寄存器，或者在不同的级写同一个寄存器 |
 | `CCORE_NET` | 连线检查 | 每一条连线 |
-| `CCORE_ISA` | 参考模型 | 每条 tier1 指令的定向程序；遵守 `CCORE_ENV_PROG` 的随机程序；编译器生成的程序。逐个写回与指令集参考模型比较 |
+| `CCORE_ISA` | 参考模型 | 每条指令的定向程序；`vldb.4x` 与读累加器的 `vst.srs`、`vsrs` 同一个包；`TIER2` 为 0 时每条 tier1 指令的定向程序；遵守 `CCORE_ENV_PROG` 的随机程序；编译器生成的程序。逐个写回与指令集参考模型比较 |
 | `CCORE_TIMING_FREE` | 参考模型 | 同一个程序在外部立即应答、随机推迟、长时间推迟下各运行一次。读到的外部数据、非阻塞操作的成败和定时器的值都相同时，写回序列相同，`CCORE_ISA` 除外的写回和值不比较 |
 | `CCORE_LOCK_MEM` | 参考模型 | `acq` 之后第 0 到 5 个包为加载、存储，`acq` 立即成功、长时间等待，其中第 0 到 3 个包只核对每个事务恰好一次；`rel` 与每一类存储（写入级为 E5、E11，`TIER2` 为 1 时还有 E7）同包、在其后 1 到 10 个包，存储立即完成、被推迟 |
-| `CCORE_CYCLES` | 参考模型 | 没有停顿的程序，核对停机的确切拍数；每种停顿原因单独出现的程序；循环嵌套和函数调用；以没有实现的编码停机；排空推进满之后过一段时间才全部空闲 |
+| `CCORE_CYCLES` | 参考模型 | 没有停顿的程序，核对停机的确切拍数；每种停顿原因单独出现的程序，包括压缩、稀疏加载的等待和 `vldb.4x` 的第二次访问；循环嵌套和函数调用；以没有实现的编码停机；排空推进满之后过一段时间才全部空闲 |
 | `CCORE_LOOP_FREE` | 综合检查 | 综合和静态时序分析没有报告组合环 |
 | `CCORE_SOFT_RST` | 参考模型 | 随机程序在随机时刻软复位，外部各接口的事务逐笔核对；复位之后重新运行 |
 | `CCORE_RST` | 断言 | 运行中、停机后复位；复位之后几十拍没有配置访问和外部传输 |

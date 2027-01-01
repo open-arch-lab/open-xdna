@@ -54,7 +54,8 @@
 <path d="M290,637 L409.441,637" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M290,671 L409.441,671" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <path d="M290,705 L408.167,705" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
-<path d="M290,739 L405.619,739" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
+<path d="M290,739 L345,739 L345,773" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3"/>
+<circle cx="345" cy="773" r="2.5" fill="#57606A"/>
 <path d="M290,773 L800,773" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
 <rect x="800" y="750" width="360" height="46" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
 <path d="M464,654 L560,654" fill="none" stroke="#57606A" stroke-width="1.25" stroke-dasharray="5 3" marker-end="url(#ac)"/>
@@ -206,22 +207,22 @@
 <text x="814" y="409.6" font-size="10" fill="#24292F" text-anchor="middle">E6</text>
 <text x="914" y="409.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">E7 写回</text>
 <text x="264" y="440" font-size="11" fill="#57606A">第 6 个发射包就看到新值——可见点随停顿发生的时机变化。t+3 的停顿来自同一通道上更早访存的重发。</text>
-<text x="24" y="500" font-size="13" font-weight="700" fill="#24292F">停顿汇总（ct_ctrl）：前 7 项是寄存的真实停顿原因，任一成立 → stall = 1；最后一项直接让 step = 0</text>
+<text x="24" y="500" font-size="13" font-weight="700" fill="#24292F">停顿汇总（ct_ctrl）：前 6 项是停顿原因，任一成立 → stall = 1；后两项不算停顿，直接让 step = 0</text>
 <text x="165" y="538.96" font-size="11" fill="#24292F" text-anchor="middle">锁：E8 的 acq 未获取；E1 锁队列满</text>
 <text x="165" y="572.96" font-size="11" fill="#24292F" text-anchor="middle">SS：E7 阻塞读无数据；MS：E1 未握手</text>
 <text x="165" y="606.96" font-size="11" fill="#24292F" text-anchor="middle">SCD：E7 读无数据；MCD：E1 未握手</text>
-<text x="165" y="640.96" font-size="11" fill="#24292F" text-anchor="middle">访存：访问级无匹配的有效授权</text>
+<text x="165" y="640.96" font-size="11" fill="#24292F" text-anchor="middle">访存：访问级还有没完成的访问</text>
 <text x="165" y="674.96" font-size="11" fill="#24292F" text-anchor="middle">processor bus（lda.tm / st.tm）</text>
-<text x="165" y="708.96" font-size="11" fill="#24292F" text-anchor="middle">tier2 窄计算通路的多拍运算</text>
-<text x="165" y="742.96" font-size="11" fill="#24292F" text-anchor="middle">CORE_CONTROL 停止 / 事件、调试 halt</text>
+<text x="165" y="708.96" font-size="11" fill="#24292F" text-anchor="middle">压缩 / 稀疏加载：等掩码或缓冲空间</text>
+<text x="165" y="742.96" font-size="11" fill="#24292F" text-anchor="middle">没有运行：未使能、复位、停机、暂停</text>
 <text x="540" y="765" font-size="10" fill="#57606A" text-anchor="middle">后端不推进</text>
-<text x="816" y="770" font-size="12" font-weight="700" fill="#24292F">step = ¬stall ∧ ¬后端保持 ∧（发射包 ∨ 排空空包）</text>
+<text x="816" y="770" font-size="12" font-weight="700" fill="#24292F">step = 运行 ∧ ¬stall ∧ ¬后端保持 ∧（发射 ∨ 排空）</text>
 <text x="816" y="787" font-size="10" fill="#57606A">驱动 E1–E11 和寄存器堆写使能，不控制前端</text>
 <text x="165" y="776.96" font-size="11" fill="#24292F" text-anchor="middle">前端气泡 / jl 等 lr（后端保持）</text>
 <text x="422" y="658" font-size="12" font-weight="700" fill="#24292F">OR</text>
 <text x="512" y="646" font-size="10" fill="#57606A" text-anchor="middle">冻结</text>
 <text x="635" y="651" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">ct_ctrl</text>
-<text x="635" y="668" font-size="11" fill="#24292F" text-anchor="middle">stall = 前 7 项之或</text>
+<text x="635" y="668" font-size="11" fill="#24292F" text-anchor="middle">stall = 前 6 项之或</text>
 <text x="755" y="646" font-size="10" fill="#57606A" text-anchor="middle">stall</text>
 <text x="816" y="616" font-size="12" font-weight="700" fill="#24292F">stall = 1：E1–E11 全部流水寄存器保持</text>
 <text x="816" y="700" font-size="10" fill="#57606A">D 级的包不发射；前端照常取指，缓冲满时才停</text>

@@ -1,0 +1,26 @@
+# ct_dcmp 的参数、端口。spec 正文中的对应表格由本文件生成。
+module: ct_dcmp
+rule_prefix: DCMP
+clock: clk
+reset: rst_n
+
+parameters:
+  - {name: TIER2, type: int, default: 1, allowed: [0, 1], desc: 1 表示实现 tier2 指令}
+
+ports:
+  - {name: clk, dir: in, width: 1, desc: 时钟}
+  - {name: rst_n, dir: in, width: 1, desc: 同步、低有效复位}
+  - {name: pipe_i, dir: in, type: ct_pipe_t, desc: 流水线推进信号}
+  - {name: t2_i, dir: in, type: ct_t2_t, desc: D 级送给 tier2 单元的槽内容，本模块只用 `ldb` 槽}
+  - {name: addr_i, dir: in, width: 20, desc: "`ldb` 槽的有效地址，即更新之前的指针，E1 级的值"}
+  - {name: raw_b6_i, dir: in, width: 256, desc: "`ldb` 槽加载的原始数据，E6 级的值，包停在 E6 的第二拍起有效"}
+  - {name: raw_b_i, dir: in, width: 256, desc: "`ldb` 槽加载的原始数据，E7 级的值"}
+  - {name: ru_i, dir: in, width: 256, desc: "`vunpack` 的源，E7 级的值"}
+  - {name: unpack_sign_i, dir: in, width: 1, desc: "`crUnpackSign` 的当前值，在 E7 使用"}
+  - {name: dp_i, dir: in, width: 20, desc: "`dp` 的当前值，在 E6 使用"}
+  - {name: skip_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: E1 级的加载不补充数据：不访存，也不更新指针}
+  - {name: stall_o, dir: out, width: 1, timing: comb_from_reg, reset: 0, desc: 等待已经发出的加载返回，或者等待前面的 `pop` 确定长度}
+  - {name: flag_o, dir: out, type: ct_t2flag_t, timing: comb, reset: 0, from: {compr_uf: [raw_b_i, raw_b6_i]}, desc: 粘滞标志的置位：`compr_uf` 在 E5，`sparse_of` 在 E6，其余恒为 0}
+  - {name: dp_wr_o, dir: out, type: ct_swr_t, timing: comb, reset: 0, from: {data: [dp_i]}, desc: E6 级对 `dp` 的写}
+  - {name: vwr_b_o, dir: out, type: ct_vwr_t, timing: comb, reset: 0, from: {data: [raw_b_i, ru_i, unpack_sign_i]}, desc: E7 级对 `w`、`x` 的写}
+  - {name: qwr_o, dir: out, type: ct_qhwr_t, timing: comb_from_reg, reset: 0, desc: E7 级对半个 `q` 的写}

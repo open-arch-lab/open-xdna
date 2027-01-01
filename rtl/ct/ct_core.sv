@@ -1,7 +1,7 @@
 // Generated from docs/spec/ct/yaml/ct_core.yaml by scripts/gen_spec.py. Do not edit.
 // Instances and wires only. A wire is named after the instance and the port that it belongs to.
 module ct_core import oxd_pkg::*, ct_pkg::*; #(
-    parameter int TIER2 = 0,
+    parameter int TIER2 = 1,
     parameter int FQ_DEPTH = 2,
     parameter int LOCK_Q_DEPTH = 8
 ) (
@@ -52,14 +52,17 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     output logic core_error_halt_o,
     output logic core_stall_o
 );
-    if (TIER2 != 0) begin : gen_invalid_tier2
-        $fatal(1, "TIER2 must be one of 0");
+    if (TIER2 != 0 && TIER2 != 1) begin : gen_invalid_tier2
+        $fatal(1, "TIER2 must be one of 0, 1");
     end
     if (FQ_DEPTH != 2 && FQ_DEPTH != 3) begin : gen_invalid_fq_depth
         $fatal(1, "FQ_DEPTH must be one of 2, 3");
     end
     if (LOCK_Q_DEPTH != 7 && LOCK_Q_DEPTH != 8) begin : gen_invalid_lock_q_depth
         $fatal(1, "LOCK_Q_DEPTH must be one of 7, 8");
+    end
+    if (!(TIER2 == 1 || FQ_DEPTH == 2 && LOCK_Q_DEPTH == 8)) begin : gen_invalid_set_0
+        $fatal(1, "parameters must satisfy TIER2 == 1 || FQ_DEPTH == 2 && LOCK_Q_DEPTH == 8");
     end
 
     // Outputs of the instances.
@@ -130,6 +133,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     ct_vwr_t u_lsu_vwrb_o;
     logic [255:0] u_lsu_raw_a_o;
     logic [255:0] u_lsu_raw_b_o;
+    logic [255:0] u_lsu_raw_b6_o;
     logic [3:0] u_lsu_stall_o;
     logic [9:0] u_lsu_st_pend_o;
     logic u_lsu_evt_oor_o;
@@ -170,21 +174,24 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     logic u_pbus_stall_o;
     logic u_pbus_idle_o;
     ct_vop_t u_rfv_op_o;
+    logic [255:0] u_rfv_r4_o;
     ct_vwr_t u_vmv_vwr_m_o;
     ct_vwr_t u_vmv_vwr_c_o;
     ct_swr_t [1:0] u_vmv_swr_o;
     ct_t2flag_t u_vmv_flag_o;
-    logic u_vmv_stall_o;
     ct_vwr_t u_vmac_vwr_o;
     ct_t2flag_t u_vmac_flag_o;
-    logic u_vmac_stall_o;
     logic [255:0] u_vcvt_cv4_o;
     logic [255:0] u_vcvt_cv6_o;
     ct_vwr_t u_vcvt_vwr_a_o;
-    ct_vwr_t u_vcvt_vwr_b_o;
     ct_vwr_t u_vcvt_vwr_u_o;
     ct_t2flag_t u_vcvt_flag_o;
-    logic u_vcvt_stall_o;
+    logic u_dcmp_skip_o;
+    logic u_dcmp_stall_o;
+    ct_t2flag_t u_dcmp_flag_o;
+    ct_swr_t u_dcmp_dp_wr_o;
+    ct_vwr_t u_dcmp_vwr_b_o;
+    ct_qhwr_t u_dcmp_qwr_o;
 
     // Outputs that nothing or only a part of the design uses.
     /* verilator lint_off UNUSEDSIGNAL */
@@ -195,9 +202,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     /* verilator lint_on UNUSEDSIGNAL */
 
     // Logic of this module.
-    logic stall_vec;
     logic core_rst_n;
-    assign stall_vec = |{u_vmv_stall_o, u_vmac_stall_o, u_vcvt_stall_o};
     assign core_rst_n = &{rst_n, u_ctrl_core_rst_n_o};
 
     // Inputs that come from several sources.
@@ -214,14 +219,14 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     assign u_ctrl_stall_i.mcd = u_casc_stall_mcd_o;
     assign u_ctrl_stall_i.lockq = u_lockq_full_o;
     assign u_ctrl_stall_i.pbus = u_pbus_stall_o;
-    assign u_ctrl_stall_i.vec = stall_vec;
+    assign u_ctrl_stall_i.vec = u_dcmp_stall_o;
     logic [4:0] u_ctrl_idle_i;
     assign u_ctrl_idle_i[0] = u_lsu_idle_o;
     assign u_ctrl_idle_i[1] = u_lockq_idle_o;
     assign u_ctrl_idle_i[2] = u_strm_idle_o;
     assign u_ctrl_idle_i[3] = u_casc_idle_o;
     assign u_ctrl_idle_i[4] = u_pbus_idle_o;
-    ct_swr_t [9:0] u_rfs_wr_i;
+    ct_swr_t [10:0] u_rfs_wr_i;
     assign u_rfs_wr_i[0] = u_alu_wr_o;
     assign u_rfs_wr_i[1] = u_alu_wr31_o;
     assign u_rfs_wr_i[2] = u_alu_mul_o;
@@ -232,6 +237,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     assign u_rfs_wr_i[7] = u_mov_wr_o;
     assign u_rfs_wr_i[8] = u_mov_wrh_o;
     assign u_rfs_wr_i[9] = u_ctrl_lr_wr_o;
+    assign u_rfs_wr_i[10] = u_dcmp_dp_wr_o;
     ct_agwr_t [2:0] u_rfs_agwr_i;
     assign u_rfs_agwr_i[0] = u_agu_wr_o[0];
     assign u_rfs_agwr_i[1] = u_agu_wr_o[1];
@@ -249,6 +255,10 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     assign u_agu_op_i[0] = u_rfs_agop_o[0];
     assign u_agu_op_i[1] = u_rfs_agop_o[1];
     assign u_agu_op_i[2] = u_rfs_agop_o[2];
+    logic [2:0] u_agu_skip_i;
+    assign u_agu_skip_i[1] = u_dcmp_skip_o;
+    assign u_agu_skip_i[0] = '0;
+    assign u_agu_skip_i[2] = '0;
     logic [2:0][19:0] u_lsu_addr_i;
     assign u_lsu_addr_i[0] = u_agu_addr_o[0];
     assign u_lsu_addr_i[1] = u_agu_addr_o[1];
@@ -261,16 +271,17 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
     ct_swr_t [1:0] u_csr_wr_i;
     assign u_csr_wr_i[0] = u_alu_wr_o;
     assign u_csr_wr_i[1] = u_mov_wr_o;
-    ct_t2flag_t [2:0] u_csr_flag_i;
+    ct_t2flag_t [3:0] u_csr_flag_i;
     assign u_csr_flag_i[0] = u_vmv_flag_o;
     assign u_csr_flag_i[1] = u_vmac_flag_o;
     assign u_csr_flag_i[2] = u_vcvt_flag_o;
+    assign u_csr_flag_i[3] = u_dcmp_flag_o;
     ct_vwr_t [8:0] u_rfv_wr_i;
     assign u_rfv_wr_i[0] = u_lsu_vwra_o;
     assign u_rfv_wr_i[1] = u_casc_vwr_o;
     assign u_rfv_wr_i[2] = u_vcvt_vwr_a_o;
     assign u_rfv_wr_i[3] = u_lsu_vwrb_o;
-    assign u_rfv_wr_i[4] = u_vcvt_vwr_b_o;
+    assign u_rfv_wr_i[4] = u_dcmp_vwr_b_o;
     assign u_rfv_wr_i[5] = u_vmv_vwr_m_o;
     assign u_rfv_wr_i[6] = u_vmac_vwr_o;
     assign u_rfv_wr_i[7] = u_vmv_vwr_c_o;
@@ -472,6 +483,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
             .pipe_i(u_ctrl_pipe_o),
             .ctl_i(u_agu_ctl_i[i]),
             .op_i(u_agu_op_i[i]),
+            .skip_i(u_agu_skip_i[i]),
             .addr_o(u_agu_addr_o[i]),
             .wr_o(u_agu_wr_o[i])
         );
@@ -484,9 +496,11 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .nbr_i(nbr_i),
         .ctl_i(u_decode_ls_o),
         .addr_i(u_lsu_addr_i),
+        .skip_b_i(u_dcmp_skip_o),
         .st_i(u_rfs_op_o.st),
         .sb_i(u_rfs_op_o.sb),
         .vs_i(u_rfv_op_o.rs[255:0]),
+        .v4_i(u_rfv_r4_o),
         .vq_i(u_rfv_op_o.rq),
         .cv4_i(u_vcvt_cv4_o),
         .cv6_i(u_vcvt_cv6_o),
@@ -499,6 +513,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .vwrb_o(u_lsu_vwrb_o),
         .raw_a_o(u_lsu_raw_a_o),
         .raw_b_o(u_lsu_raw_b_o),
+        .raw_b6_o(u_lsu_raw_b6_o),
         .stall_o(u_lsu_stall_o),
         .st_pend_o(u_lsu_st_pend_o),
         .evt_oor_o(u_lsu_evt_oor_o),
@@ -625,7 +640,9 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .rd_i(u_decode_vrd_o),
         .vmov_i(u_decode_vmov_o),
         .wr_i(u_rfv_wr_i),
+        .qwr_i(u_dcmp_qwr_o),
         .op_o(u_rfv_op_o),
+        .r4_o(u_rfv_r4_o),
         .wb_conflict_o(u_rfv_wb_conflict_o),
         .rd_conflict_o(u_rfv_rd_conflict_o)
     );
@@ -641,8 +658,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .vwr_m_o(u_vmv_vwr_m_o),
         .vwr_c_o(u_vmv_vwr_c_o),
         .swr_o(u_vmv_swr_o),
-        .flag_o(u_vmv_flag_o),
-        .stall_o(u_vmv_stall_o)
+        .flag_o(u_vmv_flag_o)
     );
 
     ct_vmac #(.TIER2(TIER2)) u_vmac (
@@ -654,8 +670,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .conf_i(u_rfs_op_o.vc),
         .cr_i(u_csr_cr_o),
         .vwr_o(u_vmac_vwr_o),
-        .flag_o(u_vmac_flag_o),
-        .stall_o(u_vmac_stall_o)
+        .flag_o(u_vmac_flag_o)
     );
 
     ct_vcvt #(.TIER2(TIER2)) u_vcvt (
@@ -664,17 +679,33 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .pipe_i(u_ctrl_pipe_o),
         .t2_i(u_decode_t2_o),
         .op_i(u_rfv_op_o),
-        .s1_i(u_rfs_op_o.s1),
+        .s1_i(u_rfs_op_o.s1s),
         .s7_i(u_rfs_op_o.s7),
         .cr_i(u_csr_cr_o),
         .raw_a_i(u_lsu_raw_a_o),
-        .raw_b_i(u_lsu_raw_b_o),
         .cv4_o(u_vcvt_cv4_o),
         .cv6_o(u_vcvt_cv6_o),
         .vwr_a_o(u_vcvt_vwr_a_o),
-        .vwr_b_o(u_vcvt_vwr_b_o),
         .vwr_u_o(u_vcvt_vwr_u_o),
-        .flag_o(u_vcvt_flag_o),
-        .stall_o(u_vcvt_stall_o)
+        .flag_o(u_vcvt_flag_o)
+    );
+
+    ct_dcmp #(.TIER2(TIER2)) u_dcmp (
+        .clk(clk),
+        .rst_n(core_rst_n),
+        .pipe_i(u_ctrl_pipe_o),
+        .t2_i(u_decode_t2_o),
+        .addr_i(u_agu_addr_o[1]),
+        .raw_b6_i(u_lsu_raw_b6_o),
+        .raw_b_i(u_lsu_raw_b_o),
+        .ru_i(u_rfv_op_o.ru),
+        .unpack_sign_i(u_csr_cr_o.unpack_sign),
+        .dp_i(u_rfs_op_o.dp),
+        .skip_o(u_dcmp_skip_o),
+        .stall_o(u_dcmp_stall_o),
+        .flag_o(u_dcmp_flag_o),
+        .dp_wr_o(u_dcmp_dp_wr_o),
+        .vwr_b_o(u_dcmp_vwr_b_o),
+        .qwr_o(u_dcmp_qwr_o)
     );
 endmodule

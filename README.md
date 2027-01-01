@@ -13,7 +13,7 @@ An open-source, synthesizable **SystemVerilog** implementation of a spatial data
 ## Directory Layout
 
 - `rtl/common/`: Shared SystemVerilog packages, AXI4 / Stream / Lock interface definitions, and utility primitives.
-- `rtl/ct/`: Compute Tile (progressive AIE2 ISA subset with parameterized vector/MAC width).
+- `rtl/ct/`: Compute Tile with the complete AIE2 instruction set. With `TIER2 = 0`, `ct_core` treats the vector and matrix operations as not implemented.
 - `rtl/mt/`: Memory Tile (multi-bank SRAM, 3D/4D BD-chaining DMA, hardware locks, stream switch).
 - `rtl/it/`: Interface / Shim Tile (Shim DMA, AXI4-MM DDR master bridge, configuration bus).
 - `rtl/dma/`: Parameterized DMA engine shared by the Compute, Memory and Interface tiles.

@@ -1,3 +1,8 @@
 `verilator_config
 // Generated packages list every register field. A module need not use them all.
 lint_off -rule UNUSEDPARAM -file "*_pkg.sv"
+// In ct_core, ct_dcmp drives write port 4 of ct_rf_vec and reads the operand ru. The bypass
+// takes only write port 5 and only leads to mva and mvb, so no bit depends on itself. The
+// strict pass keeps the array of write ports and the operand struct whole and sees a loop.
+// Synthesis checks for loops bit by bit.
+lint_off -rule UNOPTFLAT -file "*/ct_dcmp.sv" -match "*.u_dcmp.*"

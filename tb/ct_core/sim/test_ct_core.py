@@ -2,11 +2,6 @@
 
 import cocotb
 
-import ct_core_cases as CASES
-import testflow
-from ct_core_env import Environment
-from ct_core_model import Model
-
 # The rules that a mismatch of each output points to, separated by spaces.
 RULES = {
     "dm_req_o": "CCORE_ISA CCORE_LOCK_MEM LSU_REQ LSU_COMMIT",
@@ -38,4 +33,16 @@ RULES = {
 
 @cocotb.test()
 async def test_ct_core(dut):
-    await testflow.run_model(dut, Model, RULES, CASES, Environment)
+    import ct_core_cases as CASES
+    import testflow
+    from ct_core_env import Environment
+    from ct_core_model import Model
+
+    import gc
+    import os
+    from ct_core_ports import PinAdapter
+
+    # Long-lived per-cycle records need not be scanned on every minor collection.
+    gc.set_threshold(50000, 20, 200)
+    pins = PinAdapter(dut, testflow.Ports(os.environ["MODULE"]), RULES)
+    await testflow.run_model(pins, Model, RULES, CASES, Environment)

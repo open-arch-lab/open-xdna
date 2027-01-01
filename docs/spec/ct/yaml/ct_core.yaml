@@ -5,9 +5,10 @@ clock: clk
 reset: rst_n
 
 parameters:
-  - {name: TIER2, type: int, default: 0, allowed: [0], desc: 1 表示实现 tier2 指令。本版只支持 0}
+  - {name: TIER2, type: int, default: 1, allowed: [0, 1], desc: 1 表示实现 tier2 指令}
   - {name: FQ_DEPTH, type: int, default: 2, allowed: [2, 3], desc: 取指队列的容量，单位为 16 B 块}
   - {name: LOCK_Q_DEPTH, type: int, default: 8, allowed: [7, 8], desc: 锁事务队列的深度}
+require: ["TIER2 == 1 || FQ_DEPTH == 2 && LOCK_Q_DEPTH == 8"]
 
 ports:
   - {name: clk, dir: in, width: 1, desc: 时钟}
@@ -76,16 +77,16 @@ instances:
   - {name: u_rfv, module: ct_rf_vec, desc: 向量寄存器堆和 `vmov`}
   - {name: u_vmv, module: ct_vmv, desc: "`mv` 槽向量运算（tier2）"}
   - {name: u_vmac, module: ct_vmac, desc: "`vec` 槽矩阵运算（tier2）"}
-  - {name: u_vcvt, module: ct_vcvt, desc: 访存附带的格式转换（tier2）}
+  - {name: u_vcvt, module: ct_vcvt, desc: "`lda`、`st` 槽的格式转换（tier2）"}
+  - {name: u_dcmp, module: ct_dcmp, desc: "`ldb` 槽的解包和解压（tier2）"}
 
 nets:
-  - {name: stall_vec, width: 1, uses: ["u_vmv.stall_o", "u_vmac.stall_o", "u_vcvt.stall_o"], op: or, desc: 三者的或}
   - {name: core_rst_n, width: 1, uses: ["rst_n", "u_ctrl.core_rst_n_o"], op: and, desc: 两者的与}
 
 connect:
   - {from: "clk", to: ["*.clk"]}
   - {from: "rst_n", to: ["u_pm.rst_n", "u_ctrl.rst_n", "u_strm.tile_rst_n", "u_casc.tile_rst_n"], desc: tile 复位}
-  - {from: "core_rst_n", to: ["u_ifetch.rst_n", "u_rfs.rst_n", "u_alu.rst_n", "u_mov.rst_n", "u_agu[0].rst_n", "u_agu[1].rst_n", "u_agu[2].rst_n", "u_lsu.rst_n", "u_lockq.rst_n", "u_strm.rst_n", "u_casc.rst_n", "u_csr.rst_n", "u_pbus.rst_n", "u_rfv.rst_n", "u_vmv.rst_n", "u_vmac.rst_n", "u_vcvt.rst_n"], desc: core 复位}
+  - {from: "core_rst_n", to: ["u_ifetch.rst_n", "u_rfs.rst_n", "u_alu.rst_n", "u_mov.rst_n", "u_agu[0].rst_n", "u_agu[1].rst_n", "u_agu[2].rst_n", "u_lsu.rst_n", "u_lockq.rst_n", "u_strm.rst_n", "u_casc.rst_n", "u_csr.rst_n", "u_pbus.rst_n", "u_rfv.rst_n", "u_vmv.rst_n", "u_vmac.rst_n", "u_vcvt.rst_n", "u_dcmp.rst_n"], desc: core 复位}
   - {from: "u_ctrl.pipe_o", to: ["*.pipe_i"]}
   - {from: "u_ctrl.pipe_o.iss", to: ["u_ifetch.iss_i"]}
   - {from: "u_ctrl.quiesce_o", to: ["*.quiesce_i"]}
@@ -149,15 +150,18 @@ connect:
   - {from: "u_rfs.op_o.bp", to: ["u_ctrl.bp_i"]}
   - {from: "u_rfs.op_o.lr", to: ["u_ctrl.lr_i"]}
   - {from: "u_rfs.op_o.vc", to: ["u_vmac.conf_i"]}
-  - {from: "u_rfs.op_o.s1", to: ["u_vcvt.s1_i"]}
+  - {from: "u_rfs.op_o.s1s", to: ["u_vcvt.s1_i"]}
   - {from: "u_rfs.op_o.s7", to: ["u_vcvt.s7_i"]}
+  - {from: "u_rfs.op_o.dp", to: ["u_dcmp.dp_i"]}
   - {from: "u_rfs.agop_o[0]", to: ["u_agu[0].op_i"]}
   - {from: "u_rfs.agop_o[1]", to: ["u_agu[1].op_i"]}
   - {from: "u_rfs.agop_o[2]", to: ["u_agu[2].op_i"]}
   - {from: "u_rfs.agop_o[0].sp", to: ["u_ctrl.sp_i"]}
   - {from: "u_agu[0].addr_o", to: ["u_lsu.addr_i[0]", "u_pbus.addr_a_i"]}
-  - {from: "u_agu[1].addr_o", to: ["u_lsu.addr_i[1]"]}
+  - {from: "u_agu[1].addr_o", to: ["u_lsu.addr_i[1]", "u_dcmp.addr_i"]}
   - {from: "u_agu[2].addr_o", to: ["u_lsu.addr_i[2]", "u_pbus.addr_s_i"]}
+  - {from: "u_dcmp.skip_o", to: ["u_agu[1].skip_i", "u_lsu.skip_b_i"], desc: 取消压缩、稀疏加载的访存和指针更新}
+  - {from: "0", to: ["u_agu[0].skip_i", "u_agu[2].skip_i"]}
   # 标量写回
   - {from: "u_alu.wr_o", to: ["u_rfs.wr_i[0]", "u_csr.wr_i[0]", "u_ctrl.wr_i[0]"]}
   - {from: "u_alu.wr31_o", to: ["u_rfs.wr_i[1]"]}
@@ -169,6 +173,7 @@ connect:
   - {from: "u_mov.wr_o", to: ["u_rfs.wr_i[7]", "u_csr.wr_i[1]", "u_ctrl.wr_i[2]"]}
   - {from: "u_mov.wrh_o", to: ["u_rfs.wr_i[8]"]}
   - {from: "u_ctrl.lr_wr_o", to: ["u_rfs.wr_i[9]"]}
+  - {from: "u_dcmp.dp_wr_o", to: ["u_rfs.wr_i[10]"]}
   - {from: "u_agu[0].wr_o", to: ["u_rfs.agwr_i[0]"]}
   - {from: "u_agu[1].wr_o", to: ["u_rfs.agwr_i[1]"]}
   - {from: "u_agu[2].wr_o", to: ["u_rfs.agwr_i[2]"]}
@@ -179,12 +184,14 @@ connect:
   - {from: "u_csr.sr_o.carry", to: ["u_alu.carry_i"]}
   - {from: "u_csr.cr_o.scd_en", to: ["u_casc.scd_en_i"]}
   - {from: "u_csr.cr_o.mcd_en", to: ["u_casc.mcd_en_i"]}
+  - {from: "u_csr.cr_o.unpack_sign", to: ["u_dcmp.unpack_sign_i"]}
   - {from: "u_alu.carry_o", to: ["u_csr.carry_i"]}
   - {from: "u_strm.ms0_o", to: ["u_csr.ms0_i"]}
   - {from: "u_strm.ss0_o", to: ["u_csr.ss0_i"]}
   - {from: "u_vmv.flag_o", to: ["u_csr.flag_i[0]"]}
   - {from: "u_vmac.flag_o", to: ["u_csr.flag_i[1]"]}
   - {from: "u_vcvt.flag_o", to: ["u_csr.flag_i[2]"]}
+  - {from: "u_dcmp.flag_o", to: ["u_csr.flag_i[3]"]}
   - {from: "row_i", to: ["u_mov.core_id_i[4:0]", "u_strm.core_id_i[4:0]"]}
   - {from: "0", to: ["u_mov.core_id_i[15:5]", "u_strm.core_id_i[15:5]"]}
   - {from: "col_i", to: ["u_mov.core_id_i[22:16]", "u_strm.core_id_i[22:16]"]}
@@ -193,21 +200,25 @@ connect:
   # 向量
   - {from: "u_rfv.op_o", to: ["u_vmv.op_i", "u_vmac.op_i", "u_vcvt.op_i"]}
   - {from: "u_rfv.op_o.rs[255:0]", to: ["u_lsu.vs_i"]}
+  - {from: "u_rfv.r4_o", to: ["u_lsu.v4_i"]}
   - {from: "u_rfv.op_o.rs[511:0]", to: ["u_casc.data_i"]}
   - {from: "u_rfv.op_o.rq", to: ["u_lsu.vq_i"]}
+  - {from: "u_rfv.op_o.ru", to: ["u_dcmp.ru_i"]}
   - {from: "u_lsu.vwra_o", to: ["u_rfv.wr_i[0]"]}
   - {from: "u_casc.vwr_o", to: ["u_rfv.wr_i[1]"]}
   - {from: "u_vcvt.vwr_a_o", to: ["u_rfv.wr_i[2]"]}
   - {from: "u_lsu.vwrb_o", to: ["u_rfv.wr_i[3]"]}
-  - {from: "u_vcvt.vwr_b_o", to: ["u_rfv.wr_i[4]"]}
+  - {from: "u_dcmp.vwr_b_o", to: ["u_rfv.wr_i[4]"]}
   - {from: "u_vmv.vwr_m_o", to: ["u_rfv.wr_i[5]"]}
   - {from: "u_vmac.vwr_o", to: ["u_rfv.wr_i[6]"]}
   - {from: "u_vmv.vwr_c_o", to: ["u_rfv.wr_i[7]"]}
   - {from: "u_vcvt.vwr_u_o", to: ["u_rfv.wr_i[8]"]}
+  - {from: "u_dcmp.qwr_o", to: ["u_rfv.qwr_i"]}
   - {from: "u_vcvt.cv4_o", to: ["u_lsu.cv4_i"]}
   - {from: "u_vcvt.cv6_o", to: ["u_lsu.cv6_i"]}
   - {from: "u_lsu.raw_a_o", to: ["u_vcvt.raw_a_i"]}
-  - {from: "u_lsu.raw_b_o", to: ["u_vcvt.raw_b_i"]}
+  - {from: "u_lsu.raw_b_o", to: ["u_dcmp.raw_b_i"]}
+  - {from: "u_lsu.raw_b6_o", to: ["u_dcmp.raw_b6_i"]}
   # 停顿和空闲
   - {from: "u_lsu.stall_o", to: ["u_ctrl.stall_i.mem"]}
   - {from: "u_lockq.stall_o", to: ["u_ctrl.stall_i.lock"]}
@@ -217,7 +228,7 @@ connect:
   - {from: "u_casc.stall_mcd_o", to: ["u_ctrl.stall_i.mcd"]}
   - {from: "u_lockq.full_o", to: ["u_ctrl.stall_i.lockq"]}
   - {from: "u_pbus.stall_o", to: ["u_ctrl.stall_i.pbus"]}
-  - {from: "stall_vec", to: ["u_ctrl.stall_i.vec"]}
+  - {from: "u_dcmp.stall_o", to: ["u_ctrl.stall_i.vec"]}
   - {from: "u_lsu.idle_o", to: ["u_ctrl.idle_i[0]"]}
   - {from: "u_lockq.idle_o", to: ["u_ctrl.idle_i[1]"]}
   - {from: "u_strm.idle_o", to: ["u_ctrl.idle_i[2]"]}

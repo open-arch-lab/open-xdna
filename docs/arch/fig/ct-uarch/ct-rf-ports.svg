@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="910" viewBox="0 0 1200 910">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="928" viewBox="0 0 1200 928">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <defs><marker id="ak" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#24292F"/></marker><marker id="at" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#0E8088"/></marker><marker id="ag" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#2E7D32"/></marker><marker id="ac" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#57606A"/></marker><marker id="af" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#7F7F7F"/></marker><marker id="as" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8C6D46"/></marker></defs>
 <g font-family="Noto Sans CJK SC, Source Han Sans SC, Noto Sans, sans-serif">
 <!-- bg -->
-<rect x="24" y="730" width="1152" height="166" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+<rect x="24" y="730" width="1152" height="184" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
 <!-- lines -->
 <path d="M470,162 L151,162 L151,150" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
 <path d="M216.045,162 L216.045,150" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
@@ -101,7 +101,7 @@
 <rect x="470" y="558" width="220" height="60" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
 <line x1="470" y1="571" x2="690" y2="571" stroke="#9673A6" stroke-width="0.75"/>
 <line x1="470" y1="605" x2="690" y2="605" stroke="#9673A6" stroke-width="0.75"/>
-<rect x="393.95" y="562" width="46.05" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
+<rect x="393.95" y="562" width="66.05" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="334.6" y="562" width="49.35" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
 <rect x="266.45" y="562" width="58.15" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
 <circle cx="416.975" cy="596" r="3.5" fill="#24292F"/>
@@ -115,7 +115,7 @@
 <line x1="470" y1="659" x2="690" y2="659" stroke="#9673A6" stroke-width="0.75"/>
 <line x1="470" y1="693" x2="690" y2="693" stroke="#9673A6" stroke-width="0.75"/>
 <rect x="340.05" y="650" width="99.95" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
-<rect x="270.91" y="650" width="59.14" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
+<rect x="256.91" y="650" width="73.14" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
 <circle cx="390.025" cy="684" r="3.5" fill="#24292F"/>
 <rect x="760" y="650" width="83.34" height="22" rx="3" fill="#F8CECC" stroke="#B85450" stroke-width="1.25"/>
 <rect x="853.34" y="650" width="130" height="22" rx="3" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
@@ -146,7 +146,7 @@
 <text x="464" y="176" font-size="10" fill="#24292F" text-anchor="end">32b</text>
 <text x="829.39" y="140.96" font-size="11" fill="#24292F" text-anchor="middle">WX：alu @E1 · mul @E2</text>
 <text x="855" y="165.96" font-size="11" fill="#24292F" text-anchor="middle">WA：mova @E1 · load / SS @E7</text>
-<text x="895" y="190.96" font-size="11" fill="#24292F" text-anchor="middle">WM：搬运 @E1 · 掩码 @E2 · mov.dk @E2–E7</text>
+<text x="895" y="190.96" font-size="11" fill="#24292F" text-anchor="middle">WM：搬运 @E1/2 · 掩码 @E2 · mov.dk @E2–E7</text>
 <text x="699.5" y="178" font-size="9" fill="#24292F" text-anchor="middle">32b</text>
 <text x="1040" y="150" font-size="11" font-weight="700" fill="#B85450">同拍同号：后发射者胜</text>
 <text x="1040" y="166" font-size="10" fill="#57606A">（设计规定）</text>
@@ -159,31 +159,31 @@
 <text x="346.185" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU ×3</text>
 <text x="464" y="280" font-size="10" fill="#24292F" text-anchor="end">20b</text>
 <text x="835.605" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">AGU-A/B/S 后改写 @E1 ×3</text>
-<text x="952.705" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1</text>
+<text x="952.705" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1/2</text>
 <text x="1042.31" y="246.96" font-size="11" fill="#24292F" text-anchor="middle">load @E7</text>
 <text x="728" y="280" font-size="10" fill="#24292F">20b</text>
 <text x="580" y="306" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">M / DJ / DN</text>
 <text x="580" y="344" font-size="11" fill="#24292F" text-anchor="middle">各 8 × 20b</text>
 <text x="346.52" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">AGU 3D 寻址：M 3 · DJ 6 · DN 6</text>
 <text x="464" y="364" font-size="10" fill="#24292F" text-anchor="end">20b</text>
-<text x="829.5" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1 · load @E7</text>
+<text x="829.5" y="330.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1/2 · load @E7</text>
 <text x="728" y="364" font-size="10" fill="#24292F">20b</text>
 <text x="580" y="390" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">DC</text>
 <text x="580" y="428" font-size="11" fill="#24292F" text-anchor="middle">8 × 20b</text>
 <text x="371.82" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">AGU ×6（每 AGU 2 维）</text>
 <text x="464" y="448" font-size="10" fill="#24292F" text-anchor="end">20b</text>
 <text x="828.29" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">AGU 维计数更新 ×6 @E1</text>
-<text x="976.08" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1 · load @E7</text>
+<text x="976.08" y="414.96" font-size="11" fill="#24292F" text-anchor="middle">搬运 @E1/2 · load @E7</text>
 <text x="728" y="448" font-size="10" fill="#24292F">20b</text>
 <text x="580" y="474" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">S</text>
 <text x="580" y="509" font-size="11" fill="#24292F" text-anchor="middle">4 × 6b</text>
-<text x="403.885" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">UPS / SRS</text>
+<text x="403.885" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">UPS/SRS ×3</text>
 <text x="464" y="532" font-size="10" fill="#24292F" text-anchor="end">6b</text>
 <text x="810.25" y="498.96" font-size="11" fill="#24292F" text-anchor="middle">WM（与 R 共用）</text>
 <text x="728" y="532" font-size="10" fill="#24292F">6b</text>
 <text x="580" y="552" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">W / X</text>
 <text x="580" y="592" font-size="11" fill="#24292F" text-anchor="middle">24 × 256b</text>
-<text x="416.975" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">st ×1</text>
+<text x="426.975" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">st·ldb ×1</text>
 <text x="359.275" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">mv ×2</text>
 <text x="295.525" y="576.96" font-size="11" fill="#24292F" text-anchor="middle">vec 2–4</text>
 <text x="464" y="610" font-size="10" fill="#24292F" text-anchor="end">256b</text>
@@ -193,8 +193,8 @@
 <text x="728" y="610" font-size="10" fill="#24292F">256b</text>
 <text x="580" y="640" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">CM</text>
 <text x="580" y="680" font-size="11" fill="#24292F" text-anchor="middle">9 × 1024b</text>
-<text x="390.025" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">mv / st（SRS）</text>
-<text x="300.48" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">vec @E3</text>
+<text x="390.025" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">mv ×1 · st ×1</text>
+<text x="293.48" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">vec @E3 ×2</text>
 <text x="464" y="698" font-size="10" fill="#24292F" text-anchor="end">1024b</text>
 <text x="801.67" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">V 组 @E5/E6</text>
 <text x="918.34" y="664.96" font-size="11" fill="#24292F" text-anchor="middle">M 组 @E2/E3/E7/E9</text>
@@ -216,4 +216,5 @@
 <text x="862" y="818" font-size="12" fill="#24292F">写口合并</text>
 <text x="40" y="868" font-size="11" fill="#57606A">同一写口同拍两写：编译器保证不发生；若发生，后发射者胜、先发射者整体丢弃，RTL 仿真断言。向量寄存器堆的存储在 tier1 实现，tier2 只加计算通路。</text>
 <text x="40" y="886" font-size="11" fill="#57606A">写口按组复用：W/X 的 A 组 = vpack 等 @E2、vsrs @E4、vlda/SCD @E7，M 组 = mv @E2、vsrsm @E4；CM 的 M 组 = mv @E2、vups @E3、vlda/SCD @E7、vlda.ups @E9。</text>
+<text x="40" y="904" font-size="11" fill="#57606A">W/X 的 st 与 ldb 共用一个读口，vunpack 在 E7 使用它；S 由 mv 槽、st 槽 @E1 和 vlda.ups @E7 各读一次。dp（20b）和 q（4 × 128b）未画出，见正文的端口表。</text>
 </g></svg>

@@ -76,6 +76,7 @@ package ct_pkg;
         logic [4:0] vc;
         logic [4:0] vp;
         logic [1:0] s1;
+        logic [1:0] s1s;
         logic [1:0] s7;
     } ct_rd_t;
 
@@ -92,10 +93,12 @@ package ct_pkg;
         logic [31:0] r29;
         logic [31:0] r31;
         logic [19:0] lr;
+        logic [19:0] dp;
         logic [31:0] sb;
         logic [31:0] vc;
         logic [63:0] vp;
         logic [5:0] s1;
+        logic [5:0] s1s;
         logic [5:0] s7;
     } ct_op_t;
 
@@ -308,6 +311,13 @@ package ct_pkg;
     } ct_vwr_t;
 
     typedef struct packed {
+        logic we;
+        logic [1:0] idx;
+        logic hi;
+        logic [63:0] data;
+    } ct_qhwr_t;
+
+    typedef struct packed {
         logic valid;
         logic byp_src;
         logic byp_dst;
@@ -318,6 +328,8 @@ package ct_pkg;
     typedef struct packed {
         ct_vsel_t rs;
         logic rs_en;
+        ct_vsel_t r4;
+        logic r4_en;
         ct_vsel_t ru;
         logic ru_en;
         logic [1:0] rq;
@@ -345,6 +357,20 @@ package ct_pkg;
         logic [1023:0] ac2;
     } ct_vop_t;
 
+    typedef enum logic [1:0] {
+        CT_UPS_8_32 = 2'd0,
+        CT_UPS_16_64 = 2'd1,
+        CT_UPS_16_32 = 2'd2,
+        CT_UPS_32_64 = 2'd3
+    } ct_ups_e;
+
+    typedef enum logic [1:0] {
+        CT_SRS_32_8 = 2'd0,
+        CT_SRS_64_16 = 2'd1,
+        CT_SRS_32_16 = 2'd2,
+        CT_SRS_64_32 = 2'd3
+    } ct_srs_e;
+
     typedef enum logic [3:0] {
         CT_LS_NONE = 4'd0,
         CT_LS_W = 4'd1,
@@ -362,10 +388,16 @@ package ct_pkg;
     } ct_lsop_e;
 
     typedef struct packed {
+        logic hi;
+        logic [1:0] sz;
+    } ct_g4_t;
+
+    typedef struct packed {
         ct_lsop_e op;
         logic st;
         ct_sreg_t sdst;
         ct_vsel_t vdst;
+        ct_g4_t g4;
     } ct_ls_ctl_t;
 
     typedef struct packed {

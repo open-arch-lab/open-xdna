@@ -1,25 +1,13 @@
-"""Encoders for reproducible, scheduled tier-one test programs."""
+"""Encoders for scheduled scalar and interface programs."""
 
 from ct_core_env import ProgramRules
 from ct_core_program import dec, decode, packet_write_targets
-from dec_stimulus import SINGLE
-from dec_sweep import ROWS, base, insert
+from ct_core_isa import ONE as SINGLE, encode
+
 
 TEMPLATES = {t.name: t for t in dec.TEMPLATES}
-ENCODINGS = {row.name: row for row in ROWS if dec._catalog_canonical(row) is not None}
-NOP_SLOT = dict(nop=0, lda=0, ldb=0, st=0, alu=0, mv=0x38, lng=0, vec=0x1e0)
-
-
-def encode(name, **operands):
-    row = ENCODINGS[name]
-    raw = base(row)
-    for operand, value in operands.items():
-        if operand not in dec.field_widths(row):
-            raise ValueError(f"{name}: no operand {operand}")
-        raw = insert(row, raw, operand, value)
-    if dec._catalog_row(row.slot, raw) != row:
-        raise ValueError(f"invalid {name} operands {operands}")
-    return row.slot, raw
+ENCODINGS = {name: row for name, row in dec.ROWS.items() if row.tier == 1}
+VECTOR_ROWS = {name: row for name, row in dec.ROWS.items() if row.tier == 2}
 
 
 class Image:
@@ -41,15 +29,15 @@ class Image:
             if len(fields) <= 1:
                 template = SINGLE[next(iter(fields), "nop")]
             else:
-                template = next(t.name for t in dec.TEMPLATES if set(fields) <= set(t.slots))
+                template = next(t.name for t in dec.TEMPLATES if set(fields) <= set(t.offsets))
         t = TEMPLATES[template]
-        packet = t.build({slot: fields.get(slot, NOP_SLOT[slot]) for slot in t.slots})
+        packet = dec.codec.pack(t, fields)
         decoded = decode(packet)
         if decoded["sys_o"] & 32:
             raise ValueError(f"illegal packet {packet:#x} for {t.name}")
         if self.check_writes:
             ProgramRules.check_packet_writes(self.pc, packet_write_targets(fields))
-        self.image.extend(packet.to_bytes(t.width // 8, "little"))
+        self.image.extend(packet.to_bytes(t.size, "little"))
         self.packets += 1
         self.cascade_reads += bool(decoded["scd_o"])
         self.cascade_writes += bool(decoded["mcd_o"])
@@ -116,7 +104,7 @@ def scalar_program(rng, count, directions, dump_all=False):
 
 FLOW = ("J_jump_imm", "JZ", "JNZ", "J_jump_ind", "JNZD", "JL", "JL_IND", "RET", "DONE")
 FULL = "I128_LDB_LDA_ST_ALU_MV_VEC"
-TIER2_WORD = TEMPLATES["I32_VEC"].build({"vec": 0xe000})
+ERROR_WORD = dec.codec.single("VEXTRACT_D32") if not dec.TIER2 else dec.codec.packet(mv=26 << 10)
 
 
 def replace(image, address, callback):
@@ -299,7 +287,7 @@ def catalog(rng):
     for index, name in enumerate(names):
         row = ENCODINGS[name]
         operands = {}
-        if "id" in dec.field_widths(row) and "_mLockId_" in name:
+        if "id" in row.fields and "_mLockId_" in name:
             operands["id"] = 48
         image.op(name, **operands)
         image.op("EVENT", val=index % 4)
@@ -398,6 +386,10 @@ LOCK_MEMORY_CASES = {
 }
 
 
+if dec.TIER2:
+    LOCK_MEMORY_CASES["rel_srs"] = range(11)
+
+
 def lock_memory(kind, distance):
     image = Image()
     image.immediate(3, 0x70080)
@@ -410,6 +402,11 @@ def lock_memory(kind, distance):
         image.op("VLDA_dmw_lda_w_ag_idx_imm", ptr=0, dst=0, imm=1)
         image.nops(7)
         store = encode("VST_dmw_sts_w_ag_idx_imm", ptr=0, src=0, imm=0)
+    elif kind == "rel_srs":
+        image.op("VLDA_dmw_lda_am_ag_idx_imm", ptr=0, dst=0, imm=1)
+        image.op("VLDA_dmw_lda_am_ag_idx_imm", ptr=0, dst=1, imm=2)
+        image.nops(7)
+        store = encode("VST_SRS_S32_S64_ag_idx_imm", ptr=0, src=0, imm=0)
     elif kind == "rel_subword":
         store = encode("ST_S8_ag_idx", ptr=0, dj=0, mRv=1)
     if distance == 0:
@@ -502,8 +499,16 @@ def random_add(rng, companions=(), destination=None):
 
 
 def random_setup(image, rng):
-    for r in range(1, 16):
-        image.immediate(r << 2, rng.getrandbits(32))
+    for r in range(32):
+        image.immediate(r << 2, rng.getrandbits(32) if 1 <= r < 16 else 0)
+    for r in range(8):
+        image.immediate(r << 4 | 3, ((4 + r % 4) << 16) | 0x100)
+        for family, value in enumerate((32, 0, 4 * (r % 4), 0)):
+            image.immediate(family << 5 | r << 2 | 2, value)
+    for s in range(4):
+        image.immediate(s << 5 | 11, rng.randrange(32))
+    for k in range(12):
+        image.immediate(k << 3 | 1, int(k in (4, 7)))
     for p in range(4):
         image.immediate(p << 4 | 3, ((4 + p) << 16) | 0x100)
     image.immediate(5 << 4 | 3, 0x72000)
@@ -518,7 +523,7 @@ def random_setup(image, rng):
 
 def random_row(image, rng, name):
     row = ENCODINGS[name]
-    fields = dec.field_widths(row)
+    fields = row.fields
     operands = {}
     if "ptr" in fields:
         operands["ptr"] = rng.randrange(4)
@@ -583,7 +588,10 @@ def mixed_round(image, rng, direction):
     target = rng.randrange(1, 8)
     lock = direction * 16 + rng.randrange(1, 16)
     image.immediate(direction << 4 | 3, ((4 + direction) << 16) | 0x100)
-    image.op("ACQ_mLockId_imm", id=lock, mRy=24)
+    credit = rng.randrange(1, 9)
+    image.immediate(22 << 2, -credit)
+    image.immediate(23 << 2, credit)
+    image.op("ACQ_mLockId_imm", id=lock, mRy=22)
     image.nops(rng.choice((3, 4)))
     # Keep both defined aliases: ADD and load in one packet, and a
     # younger ADD writing on the older load's E7 writeback cycle.
@@ -596,11 +604,11 @@ def mixed_round(image, rng, direction):
             image.packet(random_add(rng))
     image.save(target, direction, offset)
     image.nops(rng.randrange(4, 7))
-    image.op("REL_mLockId_imm", id=lock, mRy=24)
+    image.op("REL_mLockId_imm", id=lock, mRy=23)
     image.nops(7)
     image.packet(encode("VLDA_dmw_lda_w_ag_idx_imm", ptr=direction, dst=22, imm=1),
                  encode("VMOV_mv_cm", dst=8, src=rng.randrange(8)),
-                 encode("PADDS_st_ptr_inc_idx_imm", ptr=4, imm=rng.randrange(2)), random_add(rng))
+                 encode("PADDS_st_ptr_inc_idx_imm", ptr=4, post=rng.randrange(2)), random_add(rng))
     image.op("LDA_TM", ptr=direction, dst=14)
     image.op("MOV_mv_ss2scl", mRa=13)
     image.packet(encode("VMOV_mv_scd", dst=0), random_add(rng))
@@ -630,7 +638,10 @@ def mixed_program(rng, timing_only=False):
     rng.shuffle(templates)
     for t in templates:
         image.packet(template=t.name)
-    branches(image, lambda: image.packet(random_add(rng)))
+    slots = iter([lambda: image.packet(random_add(rng)), lambda: image.save(1, 0, 3),
+                  lambda: image.load(13, 0, 3), lambda: image.immediate(14 << 2, rng.getrandbits(32)),
+                  lambda: image.op("VMOV_mv_w", dst=1, src=1)])
+    branches(image, lambda: next(slots)())
     calls(image)
     hardware_loop(image, single=True, aligned=True, count=rng.randrange(2, 5))
     names = [name for name in ENCODINGS if name not in FLOW]
@@ -647,12 +658,16 @@ def mixed_program(rng, timing_only=False):
         # Delayed writes, shared read ports, subword RMW and lock/stream windows.
         # Scalar ALU fillers start after the only tier-one E2 ALU write.
         image.nops(1)
-        fillers = rng.randrange(2, 5)
+        fillers = rng.randrange(1, 3)
         for _ in range(fillers):
             image.packet(random_add(rng))
         long_window = name.startswith(("ACQ", "REL", "ST_S", "ST_2D_S", "ST_3D_S",
-                                       "VMOV_mv_scd", "VMOV_mv_mcd")) or "ms" in name or "ss2" in name
-        image.nops((13 if long_window else 8) - fillers - 2)
+                                       "VMOV_mv_scd", "VMOV_mv_mcd", "VMOV_LO", "VMOV_HI")) or "2ms" in name or "ss2" in name
+        if long_window:
+            gap = 11 if name.startswith(("ST_S", "ST_2D_S", "ST_3D_S")) else 7
+        else:
+            gap = 7 if name.startswith(("LDA", "VLDA", "MOV_D")) else 4
+        image.nops(gap - fillers - 2)
     image.immediate(5 << 4 | 3, DUMP_FINAL)
     snapshot(image, DUMP_FINAL)
     image.finish()

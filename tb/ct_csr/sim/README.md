@@ -1,80 +1,32 @@
-# `ct_csr` simulation environment
+# `ct_csr` 仿真验证环境
 
-## Files and commands
-
-`csr_model.py` is the cycle reference model. `csr_stimulus.py` supplies directed, illegal,
-and constrained-random traces. `test_ct_csr.py` drives the scoreboard and writes
-`functional.json`. `ct_csr_tb.sv` adapts packed test signals to typed ports. `ct_csr_sva.sv`
-binds the assertions and environment monitors. `standin/ct_csr.sv` is a synthesizable
-implementation with an optional fault bank. `negative.py` runs the fault bank.
+`test_ct_csr.py` 和 `ct_csr_tb.sv` 把仿真入口接到端口。`ct_csr_model.py` 是唯一的判定依据，从第一个同步复位沿之后开始，逐拍比较 `cr_o` 和 `sr_o` 的全部字段。`make dry` 用模型检查激励和覆盖，`make sim` 还会与 RTL 比较。
 
 ```sh
-make lint MODULE=ct_csr RTL=tb/ct_csr/sim/standin/ct_csr.sv
-make sim MODULE=ct_csr SEEDS=20 RTL=tb/ct_csr/sim/standin/ct_csr.sv
-make check-negative MODULE=ct_csr FORMAL_TB=tb/ct_csr/sim
+make dry MODULE=ct_csr
+make sim MODULE=ct_csr SEEDS=20
 ```
 
-## Rule checks and coverage
+## 随机激励
 
-The coverage counts are the named directed points registered by `csr_coverage.py`.
-`CSR_OUT` is checked every defined scoreboard cycle and has no separate named bin.
+`ct_csr_cases.py` 每个种子产生 12003 拍。发射时为一个包选定 ALU 写、延迟写、三个更新和四路粘滞标志。包随 `step` 在 E1 到 E11 间推进。延迟写预留写回拍，同一拍只占用一次 `wr_i[1]`。四路标志用不同的延迟混合多个包，这些延迟只用于构造激励。停顿冻结在途的包，写使能为零时重新随机生成无效载荷。复位清空流水线并重启序号。
 
-| Rule | Check | Named points |
-| --- | --- | ---: |
-| `CSR_WR` | `csr_model.py` and scoreboard | 87 |
-| `CSR_CONFLICT` | `csr_model.py` and scoreboard | 9 |
-| `CSR_UPD` | `csr_model.py` and scoreboard | 9 |
-| `CSR_UPD_CONFLICT` | `csr_model.py` and scoreboard | 21 |
-| `CSR_STICKY` | `csr_model.py`, scoreboard, `a_CSR_STICKY` | 111 |
-| `CSR_STEP` | `csr_model.py`, scoreboard, `a_CSR_STEP` | 9 |
-| `CSR_OUT` | scoreboard on `cr_o` and `sr_o` | 0 |
-| `CSR_RST` | `csr_model.py` and scoreboard | 2 |
-| `PIPE_WB` | model through the `CSR_STEP` bins | 3 |
-| `PIPE_YOUNGEST` | model through the `CSR_CONFLICT` bins | 9 |
-| `PIPE_RST` | model and scoreboard | 1 |
+推进、发射、写入与更新的活跃度、标志出现的概率分别按不同周期变化，形成满流水、气泡、连续排空和长短停顿。复位可打断写回或停顿。数据混合全零、全一、随机字和根据前一拍实际输出翻转低位的随机字。ALU 有时瞄准即将写回的同一控制寄存器，延迟写也会集中访问三个带更新口的状态寄存器。
 
-The environment assumptions come from `pipeline.md` section 8 for `PIPE_ENV_STEP` and
-from `ct_csr.md` section 3 for `CSR_ENV_STG`. The independent monitors are in
-`ct_csr_sva.sv`, and their hit and error counters are exported by `ct_csr_tb.sv`.
+`ct_csr_env.py` 独立跟踪在途包和下一个有效序号，逐拍检查发射、级号、写口类别限制和更新来源。本模块没有需要响应的握手输出。按模块规格第 7 节，激励避开同级同目的双写和同级同目的写入与更新冲突，以免比较未定义的新值。
 
-## Fault bank
+## 覆盖与定向补充
 
-| Faults | Incorrect condition | Rule |
-| --- | --- | --- |
-| 1 | truncate CR index to four bits | `CSR_WR` |
-| 2 | truncate SR index to four bits | `CSR_WR` |
-| 3 | invert a decoded CR write | `CSR_WR` |
-| 4 | exchange the two mask write values | `CSR_WR` |
-| 5 | drop the high rounding bit | `CSR_WR` |
-| 6 | alter the reserved saturation encoding | `CSR_WR` |
-| 7 | exchange the two `ss0` write bits | `CSR_WR` |
-| 8 | accept an extra write data bit | `CSR_WR` |
-| 9 | discard the first write for every same-target conflict | `CSR_CONFLICT` |
-| 10 | discard the first write at stage 7 conflicts | `CSR_CONFLICT` |
-| 11 | discard a second write when the first target differs | `CSR_CONFLICT` |
-| 12 | reject an `ms0` write at its update level | `CSR_UPD_CONFLICT` |
-| 13 | allow an `ms0` write at a later level | `CSR_UPD_CONFLICT` |
-| 14 | reject an `ms0` write at an early level | `CSR_UPD_CONFLICT` |
-| 15 | reject an `ms0` write at a later level | `CSR_UPD_CONFLICT` |
-| 16 | use the wrong `carry` conflict level | `CSR_UPD_CONFLICT` |
-| 17 | use the wrong `ss0` conflict level | `CSR_UPD_CONFLICT` |
-| 18 | lose `ss0.last` when `ok` is zero | `CSR_UPD` |
-| 19 | drop `srMS0` when `carry` and `ms0` update together | `CSR_UPD` |
-| 20 | drop one sticky flag source | `CSR_STICKY` |
-| 21 | XOR sticky flags instead of OR | `CSR_STICKY` |
-| 22 | overwrite sticky state with this beat's flags | `CSR_STICKY` |
-| 23 | retain a sticky bit on a zero write with a flag | `CSR_STICKY` |
-| 24 | lose flags only on a state-register write | `CSR_STICKY` |
-| 25 | discard a second-port write after an idle first port | `CSR_WR` |
-| 26 | turn boundary-stage idle writes into writes | `CSR_WR` |
-| 27 | accept updates when their write-enable is zero | `CSR_WR` |
-| 28 | apply writes and updates during a stall | `CSR_STEP` |
-| 29 | apply sticky flags during a stall | `CSR_STEP` |
-| 30 | apply effects only on issue beats | `CSR_STEP` |
-| 31 | skip reset | `CSR_RST` |
-| 32 | reset `crSCDEn` to zero | `CSR_RST` |
-| 33 | retain `ss0` across reset | `CSR_RST` |
+覆盖按端口相邻两拍取样。写入和更新要看到目的值变化，优先级冲突还要求两路有效数据不同。停顿时检查旧值保持到释放拍，下一拍才记录生效。全零、全一、随机写分别集齐 22 个寄存器才命中。同目的和不同目的控制寄存器冲突各自集齐 E2 到 E7。默认种子 1234 的随机部分命中 47 条，其余 4 条由定向激励补齐。另一些种子偶尔遗漏的情形也在定向序列中重现。
 
-The scoreboard runs all 33 faults. Faults 21, 22, 28, and 29 also run with
-`SCOREBOARD=0` and a selected independent assertion. The directed trace currently
-hits 256 named points with no missing point.
+| 定向序列 | 主要情形 |
+| --- | --- |
+| `software only` | 全程关闭四路标志，单独写其他八类标量目的，同编号跨类别双写，逐个清零、混合写、写全一。让 22 个寄存器都偏离复位值，带着待写数据同步复位。 |
+| `flag sources` | 每个来源独立置位全部 19 位，每次置位后用软件清除。最后把四路对同一字段不同位的置位对齐到同一拍。 |
+| `adjacent conflicts` | E1 的进位更新与 E2 写冲突，E3 的 MS0 更新分别与 E2 和 E4 写冲突，后一组在写回前插入停顿。 |
+
+## 适用范围
+
+`EXCLUDED` 逐项说明 19 个不适用的公共测试点。端口看不到 D 级包有效、发射条件、控制字和各槽读操作数。读指令选数由 `ct_mov` 完成，这里通过广播值观察写回前后和停顿期间的变化。模块没有对外事务、停顿输出、`idle_o` 或 `quiesce_i`。可以观察复位持续四拍和超过四拍，不能从 `rst_n` 区分复位来源。
+
+`PIPE_YOUNGEST_1` 只覆盖两个不同级的生产者。控制寄存器只有两个写口，状态寄存器只接收第二个写口和对应的更新口。粘滞置位按 `CSR_STICKY` 合并，不参加级号仲裁，因此不存在三个级同时竞争同一目的的情形。

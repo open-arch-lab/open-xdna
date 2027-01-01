@@ -9,21 +9,25 @@
 // they are selected from the next values of the registers and stored. The registers
 // change only in cycles that advance, and then the packet leaves the stage as well, so
 // the stored operand equals the register in every cycle of that stage.
+//
+// The exception is dp as the source of mv or st. Write port 10 computes its data from dp
+// in the same cycle, too late for a selection behind the write. So these two operands
+// take dp from the register itself, and only the choice is stored.
 module ct_rf_scalar import ct_pkg::*; (
     input  logic           clk,
     input  logic           rst_n,
     input  ct_pipe_t       pipe_i,
     input  ct_rd_t         rd_i,
     input  ct_agrd_t [2:0] agrd_i,
-    input  ct_swr_t  [9:0] wr_i,
+    input  ct_swr_t [10:0] wr_i,
     input  ct_agwr_t [2:0] agwr_i,
     output ct_op_t         op_o,
     output ct_agop_t [2:0] agop_o,
     output logic           wb_conflict_o
 );
     localparam int unsigned NUM_AGUS    = 3;
-    localparam int unsigned NUM_PORTS   = 10;
-    // Writers 0 to 9 are the write ports. The AGUs follow.
+    localparam int unsigned NUM_PORTS   = 11;
+    // Writers 0 to 10 are the write ports. The AGUs follow.
     localparam int unsigned NUM_WRITERS = NUM_PORTS + NUM_AGUS;
 
     // ---------------------------------------------------------------------------
@@ -85,6 +89,7 @@ module ct_rf_scalar import ct_pkg::*; (
         stage[7] = wr_i[7].stg[2:0];           // mv and lng slots, 1 to 7
         stage[8] = {1'b0, wr_i[8].stg[1:0]};   // upper half of a pair, 1 or 2
         stage[9] = 3'd4;                       // jl
+        stage[10] = 3'd6;                      // dp from ct_dcmp
         for (int unsigned i = 0; i < NUM_AGUS; i++)
             stage[NUM_PORTS + i] = 3'd1;       // RFS_CROSS
     end
@@ -98,9 +103,9 @@ module ct_rf_scalar import ct_pkg::*; (
     // ---------------------------------------------------------------------------
     // Step 1: arbitration within a group (RFS_GROUP)
     // ---------------------------------------------------------------------------
-    localparam logic [NUM_PORTS-1:0] GROUP_X = 10'b00_0000_0111;
-    localparam logic [NUM_PORTS-1:0] GROUP_A = 10'b00_0111_1000;
-    localparam logic [NUM_PORTS-1:0] GROUP_M = 10'b01_1000_0000;
+    localparam logic [NUM_PORTS-1:0] GROUP_X = 11'b000_0000_0111;
+    localparam logic [NUM_PORTS-1:0] GROUP_A = 11'b000_0111_1000;
+    localparam logic [NUM_PORTS-1:0] GROUP_M = 11'b001_1000_0000;
 
     logic [NUM_PORTS-1:0] contends, lost, live;
 
@@ -135,8 +140,14 @@ module ct_rf_scalar import ct_pkg::*; (
         // RFS_WR: a narrow register takes the low bits. A destination that is not in
         // this module matches no name.
         for (genvar j = 0; j < NUM_PORTS; j++) begin : gen_port
-            assign request[j] = live[j] && wr_i[j].dst == NAME;
-            assign data[j]    = wr_i[j].data[WIDTH-1:0];
+            // RFS_ENV_WR: port 9 writes only lr and port 10 only dp.
+            if ((j == 9 && n != LR) || (j == 10 && n != DP)) begin : gen_never
+                assign request[j] = 1'b0;
+                assign data[j]    = '0;
+            end else begin : gen_match
+                assign request[j] = live[j] && wr_i[j].dst == NAME;
+                assign data[j]    = wr_i[j].data[WIDTH-1:0];
+            end
         end
 
         // RFS_AGU_WR
@@ -240,7 +251,9 @@ module ct_rf_scalar import ct_pkg::*; (
         assign st_sel[n] = rd_i.st == NAME;
 
         // RFS_EXT
-        if (NAME.cls == CT_RC_M || NAME.cls == CT_RC_DJ) begin : gen_signed
+        if (n == DP) begin : gen_behind
+            assign ext_d[n] = '0; // dp joins at the outputs
+        end else if (NAME.cls == CT_RC_M || NAME.cls == CT_RC_DJ) begin : gen_signed
             assign ext_d[n] = 32'(signed'(regs_d[n][19:0]));
         end else begin : gen_unsigned
             assign ext_d[n] = regs_d[n];
@@ -269,6 +282,9 @@ module ct_rf_scalar import ct_pkg::*; (
         logic [31:0] vc;
         logic [63:0] vp;
         logic [5:0]  s1;
+        logic [5:0]  s1s;
+        logic        mv_dp; // the source of mv is dp
+        logic        st_dp;
     } e1_op_t;
 
     typedef struct packed {
@@ -294,6 +310,9 @@ module ct_rf_scalar import ct_pkg::*; (
     assign e1_d.vc = read_r(r_d, rd_i.vc);
     assign e1_d.vp = {read_r(r_d, {rd_i.vp[4:1], 1'b1}), read_r(r_d, rd_i.vp)}; // RFS_RD_PAIR
     assign e1_d.s1 = s_d[rd_i.s1];
+    assign e1_d.s1s = s_d[rd_i.s1s];
+    assign e1_d.mv_dp = mv_sel[DP];
+    assign e1_d.st_dp = st_sel[DP];
 
     // RFS_RD_AGU
     for (genvar i = 0; i < NUM_AGUS; i++) begin : gen_agu_read
@@ -356,16 +375,22 @@ module ct_rf_scalar import ct_pkg::*; (
     // ---------------------------------------------------------------------------
     // Outputs (RFS_COMB)
     // ---------------------------------------------------------------------------
+    // RFS_RD_E1, RFS_EXT: mv and st take dp from the register, zero-extended. It only changes
+    // when the packet leaves E1.
+    logic [19:0] dp;
+    assign dp = regs_q[DP][19:0];
+
     assign op_o.a  = e1_q.a;
     assign op_o.b  = e1_q.b;
-    assign op_o.mv = e1_q.mv;
-    assign op_o.st = e1_q.st;
+    assign op_o.mv = e1_q.mv | {12'd0, dp & {20{e1_q.mv_dp}}};
+    assign op_o.st = e1_q.st | {12'd0, dp & {20{e1_q.st_dp}}};
     assign op_o.bp = e1_q.bp;
     assign op_o.cm = e1_q.cm;
     assign op_o.sb = sb_q;
     assign op_o.vc = e1_q.vc;
     assign op_o.vp = e1_q.vp;
     assign op_o.s1 = e1_q.s1;
+    assign op_o.s1s = e1_q.s1s;
     assign op_o.s7 = s7_q;
 
     // RFS_FIXED: these follow the register itself.
@@ -375,6 +400,7 @@ module ct_rf_scalar import ct_pkg::*; (
     assign op_o.r29 = regs_q[R0 + 29];
     assign op_o.r31 = regs_q[R0 + 31];
     assign op_o.lr  = regs_q[LR][19:0];
+    assign op_o.dp  = dp;
 
     for (genvar i = 0; i < NUM_AGUS; i++) begin : gen_agop
         assign agop_o[i].p   = ag_q[i].p;

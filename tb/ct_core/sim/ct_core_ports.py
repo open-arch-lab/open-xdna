@@ -51,3 +51,50 @@ def cache_ports(ports):
         return cached(tuple(value.items()))
 
     ports.pack = write
+
+    # Inputs are held across edges. Most scalar and structured ports are
+    # unchanged throughout a compute loop or a PM configuration transfer.
+    driven = {}
+    pins = {}
+
+    def drive(dut, values):
+        dut.sample = None
+        if not pins:
+            pins.update({name: getattr(dut, name) for name in ports.inputs})
+        for name, item in ports.inputs.items():
+            value = values[name]
+            if driven.get(name) != value:
+                pins[name].value = write(item, value)[0]
+                driven[name] = value
+
+    ports.drive = drive
+
+
+class SampledPin:
+    def __init__(self, adapter, shift, width):
+        self.adapter = adapter
+        self.shift = shift
+        self.mask = (1 << width) - 1
+
+    @property
+    def value(self):
+        if self.adapter.sample is None:
+            self.adapter.sample = int(self.adapter.bundle.value)
+        return self.adapter.sample >> self.shift & self.mask
+
+
+class PinAdapter:
+    """Slice the wrapper's packed copy in declaration order for both bench reads."""
+
+    def __init__(self, dut, ports, names):
+        self.bundle = dut.sampled_o
+        self.sample = None
+        self.clk = dut.clk
+        for name in ports.inputs:
+            setattr(self, name, getattr(dut, name))
+        shift = 0
+        for name in reversed(names):
+            width = ports.width(ports.outputs[name])
+            setattr(self, name, SampledPin(self, shift, width))
+            shift += width
+        assert shift == len(self.bundle)
