@@ -250,34 +250,40 @@ module ct_ctrl import ct_pkg::*; #(
     // Zero-overhead loop
     // ---------------------------------------------------------------------------
     logic        loops_back;          // The packet in E1 ends the loop and lc is not 1
-    logic [31:0] lc_after;            // lc after the packet in E1, without its own write
-    logic        ls_we, le_we, lc_we; // The packet in E1 writes this register
-    ct_zol_t     wr_val;              // The values that it writes
+    logic [31:0] lc_after;            // lc after the packet in E1, without a write in this cycle
+    logic        from_e2;             // The write belongs to the packet in E2, not in E1
+    logic        ls_we, le_we, lc_we; // A packet in E1 or E2 writes this register
+    ct_zol_t     wr_val;              // The values to write
 
     // CTRL_ZOL_DEC
     assign loops_back = e1_valid_q && e1_pc_q == zol_q.le && zol_q.lc != 32'd1;
     assign lc_after   = loops_back ? zol_q.lc - 1'b1 : zol_q.lc;
 
-    // CTRL_ZOL_WR
+    // CTRL_ZOL_WR, PIPE_YOUNGEST. Only port 2 can hold a write from E2 (CTRL_ENV_OPND). It comes
+    // last and does not replace the value that a write from E1 gives to the same register.
     always_comb begin
         ls_we  = 1'b0;
         le_we  = 1'b0;
         lc_we  = 1'b0;
         wr_val = '0;
         for (int unsigned p = 0; p < 3; p++) begin
+            from_e2 = p == 2 && wr_i[2].stg == 4'd2;
             if (wr_i[p].we && wr_i[p].dst.cls == CT_RC_SPC) begin
                 case (wr_i[p].dst.idx)
                     SPC_LS: begin
-                        ls_we     = 1'b1;
-                        wr_val.ls = wr_i[p].data[19:0];
+                        if (!ls_we || !from_e2)
+                            wr_val.ls = wr_i[p].data[19:0];
+                        ls_we = 1'b1;
                     end
                     SPC_LE: begin
-                        le_we     = 1'b1;
-                        wr_val.le = wr_i[p].data[19:0];
+                        if (!le_we || !from_e2)
+                            wr_val.le = wr_i[p].data[19:0];
+                        le_we = 1'b1;
                     end
                     SPC_LC: begin
-                        lc_we     = 1'b1;
-                        wr_val.lc = wr_i[p].data;
+                        if (!lc_we || !from_e2)
+                            wr_val.lc = wr_i[p].data;
+                        lc_we = 1'b1;
                     end
                     default: ; // not a register of this module
                 endcase
@@ -562,9 +568,9 @@ module ct_ctrl import ct_pkg::*; #(
     assign cfg_rdata_o       = cfg_rdata_q;
 
     // Inputs that have no use here: the contents of the packet, which ct_decode reads, the
-    // stage of the writes to ls, le and lc, which is always E1, and the write data bits that
-    // no register defines.
-    logic [4:0] unused_inputs;
+    // stage of the writes on the ports 0 and 1, which is always E1 for ls, le and lc, and the
+    // write data bits that no register defines.
+    logic [3:0] unused_inputs;
     assign unused_inputs = {^d_pkt_i.bits, ^cfg_wdata_i[31:2],
-                            ^wr_i[2].stg, ^wr_i[1].stg, ^wr_i[0].stg};
+                            ^wr_i[1].stg, ^wr_i[0].stg};
 endmodule
