@@ -214,11 +214,12 @@
 
 ### 4.1 识别的指令和操作数
 
-- **`VMV_DECODE`**：`t2_i.mv_v` 为 1 时，按[指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族)、[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.mv`。手册各表中有三处按下面理解：
+- **`VMV_DECODE`**：`t2_i.mv_v` 为 1 时，按[指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族)、[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.mv`。手册各表中下面几处这样理解：
   - `vlt.bf16` 和 `vge.bf16` 只匹配 `sz` 为 `01` 的编码。`sz` 为 `00`、`10` 时是保留编码，为 `11` 时不属于这两条指令，按其他指令的编码识别。
   - `vextract` 的 `sign` 为 0 时是 `.d`，为 1 时是 `.s`。
   - `vinsert.64`、`vpush.hi.64`、`vpush.lo.64` 和 `vbcstshfl.64` 的标量源与 `vbcst.64` 相同：5 位字段的高 3 位是 `l` 的编号，低 2 位无关。
   - `vsrsm` 的目的是[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)的标准 `w` 编码，`vups` 和 `vconv.fp32.bf16` 的 `w` 源是同一节的 `OP_mWm_1` 编码。
+  - `vups` 的源是 `x` 时，编号在源字段的低 4 位，最高位为 0。最高位为 1 的编码不属于任何指令。
 
   各指令的操作数都是 E1 级的值，来源如下表。
 - **`VMV_OFF`**：`TIER2` 为 0 时，全部输出恒为 0。
