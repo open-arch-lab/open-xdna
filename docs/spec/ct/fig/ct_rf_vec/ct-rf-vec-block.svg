@@ -6,10 +6,12 @@
 <rect x="200" y="84" width="700" height="430" rx="10" fill="#F7F9FC" stroke="#B8C2CC" stroke-width="1"/>
 <rect x="24" y="534" width="1092" height="122" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
 <!-- wire -->
-<path d="M960,144 L920,144 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<path d="M960,214 L920,214 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<path d="M960,284 L920,284 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
-<path d="M960,354 L920,354 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,192 L920,192 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,260 L920,260 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,328 L920,328 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,396 L920,396 L920,235 L850,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
+<path d="M960,136 L920,136 L920,235" fill="none" stroke="#24292F" stroke-width="3"/>
+<path d="M960,112 L620,112 L620,170" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
 <path d="M750,235 L670,235" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
 <path d="M570,177.5 L450,177.5" fill="none" stroke="#24292F" stroke-width="3" marker-end="url(#ak)"/>
 <path d="M570,235 L450,235" fill="none" stroke="#24292F" stroke-width="1.25" marker-end="url(#ak)"/>
@@ -43,10 +45,11 @@
 <rect x="440" y="420" width="130" height="56" rx="0" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
 <line x1="440" y1="426" x2="570" y2="426" stroke="#9673A6" stroke-width="0.75"/>
 <line x1="440" y1="470" x2="570" y2="470" stroke="#9673A6" stroke-width="0.75"/>
-<rect x="960" y="120" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="960" y="190" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="960" y="260" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
-<rect x="960" y="330" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="100" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="168" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="236" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="304" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
+<rect x="960" y="372" width="156" height="48" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="750" y="170" width="100" height="130" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.25"/>
 <rect x="40" y="588" width="26" height="15" rx="3" fill="#F5F5F5" stroke="#666666" stroke-width="1.25" stroke-dasharray="5 3"/>
 <rect x="40" y="610" width="26" height="15" rx="3" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.25"/>
@@ -71,16 +74,19 @@
 <text x="620" y="232" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">写裁决</text>
 <text x="620" y="249" font-size="11" fill="#24292F" text-anchor="middle">按切片</text>
 <text x="505" y="452.32" font-size="12" font-weight="700" fill="#1F2328" text-anchor="middle">vmov 的 E2 级</text>
-<text x="1038" y="142" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu · ct_casc_if</text>
-<text x="1038" y="156" font-size="10" fill="#57606A" text-anchor="middle">wr_i[0 1 3]</text>
-<text x="1038" y="212" font-size="12" fill="#24292F" text-anchor="middle">ct_vcvt</text>
-<text x="1038" y="226" font-size="10" fill="#57606A" text-anchor="middle">wr_i[2 4 8]</text>
-<text x="1038" y="282" font-size="12" fill="#24292F" text-anchor="middle">ct_vmv</text>
-<text x="1038" y="296" font-size="10" fill="#57606A" text-anchor="middle">wr_i[5 7]</text>
-<text x="1038" y="352" font-size="12" fill="#24292F" text-anchor="middle">ct_vmac</text>
-<text x="1038" y="366" font-size="10" fill="#57606A" text-anchor="middle">wr_i[6]</text>
+<text x="1038" y="122" font-size="12" fill="#24292F" text-anchor="middle">ct_dcmp</text>
+<text x="1038" y="136" font-size="10" fill="#57606A" text-anchor="middle">qwr_i · wr_i[4]</text>
+<text x="1038" y="190" font-size="12" fill="#24292F" text-anchor="middle">ct_lsu · ct_casc_if</text>
+<text x="1038" y="204" font-size="10" fill="#57606A" text-anchor="middle">wr_i[0 1 3]</text>
+<text x="1038" y="258" font-size="12" fill="#24292F" text-anchor="middle">ct_vcvt</text>
+<text x="1038" y="272" font-size="10" fill="#57606A" text-anchor="middle">wr_i[2 8]</text>
+<text x="1038" y="326" font-size="12" fill="#24292F" text-anchor="middle">ct_vmv</text>
+<text x="1038" y="340" font-size="10" fill="#57606A" text-anchor="middle">wr_i[5 7]</text>
+<text x="1038" y="394" font-size="12" fill="#24292F" text-anchor="middle">ct_vmac</text>
+<text x="1038" y="408" font-size="10" fill="#57606A" text-anchor="middle">wr_i[6]</text>
 <text x="800" y="232" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">组内裁决</text>
 <text x="800" y="249" font-size="11" fill="#24292F" text-anchor="middle">A B M V</text>
+<text x="790" y="106" font-size="11" fill="#24292F" text-anchor="middle">写半个 q</text>
 <text x="222" y="268" font-size="11" fill="#24292F" text-anchor="middle">操作数</text>
 <text x="293" y="425" font-size="11" fill="#24292F">vmov 的源</text>
 <text x="685" y="442" font-size="11" fill="#24292F" text-anchor="middle">vmov 的结果</text>
