@@ -119,11 +119,11 @@
 
 ## 3. 分层实现计划
 
-tier1 先做标量/AGU/访存/锁/stream/ZOL/cascade 搬运，以及向量寄存器堆的完整架构存储（256-bit 访存和 cascade 进出 `x`/`bm` 需要它），能跑 Peano 编出的控制流与数据搬运内核；tier2 加上 `mv` 槽向量运算、`vec` 槽矩阵运算、格式转换和解压的计算通路，支持指令集的全部指令。参数 `TIER2` 为 0 时只实现 tier1。
+tier1 包括标量/AGU/访存/锁/stream/ZOL/cascade 搬运，以及向量寄存器堆的完整架构存储（256-bit 访存和 cascade 进出 `x`/`bm` 需要它），能跑 Peano 编出的控制流与数据搬运内核；tier2 加上 `mv` 槽向量运算、`vec` 槽矩阵运算、格式转换和解压的计算通路，支持指令集的全部指令。参数 `TIER2` 默认为 1，两层都有；为 0 时只有 tier1。
 
 ![CT 分层实现计划](fig/ct-uarch/ct-tier-plan.png)
 
-读图提示：每个方块下方白条是它的验证 Oracle；tier1 完成后可做 Peano 编出的 ELF 与金模型的逐指令差分，tier2 完成后以定点 1D FFT 内核比特一致作为完成判据。
+读图提示：每个方块下方白条是它的验证 Oracle，右侧两个方框是 tier1、tier2 各自的完成判据。
 
 | 功能 | tier1 | tier2 | 验证 Oracle |
 |---|---|---|---|
