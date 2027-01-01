@@ -1,170 +1,183 @@
-"""Pin-level checks for the assumptions of ct_lsu."""
+"""Check the ct_lsu input contract independently of the output scoreboard."""
 
-# DEC_LS and the additional operations specified at the LSU interface.
-LOAD_A = ("W", "S8", "U8", "S16", "U16", "Q", "V128", "V256", "RAW")
-LOAD_B = ("V128", "V256", "RAW")
-STORE = ("W", "Q", "V128", "V256", "CV4", "CV6")
-SUBWORD = ("S8", "S16")
+from ct_lsu_model import NONE, W, S8, U8, S16, U16, Q, V128, V256, CV4, CV6, RAW, GATHER
 
-
-def scalar_destinations(ports, op):
-    n = ports.names
-    yield from (dict(cls=n["CT_RC_R"], idx=i) for i in range(32))
-    if op == n["CT_LS_W"]:
-        for name in ("P", "M", "DN", "DJ", "DC"):
-            yield from (dict(cls=n["CT_RC_" + name], idx=i) for i in range(8))
-        yield dict(cls=n["CT_RC_SPC"], idx=4)
+# DEC_LS, DEC_SREG, DEC_VSEL and ISA sections 2.2.1, 5.3, 5.4 and 5.5.
+SLOTS = ((NONE, W, S8, U8, S16, U16, Q, V128, V256, RAW),
+         (NONE, V128, V256, RAW, GATHER),
+         (NONE, W, Q, V128, V256, CV4, CV6))
 
 
-def vector_destinations(ports, op, lane):
-    n = ports.names
-    if op == n["CT_LS_Q"]:
-        yield from (dict(file=n["CT_VF_Q"], idx=i, mask=1) for i in range(4))
-    else:
-        yield from (dict(file=n["CT_VF_X"], idx=i, mask=m) for i in range(12) for m in (1, 2))
-        if op == n["CT_LS_V256"] and lane == 0:
-            yield from (dict(file=n["CT_VF_CM"], idx=i, mask=m)
-                        for i in range(9) for m in (1, 2, 4, 8))
+def legal_control(channel, ctl):
+    op = ctl["op"]
+    if op not in SLOTS[channel]:
+        return False
+    if op == NONE:
+        return True    # DEC_IDLE leaves all other fields open
+    if ctl["st"]:
+        return channel == 2 or (channel == 0 and op in (S8, S16))
+    if channel == 2:
+        return False
+    if op == RAW:
+        return True
+    if op <= U16:
+        dst = ctl["sdst"]
+        cls, index = dst["cls"], dst["idx"]
+        return cls == 0 or (op == W and ((1 <= cls <= 5 and index < 8) or (cls, index) == (7, 4)))
+    if op == GATHER and ctl["g4"]["sz"] == 3:
+        return False
+    dst = ctl["vdst"]
+    file, index, mask = dst["file"], dst["idx"], dst["mask"]
+    if op == Q:
+        return file == 1 and index < 4 and mask == 1
+    if file == 2:
+        return channel == 0 and op == V256 and index < 9 and mask in (1, 2, 4, 8)
+    return file == 0 and index < 12 and mask in (1, 2)
+
+
+def operands(stages, inputs):
+    """Only operands actually used by a resident operation are subject to PIPE_OPND_HOLD."""
+    values = {}
+    if stages[1]:
+        lda, ldb, store = stages[1]
+        if ldb["op"] == GATHER:
+            values["v4_i"] = inputs["v4_i"]
+        else:
+            for channel, ctl in enumerate((lda, ldb)):
+                if ctl["op"]:
+                    values[channel] = inputs["addr_i"][channel]
+        if store["op"]:
+            values[2] = inputs["addr_i"][2]
+        if store["op"] == W:
+            values["st_i"] = inputs["st_i"]
+        if store["op"] in (V128, V256):
+            values["vs_i"] = inputs["vs_i"]
+    for stage, kind, name in ((2, Q, "vq_i"), (4, CV4, "cv4_i"), (6, CV6, "cv6_i")):
+        if stages[stage] and stages[stage][2]["op"] == kind:
+            values[name] = inputs[name]
+    if stages[7]:
+        lda, ldb, _ = stages[7]
+        if lda["op"] and lda["st"] and ldb["op"] != GATHER:
+            values["sb_i"] = inputs["sb_i"]
+    return values
 
 
 class Environment:
-    DEFINED_AFTER = ()
-
     def __init__(self, ports):
         self.ports = ports
-        n = ports.names
-        self.none = n["CT_LS_NONE"]
-        self.ops = [{n["CT_LS_" + name] for name in kinds} for kinds in (LOAD_A, LOAD_B, STORE)]
-        self.subword = {n["CT_LS_" + name] for name in SUBWORD}
-        self.scalar = {n["CT_LS_" + name]: list(scalar_destinations(ports, n["CT_LS_" + name]))
-                       for name in ("W", "S8", "U8", "S16", "U16")}
-        self.vector = {(lane, n["CT_LS_" + name]): list(vector_destinations(ports, n["CT_LS_" + name], lane))
-                       for lane in (0, 1) for name in ("Q", "V128", "V256")}
         self.previous = None
-        self.requests = None
-        self.awaiting = self.empty_reads()
-        self.stages = [None] * 8
-        self.seq = 0
-        self.quiesce = False
+        self.reads = {}
+        self.memory = {}           # (direction, 32-byte row, word) -> known word
+        self.soft = False
         self.reset_count = 0
-        self.resync = False
-        self.outputs_known = False
+        self.neighbor = None
+        self.started = False
+        self.clear_pipe()
 
-    def empty_reads(self):
-        return [[] for _ in range(self.ports.params["DM_RD_LAT"])]
+    def clear_pipe(self):
+        self.stages = [None] * 12
+        self.seq = 0
+        self.held = None
 
-    def legal_ctl(self, words):
-        for lane, word in enumerate(words):
-            op, write = word["op"], word["st"]
-            if op == self.none:  # DEC_IDLE leaves the other fields unspecified.
-                continue
-            if lane == 0 and write:
-                if op not in self.subword:
-                    return False
-                continue
-            if write != int(lane == 2) or op not in self.ops[lane]:
-                return False
-            if lane == 0 and op in self.scalar and word["sdst"] not in self.scalar[op]:
-                return False
-            destinations = self.vector.get((lane, op))
-            if destinations is not None and word["vdst"] not in destinations:
-                return False
-        return True
+    def pipeline(self, inputs, outputs, broken):
+        reset = not inputs["rst_n"]
+        quiet = inputs["quiesce_i"]
+        # PIPE_ENV_QUIESCE. Early tile reset is legal. A pulse confined to reset
+        # does not start a soft reset. The last reset cycle itself must stay high.
+        if self.soft and not quiet:
+            if self.reset_count < 4 or reset:
+                broken.add("PIPE_ENV_QUIESCE")
+            self.soft = False
+        if reset:
+            self.reset_count += 1
+            self.clear_pipe()
+            return
+        if quiet and not self.soft:
+            self.soft = True
+            self.reset_count = 0
+        if self.reset_count < 4:
+            self.reset_count = 0
 
-    def operands(self, x):
-        """Register-derived operands read by the current packets."""
-        n = self.ports.names
-        e1, e2, e7 = (self.stages[i] for i in (1, 2, 7))
-        values = []
-        if e1 is not None:
-            values += [addr for ctl, addr in zip(e1, x["addr_i"]) if ctl["op"] != self.none]
-            op = e1[2]["op"]
-            if op == n["CT_LS_W"]:
-                values.append(x["st_i"])
-            if op in (n["CT_LS_V128"], n["CT_LS_V256"]):
-                values.append(x["vs_i"])
-        if e2 is not None and e2[2]["op"] == n["CT_LS_Q"]:
-            values.append(x["vq_i"])
-        if e7 is not None and e7[0]["st"] and e7[0]["op"] in self.subword:
-            values.append(x["sb_i"])
-        return values
+        pipe = inputs["pipe_i"]
+        if pipe["step"] and (outputs["stall_o"] or quiet):
+            broken.add("PIPE_ENV_STEP")
+        if pipe["iss"]:
+            if not pipe["step"] or pipe["seq"] != self.seq:
+                broken.add("PIPE_ENV_STEP")
+            if not all(legal_control(c, ctl) for c, ctl in enumerate(inputs["ctl_i"])):
+                broken.add("PIPE_ENV_CTL")
+            self.seq = (self.seq + 1) & 15
+        current = operands(self.stages, inputs)
+        if self.held is not None and self.held != current:
+            broken.add("PIPE_ENV_OPND")
+        self.held = None if pipe["step"] else current
+        if pipe["step"]:
+            new = inputs["ctl_i"] if pipe["iss"] else None
+            self.stages[1:] = [new] + self.stages[1:11]
 
-    def check_memory(self, x, y, broken):
-        responses = x["dm_rsp_i"]
-        due = dict(self.awaiting.pop(0))
-        reads = []
-        for i, rsp in enumerate(responses):
-            if self.requests is not None:
-                req = self.requests[i]
-                if rsp["gnt"] and not (req["req"] and rsp["gtag"] == req["tag"]):
-                    broken.add("LSU_ENV_GNT")
-                if (rsp["gnt"] and req["req"] and rsp["gtag"] == req["tag"]
-                        and not req["we"] and y["dm_req_o"][i]["commit"]):
-                    # The peer, if installed, supplies the contents at the start of this cycle.
-                    memory = getattr(self.ports, "dm_line", None)
-                    line = None if memory is None else memory(i // 3, req["addr"] & ~1)
-                    mask = (1 << 256) - 1 if req["wide"] else ((1 << 128) - 1) << (128 * (req["addr"] & 1))
-                    reads.append((i, (req["tag"], line, mask, not x["rst_n"])))
-            expected = due.get(i)
+    def responses(self, inputs, outputs, broken):
+        # LSU_ENV_RD. Sample old contents before applying any writes. Initial
+        # words and peer reset are properties of the external memory stimulus.
+        pending = {}
+        writes = {}
+        for port, rsp in enumerate(inputs["dm_rsp_i"]):
+            due = self.reads.get(port)
             if rsp["rvalid"]:
-                if expected is None:
+                if not due or rsp["rtag"] != due[0]:
                     broken.add("LSU_ENV_RD")
                 else:
-                    tag, line, mask, _ = expected
-                    if rsp["rtag"] != tag or line is not None and (rsp["rdata"] ^ line) & mask:
-                        broken.add("LSU_ENV_RD")
-            elif expected is not None and not expected[3]:
+                    for word, key, expected in due[1]:
+                        data = (rsp["rdata"] >> (32 * word)) & 0xffffffff
+                        if expected is not None and data != expected:
+                            broken.add("LSU_ENV_RD")
+                        self.memory[key] = data
+            elif due and not due[2]:
                 broken.add("LSU_ENV_RD")
-        self.awaiting.append(reads)
 
-    def check(self, x, y):
+            # LSU_ENV_GNT applies even to a grant crossing a reset edge.
+            if not rsp["gnt"]:
+                continue
+            req = self.previous[port] if self.previous else None
+            if not req or not req["req"] or req["tag"] != rsp["gtag"]:
+                broken.add("LSU_ENV_GNT")
+                continue
+            if not outputs["dm_req_o"][port]["commit"]:
+                continue
+            row = (port // 3, req["addr"] >> 1)
+            reset = not inputs["rst_n"]
+            if req["we"]:
+                peer = getattr(self.ports, "peer_reset", None)
+                if reset and peer:
+                    continue
+                for word in range(8):
+                    if req["wmask"] >> word & 1:
+                        value = (req["wdata"] >> (32 * word)) & 0xffffffff
+                        if reset and peer is None:
+                            value = None    # peer reset unobservable at this interface
+                        writes[row + (word,)] = value
+            else:
+                snapshot = []
+                initial = getattr(self.ports, "initial_rows", {}).get(row)
+                for word in range(8):
+                    if req["wide"] or word // 4 == (req["addr"] & 1):
+                        key = row + (word,)
+                        default = None if initial is None else (initial >> (32 * word)) & 0xffffffff
+                        snapshot.append((word, key, self.memory.get(key, default)))
+                pending[port] = (req["tag"], snapshot, reset)
+        self.memory.update(writes)
+        self.reads = pending
+        self.previous = outputs["dm_req_o"]
+
+    def check(self, inputs, outputs):
         broken = set()
-        live = x["rst_n"]
-        pipe = x["pipe_i"]
-        if self.resync:
-            # The reset after an undefined interval has no usable output history.
-            self.awaiting = self.empty_reads()
-            self.quiesce = False
-            self.reset_count = 0
-        elif self.outputs_known:
-            self.check_memory(x, y, broken)
-
-        if not self.resync and self.previous is not None and self.previous["rst_n"]:
-            if x["nbr_i"] != self.previous["nbr_i"]:
-                broken.add("LSU_ENV_NBR")
-            if live and not self.previous["pipe_i"]["step"] and self.operands(x) != self.operands(self.previous):
-                broken.add("PIPE_ENV_OPND")
-
-        if live:
-            stall_defined = self.outputs_known and not broken.intersection(("LSU_ENV_GNT", "LSU_ENV_NBR"))
-            if ((pipe["step"] and (x["quiesce_i"] or stall_defined and y["stall_o"]))
-                    or pipe["iss"] and (not pipe["step"] or pipe["seq"] != self.seq)):
-                broken.add("PIPE_ENV_STEP")
-            if pipe["iss"] and not self.legal_ctl(x["ctl_i"]):
-                broken.add("PIPE_ENV_CTL")
-
-        if self.quiesce:
-            # A tile reset can interrupt the wait before idle. The port does not identify its source.
-            if not x["quiesce_i"]:
-                if not live or self.reset_count < 4:
-                    broken.add("PIPE_ENV_QUIESCE")
-                self.quiesce = False
-            self.reset_count += int(not live)
-        elif live and x["quiesce_i"]:
-            self.quiesce = True
-            self.reset_count = 0
-
-        self.previous = x
-        self.ports.lsu_last_neighbor = x["nbr_i"]
-        self.requests = y["dm_req_o"] if self.outputs_known and not self.resync else None
-        if not live:
-            self.seq = 0
-            self.stages = [None] * 8
-            self.outputs_known = True
-        elif pipe["step"]:
-            packet = x["ctl_i"] if pipe["iss"] else None
-            self.stages = [None, packet, *self.stages[1:7]]
-            if packet is not None:
-                self.seq = (self.seq + 1) & 15
-        self.resync = bool(broken - set(self.DEFINED_AFTER))
+        if not self.started:
+            if inputs["rst_n"]:
+                return broken
+            self.started = True
+        # LSU_ENV_NBR also applies on the first cycle of a later reset.
+        if self.neighbor is not None and inputs["nbr_i"] != self.neighbor:
+            broken.add("LSU_ENV_NBR")
+        self.neighbor = inputs["nbr_i"] if inputs["rst_n"] else None
+        self.pipeline(inputs, outputs, broken)
+        self.responses(inputs, outputs, broken)
         return broken
