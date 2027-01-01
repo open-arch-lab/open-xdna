@@ -13,6 +13,7 @@ module ct_agu import ct_pkg::*; (
     input  ct_pipe_t    pipe_i,
     input  ct_agu_ctl_t ctl_i,
     input  ct_agop_t    op_i,
+    input  logic        skip_i,
     output logic [19:0] addr_o,
     output ct_agwr_t    wr_o
 );
@@ -23,7 +24,7 @@ module ct_agu import ct_pkg::*; (
     logic [19:0] imm_q;
 
     logic        inner_run, outer_run;
-    logic        step_2d, step_3d, base_sp;
+    logic        step_2d, step_3d, base_sp, moves_p;
     logic [19:0] base, step, sum;
 
     // ---------------------------------------------------------------------------
@@ -52,6 +53,7 @@ module ct_agu import ct_pkg::*; (
     assign step_2d = mode_q == CT_AG_2D;
     assign step_3d = mode_q == CT_AG_3D;
     assign base_sp = mode_q == CT_AG_SP_OFF || mode_q == CT_AG_SP_INC;
+    assign moves_p = mode_q == CT_AG_POST_M || mode_q == CT_AG_POST_IMM || step_2d || step_3d;
 
     // AGU_STEP: a dimension runs until its counter reaches the limit. The comparisons
     // are unsigned, and a counter above its limit wraps like one that is equal to it.
@@ -83,10 +85,11 @@ module ct_agu import ct_pkg::*; (
     // ---------------------------------------------------------------------------
     // The enables do not depend on pipe_i.step. The register file writes only in a
     // cycle that advances (PIPE_WB).
-    assign wr_o.p_we   = mode_q == CT_AG_POST_M || mode_q == CT_AG_POST_IMM || step_2d || step_3d;
-    assign wr_o.sp_we  = mode_q == CT_AG_SP_INC;
-    assign wr_o.dc_we  = step_2d || step_3d;
-    assign wr_o.dch_we = step_3d && !inner_run;
+    // AGU_SKIP: skip_i masks the enables and nothing else.
+    assign wr_o.p_we   = !skip_i && moves_p;
+    assign wr_o.sp_we  = !skip_i && mode_q == CT_AG_SP_INC;
+    assign wr_o.dc_we  = !skip_i && (step_2d || step_3d);
+    assign wr_o.dch_we = !skip_i && step_3d && !inner_run;
 
     // AGU_WR_IDX
     assign wr_o.p_idx = p_idx_q;
@@ -96,9 +99,10 @@ module ct_agu import ct_pkg::*; (
     assign wr_o.dc  = inner_run ? op_i.dc + 20'd1 : '0;
     assign wr_o.dch = outer_run ? op_i.dch + 20'd1 : '0;
 
-    // The modes that write p use it before the step. Only these modes compare counters,
-    // so a timing path from a counter through the sum to addr_o is never exercised.
-    assign addr_o = wr_o.p_we ? op_i.p : sum;
+    // The modes that write p use it before the step, also in a skipped packet. Only these
+    // modes compare counters, so a timing path from a counter through the sum to addr_o
+    // is never exercised.
+    assign addr_o = moves_p ? op_i.p : sum;
 
     // The sequence number has no use here.
     logic unused_inputs;
