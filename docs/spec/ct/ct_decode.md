@@ -6,7 +6,7 @@
 
 ![ct_decode 框图](fig/ct_decode/ct-decode-block.png)
 
-读图提示：先按模板把包拆成六个槽，再对每个槽分别译码，结果按“谁使用”分组，直接送到对应单元的 E1 寄存器。
+读图提示：先按模板把包拆成各个槽，`lng` 槽占用 `alu` 和 `mv` 的位置。再对每个槽分别译码，结果按“谁使用”分组。包发射时，各单元把自己的控制字和读地址锁存到 E1 级。`sys_o.err` 例外，`ct_ctrl` 在 D 级就用它决定能不能发射。
 
 `ct_decode` 把 D 级的一个包翻译成各执行单元的控制字，以及寄存器堆的读地址。它分两步：
 
@@ -304,8 +304,10 @@
 
 | 字段 | 位 | 说明 |
 | --- | --- | --- |
-| `rs`（`ct_vsel_t`） | `[87:78]` | `st` 槽的向量源，或 `vldb.4x` 的地址源，在 E1 读 |
-| `rs_en` | `[77]` | 在 E1 读 `rs` |
+| `rs`（`ct_vsel_t`） | `[98:89]` | `st` 槽的向量源，在 E1 读 |
+| `rs_en` | `[88]` | 在 E1 读 `rs` |
+| `r4`（`ct_vsel_t`） | `[87:78]` | `vldb.4x` 的地址源，在 E1 读（tier2） |
+| `r4_en` | `[77]` | 在 E1 读 `r4`（tier2） |
 | `ru`（`ct_vsel_t`） | `[76:67]` | `vunpack` 的源，在 E7 读（tier2） |
 | `ru_en` | `[66]` | `vunpack` 在 E7 读 `ru`（tier2） |
 | `rq` | `[65:64]` | 存储 `q` 的编号，在 E2 读 |
@@ -436,7 +438,7 @@
 | `tm_o` | `ld` = 0，`st` = 0 |
 | `ls_o[i]` | `op` = `CT_LS_NONE` |
 | `mcd_o` | 0 |
-| `vrd_o` | `rs_en` = 0，`ru_en` = 0 |
+| `vrd_o` | `rs_en` = 0，`r4_en` = 0，`ru_en` = 0 |
 | `t2_o` | 各槽的有效位为 0 |
 
 ### 4.3 识别的指令
@@ -464,7 +466,7 @@
 | `st` | `mov`、`mov.ph`、`mov.cph` 写 `MS`；`vmov` 写 `MCD` | [指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)、[指令集手册 §8.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#821-槽内逐-bit-二进制编码) |
 | 各槽 | 空操作 | [指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#45-空操作) |
 
-- **`DEC_TIER2`**：手册定义的其他指令属于 tier2，如下表。`TIER2` 为 1 时实现；为 0 时，含有这些指令的包 `sys_o.err` 为 1，`t2_o` 的有效位全为 0。
+- **`DEC_TIER2`**：手册定义的其他指令属于 tier2，如下表。`TIER2` 为 1 时实现；为 0 时，含有这些指令的包 `sys_o.err` 为 1。`TIER2` 为 0 时，`t2_o` 的五个有效位对任何 `pkt_i` 都为 0，包括 `sys_o.err` 为 1 的包。`mv` 槽指令的识别和操作数字段还要遵守 [`VMV_DECODE`](ct_vmv.md#41-识别的指令和操作数) 列出的各条说明。
 
 | 槽 | 指令 | 编码 |
 |---|---|---|
@@ -556,12 +558,13 @@
 
 `vldb.4x` 的 `g4.hi` 和 `g4.sz` 就是指令的 `off` 和 `sz` 字段。
 
-- **`DEC_VSEL`**：向量寄存器字段按[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)、[指令集手册 §2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#24-累加器寄存器)和[指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)转换成类型 `ct_vsel_t`。`wl`、`wh` 分别是 `mask` 的第 0、1 位，`x` 为 `0011`，`bml`、`bmh` 为 `0011`、`1100`，`cm` 为 `1111`，`am` 是其中一位，`q` 为 `0001`。`y2` 到 `y5` 的 `mask` 为 `1111`，`idx` 是低半 `x` 的编号，即 4、6、8、10。`qxk` 由 `xk` 和 `qk` 组成。`OP_mWm_1` 和 `OP_mQXHLb` 的编码见[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)。
+- **`DEC_VSEL`**：向量寄存器字段按[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)、[指令集手册 §2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#24-累加器寄存器)和[指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)转换成类型 `ct_vsel_t`。`wl`、`wh` 分别是 `mask` 的第 0、1 位，`x` 为 `0011`，`bml`、`bmh` 为 `0011`、`1100`，`cm` 为 `1111`，`am` 是其中一位，`q` 为 `0001`。`y2` 到 `y5` 的 `mask` 为 `1111`，`idx` 是低半 `x` 的编号，即 4、6、8、10。`qxk` 由 `xk` 和 `qk` 组成。`mv` 槽中 `vups` 和 `vconv.fp32.bf16` 的 5 位 `w` 源按 `OP_mWm_1` 编码，其他指令的 5 位 `w` 字段按标准编码，包括 `vsrsm` 的目的；`vldb.sparse` 的目的按 `OP_mQXHLb` 编码。这三种编码见[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)。
 - **`DEC_VRD`**：`vrd_o` 按下表填写，没有列出的指令不使用。
 
 | 字段 | 取值 |
 |---|---|
-| `rs`，`rs_en` 为 1 | `st` 槽的向量或累加器源：`vst`、`vst.128`、`vmov MCD`、`vst.srs`、`vst.pack`、`vst.conv`、`vsrs`、`vpack`、`vconv`、`vfloor`；`vldb.4x` 的 `src` |
+| `rs`，`rs_en` 为 1 | `st` 槽的向量或累加器源：`vst`、`vst.128`、`vmov MCD`、`vst.srs`、`vst.pack`、`vst.conv`、`vsrs`、`vpack`、`vconv`、`vfloor` |
+| `r4`，`r4_en` 为 1 | `vldb.4x` 的 `src` |
 | `rq` | `st` 来自 `q` 的源 |
 | `ru`，`ru_en` 为 1 | `vunpack` 的源 |
 | `mva`、`mvb` | `mv` 槽 tier2 指令的向量源，哪个源用哪个字段见 [`VMV_DECODE`](ct_vmv.md#41-识别的指令和操作数) 的表 |
@@ -570,7 +573,7 @@
 | `ac1` | `vec` 槽的 `acc1`，`vmov.d` 的源 |
 | `ac2` | `vec` 槽的 `acc2` |
 
-  `vldb.4x` 与 `st` 槽的读 `rs` 的指令在同一个包时，`rs` 取 `st` 槽的源。这种包违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的读口约束。
+  `vldb.4x` 可以和读累加器的 `st` 槽指令在同一个包里，两者的源分别放在 `r4` 和 `rs`。`st` 槽的源是 `x` 或 `w` 时违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的读口约束，两个字段仍按上表填写。
 - **`DEC_VBYP`**：`mva_byp`、`mvb_byp` 在使用对应字段的指令中为 1，下面两种除外：`vups` 和 `vsrsm` 为 0；`vconv.fp32.bf16` 只在源是 `wl` 时为 1。
 - **`DEC_T2`**：某个槽有 tier2 指令时，`t2_o` 中这个槽的有效位为 1，内容是槽的全部位；没有 tier2 指令时有效位为 0，包括空操作和 tier1 指令。
 - **`DEC_VMOV`**：`vmov` 的 `src` 和 `dst` 都是 `x` 或 `wl` 寄存器时可以使用旁路：`byp_src` 为 1 当且仅当源的寄存器堆是 `CT_VF_X`，并且 `mask` 为 `0001` 或 `0011`；`byp_dst` 对目的按同样的条件。
@@ -608,7 +611,7 @@
 
 ## 7. 未定义行为
 
-`sys_o.err` 为 1 时，除 `sys_o.err` 以外的全部输出未定义。`ct_ctrl` 不发射这样的包，所以它们不会产生影响。
+`sys_o.err` 为 1 时，除 `sys_o.err` 以外的全部输出未定义，只有 `TIER2` 为 0 时 `t2_o` 的有效位仍然为 0。`ct_ctrl` 不发射这样的包，所以它们不会产生影响。
 
 ## 8. 验证对应表
 
@@ -621,7 +624,7 @@
 | `DEC_NO_TEMPLATE` | 参考模型 | 除 16 B 外，每种包长至少一个不匹配的包（16 B 的包总能匹配某个模板）；填充位有一位为 1 |
 | `DEC_IDLE` | 参考模型 | 每个单元各有一个没有使用它的包；全部是空操作的包 |
 | `DEC_TIER1` | 参考模型 | 表中每条指令；寄存器字段的最小、最大编号 |
-| `DEC_TIER2` | 参考模型 | `TIER2` 为 0 和 1：每条 tier2 指令各一个包；寄存器字段的最小、最大编号 |
+| `DEC_TIER2` | 参考模型 | `TIER2` 为 0 和 1：每条 tier2 指令各一个包；寄存器字段的最小、最大编号；`TIER2` 为 0 时 `sys_o.err` 为 1 的包 |
 | `DEC_RESERVED` | 参考模型 | 每个槽随机取编码，与编码表比对；每个槽全为 0；不存在的寄存器编号；只靠寄存器编号是否存在来区分的两条指令 |
 | `DEC_ERR_ALL` | 参考模型 | 错误分别在每个槽，其他槽合法 |
 | `DEC_SREG` | 参考模型 | 7 位编码的全部 128 种取值，6 位编码的全部 64 种取值 |
@@ -633,7 +636,7 @@
 | `DEC_BR` | 参考模型 | 表中每行 |
 | `DEC_LS` | 参考模型 | 表中每行 |
 | `DEC_VSEL` | 参考模型 | 每个寄存器名各一次 |
-| `DEC_VRD` | 参考模型 | 表中每种来源，每个字段读遍可选的寄存器；`vldb.4x` 与 `st` 槽的读者同一个包 |
+| `DEC_VRD` | 参考模型 | 表中每种来源，每个字段读遍可选的寄存器；`vldb.4x` 与 `st` 槽的读者同一个包，后者的源分别是累加器和 `x` |
 | `DEC_VBYP` | 参考模型 | 每条 `mv` 槽 tier2 指令；`vconv.fp32.bf16` 的源为 `wl`、`wh` |
 | `DEC_T2` | 参考模型 | 每个槽单独有效，五个槽同时有效；tier1 指令和空操作 |
 | `DEC_VMOV` | 参考模型 | 源和目的分别为 `wl`、`wh`、`x`、`am`、`bm`、`cm`、`q` 的每种合法组合 |

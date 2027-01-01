@@ -67,7 +67,7 @@
 <text x="89" y="153" font-size="12" fill="#24292F" text-anchor="middle">ct_decode</text>
 <text x="89" y="167" font-size="10" fill="#57606A" text-anchor="middle">rd_i · vmov</text>
 <text x="89" y="273" font-size="12" fill="#24292F" text-anchor="middle">向量单元 · ct_lsu</text>
-<text x="89" y="287" font-size="10" fill="#57606A" text-anchor="middle">op_o</text>
+<text x="89" y="287" font-size="10" fill="#57606A" text-anchor="middle">op_o · r4_o</text>
 <text x="245" y="126" font-size="10" fill="#57606A" text-anchor="middle">E1–E7</text>
 <text x="385" y="152" font-size="13" font-weight="700" fill="#1F2328" text-anchor="middle">x</text>
 <text x="385" y="169" font-size="11" fill="#24292F" text-anchor="middle">12 × 512b</text>

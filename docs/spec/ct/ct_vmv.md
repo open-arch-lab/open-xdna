@@ -218,6 +218,7 @@
   - `vlt.bf16` 和 `vge.bf16` 只匹配 `sz` 为 `01` 的编码。`sz` 为 `00`、`10` 时是保留编码，为 `11` 时不属于这两条指令，按其他指令的编码识别。
   - `vextract` 的 `sign` 为 0 时是 `.d`，为 1 时是 `.s`。
   - `vinsert.64`、`vpush.hi.64`、`vpush.lo.64` 和 `vbcstshfl.64` 的标量源与 `vbcst.64` 相同：5 位字段的高 3 位是 `l` 的编号，低 2 位无关。
+  - `vsrsm` 的目的是[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)的标准 `w` 编码，`vups` 和 `vconv.fp32.bf16` 的 `w` 源是同一节的 `OP_mWm_1` 编码。
 
   各指令的操作数都是 E1 级的值，来源如下表。
 - **`VMV_OFF`**：`TIER2` 为 0 时，全部输出恒为 0。

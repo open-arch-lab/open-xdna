@@ -200,6 +200,7 @@ connect:
   # 向量
   - {from: "u_rfv.op_o", to: ["u_vmv.op_i", "u_vmac.op_i", "u_vcvt.op_i"]}
   - {from: "u_rfv.op_o.rs[255:0]", to: ["u_lsu.vs_i"]}
+  - {from: "u_rfv.r4_o", to: ["u_lsu.v4_i"]}
   - {from: "u_rfv.op_o.rs[511:0]", to: ["u_casc.data_i"]}
   - {from: "u_rfv.op_o.rq", to: ["u_lsu.vq_i"]}
   - {from: "u_rfv.op_o.ru", to: ["u_dcmp.ru_i"]}
