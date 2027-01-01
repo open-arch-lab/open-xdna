@@ -4,19 +4,23 @@
 // that defines the encoding.
 //
 // The packet is split into its slots first. Then each slot is decoded on its own: every
-// tier1 instruction (DEC_TIER1) has one line with all fixed bits of its encoding, written
-// as in the manual, and the register and mode fields that must exist. No value of a slot
-// matches two lines. A slot that matches no line and is not the no-operation of the slot
-// is an error, so tier2 instructions and reserved encodings need no lines of their own.
+// instruction (DEC_TIER1, DEC_TIER2) has one line with all fixed bits of its encoding, written
+// as in the manual, and the register and mode fields that must exist. In the mv slot, the
+// lowest bits first sort the tier2 instructions into classes, a line then compares the rest,
+// and the elementwise instructions share one line and a table of their opcodes. No value of a
+// slot matches two lines. A slot that matches no line and is not the no-operation of the slot
+// is an error, so reserved encodings need no lines of their own. The lines of tier2
+// instructions match nothing if TIER2 is 0.
 // The last part collects what the slots give to the same unit.
 //
 // A unit that the packet does not use gets its idle control word (DEC_IDLE): a valid bit or
 // a kind bit comes from the match of an instruction, an op or a mode is NONE or NOP unless
 // a match selects another one. A slot that the packet does not have is a no-operation.
 //
-// Prefixes name the slot: a_ is lda, b_ is ldb, s_ is st, x_ is alu, m_ is mv, l_ is lng.
+// Prefixes name the slot: a_ is lda, b_ is ldb, s_ is st, x_ is alu, m_ is mv, l_ is lng,
+// v_ is vec.
 module ct_decode import ct_pkg::*; #(
-    parameter int TIER2 = 0
+    parameter int TIER2 = 1
 ) (
     input  logic        [127:0] pkt_i,
     output ct_rd_t              rd_o,
@@ -39,9 +43,11 @@ module ct_decode import ct_pkg::*; #(
     output ct_vrd_t             vrd_o,
     output ct_t2_t              t2_o
 );
-    if (TIER2 != 0) begin : gen_invalid_tier2
-        $fatal(1, "TIER2 must be one of 0");
+    if (TIER2 != 0 && TIER2 != 1) begin : gen_invalid_tier2
+        $fatal(1, "TIER2 must be one of 0, 1");
     end
+
+    localparam logic T2 = TIER2 != 0;
 
     // ===========================================================================
     // Slots of the packet
@@ -359,6 +365,16 @@ module ct_decode import ct_pkg::*; #(
         return '{ok: k <= 4'd11, sel: '{CT_VF_X, k, 4'b0011}};
     endfunction
 
+    // OP_mWm_1, the w source of vups and vconv.fp32.bf16 (2.3)
+    function automatic vreg_field_t wm1_reg(input logic [4:0] code);
+        return w_reg({code[2:0], code[3]}, code[4]);
+    endfunction
+
+    // y2 to y5 (2.3), named by the lower one of the two x
+    function automatic ct_vsel_t y_sel(input logic [1:0] code);
+        return '{CT_VF_X, 4'd4 + {1'b0, code, 1'b0}, 4'b1111};
+    endfunction
+
     function automatic vreg_field_t q_reg(input logic [1:0] k);
         return '{ok: 1'b1, sel: '{CT_VF_Q, 4'(k), 4'b0001}};
     endfunction
@@ -418,6 +434,15 @@ module ct_decode import ct_pkg::*; #(
         return NO_VREG;
     endfunction
 
+    // Source of vsrs and vst.srs, cm or bm (5.6.1, 6.4.1)
+    function automatic vreg_field_t srs_src(input logic [5:0] code);
+        casez (code)
+            6'b?????_1:  return bm_reg(code[5:1]);
+            6'b????_00:  return cm_reg(code[5:2]);
+            default:     return NO_VREG;
+        endcase
+    endfunction
+
     // ===========================================================================
     // Addressing fields (DEC_AGU)
     // ===========================================================================
@@ -432,6 +457,9 @@ module ct_decode import ct_pkg::*; #(
     // The address is the pointer (lda.tm, st.tm, vlda.128).
     localparam ag_t AG_POINTER = '{mode: CT_AG_IDX_IMM, field: '0};
     localparam ag_t AG_UNUSED  = '{mode: CT_AG_NONE, field: '0};
+    // vldb.compr and vldb.sparse step to the next 32 bytes. ct_dcmp cancels a step that is
+    // not due.
+    localparam ag_t AG_REFILL  = '{mode: CT_AG_POST_IMM, field: 13'd1};
 
     // ag_all, 13 bits (5.1.1)
     function automatic ag_t ag_all(input logic [12:0] f);
@@ -535,6 +563,7 @@ module ct_decode import ct_pkg::*; #(
 
     logic a_mova, a_padda, a_lda, a_lda_sub, a_st_sub, a_lda_q, a_lda_tm;
     logic a_vlda_w, a_vlda_am, a_vlda_128, a_ss, a_scd, a_scd_half, a_err;
+    logic a_ups_bm, a_ups_cm, a_conv, a_t2;
 
     // mova $mLdaCg, $c11s                              4.3.1
     assign a_mova = lda ==? {11'b?, 2'b00, 7'b?, 1'b1} && (a_scl.ok || lda[7:1] == LS_LC);
@@ -563,9 +592,20 @@ module ct_decode import ct_pkg::*; #(
     // vmov.lo, vmov.hi $cm, SCD                        8.2.1
     assign a_scd_half = lda ==? {6'b000000, 3'b111, 4'b0000, 4'b?, 1'b?, 3'b100} && a_cm.ok;
 
+    // vlda[.2d/.3d].ups $bm, $shft, ag_nospill         5.6.1
+    assign a_ups_bm = T2 && lda ==? {9'b?, 2'b?, 1'b?, 1'b?, 5'b?, 3'b100} && a_nospill_ok &&
+                      bm_reg(lda[7:3]).ok;
+    // vlda[.2d/.3d].ups $cm, $shft, ag_nospill         5.6.1
+    assign a_ups_cm = T2 && lda ==? {9'b?, 2'b?, 1'b?, 1'b1, 4'b?, 1'b?, 3'b000} && a_nospill_ok &&
+                      a_cm.ok;
+    // vlda[.2d/.3d].conv.fp32.bf16 $bm, ag_nospill     5.6.1
+    assign a_conv = T2 && lda ==? {9'b?, 1'b0, 3'b010, 5'b?, 3'b000} && a_nospill_ok &&
+                    bm_reg(lda[7:3]).ok;
+    assign a_t2   = a_ups_bm || a_ups_cm || a_conv;
+
     assign a_err = lda != NOPA &&
                    !(a_mova || a_padda || a_lda || a_lda_sub || a_st_sub || a_lda_q || a_lda_tm ||
-                     a_vlda_w || a_vlda_am || a_vlda_128 || a_ss || a_scd || a_scd_half);
+                     a_vlda_w || a_vlda_am || a_vlda_128 || a_ss || a_scd || a_scd_half || a_t2);
 
     ag_t      a_ag;
     scale_e   a_scale;
@@ -623,6 +663,11 @@ module ct_decode import ct_pkg::*; #(
                 a_op = CT_LS_V128;
             end
             a_lda_tm: a_ag = AG_POINTER;
+            a_t2: begin
+                a_ag    = a_nospill;
+                a_scale = BY_32;
+                a_op    = CT_LS_RAW;
+            end
             default: ;
         endcase
     end
@@ -630,7 +675,7 @@ module ct_decode import ct_pkg::*; #(
     assign agu_o[0] = '{mode: a_ag.mode, p: lda[20:18], m: lda[17:15],
                         imm: in_bytes(a_ag.field, a_scale)};
     assign ls_o[0]  = '{op: a_op, st: a_st_sub, vdst: a_vdst,
-                        sdst: a_lda_sub ? '{CT_RC_R, lda[7:3]} : a_scl.name};
+                        sdst: a_lda_sub ? '{CT_RC_R, lda[7:3]} : a_scl.name, g4: '0};
 
     // DEC_MOVA
     assign mova_o = '{valid: a_mova, dst: a_scl.name, imm: lda[20:10]};
@@ -646,14 +691,20 @@ module ct_decode import ct_pkg::*; #(
     // ldb slot
     // ===========================================================================
     ag_t         b_nospill, b_no_imm, b_alone;
-    vreg_field_t b_w;
+    vreg_field_t b_w, b_src;
 
     assign b_nospill = ag_nospill(ldb[15:7]);
     assign b_no_imm  = ag_no_imm(ldb[15:8]);
     assign b_alone   = agb_standalone(ldb);
     assign b_w       = w_reg(ldb[6:3], ldb[2]);
+    assign b_src     = w_reg(ldb[15:12], ldb[11]);
 
     logic b_paddb, b_vldb, b_vldb_128, b_err;
+    logic b_unpack, b_4x, b_compr, b_sparse, b_vunpack, b_t2;
+    logic b_has_dst;
+
+    // vldb.compr and vldb.sparse: peek and pop write a register, reset and fill do not.
+    assign b_has_dst = ldb[11];
 
     // paddb[.2d/.3d]                                   5.2
     assign b_paddb = b_alone.mode != CT_AG_NONE;
@@ -662,7 +713,24 @@ module ct_decode import ct_pkg::*; #(
     // vldb[.2d/.3d].128 $w, ag_no_imm                  5.4.1
     assign b_vldb_128 = ldb ==? {8'b?, 1'b0, 5'b?, 2'b11} && b_no_imm.mode != CT_AG_NONE && b_w.ok;
 
-    assign b_err = ldb != NOPB && !(b_paddb || b_vldb || b_vldb_128);
+    // vldb[.2d/.3d].unpack $x, ag_no_imm               5.5.1
+    assign b_unpack = T2 && ldb ==? {8'b?, 1'b1, 4'b?, 1'b?, 1'b?, 1'b0} &&
+                      b_no_imm.mode != CT_AG_NONE && x_reg(ldb[6:3]).ok;
+    // vldb.4x{16,32,64}.{lo,hi} $w, $src               5.5.1
+    assign b_4x = T2 && ldb ==? {5'b?, 1'b?, 2'b?, 1'b1, 5'b?, 2'b11} && ldb[9:8] != 2'b11 &&
+                  b_w.ok && b_src.ok;
+    // vldb.compr.{reset,fill,peek,pop} $w, [$ptr]      5.5.1
+    assign b_compr = T2 && ldb ==? {3'b?, 2'b?, 2'b00, 2'b10, 5'b?, 2'b00} &&
+                     (b_has_dst ? b_w.ok : ldb[6:2] == '0);
+    // vldb.sparse.{reset,fill,peek,pop} $qw, [$ptr]    5.5.1
+    assign b_sparse = T2 && ldb ==? {3'b?, 2'b?, 2'b?, 4'b1000, 3'b?, 2'b00} &&
+                      ldb[10:9] != 2'b00 && (b_has_dst || ldb[4:2] == '0);
+    // vunpack $x, $w                                   6.4.1
+    assign b_vunpack = T2 && ldb ==? {5'b?, 1'b0, 3'b100, 4'b?, 1'b?, 1'b?, 1'b0} &&
+                       b_src.ok && x_reg(ldb[6:3]).ok;
+    assign b_t2 = b_unpack || b_4x || b_compr || b_sparse || b_vunpack;
+
+    assign b_err = ldb != NOPB && !(b_paddb || b_vldb || b_vldb_128 || b_t2);
 
     ag_t      b_ag;
     scale_e   b_scale;
@@ -685,34 +753,54 @@ module ct_decode import ct_pkg::*; #(
                 b_ag = b_no_imm;
                 b_op = CT_LS_V128;
             end
+            b_unpack: begin
+                b_ag = b_no_imm;
+                b_op = CT_LS_RAW;
+            end
+            b_compr, b_sparse: begin
+                b_ag = AG_REFILL;
+                b_op = CT_LS_RAW;
+            end
+            b_4x: b_op = CT_LS_4X;
             default: ;
         endcase
     end
 
     assign agu_o[1] = '{mode: b_ag.mode, p: ldb[15:13], m: ldb[12:10],
                         imm: in_bytes(b_ag.field, b_scale)};
-    assign ls_o[1]  = '{op: b_op, st: 1'b0, sdst: '{CT_RC_R, 5'd0}, vdst: b_w.sel};
+    assign ls_o[1]  = '{op: b_op, st: 1'b0, sdst: '{CT_RC_R, 5'd0}, vdst: b_w.sel,
+                        g4: '{hi: ldb[10], sz: ldb[9:8]}};
 
     // ===========================================================================
     // st slot
     // ===========================================================================
-    ag_t         s_all, s_alone;
-    logic        s_all_ok;
+    ag_t         s_all, s_nospill, s_alone;
+    logic        s_all_ok, s_nospill_ok;
     sreg_field_t s_scl;
     logic        s_scl_ok;
-    vreg_field_t s_w, s_am, s_bmx;
+    vreg_field_t s_w, s_am, s_bmx, s_x, s_bm, s_cm, s_srs;
+    logic        s_dst_ok;
 
-    assign s_all    = ag_all(st[20:8]);
-    assign s_alone  = ag_standalone(st[20:2]);
-    assign s_all_ok = s_all.mode != CT_AG_NONE;
-    assign s_scl    = ls_scl(st[7:1]);
-    assign s_scl_ok = s_scl.ok || st[7:1] == LS_LR;    // mSclSt
-    assign s_w      = w_reg(st[7:4], st[3]);
-    assign s_am     = am_reg(st[7:2]);
-    assign s_bmx    = bmx_dst(st[7:2]);
+    assign s_all        = ag_all(st[20:8]);
+    assign s_nospill    = ag_nospill(st[20:12]);
+    assign s_alone      = ag_standalone(st[20:2]);
+    assign s_all_ok     = s_all.mode != CT_AG_NONE;
+    assign s_nospill_ok = s_nospill.mode != CT_AG_NONE;
+    assign s_scl        = ls_scl(st[7:1]);
+    assign s_scl_ok     = s_scl.ok || st[7:1] == LS_LR;    // mSclSt
+    assign s_w          = w_reg(st[7:4], st[3]);
+    assign s_am         = am_reg(st[7:2]);
+    assign s_bmx        = bmx_dst(st[7:2]);
+    assign s_x          = x_reg(st[7:4]);
+    assign s_bm         = bm_reg(st[7:3]);
+    assign s_cm         = cm_reg(st[7:4]);
+    assign s_srs        = srs_src(st[7:2]);
+    // The destination is x in st[20:17] or w in st[20:16]. Both exist for the same numbers.
+    assign s_dst_ok     = x_reg(st[20:17]).ok;
 
     logic s_padds, s_st, s_st_q, s_st_tm, s_vst_w, s_vst_128, s_vst_am;
     logic s_ms, s_ph, s_cph, s_mcd, s_err;
+    logic s_vst_srs, s_vst_pack, s_vst_conv, s_vsrs_w, s_vsrs_x, s_vpack, s_vconv, s_vfloor, s_t2;
 
     // padds[.2d/.3d], not with sp                      5.2
     assign s_padds = st ==? {19'b?, 2'b01} && s_alone.mode != CT_AG_NONE &&
@@ -738,9 +826,34 @@ module ct_decode import ct_pkg::*; #(
     // vmov MCD, $src                                   8.2.1
     assign s_mcd = st ==? {4'b0000, 5'b11111, 4'b0000, 6'b?, 1'b1, 1'b0} && s_bmx.ok;
 
+    // vst[.2d/.3d].srs $cm or $bm, $shft, ag_nospill   5.6.1
+    assign s_vst_srs = T2 && st ==? {9'b?, 2'b?, 1'b?, 1'b?, 6'b?, 1'b1, 1'b0} && s_nospill_ok &&
+                       s_srs.ok;
+    // vst[.2d/.3d].pack $x, ag_nospill                 5.6.1
+    assign s_vst_pack = T2 && st ==? {9'b?, 1'b?, 1'b?, 2'b00, 4'b?, 3'b101, 1'b0} &&
+                        s_nospill_ok && s_x.ok;
+    // vst[.2d/.3d].conv.bf16.fp32 $bm, ag_nospill      5.6.1
+    assign s_vst_conv = T2 && st ==? {9'b?, 1'b0, 3'b100, 5'b?, 3'b111} && s_nospill_ok && s_bm.ok;
+    // vsrs $w, $cm or $bm, $shft                       6.4.1
+    assign s_vsrs_w = T2 && st ==? {5'b?, 4'b0111, 2'b?, 1'b?, 1'b?, 6'b?, 2'b10} && s_dst_ok &&
+                      s_srs.ok;
+    // vsrs $x, $cm, $shft                              6.4.1
+    assign s_vsrs_x = T2 && st ==? {4'b?, 5'b01111, 2'b?, 1'b?, 1'b?, 4'b?, 4'b0010} && s_dst_ok &&
+                      s_cm.ok;
+    // vpack $w, $x                                     6.4.1
+    assign s_vpack = T2 && st ==? {5'b?, 4'b1111, 1'b?, 1'b?, 2'b00, 4'b?, 3'b101, 1'b0} &&
+                     s_dst_ok && s_x.ok;
+    // vconv.bf16.fp32 $w, $bm                          6.4.1
+    assign s_vconv = T2 && st ==? {5'b?, 8'b00000000, 5'b?, 3'b111} && s_dst_ok && s_bm.ok;
+    // vfloor.s32.bf16 $x, $am or $w, $shft             6.4.1
+    assign s_vfloor = T2 && st ==? {4'b?, 1'b?, 4'b0000, 2'b?, 2'b00, 6'b?, 2'b01} && s_dst_ok &&
+                      (st[16] ? s_am.ok : s_w.ok);
+    assign s_t2 = s_vst_srs || s_vst_pack || s_vst_conv || s_vsrs_w || s_vsrs_x || s_vpack ||
+                  s_vconv || s_vfloor;
+
     assign s_err = st != NOPS &&
                    !(s_padds || s_st || s_st_q || s_st_tm || s_vst_w || s_vst_128 || s_vst_am ||
-                     s_ms || s_ph || s_cph || s_mcd);
+                     s_ms || s_ph || s_cph || s_mcd || s_t2);
 
     ag_t      s_ag;
     scale_e   s_scale;
@@ -774,6 +887,14 @@ module ct_decode import ct_pkg::*; #(
                 s_op = CT_LS_V128;
             end
             s_st_tm: s_ag = AG_POINTER;
+            s_vst_srs: begin
+                s_ag = s_nospill;
+                s_op = CT_LS_CV6;
+            end
+            s_vst_pack, s_vst_conv: begin
+                s_ag = s_nospill;
+                s_op = CT_LS_CV4;
+            end
             default: ;
         endcase
     end
@@ -781,7 +902,7 @@ module ct_decode import ct_pkg::*; #(
     assign agu_o[2] = '{mode: s_ag.mode, p: st[20:18], m: st[17:15],
                         imm: in_bytes(s_ag.field, s_scale)};
     assign ls_o[2]  = '{op: s_op, st: 1'b1, sdst: '{CT_RC_R, 5'd0},
-                        vdst: '{CT_VF_X, 4'd0, 4'b0000}};
+                        vdst: '{CT_VF_X, 4'd0, 4'b0000}, g4: '0};
 
     // DEC_STREAM: the three writes share dst = {nb, last} (8.3.2).
     assign ms_o = '{valid: s_ms || s_ph || s_cph,
@@ -793,12 +914,22 @@ module ct_decode import ct_pkg::*; #(
                     nw:    st[12:11]};
     assign mcd_o = s_mcd;
 
-    // DEC_VRD. The fields of tier2 instructions have no use.
+    // DEC_VRD: rs
+    ct_vsel_t s_rs;
+    logic     s_vfloor_am;
+
+    assign s_vfloor_am = s_vfloor && st[16];
+
     always_comb begin
-        vrd_o       = '0;
-        vrd_o.rs    = s_mcd ? s_bmx.sel : s_vst_am ? s_am.sel : s_w.sel;
-        vrd_o.rs_en = s_vst_w || s_vst_128 || s_vst_am || s_mcd;
-        vrd_o.rq    = st[7:6];
+        unique case (1'b1)
+            s_mcd:                 s_rs = s_bmx.sel;
+            s_vst_am, s_vfloor_am: s_rs = s_am.sel;
+            s_vst_srs, s_vsrs_w:   s_rs = s_srs.sel;
+            s_vsrs_x:              s_rs = s_cm.sel;
+            s_vst_pack, s_vpack:   s_rs = s_x.sel;
+            s_vst_conv, s_vconv:   s_rs = s_bm.sel;
+            default:               s_rs = s_w.sel;
+        endcase
     end
 
     // ===========================================================================
@@ -964,9 +1095,173 @@ module ct_decode import ct_pkg::*; #(
     assign m_vmov_1024 = mv ==? {4'b?, 3'b001, 4'b?, 5'b00000, 4'b1101, 2'b10} &&
                          m_dst_1024.ok && m_src_1024.ok;
 
+    // Elementwise instructions: what op asks of the other fields (6.2.1, 6.2.2)
+    typedef struct packed {
+        logic [3:0] sz;           // values of sz that exist, none if op is reserved
+        logic       no_cmp;       // neither sel nor cmp, [17:15] is 0
+        logic       no_d;         // no vector result, d is 0
+        logic       no_s1;        // the only source is s2, s1 is 0
+    } simd_op_t;
+
+    localparam logic [3:0] SZ_ALL  = 4'b0111;   // sz = 11 belongs to other instructions
+    localparam logic [3:0] SZ_BF16 = 4'b0010;
+    localparam logic [3:0] SZ_32   = 4'b0100;
+
+    function automatic simd_op_t simd_op(input logic [4:0] op);
+        unique case (op)
+            // vadd, vsub
+            5'b00000, 5'b00010:
+                return '{sz: SZ_ALL, no_cmp: 1'b1, no_d: 1'b0, no_s1: 1'b0};
+            // vsel, vaddsub, vmaxdiff_lt, vsub_lt, vsub_ge, vmin_ge, vmax_lt
+            5'b00100, 5'b00101, 5'b01000, 5'b01001, 5'b01010, 5'b01011, 5'b01100, 5'b01101,
+            5'b10000, 5'b10001, 5'b10100, 5'b10101:
+                return '{sz: SZ_ALL, no_cmp: 1'b0, no_d: 1'b0, no_s1: 1'b0};
+            // vmin_ge.bf16, vmax_lt.bf16
+            5'b10010, 5'b10110:
+                return '{sz: SZ_BF16, no_cmp: 1'b0, no_d: 1'b0, no_s1: 1'b0};
+            // vband, vbor
+            5'b10011, 5'b10111:
+                return '{sz: SZ_32, no_cmp: 1'b1, no_d: 1'b0, no_s1: 1'b0};
+            // vabs_gtz, vbneg_ltz, vneg_gtz
+            5'b00110, 5'b00111, 5'b01110, 5'b11011:
+                return '{sz: SZ_ALL, no_cmp: 1'b0, no_d: 1'b0, no_s1: 1'b1};
+            // veqz
+            5'b01111:
+                return '{sz: SZ_ALL, no_cmp: 1'b0, no_d: 1'b1, no_s1: 1'b1};
+            // vlt, vge
+            5'b11000, 5'b11001, 5'b11100, 5'b11101:
+                return '{sz: SZ_ALL, no_cmp: 1'b0, no_d: 1'b1, no_s1: 1'b0};
+            // vlt.bf16, vge.bf16
+            5'b11010, 5'b11110:
+                return '{sz: SZ_BF16, no_cmp: 1'b0, no_d: 1'b1, no_s1: 1'b0};
+            default:
+                return '{sz: 4'b0000, no_cmp: 1'b0, no_d: 1'b0, no_s1: 1'b0};
+        endcase
+    endfunction
+
+    simd_op_t    m_op;
+    vreg_field_t m_s1, m_s2, m_wm1, m_bm;
+    logic        m_d_ok;
+
+    assign m_op   = simd_op(mv[14:10]);
+    assign m_s1   = x_reg(mv[9:6]);
+    assign m_s2   = x_reg(mv[5:2]);
+    assign m_wm1  = wm1_reg(mv[10:6]);
+    assign m_bm   = bm_reg(mv[14:10]);
+    // The destination is x in mv[21:18], or w in mv[21:17] for vsrsm.
+    assign m_d_ok = x_reg(mv[21:18]).ok;
+
+    // Classes of the tier2 instructions. A sub_opc in mv[5:2] is a number above those of s2.
+    logic m_c_simd, m_c_perm, m_c_bcst, m_c_extbcst, m_c_extract, m_c_insert, m_c_ups, m_c_srsm;
+
+    assign m_c_simd    = m_s2.ok && mv[1:0] != 2'b11;      // elementwise
+    assign m_c_perm    = m_s2.ok && mv[1:0] == 2'b11;      // vshuffle, vshift, vpush.lo
+    assign m_c_bcst    = mv[5:0] == {4'b1111, 2'b01};      // vbcst, vbcstshfl, vpush.hi
+    assign m_c_extbcst = mv[5:0] == {4'b1110, 2'b01};
+    assign m_c_extract = mv[5:0] == {4'b1101, 2'b01};
+    assign m_c_insert  = mv[5:0] == {4'b1100, 2'b01};
+    assign m_c_ups     = mv[5:0] == {4'b1111, 2'b10};      // vups, vconv
+    assign m_c_srsm    = mv[5:0] == {4'b1110, 2'b10};
+
+    logic m_simd, m_shuffle, m_shift, m_align, m_push_lo;
+    logic m_bcst, m_bcstshfl, m_extbcst, m_insert, m_extract, m_push_hi;
+    logic m_ups_w_bm, m_ups_w_cm, m_ups_x_cm, m_conv, m_srsm, m_t2;
+
+    // vadd ... vge                                     6.2.1
+    assign m_simd = T2 && m_c_simd && m_op.sz[mv[1:0]] && m_d_ok && m_s1.ok &&
+                    !(m_op.no_cmp && mv[17:15] != '0) && !(m_op.no_d && mv[21:18] != '0) &&
+                    !(m_op.no_s1 && mv[9:6] != '0);
+    // vshuffle $x or $bm, $s1, $s2, $mod               6.3.1
+    assign m_shuffle = T2 && m_c_perm && mv[21:6] ==? {5'b?, 2'b00, 5'b?, 4'b?} &&
+                       (mv[17] || m_d_ok) && m_s1.ok;
+    // vshift $d, $s1, $s2, $shift                      6.3.1
+    assign m_shift = T2 && m_c_perm && mv[21:6] ==? {4'b?, 3'b010, 5'b?, 4'b?} && m_d_ok && m_s1.ok;
+    // vshift.align $d, $s1, $pre, $s2, $shift          6.3.1
+    assign m_align = T2 && m_c_perm && mv[21:6] ==? {4'b?, 2'b?, 1'b1, 5'b?, 4'b?} && m_d_ok &&
+                     m_s1.ok;
+    // vpush.lo $d, $s1, $s2                            6.3.1
+    assign m_push_lo = T2 && m_c_perm && mv[21:6] ==? {4'b?, 2'b?, 1'b?, 5'b?, 2'b11, 2'b?} &&
+                       m_d_ok;
+    // vbcst $dst, $s0                                  6.3.1
+    assign m_bcst = T2 && m_c_bcst && mv[21:6] ==? {4'b?, 2'b?, 1'b0, 5'b?, 1'b0, 1'b0, 2'b00} &&
+                    m_d_ok;
+    // vbcstshfl $x or $bm, $s0, r29                    6.3.1
+    assign m_bcstshfl = T2 && m_c_bcst && (mv[9] || m_d_ok) &&
+                        mv[21:6] ==? {4'b?, 2'b?, 1'b0, 5'b?, 1'b?, 1'b1, 2'b00};
+    // vpush.hi $d, $s1, $s2                            6.3.1
+    assign m_push_hi = T2 && m_c_bcst && mv[21:6] ==? {4'b?, 2'b?, 1'b1, 5'b?, 4'b?} && m_d_ok &&
+                       m_s1.ok;
+    // vextbcst $dst, $src, $idx                        6.3.1
+    assign m_extbcst = T2 && m_c_extbcst && m_d_ok && m_s1.ok;
+    // vextract $dst, $s1, $idx                         6.3.1, 64 bits go to l0 to l7
+    assign m_extract = T2 && m_c_extract && (mv[14:13] == 2'b11 || ml_dst_ok) && m_s1.ok;
+    // vinsert $dst, $s1, r29, $s0                      6.3.1
+    assign m_insert = T2 && m_c_insert && mv[21:6] ==? {4'b?, 2'b?, 1'b0, 5'b?, 4'b?} && m_d_ok &&
+                      m_s1.ok;
+    // vups $bm, $w, $s                                 6.4.1
+    assign m_ups_w_bm = T2 && m_c_ups && mv[21:6] ==? {5'b?, 2'b?, 1'b?, 1'b?, 2'b01, 5'b?} &&
+                        bm_reg(mv[21:17]).ok && m_wm1.ok;
+    // vups $cm, $w, $s                                 6.4.1
+    assign m_ups_w_cm = T2 && m_c_ups && mv[21:6] ==? {4'b?, 1'b0, 2'b?, 1'b?, 1'b?, 2'b11, 5'b?} &&
+                        m_dst_1024.ok && m_wm1.ok;
+    // vups $cm, $x, $s                                 6.4.1
+    assign m_ups_x_cm = T2 && m_c_ups &&
+                        mv[21:6] ==? {4'b?, 1'b0, 2'b?, 1'b?, 1'b?, 2'b10, 1'b0, 4'b?} &&
+                        m_dst_1024.ok && m_s1.ok;
+    // vconv.fp32.bf16 $bm, $w                          6.4.1
+    assign m_conv = T2 && m_c_ups && mv[21:6] ==? {5'b?, 6'b000000, 5'b?} && bm_reg(mv[21:17]).ok &&
+                    m_wm1.ok;
+    // vsrsm $w, $bm, $s                                6.4.1
+    assign m_srsm = T2 && m_c_srsm && mv[21:6] ==? {5'b?, 2'b?, 5'b?, 1'b?, 1'b?, 2'b00} &&
+                    m_d_ok && m_bm.ok;
+    assign m_t2 = m_simd || m_shuffle || m_shift || m_align || m_push_lo || m_bcst || m_bcstshfl ||
+                  m_extbcst || m_insert || m_extract || m_push_hi || m_ups_w_bm || m_ups_w_cm ||
+                  m_ups_x_cm || m_conv || m_srsm;
+
     assign m_err = mv != NOPM &&
                    !(m_mov_imm || m_add_nc || m_mov || m_mov_d || m_cntr ||
-                     m_vmov_256 || m_vmov_512 || m_vmov_1024);
+                     m_vmov_256 || m_vmov_512 || m_vmov_1024 || m_t2);
+
+    // The operand fields are selected by the class of the encoding alone. An encoding of the
+    // class that is no instruction is an error, which leaves the read addresses undefined.
+    // DEC_VRD: mva, and DEC_VBYP
+    ct_vsel_t m_mva;
+    logic     m_c_from_w;
+    logic     m_mva_byp, m_mvb_byp;
+
+    assign m_c_from_w = m_c_ups && mv[12:11] != 2'b10;
+
+    always_comb begin
+        unique case (1'b1)
+            m_c_srsm:   m_mva = m_bm.sel;
+            m_c_from_w: m_mva = m_wm1.sel;
+            default:    m_mva = m_s1.sel;
+        endcase
+    end
+
+    assign m_mva_byp = (m_simd && !m_op.no_s1) || m_shuffle || m_shift || m_align || m_extbcst ||
+                       m_insert || m_extract || m_push_hi || (m_conv && m_wm1.sel.mask[0]);
+    assign m_mvb_byp = m_simd || m_shuffle || m_shift || m_align || m_push_lo;
+
+    // DEC_RD: vp. A source of 64 bits is l0 to l7, which are the pairs r17:r16 to r31:r30.
+    logic       m_sel_64, m_sel_32, m_s0_64;
+    logic [4:0] m_vp;
+
+    assign m_sel_64 = m_c_simd && mv[1:0] == 2'b00;        // elements of 8 bits
+    assign m_sel_32 = m_c_simd && mv[1:0] != 2'b00;
+    // Only vpush.lo has 11 in the upper bits of s1 in its class.
+    assign m_s0_64  = mv[17:16] == 2'b11 &&
+                      (m_c_bcst || m_c_insert || (m_c_perm && mv[9:8] == 2'b11));
+
+    always_comb begin
+        unique case (1'b1)
+            m_sel_64:    m_vp = {1'b1, mv[17:15], 1'b0};
+            m_sel_32:    m_vp = {2'b10, mv[17:15]};
+            m_c_extract: m_vp = {3'b100, mv[11:10]};
+            m_s0_64:     m_vp = {1'b1, mv[14:12], 1'b0};
+            default:     m_vp = mv[14:10];
+        endcase
+    end
 
     // DEC_VMOV: only x and wl registers use the bypass of the mv slot.
     function automatic logic bypassed(input ct_vf_e file, input logic [3:0] mask);
@@ -998,6 +1293,77 @@ module ct_decode import ct_pkg::*; #(
     assign l_jnz = lng ==? {5'b?, 20'b?, 1'b1, 13'b0, 3'b110};
 
     assign l_err = lng != NOPXM && !(l_movxm || l_j || l_jl || l_jz || l_jnz);
+
+    // ===========================================================================
+    // vec slot
+    // ===========================================================================
+    // core1 = {s1, s2}. The value 11 in the upper bits of s2 selects a sparse s2 (qx0 to
+    // qx3), in the upper bits of s1 as well y2 to y5 instead of x (7.2.1).
+    logic        v_sparse, v_core1_ok;
+    vreg_field_t v_acc1_cm, v_acc1_bm, v_acc2_cm, v_acc2_bm, v_dst_cm, v_dst_bm;
+
+    assign v_sparse   = vec[11:10] == 2'b11;
+    assign v_core1_ok = x_reg(vec[15:12]).ok || v_sparse;
+    assign v_acc1_cm  = cm_reg(vec[20:17]);
+    assign v_acc1_bm  = bm_reg(vec[20:16]);
+    assign v_acc2_cm  = cm_reg(vec[11:8]);     // without a product
+    assign v_acc2_bm  = bm_reg(vec[12:8]);
+    assign v_dst_cm   = cm_reg(vec[7:4]);      // acc2 of vaddmac and the like
+    assign v_dst_bm   = bm_reg(vec[7:3]);
+
+    logic v_mul, v_mac, v_mul_f, v_mac_f, v_add, v_neg, v_clr, v_mov_d, v_add_f, v_neg_f, v_clr_f;
+    logic v_t2, v_err;
+
+    // vmul, vnegmul $cm, $s1, $s2, $c                  7.2.2
+    assign v_mul = T2 && vec ==? {5'b?, 4'b1111, 1'b0, 8'b?, 4'b?, 1'b?, 1'b0, 2'b00} &&
+                   v_core1_ok && v_dst_cm.ok;
+    // vmac ... vnegmsc $cm, vaddmac ... vsubmsc        7.2.2
+    assign v_mac = T2 && vec ==? {5'b?, 4'b?, 1'b?, 8'b?, 4'b?, 1'b?, 1'b?, 2'b00} &&
+                   v_core1_ok && v_acc1_cm.ok && v_dst_cm.ok;
+    // vmul.f, vnegmul.f $bm, $s1, $s2, $c              7.2.2
+    assign v_mul_f = T2 && vec ==? {5'b?, 5'b11111, 8'b?, 5'b?, 1'b?, 1'b0, 1'b1} &&
+                     v_core1_ok && v_dst_bm.ok;
+    // vmac.f, vmsc.f $bm, vaddmac.f, vaddmsc.f         7.2.2
+    assign v_mac_f = T2 && vec ==? {5'b?, 5'b?, 8'b?, 5'b?, 1'b?, 1'b?, 1'b1} &&
+                     v_core1_ok && v_acc1_bm.ok && v_dst_bm.ok;
+    // vadd, vsub, vnegsub, vnegadd $cm                 7.3.1
+    assign v_add = T2 && vec ==? {5'b?, 4'b?, 1'b0, 4'b1110, 4'b?, 4'b?, 1'b?, 1'b?, 2'b00} &&
+                   v_acc1_cm.ok && v_acc2_cm.ok && v_dst_cm.ok;
+    // vneg $cm, $acc1, $c                              7.3.1
+    assign v_neg = T2 && vec ==? {5'b?, 4'b?, 1'b1, 4'b1111, 4'b0000, 4'b?, 4'b0100} &&
+                   v_acc1_cm.ok && v_dst_cm.ok;
+    // vclr $cm                                         7.3.1
+    assign v_clr = T2 && vec ==? {9'b000000000, 1'b0, 4'b1111, 4'b0000, 4'b?, 4'b1000} &&
+                   v_dst_cm.ok;
+    // vmov.d $cdst, $csrc                              6.1.1
+    assign v_mov_d = T2 && vec ==? {5'b00000, 4'b?, 1'b0, 4'b1111, 4'b0000, 4'b?, 4'b0000} &&
+                     v_acc1_cm.ok && v_dst_cm.ok;
+    // vadd.f, vsub.f, vnegsub.f, vnegadd.f $bm         7.3.1
+    assign v_add_f = T2 && vec ==? {5'b?, 5'b?, 1'b?, 2'b00, 5'b?, 5'b?, 1'b?, 2'b10} &&
+                     v_acc1_bm.ok && v_acc2_bm.ok && v_dst_bm.ok;
+    // vneg.f $bm, $acc1, $c                            7.3.1
+    assign v_neg_f = T2 && vec ==? {5'b?, 5'b?, 4'b1111, 4'b0000, 5'b?, 3'b001} &&
+                     v_acc1_bm.ok && v_dst_bm.ok;
+    // vclr $bm                                         7.3.1
+    assign v_clr_f = T2 && vec ==? {5'b00000, 5'b11111, 4'b1111, 4'b0000, 5'b?, 3'b001} &&
+                     v_dst_bm.ok;
+    assign v_t2 = v_mul || v_mac || v_mul_f || v_mac_f || v_add || v_neg || v_clr || v_mov_d ||
+                  v_add_f || v_neg_f || v_clr_f;
+
+    assign v_err = vec != NOPV && !v_t2;
+
+    // DEC_VRD: ac1 and ac2. The lowest bits are 00 for cm and another value for bm.
+    ct_vsel_t v_ac1, v_ac2;
+
+    assign v_ac1 = vec[1:0] == 2'b00 ? v_acc1_cm.sel : v_acc1_bm.sel;
+
+    always_comb begin
+        unique case (vec[1:0])
+            2'b00:   v_ac2 = v_core1_ok ? v_dst_cm.sel : v_acc2_cm.sel;
+            2'b10:   v_ac2 = v_acc2_bm.sel;
+            default: v_ac2 = v_dst_bm.sel;
+        endcase
+    end
 
     // ===========================================================================
     // Units that several slots use
@@ -1063,7 +1429,7 @@ module ct_decode import ct_pkg::*; #(
     // lda and st slots
     assign tm_o = '{ld: a_lda_tm, st: s_st_tm, dst: lda[7:3]};
 
-    // DEC_RD. The fields of tier2 instructions have no use.
+    // DEC_RD
     always_comb begin
         rd_o    = '0;
         // mRx of jz and jnz, or the first source of the alu slot. One of them is 0.
@@ -1074,6 +1440,36 @@ module ct_decode import ct_pkg::*; #(
         rd_o.bp = alu[9:7];
         rd_o.cm = st[17:15];
         rd_o.sb = lda[7:3];
+        if (T2) begin
+            rd_o.vc  = vec[25:21];
+            rd_o.vp  = m_vp;
+            rd_o.s1  = m_align ? mv[17:16] : mv[16:15];
+            rd_o.s1s = st[11:10];
+            rd_o.s7  = lda[11:10];
+        end
+    end
+
+    // DEC_VRD
+    always_comb begin
+        vrd_o       = '0;
+        vrd_o.rs    = s_rs;
+        vrd_o.rs_en = s_vst_w || s_vst_128 || s_vst_am || s_mcd || s_t2;
+        vrd_o.rq    = st[7:6];
+        if (T2) begin
+            vrd_o.r4      = b_src.sel;
+            vrd_o.r4_en   = b_4x;
+            vrd_o.ru      = b_src.sel;
+            vrd_o.ru_en   = b_vunpack;
+            vrd_o.mva     = m_mva;
+            vrd_o.mvb     = m_s2.sel;
+            vrd_o.mva_byp = m_mva_byp;
+            vrd_o.mvb_byp = m_mvb_byp;
+            vrd_o.vca     = vec[15:14] == 2'b11 ? y_sel(vec[13:12]) : x_reg(vec[15:12]).sel;
+            vrd_o.vcb     = x_reg(v_sparse ? {2'b00, vec[9:8]} : vec[11:8]).sel;
+            vrd_o.vcq     = vec[9:8];
+            vrd_o.ac1     = v_ac1;
+            vrd_o.ac2     = v_ac2;
+        end
     end
 
     // DEC_AGU
@@ -1081,20 +1477,20 @@ module ct_decode import ct_pkg::*; #(
         assign agrd_o[i] = '{p: agu_o[i].p, m: agu_o[i].m};
     end
 
-    // DEC_SYS, DEC_NO_TEMPLATE, DEC_TIER2, DEC_RESERVED, DEC_ERR_ALL. The vec slot has no
-    // tier1 instruction, so everything but its no-operation is an error.
+    // DEC_SYS, DEC_NO_TEMPLATE, DEC_TIER2, DEC_RESERVED, DEC_ERR_ALL
     assign sys_o = '{err:  no_template || a_err || b_err || s_err || x_err || m_err || l_err ||
-                           vec != NOPV,
+                           v_err,
                      done: x_done,
                      evt:  4'(x_event) << alu[19:18]};
 
     // DEC_IEV
     assign iev_o = '{call:  l_jl || x_jl,
                      ret:   x_ret,
-                     vec:   vmov_o.valid,
+                     vec:   vmov_o.valid || m_t2 || v_t2,
                      load:  a_lda || a_lda_sub || a_lda_q || a_vlda_w || a_vlda_am || a_vlda_128 ||
-                            b_vldb || b_vldb_128,
-                     store: a_st_sub || s_st || s_st_q || s_vst_w || s_vst_128 || s_vst_am,
+                            a_t2 || b_vldb || b_vldb_128 || b_unpack || b_4x || b_compr || b_sparse,
+                     store: a_st_sub || s_st || s_st_q || s_vst_w || s_vst_128 || s_vst_am ||
+                            s_vst_srs || s_vst_pack || s_vst_conv,
                      sget:  a_ss,
                      sput:  s_ms || s_ph || s_cph,
                      cget:  a_scd || a_scd_half,
@@ -1102,8 +1498,14 @@ module ct_decode import ct_pkg::*; #(
                      acq:   x_lock && alu[10],
                      rel:   x_lock && !alu[10]};
 
-    // DEC_TIER2: no tier2 instruction is implemented.
-    assign t2_o = '0;
+    // DEC_T2
+    always_comb begin
+        t2_o = '0;
+        if (T2) begin
+            t2_o = '{lda_v: a_t2, ldb_v: b_t2, st_v: s_t2, mv_v: m_t2, vec_v: v_t2,
+                     lda: lda, ldb: ldb, st: st, mv: mv, vec: vec};
+        end
+    end
 
     logic unused_const;
     assign unused_const = ^{c0, c1, c2};
