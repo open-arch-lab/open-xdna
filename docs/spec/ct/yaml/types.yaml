@@ -383,8 +383,10 @@ types:
     kind: struct
     desc: D 级译出的向量读地址
     fields:
-      - {name: rs, type: ct_vsel_t, desc: "`st` 槽的向量源，或 `vldb.4x` 的地址源，在 E1 读"}
+      - {name: rs, type: ct_vsel_t, desc: "`st` 槽的向量源，在 E1 读"}
       - {name: rs_en, width: 1, desc: "在 E1 读 `rs`"}
+      - {name: r4, type: ct_vsel_t, desc: "`vldb.4x` 的地址源，在 E1 读（tier2）"}
+      - {name: r4_en, width: 1, desc: "在 E1 读 `r4`（tier2）"}
       - {name: ru, type: ct_vsel_t, desc: "`vunpack` 的源，在 E7 读（tier2）"}
       - {name: ru_en, width: 1, desc: "`vunpack` 在 E7 读 `ru`（tier2）"}
       - {name: rq, width: 2, desc: "存储 `q` 的编号，在 E2 读"}

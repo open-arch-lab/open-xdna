@@ -328,6 +328,8 @@ package ct_pkg;
     typedef struct packed {
         ct_vsel_t rs;
         logic rs_en;
+        ct_vsel_t r4;
+        logic r4_en;
         ct_vsel_t ru;
         logic ru_en;
         logic [1:0] rq;

@@ -17,7 +17,8 @@ ports:
   - {name: skip_b_i, dir: in, width: 1, desc: "E1 级的包在 ldb 通道的 `CT_LS_RAW` 加载取消，不访存（tier2）"}
   - {name: st_i, dir: in, width: 32, desc: 标量存储的数据，E1 级的值}
   - {name: sb_i, dir: in, width: 32, desc: 子字存储的数据，E7 级的值}
-  - {name: vs_i, dir: in, width: 256, desc: "向量存储的数据，或 `CT_LS_4X` 的 8 个地址，E1 级的值"}
+  - {name: vs_i, dir: in, width: 256, desc: 向量存储的数据，E1 级的值}
+  - {name: v4_i, dir: in, width: 256, desc: "`CT_LS_4X` 的 8 个地址，E1 级的值（tier2）"}
   - {name: vq_i, dir: in, width: 128, desc: "`q` 存储的数据，E2 级的值"}
   - {name: cv4_i, dir: in, width: 256, desc: "`vst.pack`、`vst.conv` 的数据，E4 级的值（tier2）"}
   - {name: cv6_i, dir: in, width: 256, desc: "`vst.srs` 的数据，E6 级的值（tier2）"}
