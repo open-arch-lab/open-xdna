@@ -2,9 +2,15 @@
 
 SEED selects the stimulus and the power-up values of the first run, which also
 reports coverage. With SEEDS=N the same binary then runs with the next N - 1 seeds.
+
+REUSE=1 runs the binary of the last run again if nothing that went into it has changed.
+ONLY=<label> is for finding an error, see run_model in tb/lib/sim/testflow.py.
 """
 
+import hashlib
+import json
 import os
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -39,6 +45,34 @@ def report_coverage(out):
         if not hits:
             sys.exit(f"No {kind} coverage points in design sources")
         print(f"DUT {kind} coverage {sum(hits)}/{len(hits)} ({100 * sum(hits) / len(hits):.1f}%)")
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def reusable(out, arguments):
+    """Tell if the binary in out was built from the same files. Remove the results of its last run."""
+    try:
+        stamp = json.loads((out / "stamp.json").read_text())
+        if stamp["arguments"] != arguments or any(
+                digest(path) != value for path, value in stamp["files"].items()):
+            return False
+    except (OSError, ValueError, KeyError):
+        return False
+    for path in out.iterdir():
+        if path.name not in stamp["kept"]:
+            shutil.rmtree(path) if path.is_dir() and not path.is_symlink() else path.unlink()
+    return True
+
+
+def leave_stamp(out, arguments):
+    """Write down what the binary was built from, as listed by Verilator after the colon."""
+    inputs = (out / "Vtop__ver.d").read_text().split(" : ", 1)[1].split()
+    files = {path: digest(path) for path in inputs}
+    kept = ["stamp.json", *(path.name for path in out.iterdir())]
+    (out / "stamp.json").write_text(
+        json.dumps({"arguments": arguments, "files": files, "kept": kept}))
 
 
 def simulate(top, tests, out, seed, work=None, waves=False):
@@ -102,27 +136,33 @@ def main():
     if seeds < 1:
         sys.exit(f"SEEDS={seeds} selects no run")
     top = f"{module}_tb"
-    runner = get_runner("verilator")
     build_log = out / "build.log"
-    try:
-        runner.build(
-            sources=os.environ["SIM_SOURCES"].split(),
-            hdl_toplevel=top,
-            build_dir=out,
-            clean=True,
-            parameters={name: int(value, 0) for name, value in params.items()},
-            defines={name: int(value or "1", 0) for name, value in defines.items()},
-            build_args=[
-                "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
-                *dpi, *(["--trace-fst"] if waves else []),
-            ],
-            timescale=("1ns", "1ps"),
-            waves=waves,
-            log_file=build_log,
-        )
-    except subprocess.CalledProcessError:
-        print(build_log.read_text()[-4000:], file=sys.stderr)
-        raise
+    sources = os.environ["SIM_SOURCES"].split()
+    arguments = json.loads(json.dumps([top, sources, params, defines, waves]))
+    # The golden model headers are not in the list of Verilator, so DPI bridges are always built.
+    if os.environ.get("REUSE") == "1" and not dpi and reusable(out, arguments):
+        print("Nothing to build, the binary is up to date")
+    else:
+        try:
+            get_runner("verilator").build(
+                sources=sources,
+                hdl_toplevel=top,
+                build_dir=out,
+                clean=True,
+                parameters={name: int(value, 0) for name, value in params.items()},
+                defines={name: int(value or "1", 0) for name, value in defines.items()},
+                build_args=[
+                    "--assert", "-Werror-USERFATAL", "--coverage-line", "--coverage-toggle",
+                    *dpi, *(["--trace-fst"] if waves else []),
+                ],
+                timescale=("1ns", "1ps"),
+                waves=waves,
+                log_file=build_log,
+            )
+        except subprocess.CalledProcessError:
+            print(build_log.read_text()[-4000:], file=sys.stderr)
+            raise
+        leave_stamp(out, arguments)
     count, failures = simulate(top, tests, out, seed, waves=waves)
     if not count or failures:
         sys.exit(f"cocotb: {failures} failed out of {count} tests")
