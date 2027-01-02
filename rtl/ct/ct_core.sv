@@ -389,7 +389,7 @@ module ct_core import oxd_pkg::*, ct_pkg::*; #(
         .t2_o(u_decode_t2_o)
     );
 
-    ct_ctrl u_ctrl (
+    ct_ctrl #(.FQ_DEPTH(FQ_DEPTH)) u_ctrl (
         .clk(clk),
         .rst_n(rst_n),
         .d_pkt_i(u_ifetch_d_pkt_o),

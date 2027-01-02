@@ -124,7 +124,7 @@
 <rect x="265" y="626" width="158" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="425" y="626" width="78" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <rect x="505" y="626" width="78" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
-<rect x="585" y="626" width="78" height="26" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
+<rect x="585" y="626" width="78" height="26" rx="3" fill="#EEEEEE" stroke="#8C959F" stroke-width="1.25"/>
 <line x1="744" y1="616" x2="744" y2="704" stroke="#B85450" stroke-width="2"/>
 <path d="M184,660 V666 H664 V660" fill="none" stroke="#57606A" stroke-width="1"/>
 <rect x="384" y="736" width="360" height="24" rx="3" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.25"/>
@@ -140,7 +140,7 @@
 <line x1="922" y1="876" x2="922" y2="891" stroke="#0E8088" stroke-width="1"/>
 <!-- texts -->
 <text x="24" y="36" font-size="20" font-weight="700" fill="#1F2328">取指前端、5 个延迟槽与 ZOL 时序</text>
-<text x="24" y="58" font-size="12" fill="#57606A">本图回答：取指前端由哪些部件组成，分支延迟槽怎样在发射侧计数，写 ZOL 寄存器时怎样冲刷前端，使 F1 比较 le 总是看到新值。</text>
+<text x="24" y="58" font-size="12" fill="#57606A">本图回答：取指前端由哪些部件组成，分支延迟槽怎样在发射侧计数，写 ZOL 寄存器时怎样判断要不要冲刷前端。</text>
 <text x="139" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F1</text>
 <text x="369" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F2</text>
 <text x="599" y="94" font-size="13" font-weight="700" fill="#24292F" text-anchor="middle">F3</text>
@@ -150,7 +150,7 @@
 <text x="467" y="152" font-size="10" fill="#24292F" text-anchor="middle">128b</text>
 <text x="588" y="196" font-size="9" fill="#24292F" text-anchor="end">2×128b</text>
 <text x="717" y="152" font-size="10" fill="#24292F" text-anchor="middle">≤128b</text>
-<text x="560" y="284" font-size="10" fill="#24292F" text-anchor="middle">写 ls / le / lc（离开 E1 时生效）→ 冲刷 F1–F3，重装 lc_f</text>
+<text x="560" y="284" font-size="10" fill="#24292F" text-anchor="middle">写 ls / le / lc（离开 E1 时生效）→ 更新 lc_f，le 太近时冲刷 F1–F3</text>
 <text x="104" y="140" font-size="10" fill="#24292F" text-anchor="end">顺序 +16</text>
 <text x="104" y="167" font-size="10" fill="#24292F" text-anchor="end">ls 所在块</text>
 <text x="56" y="205" font-size="10" fill="#24292F">重定向目标</text>
@@ -232,7 +232,7 @@
 <text x="716" y="532" font-size="11" fill="#B85450" text-anchor="middle">前端气泡：step = 0</text>
 <text x="798" y="532" font-size="11" fill="#57606A">槽5 在 t+3 切出 → t+4 起 F1 改取目标</text>
 <text x="798" y="548" font-size="11" fill="#57606A">图中为有气泡的例子；目标 16 B 对齐时没有气泡</text>
-<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) 写 ls/le/lc：离开 E1 时生效，同一沿 D 中的包照常发射，随后两拍不发射，冲刷 F1–F3 后从它的后继重取</text>
+<text x="24" y="600" font-size="13" font-weight="700" fill="#24292F">(b) 写 ls/le/lc：离开 E1 时生效，同一沿 D 中的包照常发射；前端可能用过旧值时才冲刷 F1–F3 并重取</text>
 <text x="184" y="722" font-size="10" fill="#24292F" text-anchor="middle">X</text>
 <text x="264" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+16</text>
 <text x="344" y="722" font-size="10" fill="#24292F" text-anchor="middle">X+32</text>
@@ -252,10 +252,10 @@
 <text x="344" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">对齐窗口 32 B</text>
 <text x="464" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F2</text>
 <text x="544" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F1</text>
-<text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">后继重取</text>
-<text x="750" y="630" font-size="11" font-weight="700" fill="#B85450">le（距离不限）</text>
-<text x="750" y="646" font-size="10" fill="#57606A">（参考硬件要求写入点到 le ≥ 112 B）</text>
-<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">D 中的包同一沿发射；冲刷对齐窗口、F2、F1；epoch + 1，lc_f 按新 lc 重装</text>
+<text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F1 的下一块</text>
+<text x="750" y="630" font-size="11" font-weight="700" fill="#B85450">新旧 le 都在范围之外：不冲刷</text>
+<text x="750" y="646" font-size="10" fill="#57606A">在范围之内：冲刷，约 5 拍气泡</text>
+<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">前端用旧值最多判断到这里（FQ_DEPTH = 2）</text>
 <text x="24" y="752" font-size="12" font-weight="700" fill="#24292F">循环回跳</text>
 <text x="564" y="751.6" font-size="10" fill="#24292F" text-anchor="middle">循环体（ls 不必 16 B 对齐）</text>
 <text x="784" y="751.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">末包 @le</text>
@@ -268,7 +268,7 @@
 <text x="900" y="844" font-size="12" font-weight="700" fill="#57606A">图元 / 标注</text>
 <text x="74" y="866" font-size="12" fill="#24292F">取指 / 控制</text>
 <text x="74" y="888" font-size="12" fill="#24292F">发射的分支 / 写入包</text>
-<text x="329" y="866" font-size="12" fill="#24292F">将被冲掉的取指</text>
+<text x="329" y="866" font-size="12" fill="#24292F">冲刷时丢弃的取指</text>
 <text x="329" y="888" font-size="12" fill="#24292F">程序存储</text>
 <text x="614" y="866" font-size="12" fill="#24292F">数据（斜杠 + 位宽）</text>
 <text x="614" y="888" font-size="12" fill="#24292F">控制 / 选择</text>
