@@ -142,6 +142,8 @@ class Design:
                 reuse = False
                 self.queue = []
                 returned = accepted = None
+        elif command["set_lc"]:  # IF_ZOL_NEW: plan the next rows with the new count.
+            self.lc = command["lc"]
 
         head = self.head(self.pc) if reuse else None
         self.stalled = int(not free)

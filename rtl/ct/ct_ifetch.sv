@@ -167,9 +167,10 @@ module ct_ifetch import ct_pkg::*; #(
             rem_d = rem - 3'(cut && rem != '0);
     end
 
+    // IF_SET_LC: set_lc loads lcf and has no other effect.
     always_comb begin
         lcf_d = lcf_q;
-        if (fcmd_i.flush || fcmd_i.jump)
+        if (fcmd_i.flush || fcmd_i.jump || fcmd_i.set_lc)
             lcf_d = fcmd_i.lc;
         else if (cut && loop_back)
             lcf_d = lcf_q - 32'd1;
@@ -197,6 +198,11 @@ module ct_ifetch import ct_pkg::*; #(
     // IF_LAT_ZOL: a block that starts with the loop end is followed by the block of ls,
     // unless lcf will be 1 by then. Every loop end on the way there takes one off lcf. A
     // delay slot is no loop end (IF_ENV_SLOT), so the path goes straight on up to the target.
+    //
+    // IF_ZOL_NEW: when ls, le or lc changes, the blocks stay. In that cycle npc is at most three
+    // blocks after the last issued packet, and the requested block is at most FQ_DEPTH blocks
+    // after npc. IF_ENV_ZOL puts the old and the new le at least one block further away. So
+    // nothing depends on the old values yet, and it is early enough to use lc out of lcf_q.
     always_comb begin
         loops_ahead = '0;
         if (!slot_ready_q) begin
@@ -245,7 +251,7 @@ module ct_ifetch import ct_pkg::*; #(
     // ---------------------------------------------------------------------------
     // No slot is a loop end (IF_ENV_SLOT), so the packet after a slot that is already cut
     // starts where the slot ends. Otherwise link_pc_o is undefined. link_known_q delays the
-    // answer by one cycle, because link_valid_o is 0 in the cycle after the command.
+    // answer by one cycle, because link_valid_o is 0 in the cycle after jump.
     logic link_known;
 
     assign link_known = !fcmd_i.flush && (slots_done || (cut && last_slot));

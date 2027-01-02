@@ -4,7 +4,7 @@ import os
 import random
 from dataclasses import dataclass, field
 
-from ct_ifetch_env import Stream
+from ct_ifetch_env import Stream, block_distance
 from ct_ifetch_model import PC_MASK, ROW_MASK, packet_length
 
 POINTS = {
@@ -15,6 +15,14 @@ POINTS = {
     "IF_ENV_PM_2": "one isolated ready-low cycle with a request pending",
     "IF_ENV_PM_3": "several consecutive ready-low cycles with a request pending",
     "IF_ENV_JUMP_2": "two branch packets exactly six issued packets apart",
+    "IF_ENV_ZOL_1_FLUSH": "only clause 1 permits the update, then fetch restarts after the required flush",
+    "IF_ENV_ZOL_1_KEEP": "only clause 2 permits the update, with issue and continued delivery",
+    "IF_ENV_ZOL_1_OLD_NEAR": "only the old end misses the block limit by one, then flush",
+    "IF_ENV_ZOL_1_NEW_NEAR": "only the new end misses the block limit by one, then flush",
+    "IF_ENV_ZOL_4": "the new loop end is below A and the modular distance permits retention",
+    "IF_ENV_ZOL_4_WRAP": "the minimum distance crosses the 20-bit address boundary",
+    "IF_ENV_ZOL_5_FLUSH_JUMP": "A is the first issued target packet after a flush with jump",
+    "IF_ENV_ZOL_5_JUMP": "A is the first issued target packet after a standalone jump",
     "IF_ENV_SLOT_1": "the loop end is issued immediately after the last slot",
     "IF_ENV_SLOT_2": "the branch packet is issued immediately after the loop end",
     "IF_SEQ_3": "a delivered packet crosses a program row",
@@ -27,6 +35,25 @@ POINTS = {
     "IF_FLUSH_5": "a flush restarts at the row of the current request",
     "IF_FLUSH_6": "an observed old row is refetched with changed bytes after flush",
     "IF_JUMP_4": "loop-start data on the old path returns before a standalone jump",
+    "IF_ZOL_NEW_1_EMPTY": "D empty and no unused returned row at the update, then delivery resumes",
+    "IF_ZOL_NEW_1_HALF": "one future row at the update during a D stall, then delivery resumes",
+    "IF_ZOL_NEW_1_FULL": "a full window at the update during a D stall, then delivery resumes",
+    "IF_ZOL_NEW_2": "change the end at a full window to exactly the minimum distance from A",
+    "IF_ZOL_NEW_3": "change loop state on three consecutive cycles and continue delivery",
+    "IF_ZOL_NEW_3_LAST_COUNT": "three distinct consecutive count writes end in 1 and the loop exits",
+    "IF_ZOL_NEW_4_INCREASE": "change only the count from 1 to a larger value and take the loop edge",
+    "IF_ZOL_NEW_4_DECREASE": "change only the count from above 1 to 1 and exit the loop",
+    "IF_ZOL_NEW_5": "reach a changed loop end and take the new back edge",
+    "IF_ZOL_NEW_5_LS_ONLY": "change only the loop start and reach it after the unchanged end",
+    "IF_ZOL_NEW_5_FULL_RATE": "reach the new aligned loop end and loop back without a bubble or stall",
+    "IF_ZOL_NEW_5_PASS_OLD": "pass the superseded end sequentially with a non-unit count",
+    "IF_ZOL_NEW_6": "change loop state while a D packet remains held, then release and continue",
+    "IF_ZOL_NEW_7": "continue after an update and then deliver the target of a new jump",
+    "IF_SET_LC_1": "set only the count while issuing, followed by another issue on the next cycle",
+    "IF_SET_LC_2_FLUSH": "set_lc and flush clear D and link on the next cycle",
+    "IF_SET_LC_2_JUMP": "set_lc and jump retain the stalled D packet and clear the old link",
+    "IF_SET_LC_2_ALL": "set_lc with both redirects clears D and link on the next cycle",
+    "IF_SET_LC_3": "a standalone set_lc preserves a valid link and its PC on the next cycle",
     "IF_ALIGN_ANY_2_PC_BIT0": "an odd flush PC delivers its even packet and a successor",
     "IF_ALIGN_ANY_2_TARGET_BIT0": "an odd jump target delivers its even packet and a successor",
     "IF_ALIGN_ANY_2_LS_BIT0": "a loop back to an odd ls delivers the corresponding even packet",
@@ -53,7 +80,8 @@ POINTS = {
 }
 
 for prefix, choices in {
-    "IF_ENV_ZOL_1": ("LS", "LE", "BOTH"),
+    "IF_ENV_ZOL_2": ("LS", "LE", "SET_LC", "LS_LE", "LS_SET_LC", "LE_SET_LC", "LS_LE_SET_LC"),
+    "IF_ENV_ZOL_3": ("OLD_LIMIT", "OLD_FAR", "NEW_LIMIT", "NEW_FAR"),
     "IF_SEQ_1": ("LAST_SLOT", "MORE_SLOTS", "LOOP_BACK", "SEQUENTIAL"),
     "IF_SEQ_4": ("ONE", "TWO", "MANY"),
     "IF_SEQ_5": ("ZERO", "ONE", "TWO", "LARGE"),
@@ -103,6 +131,7 @@ def queue_depth():
 
 
 POINTS[f"IF_LAT_STALL_3_DEPTH_{queue_depth()}"] = "stall and deliver a successor at the configured depth"
+POINTS[f"IF_ZOL_NEW_8_DEPTH_{queue_depth()}"] = "deliver after a retained update at the configured depth"
 EXCLUDED = {}
 
 
@@ -147,16 +176,17 @@ class Driver:
         self.clocked = False
 
     def cycle(self, *, issue=True, ready=True, reset=False, soft=False, tile_start=False,
-              flush=None, target=None, slots=1, lc=1, branch=None, rewrite=None):
+              flush=None, target=None, slots=1, lc=1, set_lc=False, branch=None, rewrite=None):
         # IF_COMB: D and PM request are register-derived and can be read before driving.
         pins = self.ports.now()
         command = self.ports.random(self.ports.inputs["fcmd_i"], self.rng)
         command["flush"], command["jump"] = int(flush is not None), int(target is not None)
+        command["set_lc"] = int(set_lc)
         if flush is not None:
             command["pc"] = flush
         if target is not None:
             command.update(target=target, slots=slots)
-        if command["flush"] or command["jump"]:
+        if command["flush"] or command["jump"] or set_lc:
             command["lc"] = lc
         ready = bool(ready and not tile_start)
         if rewrite is not None:
@@ -198,7 +228,7 @@ class RandomControl:
 
     def __init__(self, rng):
         self.rng = rng
-        self.ready_left = self.issue_left = self.command_left = 0
+        self.ready_left = self.issue_left = self.command_left = self.update_left = 0
         self.block_ready = self.block_issue = 0
 
     def cycle(self):
@@ -212,6 +242,10 @@ class RandomControl:
         if not self.command_left:
             self.command_rate = rng.choice((0.008, 0.02, 0.05, 0.13, 0.28))
             self.command_left = rng.randrange(50, 200)
+        if not self.update_left:
+            self.update_rate = rng.choice((0, 0.03, 0.12, 0.3, 0.6))
+            self.update_left = rng.randrange(40, 160)
+        self.update_left -= 1
         self.ready_left -= 1
         self.issue_left -= 1
         self.command_left -= 1
@@ -236,10 +270,32 @@ def loop_count(rng):
     return rng.choice((0, 1, 1, 2, 3, 4, rng.getrandbits(32)))
 
 
+def update_loop(driver, limit):
+    """IF_ENV_ZOL (2): bias new ends towards reachable packet boundaries."""
+    rng = driver.rng
+    anchor = driver.stream.anchor
+    change = rng.randrange(1, 8)
+    if change & 2:
+        # Even a stream of 2-byte packets reaches the minimum block in 8*limit steps.
+        ends = [pc for pc in driver.memory.walk(anchor, 8 * limit + 12)
+                if block_distance(pc, anchor) >= limit]
+        behind = (anchor - 16 * rng.randrange(1, 5)) & PC_MASK
+        driver.le = rng.choice((ends[0], ends[0], ends[1], rng.choice(ends[:12]), behind))
+        if rng.random() < 0.05:
+            driver.le |= 1
+    if change & 1:
+        driver.ls = rng.choice((address(rng), anchor, driver.le & ~1, driver.le & ~15))
+        driver.ls |= int(rng.random() < 0.1)
+    if change & 4:
+        return dict(set_lc=True, lc=rng.choice((1, 2, 3, loop_count(rng))))
+    return {}
+
+
 def random_trace(ports, rng):
     """Mix continuous execution, contention, redirects, and resets at arbitrary cycles."""
     address_bits = random.Random()
     address_bits.setstate(rng.getstate())
+    limit = ports.params["FQ_DEPTH"] + 4
     for pattern in ("mixed", "short", "wide", "small", "mixed"):
         driver = Driver(ports, rng, pattern, ls=address(rng), le=address(rng))
         rates = RandomControl(rng)
@@ -295,6 +351,8 @@ def random_trace(ports, rng):
                     pending = driver.memory.walk(start, stream.to_issue) if start is not None else ()
                     if change != 1 and le not in pending:
                         driver.le = le
+                    if rng.random() < 0.3:
+                        args.update(set_lc=True, lc=loop_count(rng))
                     args["issue"] = False
                     zol_flush = rng.choice((driver.ls, driver.ls, address(rng)))
                 elif not stream.to_issue and driver.slots_ok(start, slots):
@@ -305,6 +363,13 @@ def random_trace(ports, rng):
                         args.update(target=rng.choice((address(rng), start, start & ~15, local)),
                                     slots=slots, lc=loop_count(rng),
                                     branch=stream.issued[0])
+                if stream.started and ("flush" in args or "target" in args) and rng.random() < 0.25:
+                    # A simultaneous redirect can only use IF_ENV_ZOL (1).
+                    args.update(set_lc=True, issue=False)
+                    zol_flush = rng.choice((driver.ls, address(rng)))
+            elif (stream.anchor is not None and block_distance(driver.le, stream.anchor) >= limit
+                  and rng.random() < rates.update_rate):
+                args.update(update_loop(driver, limit))
             for field in ("flush", "target"):
                 if field in args and address_bits.random() < 0.10:
                     args[field] |= 1
@@ -315,7 +380,48 @@ def random_trace(ports, rng):
         if zol_flush is not None:
             yield from driver.cycle(flush=zol_flush, ready=False)
         yield from driver.reset(2, soft=True)
+    yield from random_loop_edges(Driver(ports, rng, "wide"), limit)
 
+
+def random_loop_edges(driver, limit):
+    """Give nearby loop decisions time to become visible before the next redirect."""
+    rng = driver.rng
+    yield from driver.reset(2, soft=True)
+    for _ in range(42):
+        start = rng.choice((address(rng), address(rng), rng.getrandbits(20))) & ~15
+        fill = rng.choice(("empty", "half", "full", "full", "run", "run", "run"))
+        distance = rng.choice((limit, limit, limit + 1, limit + 3))
+        if fill == "full":
+            distance = limit
+        end = (start + 16 * distance) & PC_MASK
+        driver.ls = (start + 16 * rng.randrange(4)) & PC_MASK
+        driver.le = (end + 32) & PC_MASK if fill == "full" else rng.choice((end, end, (end + 32) & PC_MASK))
+        old = rng.choice((1, 1, 1, 2, 3, 0xFFFFFFFF))
+        yield from driver.cycle(issue=False)
+        yield from driver.cycle(flush=start, lc=old)
+
+        # Issue A, then either run freely or hold the next packet. Limit PM
+        # grants to A alone for empty, or A, D and one future row for half.
+        grants = {"empty": 1, "half": 3}.get(fill)
+        hold = rng.randrange(10, 19) if fill in ("half", "full") else 0
+        for _ in range(32):
+            pins = driver.ports.now()
+            offset = (pins["pm_addr_o"] - (start >> 4)) & ROW_MASK if pins["pm_req_o"] else 0
+            ready = grants is None or offset < grants
+            if driver.stream.anchor is not None:
+                if not hold:
+                    break
+                hold -= 1
+            yield from driver.cycle(ready=ready, issue=driver.stream.anchor is None)
+        if driver.stream.anchor != start:
+            continue
+        driver.le = end
+        if rng.random() < 0.25:
+            driver.ls = address(rng)
+        count = rng.choice((2, 3, 4, 0xFFFFFFFF)) if old == 1 else 1
+        yield from driver.cycle(set_lc=True, lc=count, issue=fill == "run", ready=grants is None)
+        yield from run_cycles(driver, distance + rng.randrange(8, 15))
+    yield from driver.reset(2, soft=True)
 
 
 def run_cycles(driver, count, **signals):
@@ -441,6 +547,76 @@ def zol_cases(driver):
     yield from wait_packet(driver, pc=driver.le)
     yield from driver.cycle(ready=False)
     yield from run_cycles(driver, 15)
+
+
+def update_cases(driver):
+    limit = driver.ports.params["FQ_DEPTH"] + 4
+    # One block too close on either side only permits IF_ENV_ZOL (1).
+    for old, new in ((limit - 1, limit), (limit, limit - 1)):
+        driver.ls, driver.le = 0x200, 0x200 + 16 * old
+        yield from driver.cycle(issue=False)
+        yield from driver.cycle(flush=driver.ls, lc=2)
+        yield from issue_packets(driver, 1)
+        driver.le = driver.ls + 16 * new
+        yield from driver.cycle(issue=False)
+        yield from driver.cycle(flush=driver.ls, lc=2)
+        yield from run_cycles(driver, 16)
+
+    # Retain A across two edits. The first end is at the modular limit,
+    # the second moves it out, so execution must pass the old end.
+    start = 0xFFFC0
+    driver.ls, driver.le = start, (start + 16 * (limit + 3)) & PC_MASK
+    yield from driver.cycle(issue=False)
+    yield from driver.cycle(flush=start, lc=3)
+    yield from issue_packets(driver, 1)
+    driver.le = (start + 16 * limit) & PC_MASK
+    yield from driver.cycle(issue=False)
+    driver.le += 32
+    yield from driver.cycle()
+    yield from run_cycles(driver, 20)
+
+    # The first eligible A is the target. Keep its link across a count
+    # write, then replace it with each redirect combination and set_lc.
+    for redirect in ("jump", "flush", "both"):
+        combined = redirect != "jump"
+        driver.ls, driver.le = 0x700, 0x780
+        yield from driver.cycle(issue=False)
+        if not combined:
+            yield from driver.cycle(flush=0x100)
+            yield from issue_packets(driver, 2)
+        yield from driver.cycle(flush=0x100 if combined else None, target=0x700, slots=4)
+        yield from wait_packet(driver, pc=0x700)
+        yield from driver.cycle()
+        yield from driver.cycle(set_lc=True, lc=2)
+        yield from issue_packets(driver, 2)
+        yield from wait_packet(driver)
+        yield from driver.cycle(issue=False, target=0x900 if redirect != "flush" else None,
+                                flush=0x500 if redirect != "jump" else None, slots=2, set_lc=True, lc=3)
+        yield from driver.cycle(flush=0x400)
+        yield from run_cycles(driver, 12)
+
+    # Move just one endpoint and run at full speed through the aligned back edge.
+    for change_start in (True, False):
+        driver.ls, driver.le = 0x300, 0x300 + 16 * limit
+        yield from driver.cycle(issue=False)
+        yield from driver.cycle(flush=driver.ls, lc=2)
+        yield from issue_packets(driver, 1)
+        if change_start:
+            driver.ls = 0x320
+        else:
+            driver.le += 16
+        yield from run_cycles(driver, 16)
+
+    # Keep D occupied through the eighth ready cycle and across all three
+    # writes. Only the final count makes the next loop end fall through.
+    yield from driver.cycle(flush=driver.ls, lc=3)
+    yield from issue_packets(driver, 1)
+    yield from wait_packet(driver)
+    yield from run_cycles(driver, 7, issue=False)
+    for count in (2, 4, 1):
+        yield from driver.cycle(issue=False, set_lc=True, lc=count)
+    yield from run_cycles(driver, 9, issue=False)
+    yield from run_cycles(driver, 16)
 
 
 def jump_cases(driver):
@@ -589,6 +765,7 @@ def directed(ports):
         ("dense slots and address wrap", trace(short_cases, "short", 15)),
         ("D stalls and PM denial", trace(stall_cases, "wide", 16)),
         ("address bit zero", trace(low_bit_cases, "short", 17)),
+        ("loop update boundaries and link", trace(update_cases, "wide", 18)),
     ]
 
 
@@ -617,6 +794,19 @@ class Transfer:
     target_seen: bool = False
     wait: bool = False
     idle_after_jump: bool = False
+    after_update: bool = False
+
+
+@dataclass
+class LoopUpdate:
+    cycle: int
+    fields: str
+    old_le: int
+    le: int
+    ls: int
+    old_lc: int
+    lc: int
+    distances: tuple | None
 
 
 class Sampler:
@@ -656,6 +846,7 @@ class Sampler:
         self.last_branch = self.last_slot_issue = None
         self.issued = []
         self.transfer = None
+        self.clear_updates()
         self.after_target = None
         self.link_replacement = None
         self.lc = command["lc"]
@@ -682,6 +873,8 @@ class Sampler:
         self.transfer = Transfer(t, command["slots"], command["target"] & ~1, standalone,
                                  bool(packet["valid"]), set(self.rows), branch,
                                  loop_prefetch, self.stalls > 0, bool(command["target"] & 1))
+        self.transfer.after_update = self.continued
+        self.clear_updates()
         if standalone and packet["valid"]:
             self.transfer.slots.append((t, packet["pc"], packet["len"]))
 
@@ -697,6 +890,153 @@ class Sampler:
                 break
             count += 1
         return count
+
+    def clear_updates(self):
+        self.update = None
+        self.update_run = 0
+        self.count_writes = ()
+        self.kept_flags = set()
+        self.continued = False
+
+    def read_update(self, t, inputs):
+        """Use only issues through t-1, including any slot issued on the jump cycle."""
+        old, command = self.previous["in"], inputs["fcmd_i"]
+        ls, le = inputs["ls_i"] & ~1, inputs["le_i"]
+        fields = [name for name, changed in (("LS", ls != old["ls_i"] & ~1),
+                                              ("LE", le != old["le_i"]),
+                                              ("SET_LC", command["set_lc"])) if changed]
+        if not fields:
+            return None
+        distances = None
+        if self.issued and (not self.transfer or
+                            (self.transfer.issued_slots == self.transfer.count
+                             and self.last_slot_issue < len(self.issued) - 1)):
+            anchor = self.issued[-1][1]
+            distances = tuple(block_distance(end, anchor) for end in (old["le_i"], le))
+        return LoopUpdate(t, "_".join(fields), old["le_i"], le, ls, self.lc,
+                          command["lc"] if command["set_lc"] else self.lc, distances)
+
+    def keep_update(self, update, inputs, outputs, window):
+        """Collect IF_ENV_ZOL (2) witnesses until a later packet reaches D."""
+        limit = self.depth + 4
+        packet = outputs["d_pkt_o"]
+        flags = self.kept_flags
+        flags.add(f"IF_ENV_ZOL_2_{update.fields}")
+        flags.add(f"IF_ZOL_NEW_8_DEPTH_{self.depth}")
+        if inputs["iss_i"]:
+            flags.add("IF_ENV_ZOL_1_KEEP")
+        if update.le != update.old_le:
+            for name, distance in zip(("OLD", "NEW"), update.distances):
+                flags.add(f"IF_ENV_ZOL_3_{name}_{'LIMIT' if distance == limit else 'FAR'}")
+            if update.le >> 4 < self.issued[-1][1] >> 4:
+                flags.add("IF_ENV_ZOL_4")
+                if update.distances[1] == limit:
+                    flags.add("IF_ENV_ZOL_4_WRAP")
+        if (self.transfer and self.previous["in"]["iss_i"] and self.last_slot_issue == len(self.issued) - 2
+                and self.issued[-1][1] == self.transfer.target):
+            flags.add("IF_ENV_ZOL_5_JUMP" if self.transfer.standalone else "IF_ENV_ZOL_5_FLUSH_JUMP")
+
+        # Use whole-row packets and previously unused rows to avoid counting
+        # bytes in D or old rows left in the history by a prior loop iteration.
+        unused = self.rows - self.used
+        if (not self.transfer and len(self.issued) == 1 and not inputs["pm_rvalid_i"]
+                and self.last[2] == 16 and self.last[1] % 16 == 0):
+            if not packet["valid"] and not unused:
+                flags.add("IF_ZOL_NEW_1_EMPTY")
+            elif self.stalls and not inputs["iss_i"] and packet["valid"]:
+                head = (packet["pc"] >> 4) + 1
+                future = {(head + k) & ROW_MASK for k in range(window)}
+                if window == 1 and future == unused:
+                    flags.add("IF_ZOL_NEW_1_HALF")
+                if window >= self.depth and future <= unused and not outputs["pm_req_o"]:
+                    flags.add("IF_ZOL_NEW_1_FULL")
+                    if update.le != update.old_le and update.distances[1] == limit:
+                        flags.add("IF_ZOL_NEW_2")
+        consecutive = self.update and self.update.cycle + 1 == update.cycle
+        self.update_run = self.update_run + 1 if consecutive else 1
+        if (update.fields == "SET_LC" and update.lc != update.old_lc
+                and packet["valid"] and not inputs["iss_i"]):
+            prior_counts = self.count_writes[-2:] if consecutive else ()
+            self.count_writes = (*prior_counts, update.lc)
+        else:
+            self.count_writes = ()
+        if update.fields == "SET_LC" and update.lc == update.old_lc:
+            self.update_run = 0
+        if self.update_run >= 3:
+            flags.add("IF_ZOL_NEW_3")
+        self.update = update
+
+    def update_result(self, t, inputs, outputs, fresh):
+        """Observe D and link after a retained update, then the actual loop decision."""
+        update = self.update
+        if not update:
+            return
+        packet = outputs["d_pkt_o"]
+        if t == update.cycle + 1:
+            prior = self.previous
+            if (self.stalls >= 2 and packet["valid"] and packet == prior["out"]["d_pkt_o"]):
+                self.kept_flags.add("IF_ZOL_NEW_6")
+            if update.fields == "SET_LC" and update.old_lc != update.lc:
+                if prior["in"]["iss_i"] and fresh and inputs["iss_i"]:
+                    self.hit("IF_SET_LC_1")
+                if (prior["out"]["link_valid_o"] and outputs["link_valid_o"]
+                        and outputs["link_pc_o"] == prior["out"]["link_pc_o"]):
+                    self.hit("IF_SET_LC_3")
+        if not fresh:
+            return
+        for flag in self.kept_flags:
+            self.hit(flag)
+        self.kept_flags.clear()
+        self.continued = True
+        last_t, last_pc, last_length = self.last
+        sequential = (last_pc + last_length) & PC_MASK
+        if last_t <= update.cycle or update.ls == sequential:
+            return
+        if last_pc == update.le:
+            self.update = None
+            if packet["pc"] == update.ls and self.loop_edge_due:
+                if update.fields == "SET_LC" and update.old_lc == 1 and update.lc > 1:
+                    self.hit("IF_ZOL_NEW_4_INCREASE")
+                if update.fields == "LS":
+                    self.hit("IF_ZOL_NEW_5_LS_ONLY")
+                if update.old_le != update.le:
+                    self.hit("IF_ZOL_NEW_5")
+                    continuous = last_t - self.delivered[0][0] == len(self.delivered) - 1
+                    if self.tight and continuous and t == last_t + 1 and not (update.ls | update.le) & 15:
+                        self.hit("IF_ZOL_NEW_5_FULL_RATE")
+            elif (packet["pc"] == sequential and update.fields == "SET_LC"
+                  and update.old_lc > 1 and update.lc == 1):
+                self.hit("IF_ZOL_NEW_4_DECREASE")
+                if len(set(self.count_writes)) == 3:
+                    self.hit("IF_ZOL_NEW_3_LAST_COUNT")
+        elif last_pc == update.old_le and self.lc != 1 and packet["pc"] == sequential:
+            self.hit("IF_ZOL_NEW_5_PASS_OLD")
+
+    def flushed_update(self, update, inputs, outputs):
+        """IF_ENV_ZOL (1) must span two non-issuing cycles. Credit after restart."""
+        prior = self.previous
+        command = prior["in"]["fcmd_i"]
+        flags = []
+        if prior["in"]["iss_i"] or inputs["iss_i"]:
+            return flags
+        redirect = command["flush"] or command["jump"]
+        limit = self.depth + 4
+        if redirect or update.distances is None or min(update.distances) < limit:
+            flags.append("IF_ENV_ZOL_1_FLUSH")
+        if not redirect and update.distances:
+            old, new = update.distances
+            if old == limit - 1 and new >= limit:
+                flags.append("IF_ENV_ZOL_1_OLD_NEAR")
+            if new == limit - 1 and old >= limit:
+                flags.append("IF_ENV_ZOL_1_NEW_NEAR")
+        if (command["set_lc"] and prior["out"]["link_valid_o"] and prior["out"]["d_pkt_o"]["valid"]
+                and not outputs["link_valid_o"]):
+            packet = outputs["d_pkt_o"]
+            if command["flush"] and not packet["valid"]:
+                flags.append("IF_SET_LC_2_ALL" if command["jump"] else "IF_SET_LC_2_FLUSH")
+            elif command["jump"] and not command["flush"] and packet == prior["out"]["d_pkt_o"]:
+                flags.append("IF_SET_LC_2_JUMP")
+        return flags
 
     def observe_reset(self, t, inputs, outputs, packet, response_row, window):
         if self.reset_cycle is None:
@@ -739,7 +1079,7 @@ class Sampler:
         if self.epoch and (self.rows | ({response_row} if response_row is not None else set())) - self.used:
             flags.append("IF_REQ_SPEC_2")
         if self.pending_zol:
-            flags.append(f"IF_ENV_ZOL_1_{self.pending_zol}")
+            flags.extend(self.flushed_update(self.pending_zol, inputs, outputs))
         if self.stalls and outputs["d_pkt_o"]["valid"]:
             flags.append("IF_D_HOLD_2_FLUSH")
         previous_transfer = self.transfer if self.epoch else None
@@ -815,6 +1155,8 @@ class Sampler:
         if pc > 0x4000 and ((pc >> 4) & ROW_MASK) in self.rows:
             self.hit("IF_PM_WRAP_2")
         if transfer.standalone:
+            if transfer.after_update:
+                self.hit("IF_ZOL_NEW_7")
             self.hit("IF_JUMP_1_VALID" if transfer.had_packet else "IF_JUMP_1_EMPTY")
             direction = "SELF" if pc == first_pc else "FORWARD" if pc > first_pc else "BACKWARD"
             self.hit(f"IF_JUMP_3_{direction}")
@@ -966,7 +1308,8 @@ class Sampler:
                 self.hit("IF_ALIGN_ANY_2_PC_BIT0")
         if self.last and self.last_inside_aligned:
             self.hit("IF_LAT_LE_1")
-        self.last_inside_aligned = length == 16 and le % 16 == 0 and 0 < ((le - pc) & PC_MASK) < length
+        prior_le = self.previous["in"]["le_i"]  # IF_LAT_LE samples the end before delivery.
+        self.last_inside_aligned = length == 16 and prior_le % 16 == 0 and 0 < ((prior_le - pc) & PC_MASK) < length
         self.interior_le |= self.last_inside_aligned
         if pc == ls:
             self.loop_body = (0, set())
@@ -1049,6 +1392,7 @@ class Sampler:
             self.wait_requested |= bool(req and active)
 
         window = self.queue_window(packet)
+        update = self.read_update(t, inputs) if active and self.epoch else None
         if not active:
             self.observe_reset(t, inputs, outputs, packet, response_row, window)
         elif flush:
@@ -1060,6 +1404,7 @@ class Sampler:
                 self.hit("IF_REQ_IDLE_1")
         else:
             fresh = packet["valid"] and (not prior["out"]["d_pkt_o"]["valid"] or prior["in"]["iss_i"])
+            self.update_result(t, inputs, outputs, fresh)
             if (prior["in"]["fcmd_i"]["flush"] and response_row is not None
                     and not packet["valid"]):
                 self.flush_flags.append("IF_FLUSH_2_ACCEPT")
@@ -1080,6 +1425,9 @@ class Sampler:
                 self.hit("IF_D_NEXT_1_READY" if packet["valid"] else "IF_D_NEXT_1_BUBBLE")
             if jump:
                 self.start_transfer(t, command, packet, inputs, standalone=True)
+            elif update and update.distances and min(update.distances) >= self.depth + 4:
+                self.keep_update(update, inputs, outputs, window)
+            if jump or command["set_lc"]:
                 self.lc = self.initial_lc = command["lc"]
                 self.loops = self.exit_length = self.quiet_ready = 0
             transfer = self.transfer
@@ -1108,14 +1456,13 @@ class Sampler:
                     self.hit("IF_REQ_IDLE_3_WAIT")
             self.tight &= bool(ready and (not packet["valid"] or inputs["iss_i"]))
             self.observe_issue(t, inputs, packet)
+            if update:
+                self.quiet_ready = 0
             if response_row is not None and not prior["in"]["fcmd_i"]["flush"]:
                 self.rows.add(response_row)
                 self.last_fetch[response_row] = t
 
-        if active and prior and prior["in"]["rst_n"]:
-            changed = tuple(name for name, mask in (("ls", PC_MASK & ~1), ("le", PC_MASK))
-                            if (inputs[f"{name}_i"] ^ prior["in"][f"{name}_i"]) & mask)
-            self.pending_zol = ("BOTH" if len(changed) == 2 else changed[0].upper()) if changed else None
+        self.pending_zol = update
         if active:
             self.reset_cycle = None
             if flush:
