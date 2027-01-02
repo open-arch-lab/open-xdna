@@ -41,7 +41,7 @@ make check-negative MODULE=ct_pm RTL=tb/ct_pm/sim/standin/ct_pm.sv
 | PM_RST_MID | 取指或配置未完成时进入复位的边界行为 |
 | CFG_ENV_HOLD、CFG_ENV_ADDR | 受理到应答期间字段保持及合法对齐地址 |
 
-覆盖点由记录中的端口现象计算。`37_PM_ZERO_LAST_WRITE` 在地址 1023 的全字零写同拍发起 bit0=1 控制写，并检查不出现第二轮清零及下一次访问应答。`38_PM_ZERO_LAST_READ` 在同一最后行周期发起状态读，检查后续应答为 zero bit=1，并在清零完成后再次读回 0。`39_PM_GRANT_BOUNDARY_CFG_WAIT` 检查第一行和最后一行取指与已有配置等待同拍，`40_PM_STARVE_BOUNDARY_WORD` 检查第一个字和最后一个字的强制服务，`41_PM_CFG_WR_ROW0_WORD1` 检查 word1 单字掩码以及 word0 写前写后相同，`42_PM_CFG_RD_LAST_WORD2` 检查最后一行 word2 返回自身值。`43_PM_ZERO_END_FETCH_READ` 与 `44_PM_ZERO_END_FETCH_WRITE` 分别要求清零期间受理的读写在结束后的第一拍与取指竞争。配置 grant 明确排除清零写。清零等待点同时要求请求在清零期间被受理且相应读写 grant 出现在清零最后一拍之后。配置边界间断点要求取指间断位于受理和 SRAM 使用之间。取指损失点要求读、写各有连续配置区间并从记录中计算拒绝取指拍的间隔。
+覆盖点由记录中的端口现象计算。`37_PM_ZERO_LAST_WRITE` 在地址 1023 的全字零写同拍发起 bit0=1 控制写，并检查不出现第二次清零及下一次访问应答。`38_PM_ZERO_LAST_READ` 在同一最后行周期发起状态读，检查后续应答为 zero bit=1，并在清零完成后再次读回 0。`39_PM_GRANT_BOUNDARY_CFG_WAIT` 检查第一行和最后一行取指与已有配置等待同拍，`40_PM_STARVE_BOUNDARY_WORD` 检查第一个字和最后一个字的强制服务，`41_PM_CFG_WR_ROW0_WORD1` 检查 word1 单字掩码以及 word0 写前写后相同，`42_PM_CFG_RD_LAST_WORD2` 检查最后一行 word2 返回自身值。`43_PM_ZERO_END_FETCH_READ` 与 `44_PM_ZERO_END_FETCH_WRITE` 分别要求清零期间受理的读写在结束后的第一拍与取指竞争。配置 grant 明确排除清零写。清零等待点同时要求请求在清零期间被受理且相应读写 grant 出现在清零最后一拍之后。配置边界间断点要求取指间断位于受理和 SRAM 使用之间。取指损失点要求读、写各有连续配置区间并从记录中计算拒绝取指拍的间隔。
 
 ## 未定义字段比较策略
 
