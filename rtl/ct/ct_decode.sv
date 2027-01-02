@@ -802,9 +802,8 @@ module ct_decode import ct_pkg::*; #(
     logic s_ms, s_ph, s_cph, s_mcd, s_err;
     logic s_vst_srs, s_vst_pack, s_vst_conv, s_vsrs_w, s_vsrs_x, s_vpack, s_vconv, s_vfloor, s_t2;
 
-    // padds[.2d/.3d], not with sp                      5.2
-    assign s_padds = st ==? {19'b?, 2'b01} && s_alone.mode != CT_AG_NONE &&
-                     s_alone.mode != CT_AG_SP_INC;
+    // padds[.2d/.3d]                                   5.2
+    assign s_padds = st ==? {19'b?, 2'b01} && s_alone.mode != CT_AG_NONE;
     // st[.2d/.3d] $mSclSt, ag_all                      5.3.1
     assign s_st = st ==? {13'b?, 7'b?, 1'b0} && s_all_ok && s_scl_ok;
     // st[.2d/.3d] $q, ag_all                           5.3.1
@@ -866,7 +865,7 @@ module ct_decode import ct_pkg::*; #(
         unique case (1'b1)
             s_padds: begin
                 s_ag    = s_alone;
-                s_scale = BY_4;
+                s_scale = padd_scale(s_alone.mode);
             end
             s_st: begin
                 s_ag    = s_all;
@@ -1359,6 +1358,9 @@ module ct_decode import ct_pkg::*; #(
 
     always_comb begin
         unique case (vec[1:0])
+            // v_core1_ok tells a product (acc2 in the field of dst) from an accumulator instruction
+            // (acc2 in [11:8]), as their encodings are disjoint: the latter has 1110 or 1111 in
+            // [15:12], which is no x, and a cm that exists in [11:8] does not start with 11.
             2'b00:   v_ac2 = v_core1_ok ? v_dst_cm.sel : v_acc2_cm.sel;
             2'b10:   v_ac2 = v_acc2_bm.sel;
             default: v_ac2 = v_dst_bm.sel;

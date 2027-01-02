@@ -10,6 +10,8 @@ import ct_decode_model as isa
 
 TIER2 = Ports("ct_decode").params["TIER2"]
 INS = {ins.name: ins for ins in isa.INSTRUCTIONS}
+SP_STEPS = {ins.slot: ins for ins in isa.INSTRUCTIONS if ins.name.endswith("_sp_imm")}
+AM_SPILL = INS["VST_dmw_sts_am_ag_spill"]
 NOP = {slot: next(i.value for i in rows if i.nop) for slot, rows in isa.BY_SLOT.items()}
 FORMATS = {slot: [t for t in isa.TEMPLATES if slot in t.offsets] for slot in isa.WIDTH}
 ACTIVE = {slot: [i for i in rows if not i.nop and (i.tier == 1 or TIER2)]
@@ -84,6 +86,27 @@ def companions(rng, template, empty_rate):
     return words
 
 
+def stack_packets(rng):
+    """DEC_AGU, DEC_RESERVED. Keep the other slots legal in both tier configurations."""
+    for _ in range(64):
+        for slot, ins in SP_STEPS.items():
+            template = rng.choice(FORMATS[slot])
+            words = companions(rng, template, 0.2)
+            words[slot] = random_word(rng, ins)
+            yield pack(template, words)
+
+        # Change only the am source in a vst spill. Codes 50, 54, 58 and 62
+        # give padds [sp] with all four combinations of its ignored bits.
+        template = rng.choice(FORMATS["st"])
+        words = companions(rng, template, 0.2)
+        offset = rng.getrandbits(12)
+        alias = rng.randrange(50, 64, 4)
+        reserved = rng.choice((rng.randrange(36, 48), alias - 2))
+        for src in (rng.randrange(36), reserved, alias):
+            words["st"] = encode(AM_SPILL, imm=offset, src=src)
+            yield pack(template, words)
+
+
 def random_packets(rng):
     # Stratify the rare encodings. Operands, neighboring slots, packet order
     # and (for the instruction sweep) the choice of template change every seed.
@@ -107,6 +130,8 @@ def random_packets(rng):
             words = companions(rng, template, 0.2)
             words[slot] = rng.getrandbits(isa.WIDTH[slot])
             yield pack(template, words)
+
+    yield from stack_packets(rng)
 
     # Vary occupancy and the rate of malformed encodings independently.
     previous = 1
@@ -372,12 +397,15 @@ def define_points():
     bins("DEC_RESERVED_2", isa.WIDTH, "Zero slot with all other slots legal")
     bins("DEC_RESERVED_3", ("x12", "cm9", "cr12"), "Nonexistent register rejected in isolation")
     POINTS["DEC_RESERVED_4"] = "Adjacent vldb.unpack x11 and paddb with just the destination changed to 12"
+    POINTS["DEC_RESERVED_5_PADDS"] = "vst spill with an invalid am source decoded as padds [sp]"
+    POINTS["DEC_RESERVED_5_ERR"] = "vst spill with an invalid am source and no matching instruction"
     bins("DEC_ERR_ALL_1", isa.WIDTH, "Only this slot is reserved, with active legal companions")
     for kind, field in SCALAR_FIELDS.items():
         bins("DEC_SREG_1_" + kind, range(1 << field.width), "Raw scalar code, including holes and aliases")
     for group, modes in (("ag_all", range(1, 8)), ("ag_nospill", range(1, 7)),
                          ("ag_no_imm", (1, 3, 5, 6))):
         bins("DEC_AGU_1_" + group, modes, "Address field and observed AGU mode")
+    bins("DEC_AGU_4", isa.CHANNEL, "Stack pointer increment on this AGU without a memory access")
     bins("DEC_ALU_1", range(32), "Observed ALU operation")
     bins("DEC_MOV_1", MOVES, "Scalar move form")
     bins("DEC_MOV_2", range(1, 7), "Register delay")
@@ -413,12 +441,15 @@ def cross_points():
         DEC_IDLE_2_AFTER_FULL="Shortest NOP immediately after a full-size active packet",
         DEC_RD_1_TM="Simultaneous lda.tm and st.tm using distinct pointers",
         DEC_AGU_1_TRIPLE="Three different pointers and dimensions, with one 3D modifier at 3",
+        DEC_AGU_4_TRIPLE="Three simultaneous stack pointer increments with distinct byte offsets",
         DEC_LS_1_DUAL_STORE="Subword store on A and word store on S",
         DEC_IEV_2_FIVE="Five instruction classes asserted at once",
         DEC_BR_1_JNZD="jnzd with distinct source and destination plus indirect branch",
         DEC_MOV_3_SPLIT="Adjacent movxm values on opposite sides of the low twelve-bit split",
         DEC_LOCK_2_TOGGLE="Adjacent register locks differing only in the ignored bit",
         DEC_RESERVED_3_UPS="vups x source with its forbidden high bit set",
+        DEC_RESERVED_5_BOUNDARY="vst spill with am code 35 followed by rejection of code 36",
+        DEC_RESERVED_5_TOGGLE="Both ignored bits change between adjacent padds [sp] with the same increment",
     )
     for op in ("VLT_BF16", "VGE_BF16"):
         bins(f"DEC_RESERVED_3_{op}", (0, 2), "Reserved bf16 comparison size")
@@ -495,11 +526,26 @@ def sample_vector(ins, out, hit):
         hit(f"DEC_VSEL_1_{half}{code >> 1}")
 
 
+def invalid_am_spill(word):
+    return (word & AM_SPILL.mask == AM_SPILL.value
+            and isa.am(AM_SPILL.fields["src"].extract(word)) is None)
+
+
+def sp_increment(out, slot):
+    channel = isa.CHANNEL[slot]
+    return (out["agu_o"][channel]["mode"] == 8 and not out["ls_o"][channel]["op"]
+            and (slot != "st" or not out["vrd_o"]["rs_en"]))
+
+
 def sample_active(ins, word, out, hit):
     """Called only on successful packets, after comparison of all defined pins."""
     if ins.nop:
         return
     name = ins.name
+    if ins is SP_STEPS.get(ins.slot) and sp_increment(out, ins.slot):
+        hit("DEC_AGU_4_" + ins.slot)
+        if ins.slot == "st" and invalid_am_spill(word):
+            hit("DEC_RESERVED_5_PADDS")
     for port in READS[ins][0]:
         hit(f"DEC_RD_1_{name}_{port}")
     if IMMEDIATES[ins]:
@@ -592,6 +638,9 @@ def sample_controls(out, instructions, hit):
     if (all(a["mode"] == 6 for a in agu) and len({a["p"] for a in agu}) == 3
             and len({a["m"] for a in agu}) == 3 and max(a["m"] for a in agu) == 3):
         hit("DEC_AGU_1_TRIPLE")
+    if (all(instructions.get(s) is SP_STEPS[s] and sp_increment(out, s) for s in isa.CHANNEL)
+            and len({a["imm"] for a in agu}) == 3):
+        hit("DEC_AGU_4_TRIPLE")
     a, _, s = out["ls_o"]
     if a["op"] in (2, 4) and a["st"] and s["op"] == 1 and s["st"]:
         hit("DEC_LS_1_DUAL_STORE")
@@ -617,6 +666,8 @@ RESERVED_MV = {
 }
 RESERVED_MV[INS["VUPS_S32_D16_mv_ups_x2c"].value | (1 << 10)] = "DEC_RESERVED_3_UPS"
 OVERLAP = [single("VLDB_UNPACK_D16_D8_ag_idx", dst=code) for code in (11, 12)]
+AM_BOUNDARY = tuple(single(AM_SPILL.name, src=code) for code in (35, 36))
+PADDS_TOGGLE = tuple(packet(st=0x1c9 | bits) for bits in (0, SP_STEPS["st"].ignored))
 CORE_ID = 6 << 3 | 7
 CORE_READ = single("MOV_mv_scl", mMvSclSrc=CORE_ID)
 CORE_WRITE = single("MOV_mv_scl", mMvSclSrc=CORE_ID, mMvSclDst=CORE_ID)
@@ -636,7 +687,13 @@ def transitions(before, last, cycle, hit):
     if out["sys_o"]["err"]:
         if (old, pkt) == (CORE_READ, CORE_WRITE):
             hit("DEC_SREG_1_CORE_ID")
+        if ((old, pkt) == AM_BOUNDARY and prev["ls_o"][2]["op"] == 8
+                and prev["ls_o"][2]["st"] and prev["vrd_o"]["rs_en"]):
+            hit("DEC_RESERVED_5_BOUNDARY")
         return
+    if ((old, pkt) == PADDS_TOGGLE and sp_increment(prev, "st") and sp_increment(out, "st")
+            and prev["agu_o"][2]["imm"] == out["agu_o"][2]["imm"]):
+        hit("DEC_RESERVED_5_TOGGLE")
     if (packet_bytes(old) == 16 and pkt == 1 and prev["alu_o"]["op"]
             and prev["mov_o"]["op"] and all(ls["op"] for ls in prev["ls_o"])
             and set(idle_units(out)) == IDLE_UNITS):
@@ -725,6 +782,8 @@ def sample(cycles, hit):
                 hit("DEC_RESERVED_2_" + slot)
             if ins is None:
                 reserved.add(slot)
+                if slot == "st" and invalid_am_spill(word):
+                    hit("DEC_RESERVED_5_ERR")
                 if any(s != slot and not other.nop for s, other in decoded.items()):
                     hit("DEC_ERR_ALL_1_" + slot)
                 if (slot, word) in INVALID_REGISTERS:
@@ -844,6 +903,8 @@ def format_edges():
     for slot, value in INVALID_REGISTERS:
         yield packet(**{slot: value})
     yield from OVERLAP
+    yield from AM_BOUNDARY
+    yield from PADDS_TOGGLE
 
 
 def streams():
@@ -868,6 +929,9 @@ def interactions():
         yield packet(alu=lock | bit << 14)
     yield single("JNZD", mRx=1, mRx0=30, mPm=7)
     yield packet(lda=word("LDA_TM", dst=19, ptr=7), st=word("ST_TM", mSclSt=12, ptr=3))
+    # No step accesses memory, so ret is the only instruction class event.
+    yield packet(lda=word("PADDA_sp_imm", imm=0x801), ldb=word("PADDB_sp_imm", imm=-9),
+                 st=word("PADDS_sp_imm", imm=0x1001), alu=word("RET"))
     yield packet(lda=word("ST_S8_ag_idx", mRv=23), st=word("ST_dms_sts_idx", mSclSt=12))
     yield full(lda=word("MOV_mv_ss2scl", mRa=19), alu=word("ACQ_mLockId_imm", id=63),
                mv=word("VMOV_mv_x", dst=44, src=389))
