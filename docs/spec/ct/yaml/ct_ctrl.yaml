@@ -7,6 +7,7 @@ reset: rst_n
 parameters:
   - {name: CORE_RST_CYCLES, type: int, default: 4, allowed: [4], desc: "`core_rst_n_o` 每次至少保持为 0 的拍数"}
   - {name: START_PC, type: int, default: 0, allowed: [0], desc: 启动后第一个包的地址}
+  - {name: FQ_DEPTH, type: int, default: 2, allowed: [2, 3], desc: "`ct_ifetch` 的取指队列的容量，单位为 16 B 块"}
 
 ports:
   - {name: clk, dir: in, width: 1, desc: 时钟}

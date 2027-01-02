@@ -8,10 +8,12 @@
 // enough to know when the last packet has left E11.
 //
 // A command to the front end is computed in one cycle and registered. Except for the target,
-// its payload is loaded in every cycle, because it is valid only together with flush or jump.
+// its payload is loaded in every cycle, because it is valid only together with flush, jump or
+// set_lc.
 module ct_ctrl import ct_pkg::*; #(
     parameter int CORE_RST_CYCLES = 4,
-    parameter int START_PC = 0
+    parameter int START_PC = 0,
+    parameter int FQ_DEPTH = 2
 ) (
     input logic clk,
     input logic rst_n,
@@ -56,6 +58,9 @@ module ct_ctrl import ct_pkg::*; #(
     if (START_PC != 0) begin : gen_invalid_start_pc
         $fatal(1, "START_PC must be one of 0");
     end
+    if (FQ_DEPTH != 2 && FQ_DEPTH != 3) begin : gen_invalid_fq_depth
+        $fatal(1, "FQ_DEPTH must be one of 2, 3");
+    end
 
     import ct_ctrl_pkg::*;
 
@@ -70,6 +75,7 @@ module ct_ctrl import ct_pkg::*; #(
     localparam logic [3:0]  DRAIN_STEPS  = 4'd11; // E1 to E11
     localparam logic [3:0]  LINK_STAGE   = 4'd4;
     localparam int unsigned PM_ADDR_W    = 14;    // 16 KB of program memory
+    localparam logic [15:0] LE_FAR       = 16'(FQ_DEPTH + 4); // CTRL_ZOL_KEEP, blocks of 16 B
 
     localparam int unsigned RST_CNT_W = CORE_RST_CYCLES > 1 ? $clog2(CORE_RST_CYCLES) : 1;
     localparam logic [RST_CNT_W-1:0] RST_CNT_LAST = RST_CNT_W'(CORE_RST_CYCLES - 1);
@@ -106,19 +112,21 @@ module ct_ctrl import ct_pkg::*; #(
     logic        cause_err_q, cause_err_d;      // Cause of the drain: 1 is ERR, 0 is DONE
     logic [3:0]  drain_cnt_q, drain_cnt_d;      // Steps of the drain so far
     logic [2:0]  done_cnt_q, done_cnt_d;        // Packets left after done, 0 without done
-    logic [1:0]  refetch_q, refetch_d;          // Cycles t + 1 and t + 2 of CTRL_ZOL_REFETCH
+    logic        zol_wr_q, zol_wr_d;            // Cycle t + 1 after a write to ls, le or lc
+    logic        refetch_q;                     // Cycle t + 2 of CTRL_ZOL_REFETCH
     logic        e1_valid_q, e1_valid_d;
     logic [19:0] e1_pc_q;                       // Keeps the last issued address: CORE_PC
     logic [2:0]  e1_slot_q, e1_slot_d;          // Number of the delay slot, 0 for no slot
     logic [4:2]  link_q, link_d;                // The packet in this stage is a jl
-    logic        flush_q, flush_d, jump_q, jump_d;
+    logic        flush_q, flush_d, jump_q, jump_d, set_lc_q, set_lc_d;
 
     // Data without reset
     e1_pkt_t     e1_q;
     logic [19:0] cmd_pc_q, cmd_pc_d;
     logic [2:0]  cmd_slots_q, cmd_slots_d;
     logic [19:0] target_q, target_d;            // Target of the last transfer taken
-    logic [31:0] cmd_lc_q;
+    logic [31:0] cmd_lc_q, cmd_lc_d;
+    logic        le_far_q, le_far_d;            // le was far from the packet in E1 when it issued
 
     // Output registers
     logic        long_wait_q, long_wait_d;
@@ -167,7 +175,9 @@ module ct_ctrl import ct_pkg::*; #(
     // Advance and issue
     // ---------------------------------------------------------------------------
     logic stalled, link_wait, drain_full, issue_ready;
-    logic e1_leaves; // A packet leaves E1, not a bubble
+    logic e1_leaves;    // A packet leaves E1, not a bubble
+    logic refetch;      // Cycle t + 1 of CTRL_ZOL_REFETCH
+    logic refetch_wait; // CTRL_ZOL_REFETCH blocks iss
 
     assign stalled    = stall_i != '0;
     assign link_wait  = link_q[LINK_STAGE] && !link_valid_i; // CTRL_LINK_HOLD
@@ -177,7 +187,7 @@ module ct_ctrl import ct_pkg::*; #(
     // pipeline. The path from stall_i to them has only the OR of its bits and one AND (section
     // 6): the reasons to advance are merged first, and stalled joins last. Gating each reason
     // with stalled would put another OR behind the AND.
-    assign issue_ready = refetch_q == '0 && !link_wait && d_pkt_i.valid && !sys_i.err;
+    assign issue_ready = !refetch_wait && !link_wait && d_pkt_i.valid && !sys_i.err;
     assign iss         = running && !drain_q && issue_ready && !stalled;
     assign step        = running && (drain_q ? !drain_full : issue_ready) && !stalled;
     assign e1_leaves   = step && e1_valid_q;
@@ -251,7 +261,6 @@ module ct_ctrl import ct_pkg::*; #(
     // ---------------------------------------------------------------------------
     logic        loops_back;          // The packet in E1 ends the loop and lc is not 1
     logic [31:0] lc_after;            // lc after the packet in E1, without a write in this cycle
-    logic        from_e2;             // The write belongs to the packet in E2, not in E1
     logic        ls_we, le_we, lc_we; // A packet in E1 or E2 writes this register
     ct_zol_t     wr_val;              // The values to write
 
@@ -259,31 +268,27 @@ module ct_ctrl import ct_pkg::*; #(
     assign loops_back = e1_valid_q && e1_pc_q == zol_q.le && zol_q.lc != 32'd1;
     assign lc_after   = loops_back ? zol_q.lc - 1'b1 : zol_q.lc;
 
-    // CTRL_ZOL_WR, PIPE_YOUNGEST. Only port 2 can hold a write from E2 (CTRL_ENV_OPND). It comes
-    // last and does not replace the value that a write from E1 gives to the same register.
+    // CTRL_ZOL_WR, PIPE_YOUNGEST. Only port 2 can hold a write from E2 (CTRL_ENV_OPND), so the
+    // fixed priority of the ports 0, 1, 2 lets a write from E1 win. The loop ends with port 0.
     always_comb begin
         ls_we  = 1'b0;
         le_we  = 1'b0;
         lc_we  = 1'b0;
         wr_val = '0;
-        for (int unsigned p = 0; p < 3; p++) begin
-            from_e2 = p == 2 && wr_i[2].stg == 4'd2;
+        for (int p = 2; p >= 0; p--) begin
             if (wr_i[p].we && wr_i[p].dst.cls == CT_RC_SPC) begin
                 case (wr_i[p].dst.idx)
                     SPC_LS: begin
-                        if (!ls_we || !from_e2)
-                            wr_val.ls = wr_i[p].data[19:0];
-                        ls_we = 1'b1;
+                        wr_val.ls = wr_i[p].data[19:0];
+                        ls_we     = 1'b1;
                     end
                     SPC_LE: begin
-                        if (!le_we || !from_e2)
-                            wr_val.le = wr_i[p].data[19:0];
-                        le_we = 1'b1;
+                        wr_val.le = wr_i[p].data[19:0];
+                        le_we     = 1'b1;
                     end
                     SPC_LC: begin
-                        if (!lc_we || !from_e2)
-                            wr_val.lc = wr_i[p].data;
-                        lc_we = 1'b1;
+                        wr_val.lc = wr_i[p].data;
+                        lc_we     = 1'b1;
                     end
                     default: ; // not a register of this module
                 endcase
@@ -304,6 +309,28 @@ module ct_ctrl import ct_pkg::*; #(
             zol_d.lc = lc_after;
     end
 
+    // CTRL_ZOL_KEEP: le is at least LE_FAR blocks after the packet at pc, modulo 2^16 blocks.
+    function automatic logic le_is_far(input logic [19:4] le, input logic [19:4] pc);
+        logic [15:0] distance;
+        distance = le - pc;
+        return distance >= LE_FAR;
+    endfunction
+
+    logic keep; // The front end keeps what it has fetched
+
+    assign zol_wr_d = step && (ls_we || le_we || lc_we);
+
+    // CTRL_ZOL_KEEP: in cycle t + 1 the packet P is in E1 and zol_q has the new values. The old
+    // le is compared with P in cycle t, while P is in D. If P did not issue, it is a bubble.
+    // keep depends only on registers, because it decides iss and step in the same cycle.
+    assign le_far_d = le_is_far(zol_q.le[19:4], d_pkt_i.pc[19:4]);
+    assign keep     = e1_valid_q && e1_slot_q == '0 && le_far_q &&
+                      le_is_far(zol_q.le[19:4], e1_pc_q[19:4]);
+
+    // CTRL_ZOL_REFETCH
+    assign refetch      = zol_wr_q && !keep;
+    assign refetch_wait = refetch || refetch_q;
+
     // ---------------------------------------------------------------------------
     // Commands to the front end
     // ---------------------------------------------------------------------------
@@ -311,12 +338,11 @@ module ct_ctrl import ct_pkg::*; #(
 
     assign e1_open_slot = e1_valid_q && e1_slot_q != '0 && e1_slot_q != DELAY_SLOTS;
 
-    // CTRL_ZOL_REFETCH: in cycle t + 1 the packet P is in E1 and zol_q has the new values.
-    assign refetch_d = {refetch_q[0], step && (ls_we || le_we || lc_we)};
-
-    // CTRL_JUMP, CTRL_CMD_IDLE. A refetch blocks iss, so the two sources exclude each other.
-    assign flush_d = start || refetch_q[0];
-    assign jump_d  = br_leaves || (refetch_q[0] && e1_open_slot);
+    // CTRL_JUMP, CTRL_ZOL_SET, CTRL_ZOL_REFETCH, CTRL_CMD_IDLE. A refetch blocks iss, so the two
+    // sources of jump exclude each other.
+    assign flush_d  = start || refetch;
+    assign jump_d   = br_leaves || (refetch && e1_open_slot);
+    assign set_lc_d = step && lc_we;
 
     always_comb begin
         if (!started_q)
@@ -329,14 +355,18 @@ module ct_ctrl import ct_pkg::*; #(
             cmd_pc_d = e1_pc_q + 20'(e1_q.len);
     end
 
-    assign cmd_slots_d = refetch_q[0] ? DELAY_SLOTS - e1_slot_q : DELAY_SLOTS - 3'd1;
+    assign cmd_slots_d = refetch ? DELAY_SLOTS - e1_slot_q : DELAY_SLOTS - 3'd1;
 
-    // cmd_lc_q loads lc_after for every command. For CTRL_START this is the reset value 1.
+    // jump and set_lc carry the value that lc has in the cycle of the command. A flush does not
+    // count a write in the cycle before it. For CTRL_START lc_after is the reset value 1.
+    assign cmd_lc_d = lc_we && !flush_d ? wr_val.lc : lc_after;
+
     assign fcmd_o = '{flush:  flush_q,
                       pc:     cmd_pc_q,
                       jump:   jump_q,
                       slots:  cmd_slots_q,
                       target: target_q,
+                      set_lc: set_lc_q,
                       lc:     cmd_lc_q};
 
     // ---------------------------------------------------------------------------
@@ -358,7 +388,7 @@ module ct_ctrl import ct_pkg::*; #(
     end
 
     // CTRL_ERR: neither a stall nor CTRL_LINK_HOLD delays the drain.
-    assign err_found = running && !drain_q && refetch_q == '0 && d_pkt_i.valid && sys_i.err;
+    assign err_found = running && !drain_q && !refetch_wait && d_pkt_i.valid && sys_i.err;
 
     assign drain_d     = drain_q || last_done_packet || err_found;
     assign cause_err_d = cause_err_q || err_found;
@@ -515,13 +545,15 @@ module ct_ctrl import ct_pkg::*; #(
             cause_err_q       <= 1'b0;
             drain_cnt_q       <= '0;
             done_cnt_q        <= '0;
-            refetch_q         <= '0;
+            zol_wr_q          <= 1'b0;
+            refetch_q         <= 1'b0;
             e1_valid_q        <= 1'b0;
             e1_pc_q           <= '0;
             e1_slot_q         <= '0;
             link_q            <= '0;
             flush_q           <= 1'b0;
             jump_q            <= 1'b0;
+            set_lc_q          <= 1'b0;
         end else begin
             started_q         <= started_d;
             core_done_q       <= core_done_d;
@@ -532,7 +564,8 @@ module ct_ctrl import ct_pkg::*; #(
             cause_err_q       <= cause_err_d;
             drain_cnt_q       <= drain_cnt_d;
             done_cnt_q        <= done_cnt_d;
-            refetch_q         <= refetch_d;
+            zol_wr_q          <= zol_wr_d;
+            refetch_q         <= refetch;
             e1_valid_q        <= e1_valid_d;
             if (iss)
                 e1_pc_q       <= d_pkt_i.pc;
@@ -540,10 +573,11 @@ module ct_ctrl import ct_pkg::*; #(
             link_q            <= link_d;
             flush_q           <= flush_d;
             jump_q            <= jump_d;
+            set_lc_q          <= set_lc_d;
         end
     end
 
-    // Data that is valid only together with e1_valid_q, flush_q or jump_q. PIPE_CTL: the
+    // Data that is valid only together with e1_valid_q, flush_q, jump_q or set_lc_q. PIPE_CTL: the
     // control words count only when the packet issues.
     always_ff @(posedge clk) begin
         if (iss)
@@ -551,7 +585,8 @@ module ct_ctrl import ct_pkg::*; #(
         cmd_pc_q    <= cmd_pc_d;
         cmd_slots_q <= cmd_slots_d;
         target_q    <= target_d;
-        cmd_lc_q    <= lc_after;
+        cmd_lc_q    <= cmd_lc_d;
+        le_far_q    <= le_far_d;
     end
 
     // CTRL_RST_OUT, CTRL_EN_OUT
@@ -568,9 +603,9 @@ module ct_ctrl import ct_pkg::*; #(
     assign cfg_rdata_o       = cfg_rdata_q;
 
     // Inputs that have no use here: the contents of the packet, which ct_decode reads, the
-    // stage of the writes on the ports 0 and 1, which is always E1 for ls, le and lc, and the
-    // write data bits that no register defines.
-    logic [3:0] unused_inputs;
+    // stage of the writes, which the priority of the ports makes unnecessary, and the write data
+    // bits that no register defines.
+    logic [4:0] unused_inputs;
     assign unused_inputs = {^d_pkt_i.bits, ^cfg_wdata_i[31:2],
-                            ^wr_i[1].stg, ^wr_i[0].stg};
+                            ^wr_i[2].stg, ^wr_i[1].stg, ^wr_i[0].stg};
 endmodule

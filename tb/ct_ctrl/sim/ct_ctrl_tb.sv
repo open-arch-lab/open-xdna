@@ -1,7 +1,8 @@
 // Connects ct_ctrl to plain vectors with the names of its ports.
 module ct_ctrl_tb import ct_pkg::*; #(
     parameter int CORE_RST_CYCLES = 4,
-    parameter int START_PC = 0
+    parameter int START_PC = 0,
+    parameter int FQ_DEPTH = 2
 ) (
     input logic clk,
     input logic rst_n,
@@ -40,7 +41,7 @@ module ct_ctrl_tb import ct_pkg::*; #(
     output logic cfg_ack_o,
     output logic [31:0] cfg_rdata_o
 );
-    ct_ctrl #(.CORE_RST_CYCLES(CORE_RST_CYCLES), .START_PC(START_PC)) dut (
+    ct_ctrl #(.CORE_RST_CYCLES(CORE_RST_CYCLES), .START_PC(START_PC), .FQ_DEPTH(FQ_DEPTH)) dut (
         .clk(clk),
         .rst_n(rst_n),
         .d_pkt_i(d_pkt_i),

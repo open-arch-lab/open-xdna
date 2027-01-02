@@ -17,7 +17,7 @@
 
 本模块是纯组合逻辑，没有状态。
 
-**不负责**：确定包长（`ct_align`）；检查[指令集手册](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md)的发射约束，违反约束的包照常译码。
+**不负责**：确定包长（`ct_align`）；检查[指令集手册](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/README.md)的发射约束，违反约束的包照常译码。
 
 ## 2. 接口
 
@@ -419,7 +419,7 @@
 
 ### 4.1 拆槽
 
-- **`DEC_SLOT`**：包按[指令集手册 §3.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#33-指令包模板)的 78 种模板匹配。模板中的常量位，包括填充的 0，都必须与包一致才算匹配。`lng` 槽同时占用 `alu` 和 `mv` 两个槽的位置。模板中没有的槽，按该槽的空操作处理。
+- **`DEC_SLOT`**：包按[指令集手册 §3.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#33-指令包模板)的 78 种模板匹配。模板中的常量位，包括填充的 0，都必须与包一致才算匹配。`lng` 槽同时占用 `alu` 和 `mv` 两个槽的位置。模板中没有的槽，按该槽的空操作处理。
 - **`DEC_NO_TEMPLATE`**：没有任何模板匹配时，`sys_o.err` 为 1。
 
 ### 4.2 空闲的控制字
@@ -447,49 +447,49 @@
 
 | 槽 | 指令 | 编码 |
 |---|---|---|
-| `alu` | 双操作数、单操作数运算，`divs`，`sel.eqz`、`sel.nez` | [指令集手册 §4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#41-双操作数运算)、[指令集手册 §4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#42-单操作数运算除法步进与条件选择) |
-| `alu` | 两种 `movx` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码) |
-| `alu` | 间接 `j`、`jl`，`jnzd`，`ret` | [指令集手册 §4.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#441-槽内逐-bit-二进制编码) |
-| `alu` | `acq`、`rel` 及 `.cond` 形式 | [指令集手册 §8.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#811-槽内逐-bit-二进制编码20-bit-alu-槽) |
-| `alu` | `event`、`done` | [指令集手册 §8.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#841-槽内逐-bit-二进制编码20-bit-alu-槽) |
-| `mv` | `mov` 立即数、`mov` 寄存器、`mov.d1` 到 `mov.d6`、`add.nc`、`mov` 读 `cntr` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码) |
-| `mv` | `vmov` 的 256 位、512 位、1024 位形式 | [指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码) |
-| `lng` | `movxm`；`j`、`jl`、`jz`、`jnz` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码)、[指令集手册 §4.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#441-槽内逐-bit-二进制编码) |
-| `lda` | `mova` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码) |
-| `lda`、`ldb`、`st` | `padda`、`paddb`、`padds` | [指令集手册 §5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#52-指针运算) |
-| `lda` | 标量加载、子字加载、子字存储、`q` 加载、`lda.tm` | [指令集手册 §5.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#531-槽内逐-bit-二进制编码) |
-| `st` | 标量存储、`q` 存储、`st.tm` | [指令集手册 §5.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#531-槽内逐-bit-二进制编码) |
-| `lda` | 256 位和 128 位向量加载 | [指令集手册 §5.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#541-槽内逐-bit-二进制编码) |
-| `ldb` | 256 位和 128 位向量加载 | [指令集手册 §5.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#541-槽内逐-bit-二进制编码) |
-| `st` | 256 位和 128 位向量存储 | [指令集手册 §5.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#541-槽内逐-bit-二进制编码) |
-| `lda` | `mov`、`mov.nb` 读 `SS`；`vmov`、`vmov.lo`、`vmov.hi` 读 `SCD` | [指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)、[指令集手册 §8.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#821-槽内逐-bit-二进制编码) |
-| `st` | `mov`、`mov.ph`、`mov.cph` 写 `MS`；`vmov` 写 `MCD` | [指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)、[指令集手册 §8.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#821-槽内逐-bit-二进制编码) |
-| 各槽 | 空操作 | [指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#45-空操作) |
+| `alu` | 双操作数、单操作数运算，`divs`，`sel.eqz`、`sel.nez` | [指令集手册 §4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#41-双操作数运算)、[指令集手册 §4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#42-单操作数运算除法步进与条件选择) |
+| `alu` | 两种 `movx` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码) |
+| `alu` | 间接 `j`、`jl`，`jnzd`，`ret` | [指令集手册 §4.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#441-槽内逐-bit-二进制编码) |
+| `alu` | `acq`、`rel` 及 `.cond` 形式 | [指令集手册 §8.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#811-槽内逐-bit-二进制编码20-bit-alu-槽) |
+| `alu` | `event`、`done` | [指令集手册 §8.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#841-槽内逐-bit-二进制编码20-bit-alu-槽) |
+| `mv` | `mov` 立即数、`mov` 寄存器、`mov.d1` 到 `mov.d6`、`add.nc`、`mov` 读 `cntr` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码) |
+| `mv` | `vmov` 的 256 位、512 位、1024 位形式 | [指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码) |
+| `lng` | `movxm`；`j`、`jl`、`jz`、`jnz` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码)、[指令集手册 §4.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#441-槽内逐-bit-二进制编码) |
+| `lda` | `mova` | [指令集手册 §4.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#431-槽内逐-bit-二进制编码) |
+| `lda`、`ldb`、`st` | `padda`、`paddb`、`padds` | [指令集手册 §5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#52-指针运算) |
+| `lda` | 标量加载、子字加载、子字存储、`q` 加载、`lda.tm` | [指令集手册 §5.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#531-槽内逐-bit-二进制编码) |
+| `st` | 标量存储、`q` 存储、`st.tm` | [指令集手册 §5.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#531-槽内逐-bit-二进制编码) |
+| `lda` | 256 位和 128 位向量加载 | [指令集手册 §5.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#541-槽内逐-bit-二进制编码) |
+| `ldb` | 256 位和 128 位向量加载 | [指令集手册 §5.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#541-槽内逐-bit-二进制编码) |
+| `st` | 256 位和 128 位向量存储 | [指令集手册 §5.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#541-槽内逐-bit-二进制编码) |
+| `lda` | `mov`、`mov.nb` 读 `SS`；`vmov`、`vmov.lo`、`vmov.hi` 读 `SCD` | [指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)、[指令集手册 §8.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#821-槽内逐-bit-二进制编码) |
+| `st` | `mov`、`mov.ph`、`mov.cph` 写 `MS`；`vmov` 写 `MCD` | [指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)、[指令集手册 §8.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#821-槽内逐-bit-二进制编码) |
+| 各槽 | 空操作 | [指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#45-空操作) |
 
 - **`DEC_TIER2`**：手册定义的其他指令属于 tier2，如下表。`TIER2` 为 1 时实现；为 0 时，含有这些指令的包 `sys_o.err` 为 1。`TIER2` 为 0 时，`t2_o` 的五个有效位对任何 `pkt_i` 都为 0，包括 `sys_o.err` 为 1 的包。`mv` 槽指令的识别和操作数字段还要遵守 [`VMV_DECODE`](ct_vmv.md#41-识别的指令和操作数) 列出的各条说明。
 
 | 槽 | 指令 | 编码 |
 |---|---|---|
-| `lda` | `vlda.ups`、`vlda.conv`，包括 `.2d`、`.3d` 形式 | [指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码) |
-| `ldb` | `vldb.unpack`、`vldb.4x`、`vldb.compr`、`vldb.sparse` | [指令集手册 §5.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#551-槽内逐-bit-二进制编码) |
-| `ldb` | `vunpack` | [指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码) |
-| `st` | `vst.srs`、`vst.pack`、`vst.conv`，包括 `.2d`、`.3d` 形式 | [指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码) |
-| `st` | `vsrs`、`vpack`、`vconv.bf16.fp32`、`vfloor` | [指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码) |
-| `mv` | 逐元素算术、逻辑、选择和比较 | [指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族) |
-| `mv` | `vshuffle`、`vshift`、广播、插入、提取和压入 | [指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码) |
-| `mv` | `vups`、`vsrsm`、`vconv.fp32.bf16` | [指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码) |
-| `vec` | 乘、乘累加 | [指令集手册 §7.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#722-槽内逐-bit-二进制编码26-bit-vec-槽) |
-| `vec` | 累加器的加、减、取负、清零 | [指令集手册 §7.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#731-槽内逐-bit-二进制编码) |
-| `vec` | `vmov.d` | [指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码) |
+| `lda` | `vlda.ups`、`vlda.conv`，包括 `.2d`、`.3d` 形式 | [指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码) |
+| `ldb` | `vldb.unpack`、`vldb.4x`、`vldb.compr`、`vldb.sparse` | [指令集手册 §5.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#551-槽内逐-bit-二进制编码) |
+| `ldb` | `vunpack` | [指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码) |
+| `st` | `vst.srs`、`vst.pack`、`vst.conv`，包括 `.2d`、`.3d` 形式 | [指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码) |
+| `st` | `vsrs`、`vpack`、`vconv.bf16.fp32`、`vfloor` | [指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码) |
+| `mv` | 逐元素算术、逻辑、选择和比较 | [指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族) |
+| `mv` | `vshuffle`、`vshift`、广播、插入、提取和压入 | [指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码) |
+| `mv` | `vups`、`vsrsm`、`vconv.fp32.bf16` | [指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码) |
+| `vec` | 乘、乘累加 | [指令集手册 §7.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#722-槽内逐-bit-二进制编码26-bit-vec-槽) |
+| `vec` | 累加器的加、减、取负、清零 | [指令集手册 §7.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#731-槽内逐-bit-二进制编码) |
+| `vec` | `vmov.d` | [指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码) |
 
-- **`DEC_RESERVED`**：不属于任何指令的编码使 `sys_o.err` 为 1。各槽只有[指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#45-空操作)给出的常量是空操作，所以 `nop` 槽为 1 属于这种编码。`mv` 槽全为 0 是 `vadd.8 x0, x0, x0`，`vec` 槽全为 0 是一条 `vmac`，它们是 tier2 指令，不是空操作。寄存器字段取了不存在的编号（例如 `x12`、`cm9`、`cr` 编号 12）的编码，不算这条指令的编码，但可能属于另一条指令，例如 `vldb.unpack` 的目的字段为 12 到 15 时，编码属于 `paddb`。手册标为无关的位取任何值都不影响识别。
+- **`DEC_RESERVED`**：不属于任何指令的编码使 `sys_o.err` 为 1。各槽只有[指令集手册 §4.5](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#45-空操作)给出的常量是空操作，所以 `nop` 槽为 1 属于这种编码。`mv` 槽全为 0 是 `vadd.8 x0, x0, x0`，`vec` 槽全为 0 是一条 `vmac`，它们是 tier2 指令，不是空操作。寄存器字段取了不存在的编号（例如 `x12`、`cm9`、`cr` 编号 12）的编码，不算这条指令的编码，但可能属于另一条指令，例如 `vldb.unpack` 的目的字段为 12 到 15 时，编码属于 `paddb`。手册标为无关的位取任何值都不影响识别。
 - **`DEC_ERR_ALL`**：只要一个槽有错误，整个包就算错误。
 
 ### 4.4 控制字的内容
 
 下面各表规定没有错误的包的控制字。字段的含义见 §2.2 的类型表。表中的“—”表示这个字段可以是任何值。指令没有用到的字段也可以是任何值，例如立即数寻址时的 `m`，`sp` 相对寻址时的 `p` 和 `m`，寄存器寻址时的 `imm`，没有第二个操作数的运算的 `use_imm`。
 
-- **`DEC_SREG`**：标量寄存器的 7 位和 6 位编码按[指令集手册 §2.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#221-跨标量寄存器类多路复用编码表mldascl-与-mmvsclsrcdst)转换成类型 `ct_sreg_t`。`cr`、`sr` 的编号按[指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表)。专用寄存器的编号是编码中的 4 位 `enc4`。
+- **`DEC_SREG`**：标量寄存器的 7 位和 6 位编码按[指令集手册 §2.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#221-跨标量寄存器类多路复用编码表mldascl-与-mmvsclsrcdst)转换成类型 `ct_sreg_t`。`cr`、`sr` 的编号按[指令集手册 §2.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#251-控制寄存器mcrm与状态寄存器msrm全表)。专用寄存器的编号是编码中的 4 位 `enc4`。
 - **`DEC_RD`**：`rd_o` 的各个读地址按下表填写，没有列出的指令不使用。
 
 | 字段 | 取值 |
@@ -507,7 +507,7 @@
 | `s1s` | `vsrs`、`vst.srs`、`vfloor` 的移位量 |
 | `s7` | `vlda.ups` 的移位量 |
 
-- **`DEC_AGU`**：每个访存槽的寻址字段按[指令集手册 §5.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#511-三套通用-agu-子字段逐-bit-编码总表)和[指令集手册 §5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#52-指针运算)译码，填写 `agu_o` 和 `agrd_o`。`imm` 是换算成字节的偏移：普通立即数是符号扩展后的字段乘以手册给出的步长；`sp` 相对寻址是手册给出的实际负偏移。三维模式的 `m` 为 0 到 3。`lda.tm`、`st.tm`、`vlda.128` 的地址就是指针，按 `CT_AG_IDX_IMM`、`imm` = 0 处理。`vldb.compr`、`vldb.sparse` 的四种操作都按 `CT_AG_POST_IMM`、`imm` = 32 处理，不需要补充时由 `ct_dcmp` 取消。`vldb.4x` 的地址取自向量寄存器，不使用 AGU。`agrd_o[i].p`、`.m` 与 `agu_o[i].p`、`.m` 相同。
+- **`DEC_AGU`**：每个访存槽的寻址字段按[指令集手册 §5.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#511-三套通用-agu-子字段逐-bit-编码总表)和[指令集手册 §5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#52-指针运算)译码，填写 `agu_o` 和 `agrd_o`。`imm` 是换算成字节的偏移：普通立即数是符号扩展后的字段乘以手册给出的步长；`sp` 相对寻址是手册给出的实际负偏移。三维模式的 `m` 为 0 到 3。`lda.tm`、`st.tm`、`vlda.128` 的地址就是指针，按 `CT_AG_IDX_IMM`、`imm` = 0 处理。`vldb.compr`、`vldb.sparse` 的四种操作都按 `CT_AG_POST_IMM`、`imm` = 32 处理，不需要补充时由 `ct_dcmp` 取消。`vldb.4x` 的地址取自向量寄存器，不使用 AGU。`agrd_o[i].p`、`.m` 与 `agu_o[i].p`、`.m` 相同。
 - **`DEC_ALU`**：`alu_o.op` 与指令一一对应，见类型 `ct_alu_op_e`。`add` 立即数和 `movx` 立即数的 `use_imm` 为 1，`imm` 是符号扩展后的立即数。`movx` 立即数为 `CT_ALU_MOVI`，`movx` 到 `cr` 为 `CT_ALU_MOVA`。`jnzd` 为 `CT_ALU_JNZD`，目的是 `mRx`。`divs` 的目的是 `d0`，它对 `r31` 的写由 `op` 表示，不另外给出。
 - **`DEC_MOV`**：`mov_o` 按下表填写，`dst` 是指令的目的寄存器。
 
@@ -520,7 +520,7 @@
 | `add.nc` | `CT_MOV_ADD` | `r` 寄存器 `s0` | — | 6 位立即数符号扩展 |
 | `mov` 读 `cntr` | `CT_MOV_CNTR` | — | — | — |
 
-- **`DEC_MOVA`**：`mova` 的 `imm` 是 11 位有符号立即数，目的按[指令集手册 §4.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#432-跨槽传送指令对比表)可以是 `r`、`p`、`m`、`dj`、`dn`、`dc` 和 `lc`。
+- **`DEC_MOVA`**：`mova` 的 `imm` 是 11 位有符号立即数，目的按[指令集手册 §4.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#432-跨槽传送指令对比表)可以是 `r`、`p`、`m`、`dj`、`dn`、`dc` 和 `lc`。
 - **`DEC_BR`**：`br_o` 按下表填写。
 
 | 指令 | `kind` | `link` | `tsel` |
@@ -558,7 +558,7 @@
 
 `vldb.4x` 的 `g4.hi` 和 `g4.sz` 就是指令的 `off` 和 `sz` 字段。
 
-- **`DEC_VSEL`**：向量寄存器字段按[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)、[指令集手册 §2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#24-累加器寄存器)和[指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)转换成类型 `ct_vsel_t`。`wl`、`wh` 分别是 `mask` 的第 0、1 位，`x` 为 `0011`，`bml`、`bmh` 为 `0011`、`1100`，`cm` 为 `1111`，`am` 是其中一位，`q` 为 `0001`。`y2` 到 `y5` 的 `mask` 为 `1111`，`idx` 是低半 `x` 的编号，即 4、6、8、10。`qxk` 由 `xk` 和 `qk` 组成。`mv` 槽中 `vups` 和 `vconv.fp32.bf16` 的 5 位 `w` 源按 `OP_mWm_1` 编码，其他指令的 5 位 `w` 字段按标准编码，包括 `vsrsm` 的目的；`vldb.sparse` 的目的按 `OP_mQXHLb` 编码。这三种编码见[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)。
+- **`DEC_VSEL`**：向量寄存器字段按[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#23-向量与掩码寄存器)、[指令集手册 §2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#24-累加器寄存器)和[指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)转换成类型 `ct_vsel_t`。`wl`、`wh` 分别是 `mask` 的第 0、1 位，`x` 为 `0011`，`bml`、`bmh` 为 `0011`、`1100`，`cm` 为 `1111`，`am` 是其中一位，`q` 为 `0001`。`y2` 到 `y5` 的 `mask` 为 `1111`，`idx` 是低半 `x` 的编号，即 4、6、8、10。`qxk` 由 `xk` 和 `qk` 组成。`mv` 槽中 `vups` 和 `vconv.fp32.bf16` 的 5 位 `w` 源按 `OP_mWm_1` 编码，其他指令的 5 位 `w` 字段按标准编码，包括 `vsrsm` 的目的；`vldb.sparse` 的目的按 `OP_mQXHLb` 编码。这三种编码见[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#23-向量与掩码寄存器)。
 - **`DEC_VRD`**：`vrd_o` 按下表填写，没有列出的指令不使用。
 
 | 字段 | 取值 |
@@ -573,12 +573,12 @@
 | `ac1` | `vec` 槽的 `acc1`，`vmov.d` 的源 |
 | `ac2` | `vec` 槽的 `acc2` |
 
-  `vldb.4x` 可以和读累加器的 `st` 槽指令在同一个包里，两者的源分别放在 `r4` 和 `rs`。`st` 槽的源是 `x` 或 `w` 时违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的读口约束，两个字段仍按上表填写。
+  `vldb.4x` 可以和读累加器的 `st` 槽指令在同一个包里，两者的源分别放在 `r4` 和 `rs`。`st` 槽的源是 `x` 或 `w` 时违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的读口约束，两个字段仍按上表填写。
 - **`DEC_VBYP`**：`mva_byp`、`mvb_byp` 在使用对应字段的指令中为 1，下面两种除外：`vups` 和 `vsrsm` 为 0；`vconv.fp32.bf16` 只在源是 `wl` 时为 1。
 - **`DEC_T2`**：某个槽有 tier2 指令时，`t2_o` 中这个槽的有效位为 1，内容是槽的全部位；没有 tier2 指令时有效位为 0，包括空操作和 tier1 指令。
 - **`DEC_VMOV`**：`vmov` 的 `src` 和 `dst` 都是 `x` 或 `wl` 寄存器时可以使用旁路：`byp_src` 为 1 当且仅当源的寄存器堆是 `CT_VF_X`，并且 `mask` 为 `0001` 或 `0011`；`byp_dst` 对目的按同样的条件。
 - **`DEC_LOCK`**：`lk_o` 的 `id_reg` 为 1 表示锁号取自寄存器，否则 `id` 是立即数锁号。
-- **`DEC_STREAM`**：`ss_o`、`ms_o` 的字段按[指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)和[指令集手册 §8.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/07_sync_and_stream_isa.md#832-dst20-编码与变体表)直接填写，`last` 是 `dst[1:0]`，`nb` 是 `dst[2]`。
+- **`DEC_STREAM`**：`ss_o`、`ms_o` 的字段按[指令集手册 §8.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#831-槽内逐-bit-二进制编码)和[指令集手册 §8.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/07_sync_and_stream_isa.md#832-dst20-编码与变体表)直接填写，`last` 是 `dst[1:0]`，`nb` 是 `dst[2]`。
 - **`DEC_SCD`**：`vmov` 读 `SCD` 时 `dst` 是 `x` 或 `bm`，`zlo`、`zhi` 为 0；`vmov.lo`、`vmov.hi` 时 `dst` 是整个 `cm`，分别置 `zhi`、`zlo`。
 - **`DEC_SYS`**：`done` 使 `sys_o.done` 为 1。`event #i` 使 `sys_o.evt` 的第 i 位为 1。
 - **`DEC_IEV`**：`iev_o` 按下表填写，一个包可以同时属于几类。
@@ -625,11 +625,11 @@
 | `DEC_IDLE` | 参考模型 | 每个单元各有一个没有使用它的包；全部是空操作的包 |
 | `DEC_TIER1` | 参考模型 | 表中每条指令；寄存器字段的最小、最大编号 |
 | `DEC_TIER2` | 参考模型 | `TIER2` 为 0 和 1：每条 tier2 指令各一个包；寄存器字段的最小、最大编号；`TIER2` 为 0 时 `sys_o.err` 为 1 的包 |
-| `DEC_RESERVED` | 参考模型 | 每个槽随机取编码，与编码表比对；每个槽全为 0；不存在的寄存器编号；只靠寄存器编号是否存在来区分的两条指令 |
+| `DEC_RESERVED` | 参考模型 | 每个槽随机取编码，与编码表比对；每个槽全为 0；不存在的寄存器编号；只靠寄存器编号是否存在来区分的两条指令；符合 `vst` 的格式而 `am` 源编号不存在的编码，分别属于 `padds [sp], #imm`（例如 `st` 槽为 `0x1C9`）和不属于任何指令（例如 `0x191`） |
 | `DEC_ERR_ALL` | 参考模型 | 错误分别在每个槽，其他槽合法 |
 | `DEC_SREG` | 参考模型 | 7 位编码的全部 128 种取值，6 位编码的全部 64 种取值 |
 | `DEC_RD` | 参考模型 | 表中每种来源 |
-| `DEC_AGU` | 参考模型 | 三套寻址字段的每种模式；每种步长的最大、最小立即数；`sp` 相对寻址的两端 |
+| `DEC_AGU` | 参考模型 | 三套寻址字段的每种模式；每种步长的最大、最小立即数；`sp` 相对寻址的两端；三个访存槽各自的 `sp` 步进 |
 | `DEC_ALU` | 参考模型 | 每种运算；立即数的两端 |
 | `DEC_MOV` | 参考模型 | 表中每行；`dly` 为 1 到 6；立即数的两端 |
 | `DEC_MOVA` | 参考模型 | 每类目的寄存器；立即数的两端 |

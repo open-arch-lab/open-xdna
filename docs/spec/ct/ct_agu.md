@@ -128,7 +128,7 @@
 | 三维 | `dc` ≥ `dn`，`dch` < `dnh` | `p` + `djh` | 0 | `dch` + 1 |
 | 三维 | `dc` ≥ `dn`，`dch` ≥ `dnh` | `p` + `m` | 0 | 0 |
 
-合法程序保证 `dc` 不大于 `dn`，这时上表与[指令集手册 §5.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#512-1d--2d--3d-硬件-agu-确定性伪代码)的伪代码相同。`dc` 大于 `dn` 时手册不保证结果，这里采用手册记录的实测规则。
+合法程序保证 `dc` 不大于 `dn`，这时上表与[指令集手册 §5.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#512-1d--2d--3d-硬件-agu-确定性伪代码)的伪代码相同。`dc` 大于 `dn` 时手册不保证结果，这里采用手册记录的实测规则。
 
 - **`AGU_SKIP`**：`skip_i` 为 1 时，`wr_o` 的四个写使能都为 0，`addr_o` 不受影响。上面两条和 `AGU_WR_IDX` 中的写使能指 `skip_i` 为 0 的情形。`ct_dcmp` 用它取消压缩、稀疏加载的指针更新。
 - **`AGU_WR_IDX`**：`wr_o.p_idx` 和 `wr_o.m_idx` 等于控制字中的 `p` 和 `m`。`AGU_STEP` 中“不写”的寄存器，写使能为 0。

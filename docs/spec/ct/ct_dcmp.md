@@ -172,7 +172,7 @@
 
 ### 4.1 识别的指令
 
-- **`DCMP_DECODE`**：`t2_i.ldb_v` 为 1 时，按[指令集手册 §5.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#551-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.ldb`。本模块执行 `vldb.unpack`、`vunpack`、`vldb.compr.*` 和 `vldb.sparse.*`；`vldb.4x` 在本模块中当作没有指令。
+- **`DCMP_DECODE`**：`t2_i.ldb_v` 为 1 时，按[指令集手册 §5.5.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#551-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.ldb`。本模块执行 `vldb.unpack`、`vunpack`、`vldb.compr.*` 和 `vldb.sparse.*`；`vldb.4x` 在本模块中当作没有指令。
 - **`DCMP_OFF`**：`TIER2` 为 0 时，全部输出恒为 0。
 
 ### 4.2 解包
@@ -196,7 +196,7 @@
 - `W(Y)` 是 Y 自己补充之前的 `W`，`R(Y)` 是 Y 之前的解压指令全部处理之后的 `R`。
 - **余量** `L(Y)` = `W(Y)` − `R(Y)`，即 Y 可以使用的字节数。余量可以是负数。
 - `M` 是掩码的字节数，压缩流为 4，稀疏流为 8。`L(Y)` 小于 `M` 时，Y 的**掩码不完整**。
-- 掩码完整时，掩码是从位置 `R(Y)` 开始的 `M` 个字节，低字节在前。**记录长度** `len(Y)` 由掩码按[指令集手册 §5.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#552-变体与语义表)得到：压缩流为 `(4 + c + 3) & ~3`，稀疏流为 `(8 + n + 3) & ~3`。c 是掩码中 1 的个数；n 在 c 不超过 60 时等于 c，否则等于 c − 64。`L(Y)` 小于 `len(Y)` 时，Y 的**记录不完整**。
+- 掩码完整时，掩码是从位置 `R(Y)` 开始的 `M` 个字节，低字节在前。**记录长度** `len(Y)` 由掩码按[指令集手册 §5.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#552-变体与语义表)得到：压缩流为 `(4 + c + 3) & ~3`，稀疏流为 `(8 + n + 3) & ~3`。c 是掩码中 1 的个数；n 在 c 不超过 60 时等于 c，否则等于 c − 64。`L(Y)` 小于 `len(Y)` 时，Y 的**记录不完整**。
 
 ### 4.4 补充
 
@@ -235,10 +235,10 @@ E1 级的包有 `fill`、`peek` 或 `pop`，E2 到 E5 级没有还没处理的 `
 ### 4.7 标志和结果
 
 - **`DCMP_UF`**：E5 级的包有 `peek` 或 `pop`，并且 `stall_o` 为 0 时，`flag_o.compr_uf` 为 1 当且仅当：压缩流的记录不完整或掩码不完整；稀疏流的 `L(Y)` 不大于 64。`stall_o` 为 0 并且 E5 级没有 `peek`、`pop` 时为 0。
-- **`DCMP_OF`**：E6 级的包有稀疏流的 `peek` 或 `pop`，并且记录完整时，`flag_o.sparse_of` 为 1 当且仅当掩码中至少有一组选中超过 2 个元素。分组和选中按[指令集手册 §5.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#552-变体与语义表)。E6 级没有稀疏流的 `peek`、`pop` 时为 0。
+- **`DCMP_OF`**：E6 级的包有稀疏流的 `peek` 或 `pop`，并且记录完整时，`flag_o.sparse_of` 为 1 当且仅当掩码中至少有一组选中超过 2 个元素。分组和选中按[指令集手册 §5.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#552-变体与语义表)。E6 级没有稀疏流的 `peek`、`pop` 时为 0。
 - **`DCMP_DP`**：E6 级的包有 `reset` 或 `pop` 时，`dp_wr_o` 写 `dp`，`stg` 为 6。`reset` 写入它在 E1 级时的 `addr_i`，20 位全部保留。`pop` 写入 (`dp_i` + 4 + c + 3) & ~3（压缩流）或 (`dp_i` + 8 + n + 3) & ~3（稀疏流）的低 20 位，`dp_i` 是这一拍的值。
 - **`DCMP_COMPR`**：E7 级的包有压缩流的 `peek` 或 `pop` 时，`vwr_b_o` 写目的 `w`。记录完整时，第 i 个字节在掩码第 i 位为 0 时等于 0，为 1 时等于记录中掩码之后的第 k 个字节，k 是掩码低 i 位中 1 的个数。
-- **`DCMP_SPARSE`**：E7 级的包有稀疏流的 `peek` 或 `pop` 时，`vwr_b_o` 写目的 `w`，`qwr_o` 把掩码写到目的 `q` 的对应一半。目的为 `qwlk` 时写 `wlk` 和 `qk` 的低半，为 `qwhk` 时写 `whk` 和 `qk` 的高半。记录完整时，数据按[指令集手册 §5.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#552-变体与语义表)的展开规则得到。
+- **`DCMP_SPARSE`**：E7 级的包有稀疏流的 `peek` 或 `pop` 时，`vwr_b_o` 写目的 `w`，`qwr_o` 把掩码写到目的 `q` 的对应一半。目的为 `qwlk` 时写 `wlk` 和 `qk` 的低半，为 `qwhk` 时写 `whk` 和 `qk` 的高半。记录完整时，数据按[指令集手册 §5.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#552-变体与语义表)的展开规则得到。
 - **`DCMP_WR`**：`vwr_b_o.we` 为 1 时 `byp` 为 0，`stg` 为 7，`data` 中超出目的位宽的位为 0。除 `DCMP_UNPACK`、`DCMP_COMPR`、`DCMP_SPARSE` 和 `DCMP_DP` 规定的情形外，`vwr_b_o.we`、`qwr_o.we` 和 `dp_wr_o.we` 为 0。`flag_o` 的其余字段恒为 0。
 
 写使能和标志不受 `step` 控制，由寄存器堆和 `ct_csr` 只在推进拍写入。

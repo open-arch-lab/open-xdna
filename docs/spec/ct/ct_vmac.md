@@ -154,7 +154,7 @@
 
 ### 4.1 识别的指令
 
-- **`VMAC_DECODE`**：`t2_i.vec_v` 为 1 时，按[指令集手册 §7.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#722-槽内逐-bit-二进制编码26-bit-vec-槽)、[指令集手册 §7.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#731-槽内逐-bit-二进制编码)和[指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码)识别 `t2_i.vec`。
+- **`VMAC_DECODE`**：`t2_i.vec_v` 为 1 时，按[指令集手册 §7.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#722-槽内逐-bit-二进制编码26-bit-vec-槽)、[指令集手册 §7.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#731-槽内逐-bit-二进制编码)和[指令集手册 §6.1.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#611-槽内逐-bit-二进制编码)识别 `t2_i.vec`。
 - **`VMAC_OFF`**：`TIER2` 为 0 时，全部输出恒为 0。
 
 指令分成三类，以下分别称为**整数指令**、**浮点指令**和**搬运指令**：
@@ -176,12 +176,12 @@
 
 ### 4.3 整数运算
 
-- **`VMAC_INT`**：乘积 P 按 `conf` 的 `amode`、`bmode`、`variant` 由[指令集手册 §7.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#712-硬件矩阵卷积逐元素稀疏模式-amode-bmode-variant-对照总表)和[指令集手册 §7.2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#723-矩阵乘与乘累加助记符编码位与数学公式总表)确定，两个操作数的符号由 `sgn_x`、`sgn_y` 决定，复数模式的逐项取负由 `sub_mask` 决定。累加器的处理和取负按[指令集手册 §7.2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#723-矩阵乘与乘累加助记符编码位与数学公式总表)：`zero_acc` 先于 `shift16`，`shift16` 先于取负，指令中的取负位与 `conf` 的 `sub0`、`sub1`、`sub2` 分别异或。结果对通道宽度取模，通道宽度由 `amode` 决定。没有乘积的指令按[指令集手册 §7.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#732-纯累加器指令变体表)，忽略 `bmode`、`variant`、`sub0`、`sgn_x`、`sgn_y` 和 `sub_mask`。
+- **`VMAC_INT`**：乘积 P 按 `conf` 的 `amode`、`bmode`、`variant` 由[指令集手册 §7.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#712-硬件矩阵卷积逐元素稀疏模式-amode-bmode-variant-对照总表)和[指令集手册 §7.2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#723-矩阵乘与乘累加助记符编码位与数学公式总表)确定，两个操作数的符号由 `sgn_x`、`sgn_y` 决定，复数模式的逐项取负由 `sub_mask` 决定。累加器的处理和取负按[指令集手册 §7.2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#723-矩阵乘与乘累加助记符编码位与数学公式总表)：`zero_acc` 先于 `shift16`，`shift16` 先于取负，指令中的取负位与 `conf` 的 `sub0`、`sub1`、`sub2` 分别异或。结果对通道宽度取模，通道宽度由 `amode` 决定。没有乘积的指令按[指令集手册 §7.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#732-纯累加器指令变体表)，忽略 `bmode`、`variant`、`sub0`、`sgn_x`、`sgn_y` 和 `sub_mask`。
 - **`VMAC_MOVE`**：`vclr` 的结果为 0，`vmov.d` 的结果等于源。
 
 ### 4.4 浮点运算
 
-- **`VMAC_FLOAT`**：每个 `fp32` 通道的结果按[指令集手册 §7.2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/06_matrix_and_accum_isa.md#723-矩阵乘与乘累加助记符编码位与数学公式总表)的“浮点归约的步骤”得到。参与归约的是这个通道的全部乘积项，以及按 `zero_acc`、`shift16` 和取负处理之后的 `acc1`、`acc2`。没有乘积的指令忽略 `amode`、`bmode`、`variant` 和 `sub0`。
+- **`VMAC_FLOAT`**：每个 `fp32` 通道的结果按[指令集手册 §7.2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/06_matrix_and_accum_isa.md#723-矩阵乘与乘累加助记符编码位与数学公式总表)的“浮点归约的步骤”得到。参与归约的是这个通道的全部乘积项，以及按 `zero_acc`、`shift16` 和取负处理之后的 `acc1`、`acc2`。没有乘积的指令忽略 `amode`、`bmode`、`variant` 和 `sub0`。
 - **`VMAC_FP_FLAG`**：E7 级的包有浮点指令时，`flag_o.fp` 是各通道标志按位或之后，与这一拍的 `cr_i.fp_mask` 按位与的结果，否则为 0。`vclr` 不置标志。`flag_o` 的其余字段恒为 0。
 
 ### 4.5 写回

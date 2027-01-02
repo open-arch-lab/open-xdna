@@ -19,6 +19,7 @@ package ct_pkg;
         logic jump;
         logic [2:0] slots;
         logic [19:0] target;
+        logic set_lc;
         logic [31:0] lc;
     } ct_fcmd_t;
 

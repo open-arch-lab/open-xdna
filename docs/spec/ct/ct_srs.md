@@ -88,7 +88,7 @@
 | `CT_SRS_64_32` | 64 | 32 | 16 | 8 |
 
 - **`SRS_LANE`**：通道 i（i 从 0 到 `N` − 1）的源是 `src_i` 的第 i 个 `S` 位，总是有符号数；结果放在 `res_o` 的第 i 个 `T` 位。`res_o` 中其余的位为 0。
-- **`SRS_SHIFT`**：记 `v` 为源的值。`sh_i` 为 0 到 59 时，`y` 是 `v` 除以 2^`sh_i` 后按 `rnd_i` 舍入得到的整数，舍入方式见[指令集手册 §2.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#252-crrnd-十档硬件舍入模式与-crsat-三档饱和数学定义)。`sh_i` 为 60 到 63 时，`y` 是 `v` × 2^(64 − `sh_i`)，按不限位宽的整数计算，不舍入。
+- **`SRS_SHIFT`**：记 `v` 为源的值。`sh_i` 为 0 到 59 时，`y` 是 `v` 除以 2^`sh_i` 后按 `rnd_i` 舍入得到的整数，舍入方式见[指令集手册 §2.5.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#252-crrnd-十档硬件舍入模式与-crsat-三档饱和数学定义)。`sh_i` 为 60 到 63 时，`y` 是 `v` × 2^(64 − `sh_i`)，按不限位宽的整数计算，不舍入。
 - **`SRS_RANGE`**：目标的取值范围按下表确定。
 
 | `sign_i` | `sat_i` | 下限 | 上限 |

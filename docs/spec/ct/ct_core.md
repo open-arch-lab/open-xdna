@@ -8,7 +8,7 @@
 
 读图提示：从左到右是取指、译码、寄存器堆和执行单元，下方一排是对外接口单元。`ct_ctrl` 在上方，向全部单元广播推进信号，并收集停顿和空闲；这两类连线到达每个单元，图中没有逐条画出。没有画出的还有：标量寄存器堆与接口单元、向量单元之间的读写口，`ct_agu` 送给 `ct_lsu`、`ct_dcmp` 和 `ct_pbus` 的地址，`ct_dcmp` 取消访存的信号，`ct_csr` 送给各单元的控制位和收回的标志。全部连线见 §2.5。
 
-`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的内部逻辑。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
+`ct_core` 是 Compute Tile 的处理器核，执行 [aie2-isa-spec](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/README.md) 规定的指令。它是集成模块：只例化下面列出的模块并按本文连线，自己只有 §2.4 列出的内部逻辑。各单元的行为由各自的 spec 规定，一起推进的方式由[流水线约定](pipeline.md)规定。
 
 `ct_core` 包含程序存储宏，不包含数据存储和锁，它们在 `ct_mem` 中。
 
@@ -424,7 +424,7 @@
 - **`CCORE_ENV_RST`**：`rst_n` 每次至少保持 4 拍为 0。
 - **`CCORE_ENV_STRAP`**：`nbr_i`、`col_i`、`row_i` 从第一个复位拍的下一拍起，只在上一拍的 `rst_n` 为 0 时可以改变。`nbr_i` 为 0 的方向，`dm_rsp_i`、`lk_gnt_i`、cascade 的 `valid` 和 `ready` 输入都为 0。
 - **`CCORE_ENV_PROG`**：程序满足下列要求：
-  - 遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)（锁与访存的间隔除外，见 `CCORE_LOCK_MEM` 和 §4 末尾）、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)；
+  - 遵守指令集手册的[发射约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)（锁与访存的间隔除外，见 `CCORE_LOCK_MEM` 和 §4 末尾）、[延迟槽和转移目标的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#442-分支与返回指令全表及-5-拍延迟槽语义)和[硬件循环的约束](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/03_scalar_and_control_isa.md#443-零开销硬件循环zero-overhead-loop-zol状态机)；
   - 转移包和它的延迟槽都不是循环末包（[`IF_ENV_SLOT`](ct_ifetch.md#3-环境假设)）；
   - 同一个包在同一级对同一个寄存器最多写一次，指令附带的写入（例如 `srCarry`，以及 `divs` 写的 `r31`）也算在内。互相重叠的寄存器（例如 `x2` 和 `wl2`）按同一个寄存器对待。同一个包在不同的级、不同的包在同一拍写同一个寄存器，不受这一条限制，见[流水线约定](pipeline.md#3-结果什么时候可见)；
   - 未定义的值（例如上电之后还没有写过的向量寄存器，没有写入也没有清零的存储）不用作指令、转移条件、转移目标、地址和其他控制信息；
@@ -437,11 +437,11 @@
 - **`CCORE_NET`**：实例、参数和连线与 §2.4、§2.5 完全相同，除此之外没有别的逻辑。
 - **`CCORE_ISA`**：遵守 `CCORE_ENV_PROG` 的程序，执行之后的寄存器、存储、锁和流的内容，与指令集手册规定的结果相同。未定义的值（见[引用指令集](../conventions.md#引用指令集)和各单元 spec 第 7 章）和取决于它们的位除外。`jl` 在排空期间可能不写 `lr`（`CTRL_LINK_HOLD`），这一笔写回和停机后的 `lr` 也除外。`TIER2` 为 0 时，只对[译码 spec](ct_decode.md) 列出的 tier1 指令成立。
 - **`CCORE_TIMING_FREE`**：访存、锁、流、cascade 和处理器总线的应答快慢，以及取指的气泡，都不改变程序中任何一条指令读到的寄存器值。前提是外部给出的数据（包括 DMA 和相邻 tile 在程序执行期间改写的存储内容）、非阻塞流操作是否成功、读到的定时器的值都相同。
-- **`CCORE_LOCK_MEM`**：`rel` 所在的包和更早的包对数据存储的写全部完成之后，`rel` 才向锁模块发出请求，不论它们相隔几个包。`st.tm` 写的是配置寄存器，不算在内。访问不存在的锁模块的 `rel` 不发请求，也不等待（`LKQ_UNAVAIL`）。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
+- **`CCORE_LOCK_MEM`**：`rel` 所在的包和更早的包对数据存储的写全部完成之后，`rel` 才向锁模块发出请求，不论它们相隔几个包。`st.tm` 写的是配置寄存器，不算在内。访问不存在的锁模块的 `rel` 不发请求，也不等待（`LKQ_UNAVAIL`）。`acq` 之后第 4 个包起，加载和存储在 `acq` 成功之后才访问存储；`acq` 所在的包和之后 3 个包中的可能更早访问，程序要留出[手册规定的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。由 `LKQ_READY`、`LSU_ST_PEND`、`LKQ_STALL` 和 `LSU_COMMIT` 推出。
 - **`CCORE_CYCLES`**：没有暂停和复位时，从启动命令的那一拍起，到 `core_done_o` 或 `core_error_halt_o` 变为 1 的前一拍为止，总拍数等于发射的包数，加 11 个排空拍，加不推进的拍数。不推进的拍是 `pipe_o.step` 为 0 的拍，只有下面几种原因，同一拍有几种时只计一次：
   - [流水线约定](pipeline.md#5-停顿)规定的停顿，以及 `jl` 的等待；
   - 前端气泡，即 D 级没有包，包括启动之后等待第一个包；
-  - 改写 `ls`、`le`、`lc` 之后禁止发射的拍（`CTRL_ZOL_REFETCH`）；
+  - 改写 `ls`、`le`、`lc` 之后因重新取指而禁止发射的拍（`CTRL_ZOL_REFETCH`）；
   - 遇到没有实现的编码的那一拍（`CTRL_ERR`）；
   - 11 个排空拍之后等待各单元空闲的拍，包括判断停机的那一拍（`CTRL_HALT`），所以至少有 1 拍。
 
@@ -451,7 +451,7 @@
 
 对程序的下列要求来自事务的顺序执行，违反时可能自锁。自锁之后可以软复位，但如果有已经给出 `valid` 的阻塞流写或 cascade 写，软复位要先等对方接收：
 
-1. 存储与 `rel` 之间、锁指令与流或 cascade 指令之间，遵守[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。
+1. 存储与 `rel` 之间、锁指令与流或 cascade 指令之间，遵守[工具链的间隔](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)。
 2. 非阻塞流读的同一个包和之后 5 个包内，cascade 读的同一个包和之后 3 个包内，阻塞流读的同一个包内，不放这样的阻塞流写或 cascade 写：它的接收方要等这个读先完成。
 
 ## 5. 复位与异常
@@ -470,7 +470,7 @@
 | 循环回跳 | 首包和末包都 16 B 对齐时没有气泡 |
 | 改写 `ls`、`le`、`lc` | 最多 5 拍气泡，跨行时最多 6 拍 |
 
-表中后三行的前提是取指没有等待，并且 D 级的包每拍都能发射。在其他级读写的指令，间隔按[指令集手册 §3.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)计算。
+表中后三行的前提是取指没有等待，并且 D 级的包每拍都能发射。在其他级读写的指令，间隔按[指令集手册 §3.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#341-读写流水级与最小-raw-发射间隔)计算。
 
 - **`CCORE_COMB`**：从输入端口到输出端口，允许的组合路径只有下表列出的。
 

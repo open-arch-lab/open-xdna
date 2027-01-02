@@ -602,8 +602,9 @@ class Model:
 
 
 # ISA 3.3 and chapters 4-8. Layouts are listed MSB first, distilled from
-# the LLVM-AIE composite and slot format tables. A repeated field has its
-# high slice first. Tokens are binary literals, x (ignored) or name:type:width.
+# the LLVM-AIE tables plus PADDS_sp_imm (DEC_TIER1, DEC_RESERVED, DEC_AGU).
+# Repeated fields have their high slice first. Tokens are binary literals,
+# x (ignored) or name:type:width.
 # The low bit of a register TLAST selector is free per ISA 8.3.2. DEC_STREAM
 # still forwards it. The 'post' field is the post-increment form of 'imm'.
 TEMPLATE_ROWS = """
@@ -1116,6 +1117,7 @@ SLOT_ROWS = {
         NOPS                           nops             000000000000000000000
         PADDS_2D                       padds.2d         ptr:eP:3 mod:eD:3 110 xxxx 11 xx 0101
         PADDS_3D                       padds.3d         ptr:eP:3 0 mod:eDS:2 000 xxxx 11 xx 0101
+        PADDS_sp_imm                   padds            imm:imm13x32:13 11 xx 1001
         PADDS_st_ptr_inc_idx           padds            ptr:eP:3 mod:eM:3 010 xxxx 11 xx 0101
         PADDS_st_ptr_inc_idx_imm       padds            ptr:eP:3 post:imm10x4:10 11 xx 1101
         ST_2D_dms_sts                  st.2d            ptr:eP:3 mod:eD:3 1100010 mSclSt:OP_mSclSt:7 0

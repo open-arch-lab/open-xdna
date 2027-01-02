@@ -3,6 +3,11 @@
 from ct_ifetch_model import COUNT_MASK, PC_MASK, command_addresses
 
 
+def block_distance(le, anchor):
+    """IF_ENV_ZOL uses all 16 block bits, including those above the PM address."""
+    return ((le >> 4) - (anchor >> 4)) & (PC_MASK >> 4)
+
+
 class Stream:
     """Track packet addresses and the distinct delivery and issue counts."""
 
@@ -16,6 +21,7 @@ class Stream:
         self.to_deliver = self.to_issue = 0
         self.previous = None
         self.issued = []
+        self.anchor = None
 
     def fresh(self, packet):
         return self.started and packet["valid"] and self.previous is None
@@ -36,6 +42,12 @@ class Stream:
             elif packet["pc"] == inputs["le_i"] and self.lc != 1:
                 self.next_pc = inputs["ls_i"] & ~1  # IF_ALIGN_ANY
                 self.lc = (self.lc - 1) & COUNT_MASK
+        # IF_ENV_ZOL: A must be issued strictly after the final slot. A jump
+        # with immediate issue counts that packet as a slot, even for slots=1.
+        if command["flush"] or command["jump"]:
+            self.anchor = None
+        elif issue and not self.to_issue:
+            self.anchor = packet["pc"]
         if self.to_issue and issue:
             self.to_issue -= 1
         if issue:
@@ -53,6 +65,8 @@ class Stream:
             self.target, self.lc = command["target"], command["lc"]
             if not self.to_deliver:
                 self.next_pc = self.target
+        elif command["set_lc"] and self.started:
+            self.lc = command["lc"]
         self.previous = packet if valid and not issue and not command["flush"] else None
 
 
@@ -108,13 +122,23 @@ class Environment:
                 if tile_reset:
                     self.pm_response = None
 
-        # IF_ENV_ZOL: an update blocks issue and schedules the next cycle's flush.
-        changed = self.stream.started and self.previous_zol != zol
+        # IF_ENV_ZOL (1): a prior obligation includes the first reset cycle.
         if self.zol_flush_due and (not flush or inputs["iss_i"]):
             errors.add("IF_ENV_ZOL")
-        if active and changed and inputs["iss_i"]:
-            errors.add("IF_ENV_ZOL")
-        self.zol_flush_due = bool(active and changed)
+        self.zol_flush_due = False
+        # The exemption before the first flush ends on that flush cycle.
+        changed = self.previous_zol != zol or command["set_lc"]
+        if active and self.seen_reset and (self.stream.started or flush) and changed:
+            # IF_ENV_ZOL (2): examine the issue history *before* this cycle.
+            anchor = self.stream.anchor
+            limit = self.ports.params["FQ_DEPTH"] + 4
+            keep = (not flush and not jump and anchor is not None
+                    and block_distance(self.previous_zol[1], anchor) >= limit
+                    and block_distance(zol[1], anchor) >= limit)
+            if not keep:
+                self.zol_flush_due = True
+                if inputs["iss_i"]:
+                    errors.add("IF_ENV_ZOL")
         self.previous_zol = zol
 
         if jump and not 1 <= command["slots"] <= 4:

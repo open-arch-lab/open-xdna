@@ -20,14 +20,15 @@ types:
       - {name: bits, width: 128, desc: 包的内容，低位在前，超过包长的位为 0，随 `valid` 有效}
   - name: ct_fcmd_t
     kind: struct
-    desc: 对取指的命令。`flush` 和 `jump` 可以同拍为 1
+    desc: 对取指的命令。`flush`、`jump` 和 `set_lc` 可以同拍为 1
     fields:
       - {name: flush, width: 1, desc: 丢弃前端的全部内容，从 `pc` 重新取指}
       - {name: pc, width: 20, desc: 重新取指的起点，随 `flush` 有效}
       - {name: jump, width: 1, desc: 再交出 `slots` 个包之后转到 `target`}
       - {name: slots, width: 3, desc: 还没有发射的延迟槽个数，1 到 4，随 `jump` 有效}
       - {name: target, width: 20, desc: 转移目标，随 `jump` 有效}
-      - {name: lc, width: 32, desc: 从本命令起前端使用的循环计数，随 `flush` 或 `jump` 有效}
+      - {name: set_lc, width: 1, desc: 循环计数改为 `lc`。只有这一位为 1 时，已经取到的内容保留}
+      - {name: lc, width: 32, desc: 从本命令起前端使用的循环计数，随 `flush`、`jump` 或 `set_lc` 有效}
   - name: ct_zol_t
     kind: struct
     desc: 零开销循环的三个寄存器

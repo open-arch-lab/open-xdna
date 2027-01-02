@@ -8,7 +8,7 @@
 
 读图提示：`x` 和 `cm` 按 256 位切片写入，`q` 整个写入，或者由 `qwr_i` 写其中一半。右侧的写口先在组内裁决，再按切片裁决。下方是 `vmov` 的通路。`mv` 槽向量旁路送到 `vmov` 的源，以及操作数中的 `mva`、`mvb`。
 
-`ct_rf_vec` 保存向量寄存器 `x`、掩码寄存器 `q` 和累加器 `cm`，给出各级的操作数，接收各单元的写回，并完成 `vmov`。寄存器的别名视图（`w`、`y`、`bm`、`am`）都表示成若干个 256 位切片，见类型 `ct_vsel_t` 和[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)、[§2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#24-累加器寄存器)。
+`ct_rf_vec` 保存向量寄存器 `x`、掩码寄存器 `q` 和累加器 `cm`，给出各级的操作数，接收各单元的写回，并完成 `vmov`。寄存器的别名视图（`w`、`y`、`bm`、`am`）都表示成若干个 256 位切片，见类型 `ct_vsel_t` 和[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#23-向量与掩码寄存器)、[§2.4](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#24-累加器寄存器)。
 
 写回冲突按“后发射的胜”处理，规则与标量寄存器堆相同。`mv` 槽的结果可以经旁路提前一拍给同一槽的下一条指令使用。
 
@@ -148,7 +148,7 @@
 
 `qwr_i` 是单独的小写口，来自 `ct_dcmp`，在 E7 级写一个 `q` 的高半或低半。
 
-写口和 `vmov` 的写入分成下面五组。向量 A、向量 M、累加器 M、累加器 V 是[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的写回组；向量 B 是 `ldb` 槽的两个写口，它们都在 E7 级写回，手册没有单独列出。
+写口和 `vmov` 的写入分成下面五组。向量 A、向量 M、累加器 M、累加器 V 是[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的写回组；向量 B 是 `ldb` 槽的两个写口，它们都在 E7 级写回，手册没有单独列出。
 
 | 组 | 目的寄存器堆 | 写入者 |
 |---|---|---|
@@ -229,7 +229,7 @@
 ## 7. 未定义行为
 
 - 同一个包的两个写入在同一级选中同一个切片或同一个 `q` 时，它的新值、这一拍的 `wb_conflict_o`，以及这一拍经旁路从这个切片读到的值未定义。
-- E1 级的包 `r4_en` 和 `rs_en` 都为 1，并且 `rs` 选中 `x` 时，这一拍的 `op_o.rs`、`op_o.ru`、`r4_o` 和 `rd_conflict_o` 未定义。这种包违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的读口约束。
+- E1 级的包 `r4_en` 和 `rs_en` 都为 1，并且 `rs` 选中 `x` 时，这一拍的 `op_o.rs`、`op_o.ru`、`r4_o` 和 `rd_conflict_o` 未定义。这种包违反[指令集手册 §3.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/02_vliw_encoding_and_pipeline.md#342-发射约束结构冒险)的读口约束。
 - 读到从未写过的寄存器时，得到的值未定义，不影响其他输出。
 - 违反 §3 的任何一条环境假设时，从下一拍起到下一个复位拍为止，全部输出和状态未定义。
 - 上电之后，到第一个复位拍为止，全部输出和状态未定义。
@@ -251,7 +251,7 @@
 | `RFV_CROSS` | 参考模型 | `st` 槽转换与 `ldb` 加载写同一个 `w`；`vmov` 与加载写同一个 `x` 的一半；`vmov` 与加载写同一个 `q` |
 | `RFV_QH` | 参考模型 | 每个 `q` 的高半和低半；与 `vmov`、加载写同一个和不同的 `q` 同拍；写入停顿多拍 |
 | `RFV_WB_CONFLICT` | 断言 | 停顿拍上有冲突；没有重叠；只有 `qwr_i` 被丢弃 |
-| `RFV_VMOV` | 参考模型 | [指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)列出的每一种 `mv` 槽 `vmov` 的源和目的 |
+| `RFV_VMOV` | 参考模型 | [指令集手册 §6.1.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#612-op_mmvamwq256b与-op_mmvbmx512b多态寄存器子编码表)列出的每一种 `mv` 槽 `vmov` 的源和目的 |
 | `RFV_BYP` | 参考模型 | 相隔 1 个包的 `vmov`：`x` 到 `x`、`wl` 到 `wl`、`wh`、`cm`、`q`；`vmov` 和写口 5 分别作写入者，`vmov`、`mva`、`mvb` 分别作读者；只有一半重叠；停顿期间；同一拍有别的写入因它整个被丢弃、部分被丢弃 |
 | `RFV_RST` | 参考模型 | 复位前后寄存器内容相同；`vmov` 在 E1 级时复位 |
 | `RFV_COMB` | 综合检查 | 静态时序分析中只有列出的组合路径 |
