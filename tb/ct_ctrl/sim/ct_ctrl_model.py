@@ -76,7 +76,7 @@ class Model:
         link = dict(we=0, dst=None, data=None, stg=None)
         if e4 and e4.branch["link"] and inputs["link_valid_i"]:
             link = dict(we=1, dst=dict(cls=7, idx=4), data=inputs["link_pc_i"], stg=4)
-        cmd = dict(flush=0, jump=0, pc=None, target=None, slots=None, lc=None)
+        cmd = dict(flush=0, jump=0, set_lc=0, pc=None, target=None, slots=None, lc=None)
         cmd.update(self.command)
         return dict(
             pipe_o=dict(step=int(step), iss=int(issue), seq=self.seq),
@@ -126,6 +126,18 @@ class Model:
             event.update(instr=e1.instr, iev=e1.events, pm_oor=int(e1.pc >= 0x4000))
         self.events = event
 
+    def keep_fetch(self, packet, old_le):
+        # CTRL_ZOL_KEEP. All three inputs to the decision are known at the
+        # write edge: next E1 (P), the old LE and the winning new LE.
+        if not packet or packet.slot:
+            return False
+        limit = self.params["FQ_DEPTH"] + 4
+        for end in (old_le, self.zol["le"]):
+            distance = ((end >> 4) - (packet.pc >> 4)) & 0xffff
+            if distance < limit:
+                return False
+        return True
+
     def refetch_command(self, packet, loop_end, count):
         # CTRL_ZOL_REFETCH. P is in E1 one cycle after the write, even on a stall.
         if not packet:
@@ -163,11 +175,12 @@ class Model:
             if write["we"] and dst["cls"] == 7 and dst["idx"] in LOOP_REGS:
                 name = LOOP_REGS[dst["idx"]]
                 writes[name] = write["data"] & (COUNT_MASK if name == "lc" else ADDRESS_MASK)
+        old_le = self.zol["le"]
         self.zol["lc"] = count
         self.zol.update(writes)
-        if writes:
-            self.refetch = True
-            self.blocked = 2
+        if "lc" in writes:
+            # CTRL_ZOL_SET. An overlapping drain flush leaves LC undefined.
+            self.command.update(set_lc=1, lc=None if self.command.get("flush") else self.zol["lc"])
 
         packet = None
         if issue:
@@ -176,7 +189,7 @@ class Model:
             if kind == 1 or (kind == 2 and not inputs["a_i"]) or (kind == 3 and inputs["a_i"]):
                 self.target = (e1.branch["target"], inputs["bp_i"], inputs["lr_i"])[e1.branch["tsel"]]
                 self.slot = 1
-                self.command.update(jump=1, target=self.target, slots=4, lc=None if writes else count)
+                self.command.update(jump=1, target=self.target, slots=4, lc=self.zol["lc"])
             else:
                 self.slot = self.slot + 1 if 0 < self.slot < 5 else 0
             d = inputs["d_pkt_i"]
@@ -185,6 +198,9 @@ class Model:
             self.seq = (self.seq + 1) & 15
             self.pc = packet.pc
         self.pipeline = [packet] + self.pipeline[:3]
+        if writes and not self.keep_fetch(packet, old_le):
+            self.refetch = True
+            self.blocked = 2
 
     def update_phase(self, idle):
         # CTRL_PHASE, CTRL_SOFT_RST. The current request predates this edge's write.
