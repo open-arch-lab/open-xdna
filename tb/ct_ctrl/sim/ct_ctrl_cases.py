@@ -5,6 +5,7 @@ from itertools import permutations
 import random
 
 from ct_ctrl_env import TEMPLATES, config, loop_write, split
+from ports import Ports
 
 
 MASK = 0xfffff
@@ -17,6 +18,8 @@ HOLES = tuple(addr + 4 for addr, end in zip((0x2fffc, *DEBUG, 0x315fc, CTRL, STA
                                            (*DEBUG, 0x31500, CTRL, STATUS, PBUS, 0x33000))
               if addr + 4 < end)
 ZOL = {0: "ls", 8: "le", 10: "lc"}
+FQ_DEPTH = Ports("ct_ctrl").params["FQ_DEPTH"]
+COMMAND_BITS = ("flush", "jump", "set_lc")
 IEV = "call ret vec load store sget sput cget cput acq rel".split()
 BRANCH = {
     "j": (1, 0, 0), "jl": (1, 1, 0), "jz": (2, 0, 0), "jnz": (3, 0, 0),
@@ -136,9 +139,11 @@ class Front:
         cmd = o["fcmd_o"]
         if self.delay:
             self.delay -= 1
+        # IF_SET_LC. Reload the count even when there is no redirect.
+        if cmd["flush"] or cmd["jump"] or cmd["set_lc"]:
+            self.count = cmd["lc"]
         if cmd["flush"] or cmd["jump"]:
             self.link = None
-            self.count = cmd["lc"]
             if cmd["flush"]:
                 self.pc, self.d = cmd["pc"] & ~1, None
                 self.remaining = 0
@@ -348,6 +353,51 @@ def random_image(rng):
     return image
 
 
+def random_zol_image(rng, depth):
+    """Bias writes toward both sides of the KEEP threshold and adjacent steps."""
+    limit = depth + 4
+
+    def count():
+        return rng.choice((0, 1, 2, 0xffffffff, rng.getrandbits(32)))
+
+    def writer(reg, value, *, op="nop", target=0, late=()):
+        ports = rng.sample(range(2 if late or packets[-1].late else 3), 2)
+        writes = [(ports[0], reg, value)]
+        if reg != 10 and rng.random() < .65:
+            writes.append((ports[1], 10, count()))
+        return Packet(op, target, rng.choice((0, 1)), tuple(writes), late, size=16)
+
+    # Vary the offset within the block independently of the LE low bits.
+    # Odd LE values keep writes and branches away from actual loop ends.
+    packets = [Packet(size=16), Packet(size=rng.randrange(2, 17, 2))]
+    block = sum(p.length for p in packets) >> 4
+    for _ in range(rng.randint(1, 3)):
+        # Both LE writes are relative to the packet after the second write.
+        for _ in range(2):
+            gap = rng.choice((-1, 0, limit - 1, limit, limit, limit + 1, limit + 2))
+            end = (block + 2 + gap) << 4 | rng.randrange(1, 16, 2)
+            packets.append(writer(8, rng.getrandbits(12) << 20 | end))
+        block += 2
+
+    if rng.random() < .3:
+        # The last real packet and its delayed write advance during drain.
+        packets += [DONE, writer(10, count()), writer(10, count()), NOP,
+                    writer(0, rng.getrandbits(32), late=(10, count()))]
+        return program(packets)
+
+    target = rng.randrange(0x800, 0x3e00, 2)
+    op = rng.choice(("jp", "jlp", "jnzd"))
+    packets += [writer(10, count()), writer(10, count(), op=op, target=target)]
+    for slot in range(1, 6):
+        if rng.random() < .4 or slot == 5:
+            packets.append(writer(10, count()) if rng.random() < .7 else Packet(late=(10, count())))
+        else:
+            packets.append(Packet(size=rng.randrange(2, 17, 2)))
+    tail = [writer(10, count()), writer(10, count()), DONE]
+    packets += [writer(10, count()), rng.choice((DONE, ERROR))]
+    return program(packets) | program(tail, target)
+
+
 def random_access(driver, out, rng, soft_rate):
     data = rng.getrandbits(32)
     chance = rng.random()
@@ -381,8 +431,8 @@ def random_trace(ports, rng):
     soft = Rate(rng, .005, .02, .06)
     link = Rate(rng, 2, 3, 7, 23)
     previous_reset = previous_core = True
-    for t in range(9000):
-        reset = t in (0, 8999) or rng.random() < (.32 if previous_reset else .004)
+    for t in range(12000):
+        reset = t in (0, 8999, 11999) or rng.random() < (.32 if previous_reset else .004)
         # CTRL_ENV_STALL: make the complete decision before observing any outputs.
         stalls = 0
         if rng.random() < stall.next():
@@ -400,7 +450,7 @@ def random_trace(ports, rng):
         if not reset:
             now = ports.now()
             if not now["core_rst_n_o"] and previous_core:
-                image = random_image(rng)
+                image = random_image(rng) if t < 9000 else random_zol_image(rng, ports.params["FQ_DEPTH"])
             previous_core = now["core_rst_n_o"]
             if not driver.pending and rng.random() < access.next():
                 request = random_access(driver, now, rng, soft.next())
@@ -471,7 +521,7 @@ point("CTRL_BR_COND_2", "Conditional decision uses bit 31 alone")
 point("CTRL_BR_TARGET_1", "Distinct E1 target source appears on jump", ("imm", "p", "lr"))
 point("CTRL_JUMP_1", "Taken branch held by stall for at least two cycles")
 point("CTRL_JUMP_2", "Two taken transfers exactly six issues apart")
-point("CTRL_JUMP_3", "Branch writes LC and produces jump, then refetch")
+point("CTRL_JUMP_3", "Branch writes LC and produces jump with the updated count")
 point("CTRL_LINK_1", "E4 writes LR and advances", ("direct", "indirect"))
 point("CTRL_LINK_2", "Delay slots span a PM line and link writes the sequential return PC")
 point("CTRL_LINK_HOLD_1", "Link valid when entering E4 or rises after a wait",
@@ -485,6 +535,24 @@ point("CTRL_ZOL_WR_4", "Live loop write stalled with old value, then committed")
 point("CTRL_ZOL_DEC_1", "Loop count after advancing past LE", ("zero", "one", "two", "large"))
 point("CTRL_ZOL_DEC_2", "Stalled at LE before decrement")
 point("CTRL_ZOL_DEC_3", "Predecessor wrote LC, refetch, then advance past LE")
+point("CTRL_ZOL_SET_1", "Port writes LC and the next command sets the count", range(3))
+point("CTRL_ZOL_SET_2", "E2 vextract supplies the count in the command")
+point("CTRL_ZOL_SET_3", "LC and another register written in the same step", ("ls", "le"))
+point("CTRL_ZOL_SET_4", "Taken branch itself writes the count on jump")
+point("CTRL_ZOL_SET_5", "Two consecutive cycles write distinct counts and produce consecutive commands")
+point("CTRL_ZOL_SET_6", "Set the count at loop end P before the decremented refetch count")
+point("CTRL_ZOL_KEEP_1", "Empty P during drain forces refetch")
+point("CTRL_ZOL_KEEP_2", "Nonempty P fails only one keep condition", ("slot", "distance"))
+point("CTRL_ZOL_KEEP_3", "Only the selected LE is at the boundary, the other is farther away",
+      ("old_near", "old_far", "new_near", "new_far"))
+point("CTRL_ZOL_KEEP_4", "Unchanged LE before P", ("same_block", "earlier_block"))
+point("CTRL_ZOL_KEEP_5", "One loop register changes, next packet issues without refetch", ZOL.values())
+point("CTRL_ZOL_KEEP_6", "Adjacent writing packets and their refetch outcomes",
+      ("2_kept", "3_kept", "2_one_refetch", "3_one_refetch"))
+point("CTRL_ZOL_KEEP_7", "Fetch retained with P at a taken branch or its target", ("branch", "target"))
+point("CTRL_ZOL_KEEP_8", "Fetch retained after an untaken conditional branch")
+point("CTRL_ZOL_KEEP_9", "Ready D stalled at t+1 issues on release without refetch")
+point("CTRL_ZOL_KEEP_10", "Observe the decision at distance six for the active FQ_DEPTH", (FQ_DEPTH,))
 point("CTRL_ZOL_REFETCH_1", "Flush two cycles after write with successor",
       ("empty", "last", "slot", "loop", "linear"))
 point("CTRL_ZOL_REFETCH_2", "Refetch with numbered slot P", range(1, 6))
@@ -493,7 +561,8 @@ point("CTRL_ZOL_REFETCH_4", "E2 write produces refetch with E1", ("ordinary", "b
 point("CTRL_ZOL_REFETCH_5", "Adjacent issued packets each write and cause refetch", (2, 3))
 point("CTRL_ZOL_REFETCH_6", "Stall on blocked cycle, flush still on time", (1, 2))
 point("CTRL_ZOL_REFETCH_7", "Refetch while draining")
-point("CTRL_CMD_IDLE_1", "No spurious command between required commands")
+point("CTRL_CMD_IDLE_1", "No unrequested command bit in any cycle")
+point("CTRL_CMD_IDLE_2", "Only this command bit is asserted", COMMAND_BITS)
 point("CTRL_DONE_1", "DONE followed within four issues by", ("branch", "loop", "done"))
 point("CTRL_DONE_2", "Unimplemented fifth packet held until DONE halt")
 point("CTRL_ERR_1", "First packet errors and reaches error halt")
@@ -538,6 +607,14 @@ point("CFG_RAZ_WI_2", "Write all ones then read with reserved bits zero",
 point("CTRL_ZOL_WR_1", "Three distinct destinations in one step",
       ["_".join(order) for order in permutations(ZOL.values())])
 point("CTRL_ZOL_REFETCH_1", "Back-to-back drain writes with overlapping refetch", ("overlap",))
+point("CTRL_ZOL_SET_2", "Delayed LC write overlaps a drain flush, both flags visible", ("flush",))
+point("CTRL_ZOL_SET_5", "Two consecutive writes of the same count both set LC", ("same",))
+point("CTRL_ZOL_SET_5", "Adjacent count writes separated by a stall with no repeated command", ("stall",))
+point("CTRL_ZOL_KEEP_3", "Block subtraction wraps across address zero at the boundary",
+      ("wrap_near", "wrap_far"))
+point("CTRL_ZOL_KEEP_5", "Retained count controls a later loop back and exit", ("loop",))
+point("CTRL_ERR_4", "Error immediately after a retained update drains to error halt", ("kept",))
+point("CTRL_JUMP_3", "Branch writes only a bound, jump carries unchanged nonreset LC", ("ls", "le"))
 point("CTRL_ERR_2", "Error while waiting for LR still drains", ("link",))
 point("CTRL_ERR_1", "Stalled error enters drain before stall release", ("stall",))
 point("CTRL_HALT_2", "Halt survives enable clear and set", ("sticky",))
@@ -577,6 +654,8 @@ class Beat:
         self.access = config(self.i) if self.live and self.i["cfg_req_i"] and not self.o["cfg_ack_o"] else None
         self.control = self.access[2] & 3 if self.access and self.access[:2] == (1, CTRL) else None
         self.slot = 0
+        self.refetch = False
+        self.distances = ()
         self.leave = None
         self.jump = False
         self.last = None
@@ -631,8 +710,6 @@ def observations(cycles):
         if b.step:
             if b.drain:
                 drained += 1
-            if b.writes:
-                blocked = 2
             if b.e1:
                 b.e1.leave = b
                 b.e1.jump = bool(b.iss and b.follow and b.follow.cmd["jump"] and not b.follow.cmd["flush"])
@@ -640,6 +717,14 @@ def observations(cycles):
                     b.slot = 1
                 elif 0 < b.e1.slot < 5:
                     b.slot = b.e1.slot + 1
+            if b.writes and b.follow:
+                # P is the packet issued on this edge, or empty in drain.
+                if b.iss:
+                    b.distances = tuple(((end >> 4) - (b.pc >> 4)) & 0xffff
+                                        for end in (b.zol["le"], b.follow.zol["le"]))
+                b.refetch = not b.iss or bool(b.slot) or min(b.distances) < FQ_DEPTH + 4
+                if b.refetch:
+                    blocked = 2
             stages = [b if b.iss else None] + stages[:3]
         if b.iss:
             issued += 1
@@ -762,8 +847,8 @@ def sample_phases(beats, mark):
                 mark("CTRL_PHASE_1", "reset_run")
                 if soft:
                     window = beats[b.t - reset_age + 1:b.t + 1]
-                    if all(not any(x.pipe.values()) and not x.halt and not x.cmd["jump"]
-                           and not x.cmd["flush"] for x in window):
+                    if all(not any(x.pipe.values()) and not x.halt and not any(x.cmd[k] for k in COMMAND_BITS)
+                           for x in window):
                         mark("CTRL_CORE_RST_1")
                     if setting and clear and clear.t > setting.t:
                         mark("CTRL_SOFT_RST_1", "one" if clear.t - setting.t == 2 else "many")
@@ -827,11 +912,38 @@ def sample_phases(beats, mark):
                 mark("CTRL_ENV_IDLE_1", mask.bit_length() - 1)
 
 
+def sample_commands(beats, mark):
+    # Each bit has its own causes. An active command does not excuse another bit.
+    commands_idle = True
+    reset_request = 1
+    for b in beats[:-1]:
+        cmd = b.follow.cmd
+        active = {key for key in COMMAND_BITS if cmd[key]}
+        if not b.live:
+            reset_request = 1
+            commands_idle &= not active
+            continue
+        start = b.phase == "run" and b.enable and not b.started and not reset_request
+        refetch = b.last and b.last.live and b.last.refetch
+        kind = b.e1.br["kind"] if b.e1 else 0
+        taken = kind == 1 or kind == 2 and not b.i["a_i"] or kind == 3 and b.i["a_i"]
+        if not start and not refetch:
+            commands_idle &= not cmd["flush"]
+        if not (b.iss and taken or refetch and 1 <= b.last.slot <= 4):
+            commands_idle &= not cmd["jump"]
+        if not b.step or not any(w["dst"]["idx"] == 10 for _, w in b.writes):
+            commands_idle &= not cmd["set_lc"]
+        if len(active) == 1:
+            mark("CTRL_CMD_IDLE_2", next(iter(active)))
+        if b.control is not None:
+            reset_request = b.control >> 1
+    if len(beats) > 1 and commands_idle:
+        mark("CTRL_CMD_IDLE_1")
+
+
 def sample_flow(beats, mark):
     consecutive = gap = 0
     gaps = set()
-    quiet = 0
-    commands_idle = True
     for b in beats[:-1]:
         n = b.follow
         if not b.live:
@@ -913,25 +1025,121 @@ def sample_flow(beats, mark):
                 mark("CTRL_EVT_RUN_1", "halt")
             if not b.enable and b.started and not b.halt and not event["active"]:
                 mark("CTRL_EVT_RUN_1", "pause")
-        prev = b.last
-        write = prev and prev.last
-        refetch = write and write.live and prev.live and write.step and write.writes
-        jump = prev and prev.live and prev.iss and prev.e1 and prev.e1.jump
-        if not b.start and not refetch and not jump:
-            quiet += 1
-            commands_idle &= not b.cmd["jump"] and not b.cmd["flush"]
-    if quiet and commands_idle:
-        mark("CTRL_CMD_IDLE_1")
+
+
+def sets_count(b):
+    """Count commands whose data is defined, including a simultaneous jump."""
+    n = b.follow
+    return (b.live and b.step and n and n.live and n.cmd["set_lc"] and not n.cmd["flush"]
+            and n.cmd["lc"] == n.zol["lc"] and any(w["dst"]["idx"] == 10 for _, w in b.writes))
+
+
+def sample_set(b, first, second, mark):
+    n = b.follow
+    if b.drain and 10 in second and n.cmd["flush"] and n.cmd["set_lc"]:
+        mark("CTRL_ZOL_SET_2", "flush")
+    if not sets_count(b):
+        return
+    for port, w in b.writes:
+        if w["dst"]["idx"] != 10 or w["data"] != n.cmd["lc"]:
+            continue
+        if w["stg"] == 1:
+            mark("CTRL_ZOL_SET_1", port)
+        elif 10 not in first:
+            mark("CTRL_ZOL_SET_2")
+    for idx in (0, 8):
+        if idx in first or idx in second:
+            mark("CTRL_ZOL_SET_3", ZOL[idx])
+    if b.e1 and b.e1.jump and first.get(10) == n.cmd["lc"] and b.zol["lc"] != n.cmd["lc"]:
+        mark("CTRL_ZOL_SET_4")
+        mark("CTRL_JUMP_3")
+    if sets_count(n):
+        mark("CTRL_ZOL_SET_5", "same" if n.cmd["lc"] == n.follow.cmd["lc"] else None)
+    if (n.stalls and not n.step and b.iss and b.leave and sets_count(b.leave)
+            and n.follow and not n.follow.cmd["set_lc"] and n.cmd["lc"] != b.leave.follow.cmd["lc"]):
+        mark("CTRL_ZOL_SET_5", "stall")
+    if (b.iss and b.pc == n.zol["le"] and n.zol["lc"] != 1 and n.follow and n.follow.live
+            and n.follow.cmd["flush"] and n.follow.cmd["lc"] == (n.cmd["lc"] - 1) & 0xffffffff):
+        mark("CTRL_ZOL_SET_6")
+
+
+def retained_loop(b):
+    """Follow P through both visits to LE, including the issue after each one."""
+    start = b.follow.zol["ls"] & ~1
+    end = b.follow.zol["le"]
+    if not sets_count(b) or b.zol["lc"] != 1 or b.follow.zol["lc"] != 2:
+        return False
+    packet = b
+    returned = False
+    while packet.leave and packet.leave.iss:
+        nxt = packet.leave
+        if nxt.writes or packet.jump:
+            return False
+        if packet.pc == end:
+            if returned:
+                return nxt.zol["lc"] == 1 and nxt.pc == (end + packet.d["len"]) & MASK
+            if nxt.pc != start or nxt.zol["lc"] != 2:
+                return False
+            returned = True
+        packet = nxt
+    return False
+
+
+def sample_keep(b, mark):
+    # Called after observing the two cycles that would have been blocked.
+    n = b.follow
+    if not b.iss:
+        if b.drain and n.e1 is None:
+            mark("CTRL_ZOL_KEEP_1")
+        return
+    limit = FQ_DEPTH + 4
+    old, new = b.distances
+    nearest = min(old, new)
+    if b.slot:
+        if nearest >= limit:
+            mark("CTRL_ZOL_KEEP_2", "slot")
+        return
+    if nearest < limit:
+        mark("CTRL_ZOL_KEEP_2", "distance")
+    if nearest == 6 and (b.refetch or n.iss):
+        mark("CTRL_ZOL_KEEP_10", FQ_DEPTH)
+    if b.zol["le"] == n.zol["le"] < b.pc:
+        mark("CTRL_ZOL_KEEP_4", "same_block" if not old else "earlier_block")
+    if (b.refetch or n.iss) and nearest in (limit - 1, limit) and max(old, new) > limit:
+        which = "old" if old < new else "new"
+        side = "far" if nearest == limit else "near"
+        mark("CTRL_ZOL_KEEP_3", f"{which}_{side}")
+        if (b.zol if old < new else n.zol)["le"] < b.pc:
+            mark("CTRL_ZOL_KEEP_3", f"wrap_{side}")
+    if b.refetch:
+        return
+    if (n.stalls and n.ready and n.run and not n.link_wait and not n.step and b.leave.d == n.d
+            and b.leave.last.stalls):
+        mark("CTRL_ZOL_KEEP_9")
+    if not n.iss:
+        return
+    if len(b.writes) == 1:
+        name = ZOL[b.writes[0][1]["dst"]["idx"]]
+        if b.zol[name] != n.zol[name]:
+            mark("CTRL_ZOL_KEEP_5", name)
+        if name == "lc" and retained_loop(b):
+            mark("CTRL_ZOL_KEEP_5", "loop")
+    if b.jump:
+        mark("CTRL_ZOL_KEEP_7", "branch")
+    if b.e1 and b.e1.slot == 5:
+        mark("CTRL_ZOL_KEEP_7", "target")
+    if b.e1 and b.e1.br["kind"] in (2, 3) and not b.e1.jump:
+        mark("CTRL_ZOL_KEEP_8")
 
 
 def sample_packets(beats, mark):
-    last_branch = last_writer = None
-    streak = 0
+    last_branch = None
+    writers = []
     for b in beats[:-1]:
         n = b.follow
         if not b.live or b.phase == "reset":
-            last_branch = last_writer = None
-            streak = 0
+            last_branch = None
+            writers.clear()
             continue
         if b.e4 and b.call and b.step:
             held = beats[b.e4.t + 1:b.t + 1]
@@ -1052,8 +1260,28 @@ def sample_packets(beats, mark):
                 mark("CTRL_ENV_OPND_1")
                 mark("CTRL_ZOL_WR_4")
 
+        sample_set(b, first, second, mark)
         flush = n.follow
-        if not flush or not n.live or not flush.live or n.iss or flush.iss or not flush.cmd["flush"]:
+        if not flush or not n.live or not flush.live:
+            continue
+        if b.refetch:
+            if n.iss or flush.iss or not flush.cmd["flush"]:
+                continue
+        elif flush.cmd["flush"] or not b.leave or not b.leave.iss:
+            continue
+        sample_keep(b, mark)
+        if p and first:
+            if writers and writers[-1].e1.number + 1 != p.number:
+                writers.clear()
+            writers = writers[-2:] + [b]
+            for size in range(2, len(writers) + 1):
+                window = writers[-size:]
+                refetches = sum(w.refetch for w in window)
+                if refetches == size:
+                    mark("CTRL_ZOL_REFETCH_5", size)
+                elif refetches <= 1 and all(w.iss for w in window):
+                    mark("CTRL_ZOL_KEEP_6", f"{size}_one_refetch" if refetches else f"{size}_kept")
+        if not b.refetch:
             continue
         if n.stalls:
             mark("CTRL_ZOL_REFETCH_6", 1)
@@ -1076,16 +1304,12 @@ def sample_packets(beats, mark):
                 mark("CTRL_ZOL_REFETCH_1", "wrap")
         if p and p.jump and first:
             mark("CTRL_ZOL_REFETCH_3")
-            if 10 in first:
-                mark("CTRL_JUMP_3")
+            if (len(b.writes) == 1 and 10 not in first and not n.cmd["set_lc"]
+                    and n.cmd["lc"] == b.zol["lc"] != 1):
+                mark("CTRL_JUMP_3", ZOL[next(iter(first))])
         if p and second:
             if p.jump or p.slot or not p.br["kind"]:
                 mark("CTRL_ZOL_REFETCH_4", "branch" if p.jump else "slot" if p.slot else "ordinary")
-        if p and first:
-            streak = streak + 1 if last_writer and last_writer.number == p.number - 1 else 1
-            if streak in (2, 3):
-                mark("CTRL_ZOL_REFETCH_5", streak)
-            last_writer = p
 
 
 def following_issues(branch, beats):
@@ -1137,6 +1361,9 @@ def sample_halt(epoch, mark):
 
     if fault and halt.o["core_error_halt_o"]:
         mark("CTRL_ENV_DEC_1", "err")
+        if (fault.last and fault.last.iss and fault.last.writes and not fault.last.refetch
+                and not fault.follow.cmd["flush"]):
+            mark("CTRL_ERR_4", "kept")
         if not issues:
             mark("CTRL_ERR_1")
             if fault.stalls and fault.follow.drain and fault.follow.step:
@@ -1177,7 +1404,7 @@ def sample_halt(epoch, mark):
                 if len(sequence) == 6 and sequence[-1].pc == p.leave.follow.cmd["target"] & ~1:
                     mark("CTRL_PAUSE_1", b.number - 1 - p.number)
         for p in issues:
-            if not p.writes or not p.follow or not p.follow.follow:
+            if not p.refetch or not p.follow or not p.follow.follow:
                 continue
             cmd = p.follow.follow.cmd
             if not cmd["flush"] or p.number + 1 >= len(issues) or issues[p.number + 1].pc != cmd["pc"] & ~1:
@@ -1195,6 +1422,7 @@ def sample(cycles, hit):
     beats = observations(cycles)
     sample_config(beats, mark)
     sample_phases(beats, mark)
+    sample_commands(beats, mark)
     sample_flow(beats, mark)
     sample_packets(beats, mark)
     epoch = []
@@ -1314,6 +1542,25 @@ def directed(ports):
 
     yield "minimum branch spacing", timed(ports, transfer("jp", 0x201, tail=[Packet("j", 0x3ffe)]), 28)
     yield "wrapped refetch", timed(ports, transfer("j", 0xffffa, tail=[store, NOP]), 24)
+    limit = ports.params["FQ_DEPTH"] + 4
+    # P starts at offset 8, exactly limit - 1 blocks below address zero.
+    # LE's offset is larger just below the threshold and smaller at it.
+    target = (8 - (limit + 1) * 16) & MASK
+    for boundary in (0x0e, 0x12):
+        for old, new in ((boundary, 0x24), (0x24, boundary)):
+            tail = [Packet(writes=((2, 8, end),), size=16) for end in (old, new)]
+            yield f"wrapped distance {old} {new}", timed(ports, transfer("j", target, tail=tail + [NOP, DONE]))
+    # A retained count must affect fetch when the distant loop end arrives.
+    bounds = Packet(writes=((1, 0, 48), (2, 8, 48 + limit * 16)), size=16)
+    count = Packet(writes=((0, 10, 2),), size=16)
+    body = [Packet(size=16)] * limit + [NOP]
+    yield "retained loop", timed(ports, [Packet(size=16), bounds, count, *body, DONE], 44)
+    fallthrough = Packet("jnzd", 0x200, a=0, writes=((2, 10, 3),))
+    yield "retained error", timed(ports, [Packet(size=16), fallthrough, store, NOP, ERROR])
+    for idx in (0, 8):
+        branch = Packet("jp", 0x300, writes=((2, idx, 0x400),))
+        path = [Packet(size=16), store, store, branch] + [NOP] * 5
+        yield f"jump writing {ZOL[idx]}", timed(ports, program(path) | program([DONE], 0x300))
     yield "late indirect link", timed(ports, transfer("jlp", slots=[Packet(size=16)] * 5), 56, latency=18)
     yield "link inside stall", timed(ports, transfer("jl"), stalls={5: 1, 6: 1, 7: 1}, latency=3)
     yield "error at link wait", timed(ports, transfer("jl", slots=[NOP] * 3 + [ERROR, NOP]), latency=17)
@@ -1347,3 +1594,4 @@ def directed(ports):
     yield "E2 at branch", timed(ports, transfer("jp", before=[NOP, late]))
     yield "E2 in slot", timed(ports, transfer("j", slots=[late] + [NOP] * 4))
     yield "overlap in drain", timed(ports, [DONE, NOP, NOP, NOP, Packet(writes=((0, 10, 5),), late=(8, 121))])
+    yield "set during flush", timed(ports, [DONE, NOP, NOP, NOP, Packet(writes=((0, 10, 5),), late=(10, 6))])

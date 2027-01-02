@@ -430,11 +430,13 @@ class FetchMonitor:
 
         # IF_D_HOLD, IF_FLUSH, IF_JUMP. Commands take effect after checking old link.
         self.held = dict(d) if valid and not o["pipe_o"]["iss"] and not cmd["flush"] else None
+        # IF_SET_LC, IF_ZOL_NEW. A count change alone preserves D and link state.
+        if cmd["flush"] or cmd["jump"] or cmd["set_lc"]:
+            self.count = cmd["lc"]
         if cmd["flush"] or cmd["jump"]:
             self.link_value = self.end = None
             self.link_age = 0 if cmd["jump"] else None
             self.remaining = cmd["slots"] if cmd["jump"] else 0
-            self.count = cmd["lc"]
             self.target = cmd["target"] & ~1
             if cmd["flush"]:
                 self.invalidate = True
