@@ -239,12 +239,13 @@ class Model:
                     self.link.since_penultimate += 1
                     self.link.waits += not ready
 
-        zol = (inputs["ls_i"], inputs["le_i"])
+        zol = (inputs["ls_i"] & ~1, inputs["le_i"])
         quiet = (valid and not inputs["iss_i"] and not command["jump"]
-                 and not command["flush"] and self.previous_zol in (None, zol))
+                 and not command["flush"] and not command["set_lc"] and self.previous_zol in (None, zol))
         self.idle_age = self.idle_age + ready if quiet else 0  # IF_REQ_IDLE
         self.previous_zol = zol
         self.after_flush = bool(command["flush"])
+        # IF_LINK, IF_SET_LC: only a redirect invalidates the current link.
         self.after_command = bool(command["flush"] or command["jump"])
         if command["flush"]:  # IF_FLUSH takes priority over IF_JUMP.
             self.flush(command)
@@ -261,5 +262,7 @@ class Model:
         self.staying = stay
         if command["jump"]:  # IF_JUMP
             self.jump(command, packet, ready)
+        elif command["set_lc"]:  # IF_ZOL_NEW, IF_SET_LC
+            self.loop_count = command["lc"]
         if inputs["iss_i"]:
             self.held_packet = None
