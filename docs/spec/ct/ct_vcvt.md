@@ -163,7 +163,7 @@
 
 ### 4.1 识别的指令
 
-- **`VCVT_DECODE`**：`t2_i.st_v` 为 1 时，按[指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.st`；`t2_i.lda_v` 为 1 时，按[指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码)识别 `t2_i.lda`。各指令的源、控制和结果如下表，括号中是所在的级。
+- **`VCVT_DECODE`**：`t2_i.st_v` 为 1 时，按[指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.st`；`t2_i.lda_v` 为 1 时，按[指令集手册 §5.6.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/04_memory_and_agu_isa.md#561-槽内逐-bit-二进制编码)识别 `t2_i.lda`。各指令的源、控制和结果如下表，括号中是所在的级。
 - **`VCVT_OFF`**：`TIER2` 为 0 时，全部输出恒为 0。
 
 | 指令 | 源 | 使用的控制 | 置位的标志 | 结果 |
@@ -191,8 +191,8 @@
 | `bm` | `w` 或存储 | `CT_SRS_32_16` | `CT_SRS_64_32` |
 
 - **`VCVT_PACK`**：`vpack` 和 `vst.pack` 把 512 位的源逐元素变成一半位宽。`sz` 为 0 时 64 个 8 位元素各变成 4 位，为 1 时 32 个 16 位元素各变成 8 位，顺序不变。`sgn` 为 1 时源和目标都有符号，为 0 时两者都由 `crPackSign` 决定，1 为有符号。`crSat` 为 0 时取低一半的位；为 1 或 3 时饱和到目标的取值范围，为 3 并且有符号时下限加 1。越界不置任何标志。
-- **`VCVT_BF16`**：`vconv.bf16.fp32` 和 `vst.conv.bf16.fp32` 把 16 个 `fp32` 各舍入成 `bf16`，结果和每个通道的标志按[指令集手册 §6.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#642-寄存器级量化与类型转换指令全表)。
-- **`VCVT_FLOOR`**：`vfloor.s32.bf16` 把 16 个 `bf16` 各乘以 2^s，向下取整并饱和到 32 位有符号整数，结果和每个通道的标志按[指令集手册 §6.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#642-寄存器级量化与类型转换指令全表)。s 是 `s1_i` 的 6 位，按二补数理解，取值 −32 到 31。
+- **`VCVT_BF16`**：`vconv.bf16.fp32` 和 `vst.conv.bf16.fp32` 把 16 个 `fp32` 各舍入成 `bf16`，结果和每个通道的标志按[指令集手册 §6.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#642-寄存器级量化与类型转换指令全表)。
+- **`VCVT_FLOOR`**：`vfloor.s32.bf16` 把 16 个 `bf16` 各乘以 2^s，向下取整并饱和到 32 位有符号整数，结果和每个通道的标志按[指令集手册 §6.4.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#642-寄存器级量化与类型转换指令全表)。s 是 `s1_i` 的 6 位，按二补数理解，取值 −32 到 31。
 - **`VCVT_UPS`**：`vlda.ups` 的结果和越界标志按 [`ct_ups` §4](ct_ups.md#4-行为)，`sat_i` 在 `crSat` 为 1 或 3 时为 1，为 0 时为 0。槽中 `sgn` 为 1 时源有符号，为 0 时由 `crUPSSign` 决定。目的是 `cm` 时模式为 `CT_UPS_8_32`（`md` = 0）或 `CT_UPS_16_64`（`md` = 1），是 `bm` 时为 `CT_UPS_16_32` 或 `CT_UPS_32_64`。
 - **`VCVT_FP32`**：`vlda.conv.fp32.bf16` 的每个 `fp32` 通道高 16 位是源的 `bf16`，低 16 位为 0。
 

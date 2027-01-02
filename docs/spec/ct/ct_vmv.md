@@ -214,11 +214,11 @@
 
 ### 4.1 识别的指令和操作数
 
-- **`VMV_DECODE`**：`t2_i.mv_v` 为 1 时，按[指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族)、[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.mv`。手册各表中下面几处这样理解：
+- **`VMV_DECODE`**：`t2_i.mv_v` 为 1 时，按[指令集手册 §6.2.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#621-槽内逐-bit-二进制编码统一-22-bit-1d-simd-模板族)、[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)和[指令集手册 §6.4.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#641-槽内逐-bit-二进制编码)识别 `t2_i.mv`。手册各表中下面几处这样理解：
   - `vlt.bf16` 和 `vge.bf16` 只匹配 `sz` 为 `01` 的编码。`sz` 为 `00`、`10` 时是保留编码，为 `11` 时不属于这两条指令，按其他指令的编码识别。
   - `vextract` 的 `sign` 为 0 时是 `.d`，为 1 时是 `.s`。
   - `vinsert.64`、`vpush.hi.64`、`vpush.lo.64` 和 `vbcstshfl.64` 的标量源与 `vbcst.64` 相同：5 位字段的高 3 位是 `l` 的编号，低 2 位无关。
-  - `vsrsm` 的目的是[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/01_registers_and_types.md#23-向量与掩码寄存器)的标准 `w` 编码，`vups` 和 `vconv.fp32.bf16` 的 `w` 源是同一节的 `OP_mWm_1` 编码。
+  - `vsrsm` 的目的是[指令集手册 §2.3](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/01_registers_and_types.md#23-向量与掩码寄存器)的标准 `w` 编码，`vups` 和 `vconv.fp32.bf16` 的 `w` 源是同一节的 `OP_mWm_1` 编码。
   - `vups` 的源是 `x` 时，编号在源字段的低 4 位，最高位为 0。最高位为 1 的编码不属于任何指令。
 
   各指令的操作数都是 E1 级的值，来源如下表。
@@ -245,9 +245,9 @@
 
 ### 4.2 运算
 
-- **`VMV_ALU`**：逐元素运算按[指令集手册 §6.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#622-1d-simd-算术比较与选择指令总表延迟均为-2-周期)。后缀为 `.d` 的指令由 `cr_i.vadd_sign` 决定有无符号，取 E1 级的值。
+- **`VMV_ALU`**：逐元素运算按[指令集手册 §6.2.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#622-1d-simd-算术比较与选择指令总表延迟均为-2-周期)。后缀为 `.d` 的指令由 `cr_i.vadd_sign` 决定有无符号，取 E1 级的值。
 - **`VMV_CMP`**：产生比较结果的指令，第 i 个元素的结果放在比较掩码的第 i 位。元素是 8 位时掩码为 64 位，写一对 `r`；是 16 位或 32 位时只写一个 `r`，没有对应元素的位为 0。
-- **`VMV_PERM`**：重排、移位、广播、插入、提取和压入按[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)。`vshuffle` 和 `vbcstshfl` 的模式取标量源的低 6 位，0 到 47 按[指令集手册 §6.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/310c841/05_vector_and_permute_isa.md#632-vshuffle-全部-48-种硬件矩阵转置与奇偶交织模式总表)；48 到 63 时结果的最低字节等于第一个源的最低字节，其余字节为 0。`vextract` 的 `.d` 形式由 `cr_i.vadd_sign` 决定符号扩展或零扩展，取 E1 级的值。
+- **`VMV_PERM`**：重排、移位、广播、插入、提取和压入按[指令集手册 §6.3.1](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#631-槽内逐-bit-二进制编码)。`vshuffle` 和 `vbcstshfl` 的模式取标量源的低 6 位，0 到 47 按[指令集手册 §6.3.2](https://github.com/open-arch-lab/aie2-isa-spec/blob/a18dd9e/05_vector_and_permute_isa.md#632-vshuffle-全部-48-种硬件矩阵转置与奇偶交织模式总表)；48 到 63 时结果的最低字节等于第一个源的最低字节，其余字节为 0。`vextract` 的 `.d` 形式由 `cr_i.vadd_sign` 决定符号扩展或零扩展，取 E1 级的值。
 - **`VMV_UPS`**：`vups` 的结果和越界标志按 [`ct_ups` §4](ct_ups.md#4-行为)，`sat_i` 在 `crSat` 为 1 或 3 时为 1，为 0 时为 0。槽中 `sgn` 为 1 时源有符号，为 0 时由 `crUPSSign` 决定。模式如下表。
 
 | 源和目的 | `md` = 0 | `md` = 1 |
