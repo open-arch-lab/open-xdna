@@ -255,7 +255,7 @@
 <text x="624" y="642.6" font-size="10" fill="#24292F" text-anchor="middle">F1 的下一块</text>
 <text x="750" y="630" font-size="11" font-weight="700" fill="#B85450">新旧 le 都在范围之外：不冲刷</text>
 <text x="750" y="646" font-size="10" fill="#57606A">在范围之内：冲刷，约 5 拍气泡</text>
-<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">le 在 X 到 X+96 之间：前端可能用过旧值（FQ_DEPTH = 2）</text>
+<text x="424" y="680" font-size="11" fill="#57606A" text-anchor="middle">le 在 [X, X+96) 内：前端可能用过旧值（FQ_DEPTH = 2）</text>
 <text x="24" y="752" font-size="12" font-weight="700" fill="#24292F">循环回跳</text>
 <text x="564" y="751.6" font-size="10" fill="#24292F" text-anchor="middle">循环体（ls 不必 16 B 对齐）</text>
 <text x="784" y="751.6" font-size="10" font-weight="700" fill="#24292F" text-anchor="middle">末包 @le</text>
