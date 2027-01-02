@@ -27,7 +27,7 @@ types:
       - {name: jump, width: 1, desc: 再交出 `slots` 个包之后转到 `target`}
       - {name: slots, width: 3, desc: 还没有发射的延迟槽个数，1 到 4，随 `jump` 有效}
       - {name: target, width: 20, desc: 转移目标，随 `jump` 有效}
-      - {name: set_lc, width: 1, desc: 循环计数改为 `lc`，已经取到的内容保留}
+      - {name: set_lc, width: 1, desc: 循环计数改为 `lc`。只有这一位为 1 时，已经取到的内容保留}
       - {name: lc, width: 32, desc: 从本命令起前端使用的循环计数，随 `flush`、`jump` 或 `set_lc` 有效}
   - name: ct_zol_t
     kind: struct
